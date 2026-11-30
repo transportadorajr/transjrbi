@@ -23,16 +23,39 @@ RSpec.describe JobPosition do
     it 'accepts the same name in another tenant' do
       expect(build(:job_position, name: 'MOTORISTA')).to be_valid
     end
+
+    it 'is administrative by default' do
+      expect(build(:job_position, tenant:)).to have_attributes(area_type: 'administrative')
+    end
+
+    it 'rejects an unknown area' do
+      job_position = build(:job_position, tenant:, area_type: 'pilot')
+
+      expect(job_position).not_to be_valid
+      expect(job_position.errors.full_messages).to eq(['Função não está incluído na lista'])
+    end
   end
 
   describe 'scopes' do
     let!(:truck_driver) { create(:job_position, tenant:, name: 'MOTORISTA') }
-    let!(:mechanic) { create(:job_position, tenant:, name: 'MECÂNICO', activated: false) }
+    let!(:mechanic) { create(:job_position, tenant:, name: 'MECÂNICO', activated: false, area_type: 'mechanic') }
 
     it 'filters by name and status' do
       expect(described_class.by_name('motor')).to eq([truck_driver])
       expect(described_class.by_status('active')).to eq([truck_driver])
       expect(described_class.by_status('deactivated')).to eq([mechanic])
+    end
+
+    it 'filters by area' do
+      expect(described_class.by_area_type('mechanic')).to eq([mechanic])
+      expect(described_class.by_area_type('administrative')).to eq([truck_driver])
+    end
+  end
+
+  describe '.area_type_for' do
+    it 'classifies the job positions of the payroll by area' do
+      expect(['MOTORISTA DE CARRETA', 'MANOBRISTA', 'AUXILIAR DE MECÂNICO', 'FAXINEIRA'].map { |name| described_class.area_type_for(name) })
+        .to eq(%i[driver driver mechanic administrative])
     end
   end
 

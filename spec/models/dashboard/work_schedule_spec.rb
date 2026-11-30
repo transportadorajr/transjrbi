@@ -192,6 +192,9 @@ RSpec.describe Dashboard::WorkSchedule do
         expect(schedule.with_alert(rows, 'sunday_overdue').map { |row| row.employee.name }).to eq(%w[MARIA])
         expect(schedule.with_alert(rows, 'unknown').size).to eq(5)
         expect(schedule.with_alert(rows, nil).size).to eq(5)
+        expect(schedule.with_alert(rows, %w[sunday_overdue few_days_off]).map { |row| row.employee.name }).to eq(%w[BRUNO CARLOS MARIA])
+        expect(schedule.with_alert(rows, ['sunday_overdue', '']).map { |row| row.employee.name }).to eq(%w[MARIA])
+        expect(schedule.with_alert(rows, ['']).size).to eq(5)
       end
     end
   end

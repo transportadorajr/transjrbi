@@ -1,6 +1,7 @@
 class HrPendenciesController < BaseController
   has_scope :by_name, as: :name
   has_scope :by_company_type, as: :company_type
+  has_scope :by_area_type, as: :area_type, type: :array
 
   def index
     authorize!(:read, :hr_pendencies)

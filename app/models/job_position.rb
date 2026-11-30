@@ -2,15 +2,28 @@ class JobPosition < ApplicationRecord
   include Activatable
   include Sortable
 
+  AREA_TYPES = %i[driver mechanic administrative].freeze
+  AREA_TYPES_BY_NAME = {
+    'MOTORISTA DE CARRETA' => :driver,
+    'MOTORISTA DE RODOTREM' => :driver,
+    'MANOBRISTA' => :driver,
+    'MECÂNICO' => :mechanic,
+    'AUXILIAR DE MECÂNICO' => :mechanic,
+    'ENCARREGADO DE OFICINA' => :mechanic,
+  }.freeze
+
   sortable :name
 
   belongs_to :tenant
 
   has_many :employees, dependent: :restrict_with_exception
 
+  enum :area_type, AREA_TYPES.index_with(&:to_s), validate: true
+
   validates :name, presence: true, uniqueness: { scope: :tenant_id }
 
   scope :by_name, ->(name) { where(arel_table[:name].matches("%#{sanitize_sql_like(name)}%")) }
+  scope :by_area_type, ->(area_type) { where(area_type:) }
 
   class << self
     def statuses
@@ -18,6 +31,10 @@ class JobPosition < ApplicationRecord
         I18n.t('job_positions.status.active') => :active,
         I18n.t('job_positions.status.inactive') => :deactivated,
       }
+    end
+
+    def area_type_for(name)
+      AREA_TYPES_BY_NAME.fetch(name, :administrative)
     end
   end
 end
@@ -28,6 +45,7 @@ end
 #
 #  id           :bigint           not null, primary key
 #  activated_at :datetime
+#  area_type    :enum             default("administrative"), not null
 #  name         :string           not null
 #  created_at   :datetime         not null
 #  updated_at   :datetime         not null
@@ -35,8 +53,9 @@ end
 #
 # Indexes
 #
-#  index_job_positions_on_tenant_id           (tenant_id)
-#  index_job_positions_on_tenant_id_and_name  (tenant_id,name) UNIQUE
+#  index_job_positions_on_tenant_id                (tenant_id)
+#  index_job_positions_on_tenant_id_and_area_type  (tenant_id,area_type)
+#  index_job_positions_on_tenant_id_and_name       (tenant_id,name) UNIQUE
 #
 # Foreign Keys
 #

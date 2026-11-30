@@ -69,6 +69,22 @@ RSpec.describe Employee do
       expect(described_class.by_status('active')).to eq([ana])
       expect(described_class.by_status('deactivated')).to eq([jose])
     end
+
+    context 'when the employees have job positions of different areas' do
+      let!(:mechanic) { create(:job_position, tenant:, name: 'MECÂNICO', area_type: 'mechanic') }
+      let!(:clerk) { create(:job_position, tenant:, name: 'AUXILIAR ADMINISTRATIVO') }
+
+      before do
+        ana.update!(job_position: mechanic)
+        jose.update!(job_position: clerk)
+      end
+
+      it 'filters by the area of the job position' do
+        expect(described_class.by_area_type('mechanic')).to eq([ana])
+        expect(described_class.by_area_type('administrative')).to eq([jose])
+        expect(described_class.by_area_type('driver')).to be_empty
+      end
+    end
   end
 
   describe '.scheduled_in' do

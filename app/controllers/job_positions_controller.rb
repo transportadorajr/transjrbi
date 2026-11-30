@@ -3,6 +3,7 @@ class JobPositionsController < BaseController
 
   has_scope :by_name, as: :name
   has_scope :by_status, as: :status
+  has_scope :by_area_type, as: :area_type
 
   before_action :set_job_position, only: %i[edit update activate deactivate]
 
@@ -63,6 +64,6 @@ class JobPositionsController < BaseController
   end
 
   def job_position_params
-    params.expect(job_position: %i[name active])
+    params.expect(job_position: %i[name area_type active])
   end
 end

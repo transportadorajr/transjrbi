@@ -17,6 +17,12 @@
         <%= f.label :company_type, Employee.human_attribute_name(:company_type), class: 'form-label fw-medium' %>
         <%= f.select :company_type, hr_pendency_company_type_options, { include_blank: t('shared.all') }, class: 'form-select bg-light' %>
       </div>
+      <div class="col-12">
+        <%= f.label :area_type, JobPosition.human_attribute_name(:area_type), for: nil, id: 'area_type_select_label', class: 'form-label fw-medium' %>
+        <%= render 'components/select2', id: 'area_type_select', name: 'area_type[]', multiple: true,
+                                         options: hr_pendency_area_type_options, selected: hr_pendency_selected_area_types,
+                                         placeholder: t('shared.all') %>
+      </div>
     </div>
 
     <div class="d-flex flex-column gap-2 mt-4">

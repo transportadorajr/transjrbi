@@ -16,8 +16,14 @@
                      class: 'form-select bg-light' %>
       </div>
       <div class="col-12">
-        <%= f.label :alert, t('work_schedules.filters.alert'), class: 'form-label fw-medium' %>
-        <%= f.select :alert, work_schedule_alert_options, { include_blank: t('shared.all') }, class: 'form-select bg-light' %>
+        <%= f.label :area_type, JobPosition.human_attribute_name(:area_type), class: 'form-label fw-medium' %>
+        <%= f.select :area_type, work_schedule_area_type_options, { include_blank: t('shared.all') }, class: 'form-select bg-light' %>
+      </div>
+      <div class="col-12">
+        <%= f.label :alert, t('work_schedules.filters.alert'), for: nil, id: 'alert_select_label', class: 'form-label fw-medium' %>
+        <%= render 'components/select2', id: 'alert_select', name: 'alert[]', multiple: true,
+                                         options: work_schedule_alert_options, selected: work_schedule_selected_alerts,
+                                         placeholder: t('shared.all') %>
       </div>
     </div>
 

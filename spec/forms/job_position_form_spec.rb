@@ -9,8 +9,28 @@ RSpec.describe JobPositionForm do
 
       expect { expect(form.save).to be(true) }.to change(JobPosition, :count).by(1)
 
-      expect(JobPosition.last).to have_attributes(tenant:, name: 'MOTORISTA CARRETEIRO')
+      expect(JobPosition.last).to have_attributes(tenant:, name: 'MOTORISTA CARRETEIRO', area_type: 'administrative')
       expect(JobPosition.last).to be_activated
+    end
+
+    it 'creates a job position of the chosen area' do
+      expect(described_class.new(tenant:, name: 'Mecânico', area_type: 'mechanic').save).to be(true)
+
+      expect(JobPosition.last).to have_attributes(name: 'MECÂNICO', area_type: 'mechanic')
+    end
+
+    it 'rejects a job position without an area' do
+      form = described_class.new(tenant:, name: 'Mecânico', area_type: '')
+
+      expect { expect(form.save).to be_falsey }.not_to change(JobPosition, :count)
+      expect(form.errors.full_messages).to eq(['Função não pode ficar em branco'])
+    end
+
+    it 'rejects an unknown area' do
+      form = described_class.new(tenant:, name: 'Mecânico', area_type: 'pilot')
+
+      expect { expect(form.save).to be_falsey }.not_to change(JobPosition, :count)
+      expect(form.errors.full_messages).to eq(['Função não está incluído na lista'])
     end
 
     it 'rejects a job position without a name' do
@@ -46,10 +66,10 @@ RSpec.describe JobPositionForm do
 
         expect(form.save).to be(true)
 
-        form.assign_attributes(name: 'motorista carreteiro', active: false)
+        form.assign_attributes(name: 'motorista carreteiro', area_type: 'driver', active: false)
 
         expect(form.save).to be(true)
-        expect(job_position.reload.name).to eq('MOTORISTA CARRETEIRO')
+        expect(job_position.reload).to have_attributes(name: 'MOTORISTA CARRETEIRO', area_type: 'driver')
         expect(job_position).not_to be_activated
       end
 

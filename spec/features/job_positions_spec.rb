@@ -42,7 +42,7 @@ describe 'Job positions', :hr do
     end
 
     context 'when there are job positions' do
-      let!(:truck_driver) { create(:job_position, tenant:, name: 'MOTORISTA') }
+      let!(:truck_driver) { create(:job_position, tenant:, name: 'MOTORISTA', area_type: 'driver') }
       let!(:assistant) { create(:job_position, tenant:, name: 'AUXILIAR', activated: false) }
       let!(:stranger) { create(:job_position, tenant: other_tenant, name: 'CARGO DE OUTRA') }
 
@@ -59,9 +59,9 @@ describe 'Job positions', :hr do
         expect(JobPosition.count).to eq(3)
         expect(html_table_to_rows).to eq(
           [
-            ['Nome', 'Funcionários', 'Situação', 'Ações'],
-            ['AUXILIAR', '0', 'Inativo', 'Opções Alterar Ativar'],
-            ['MOTORISTA', '2', 'Ativo', 'Opções Alterar Inativar'],
+            ['Nome', 'Função', 'Funcionários', 'Situação', 'Ações'],
+            ['AUXILIAR', 'Administrativo', '0', 'Inativo', 'Opções Alterar Ativar'],
+            ['MOTORISTA', 'Motoristas', '2', 'Ativo', 'Opções Alterar Inativar'],
           ],
         )
         expect(page).to have_link('Novo Cargo', href: new_job_position_path)
@@ -77,8 +77,22 @@ describe 'Job positions', :hr do
         expect(JobPosition.count).to eq(3)
         expect(html_table_to_rows).to eq(
           [
-            ['Nome', 'Funcionários', 'Situação', 'Ações'],
-            ['MOTORISTA', '2', 'Ativo', 'Opções Alterar Inativar'],
+            ['Nome', 'Função', 'Funcionários', 'Situação', 'Ações'],
+            ['MOTORISTA', 'Motoristas', '2', 'Ativo', 'Opções Alterar Inativar'],
+          ],
+        )
+      end
+
+      scenario 'filters the job positions by area' do
+        visit job_positions_path
+        select 'Administrativo', from: 'Função'
+        click_on 'Aplicar Filtros'
+
+        expect(JobPosition.count).to eq(3)
+        expect(html_table_to_rows).to eq(
+          [
+            ['Nome', 'Função', 'Funcionários', 'Situação', 'Ações'],
+            ['AUXILIAR', 'Administrativo', '0', 'Inativo', 'Opções Alterar Ativar'],
           ],
         )
       end
@@ -87,13 +101,16 @@ describe 'Job positions', :hr do
         visit job_positions_path
         within("#job_position_#{truck_driver.id} .inline-actions") { click_on 'Alterar' }
 
+        expect(page).to have_select('Função', selected: 'Motoristas')
+
         fill_in 'Nome', with: 'motorista carreteiro'
+        select 'Mecânicos', from: 'Função'
 
         expect { click_on 'Salvar Alterações' }.not_to change(JobPosition, :count)
 
         expect(page).to have_current_path(job_positions_path)
         expect(page).to have_text('Cargo atualizado com sucesso.')
-        expect(truck_driver.reload.name).to eq('MOTORISTA CARRETEIRO')
+        expect(truck_driver.reload).to have_attributes(name: 'MOTORISTA CARRETEIRO', area_type: 'mechanic')
         expect(truck_driver).to be_activated
       end
 
@@ -129,12 +146,16 @@ describe 'Job positions', :hr do
 
       fill_in 'Nome', with: ' mecânico  '
 
+      expect(page).to have_select('Função', selected: 'Administrativo')
+
+      select 'Mecânicos', from: 'Função'
+
       expect { click_on 'Cadastrar Cargo' }.to change(JobPosition, :count).by(1)
 
       job_position = JobPosition.last
       expect(page).to have_current_path(job_positions_path)
       expect(page).to have_text('Cargo cadastrado com sucesso.')
-      expect(job_position).to have_attributes(tenant:, name: 'MECÂNICO')
+      expect(job_position).to have_attributes(tenant:, name: 'MECÂNICO', area_type: 'mechanic')
       expect(job_position).to be_activated
     end
   end
@@ -153,6 +174,7 @@ describe 'Job positions', :hr do
 
       expect(page).to have_css('td', text: 'MOTORISTA')
       expect(page).to have_no_css('th', text: 'Funcionários')
+      expect(page).to have_no_css('th', text: 'Função')
     end
   end
 

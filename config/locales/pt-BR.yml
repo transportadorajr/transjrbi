@@ -245,6 +245,7 @@ pt-BR:
         activated_at: Situação
       job_position:
         name: Nome
+        area_type: Função
         employees_count: Funcionários
         activated_at: Situação
       workshop_employee:
@@ -1161,6 +1162,7 @@ pt-BR:
         active: Ativo
       job_position_form:
         name: Nome
+        area_type: Função
         active: Ativo
       workshop_employee_form:
         name: Nome
@@ -1672,6 +1674,11 @@ pt-BR:
       work_schedule_type:
         five_two: Escala 5x2
         not_scheduled: Fora da escala
+    job_position:
+      area_type:
+        driver: Motoristas
+        mechanic: Mecânicos
+        administrative: Administrativo
     workshop_employee:
       role_type:
         mechanic: Mecânico
@@ -3803,6 +3810,7 @@ pt-BR:
     form:
       job_position_data: Dados do Cargo
       job_position_data_text: O nome do cargo aparece no cadastro e na listagem dos funcionários.
+      area_type_hint: Separa os funcionários do cargo nos filtros das pendências e da escala de folgas.
       active_hint: Cargos inativos deixam de aparecer para escolha no cadastro dos funcionários.
   workshop_employees:
     status:

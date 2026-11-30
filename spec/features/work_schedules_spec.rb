@@ -228,6 +228,48 @@ describe 'Work schedules', :hr do
           ],
         )
       end
+
+      context 'when the employees have job positions of different areas' do
+        let!(:truck_driver) { create(:job_position, tenant:, name: 'MOTORISTA DE CARRETA', area_type: 'driver') }
+        let!(:clerk) { create(:job_position, tenant:, name: 'AUXILIAR ADMINISTRATIVO') }
+
+        before do
+          jose.update!(job_position: truck_driver)
+          ana.update!(job_position: clerk)
+        end
+
+        scenario 'filters the employees by area keeping the week' do
+          visit work_schedules_path(week: '2026-11-18')
+          select 'Administrativo', from: 'Função'
+          click_on 'Aplicar Filtros'
+
+          expect(page).to have_css('.page-header', text: 'Semana de 15/11/2026 a 21/11/2026')
+          expect(Employee.count).to eq(4)
+          expect(html_table_to_rows).to eq(
+            [
+              ['Nome', 'Folgas na semana', 'Domingo de folga', 'Avisos', 'Ações'],
+              ['ANA PAULA', '0 de 2 folgas', 'Sem domingo registrado', 'Menos de 2 folgas', 'Opções Visualizar Lançar folga ou afastamento'],
+            ],
+          )
+
+          visit work_schedules_path(area_type: 'driver')
+
+          expect(html_table_to_rows).to eq(
+            [
+              ['Nome', 'Folgas na semana', 'Domingo de folga', 'Avisos', 'Ações'],
+              ['JOSE SILVA', '2 de 2 folgas', 'Sem domingo registrado', '', 'Opções Visualizar Lançar folga ou afastamento'],
+            ],
+          )
+        end
+
+        scenario 'exports only the employees of the area to the PDF' do
+          visit work_schedules_path(area_type: 'driver', format: :pdf)
+
+          text = PDF::Inspector::Text.analyze(page.body).strings.join
+          expect(text).to include('JOSE SILVA')
+          expect(text).not_to include('ANA PAULA')
+        end
+      end
     end
   end
 
@@ -293,9 +335,7 @@ describe 'Work schedules', :hr do
     end
 
     scenario 'filters the employees by alert keeping the counters of the whole week' do
-      visit work_schedules_path
-      select 'Domingo atrasado', from: 'Aviso'
-      click_on 'Aplicar Filtros'
+      visit work_schedules_path(alert: %w[sunday_overdue])
 
       expect(page).to have_css('.page-header', text: 'Semana de 22/11/2026 a 28/11/2026')
       expect(Employee.count).to eq(3)
@@ -306,10 +346,40 @@ describe 'Work schedules', :hr do
       expect(html_table_to_rows.map(&:first)).to eq(['Nome', 'ANA PAULA'])
       expect(page).to have_text('1 registro')
 
-      select 'Com qualquer aviso', from: 'Aviso'
-      click_on 'Aplicar Filtros'
+      visit work_schedules_path(alert: %w[any])
 
       expect(html_table_to_rows.map(&:first)).to eq(['Nome', 'ANA PAULA', 'PEDRO ALVES'])
+    end
+
+    scenario 'filters the employees with any of the chosen alerts' do
+      visit work_schedules_path(alert: %w[sunday_overdue few_days_off])
+
+      expect(Employee.count).to eq(3)
+      expect(html_table_to_rows.map(&:first)).to eq(['Nome', 'ANA PAULA', 'PEDRO ALVES'])
+
+      visit work_schedules_path(alert: %w[sunday_overdue trip_week_without_day_off])
+
+      expect(html_table_to_rows.map(&:first)).to eq(['Nome', 'ANA PAULA'])
+    end
+
+    scenario 'chooses more than one alert in the filters', :js do
+      visit work_schedules_path
+      find(:link, href: '#filtersModal').click
+
+      within('#alert_select') do
+        find('.select2-trigger').click
+        find('.select2-option', text: 'Domingo atrasado').click
+        find('.select2-option', text: 'Menos de 2 folgas').click
+
+        expect(all('.select2-tag__label').map(&:text)).to eq(['Domingo atrasado', 'Menos de 2 folgas'])
+        find('.select2-trigger').click
+      end
+      click_on 'Aplicar Filtros'
+
+      expect(page).to have_css('td', text: 'PEDRO ALVES')
+      expect(Employee.count).to eq(3)
+      expect(all('tbody tr td:first-child').map(&:text)).to eq(['ANA PAULA', 'PEDRO ALVES'])
+      expect(page).to have_no_css('td', text: 'JOSE SILVA')
     end
 
     scenario 'lists the alerts in the PDF export' do
@@ -357,9 +427,7 @@ describe 'Work schedules', :hr do
     end
 
     scenario 'filters the drivers on a trip week without a day off' do
-      visit work_schedules_path
-      select 'Semana em viagem sem folga', from: 'Aviso'
-      click_on 'Aplicar Filtros'
+      visit work_schedules_path(alert: %w[trip_week_without_day_off])
 
       expect(Employee.count).to eq(2)
       expect(html_table_to_rows.map(&:first)).to eq(['Nome', 'JOSE SILVA'])
@@ -396,9 +464,7 @@ describe 'Work schedules', :hr do
     end
 
     scenario 'filters the employees more than 30 days without a day off' do
-      visit work_schedules_path
-      select 'Mais de 30 dias sem folga', from: 'Aviso'
-      click_on 'Aplicar Filtros'
+      visit work_schedules_path(alert: %w[long_without_day_off])
 
       expect(Employee.count).to eq(2)
       expect(html_table_to_rows.map(&:first)).to eq(['Nome', 'JOSE SILVA'])
@@ -478,8 +544,7 @@ describe 'Work schedules', :hr do
         ],
       )
 
-      select 'Próxima semana não lançada', from: 'Aviso'
-      click_on 'Aplicar Filtros'
+      visit work_schedules_path(alert: %w[next_week_missing])
 
       expect(html_table_to_rows.map(&:first)).to eq(['Nome', 'JOSE SILVA'])
 

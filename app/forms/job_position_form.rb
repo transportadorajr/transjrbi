@@ -1,10 +1,14 @@
 class JobPositionForm < BaseForm
   attribute :name, :string
+  attribute :area_type, :string, default: 'administrative'
   attribute :active, :boolean, default: true
 
   before_validation :normalize_fields
 
-  validates :name, presence: true
+  enum :area_type, JobPosition::AREA_TYPES
+
+  validates :name, :area_type, presence: true
+  validates :area_type, inclusion: { in: JobPosition::AREA_TYPES.map(&:to_s) }, allow_blank: true
   validate :name_must_be_available
 
   attr_accessor :tenant
@@ -14,7 +18,7 @@ class JobPositionForm < BaseForm
 
   class << self
     def for_job_position(job_position)
-      form = new(name: job_position.name, active: job_position.activated?, tenant: job_position.tenant)
+      form = new(name: job_position.name, area_type: job_position.area_type, active: job_position.activated?, tenant: job_position.tenant)
       form.job_position = job_position
       form
     end
@@ -25,7 +29,7 @@ class JobPositionForm < BaseForm
   end
 
   def submit
-    job_position.update!(name:, activated: active)
+    job_position.update!(name:, area_type:, activated: active)
   end
 
   private

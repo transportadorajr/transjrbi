@@ -24,6 +24,14 @@ module JobPositionsHelper
     options_for_select(JobPosition.statuses, params[:status])
   end
 
+  def job_position_area_type_options
+    options_for_select(JobPosition.enum_options_for_select(:area_type), params[:area_type])
+  end
+
+  def job_position_area_type_name(job_position)
+    JobPosition.human_enum_name(:area_type, job_position.area_type)
+  end
+
   def job_position_form_url(job_position_form)
     job_position_form.persisted? ? job_position_path(job_position_form.job_position) : job_positions_path
   end

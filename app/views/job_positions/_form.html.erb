@@ -9,6 +9,10 @@
         <div class="col-12 col-lg-8">
           <%= f.input :name, required: true, input_html: { class: 'form-control text-uppercase', autocomplete: 'off' } %>
         </div>
+        <div class="col-12 col-lg-4">
+          <%= f.input :area_type, collection: JobPositionForm.enum_options_for_select(:area_type), required: true,
+                                  hint: t('job_positions.form.area_type_hint') %>
+        </div>
         <div class="col-12">
           <%= f.input :active, as: :boolean, hint: t('job_positions.form.active_hint'),
                                input_html: { class: 'form-check-input me-2' } %>
