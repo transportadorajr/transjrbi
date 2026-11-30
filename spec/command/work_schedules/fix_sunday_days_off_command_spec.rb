@@ -15,39 +15,49 @@ RSpec.describe WorkSchedules::FixSundayDaysOffCommand do
     WorkScheduleDay.order(:id).map { |day| [day.tenant, day.employee.name, day.date, day.kind_type, day.city&.name, day.notes] }
   end
 
-  it 'enters the Sunday day off of the mechanics and the administrative staff' do
-    create(:employee, tenant:, name: 'MOTORISTA JOSÉ', legal_id: nil, job_position: road)
-    create(:employee, tenant:, name: 'SEM CARGO', legal_id: nil)
+  context 'when the tenant has employees of every area' do
+    before do
+      create(:employee, tenant:, name: 'MOTORISTA JOSÉ', legal_id: nil, job_position: road)
+      create(:employee, tenant:, name: 'SEM CARGO', legal_id: nil)
+    end
 
-    expect { described_class.call(tenant, sunday) }.to change(WorkScheduleDay, :count).by(2)
-    expect(entry_rows).to eq(
-      [
-        [tenant, 'MECÂNICO JOÃO', sunday, 'day_off', 'Ipatinga', nil],
-        [tenant, 'ADMINISTRATIVO MARIA', sunday, 'day_off', 'Ipatinga', nil],
-      ],
-    )
+    it 'enters the Sunday day off of the mechanics and the administrative staff' do
+      expect { described_class.call(tenant, sunday) }.to change(WorkScheduleDay, :count).by(2)
+      expect(entry_rows).to eq(
+        [
+          [tenant, 'MECÂNICO JOÃO', sunday, 'day_off', 'Ipatinga', nil],
+          [tenant, 'ADMINISTRATIVO MARIA', sunday, 'day_off', 'Ipatinga', nil],
+        ],
+      )
+    end
   end
 
-  it 'uses the city where the employee took the most days off' do
-    create(:work_schedule_day, employee: clerk, date: Date.new(2026, 11, 22), city: cubatao)
+  context 'when the employee took days off in another city before' do
+    before { create(:work_schedule_day, employee: clerk, date: Date.new(2026, 11, 22), city: cubatao) }
 
-    described_class.call(tenant, sunday)
+    it 'uses the city where the employee took the most days off' do
+      described_class.call(tenant, sunday)
 
-    expect(clerk.work_schedule_days.find_by(date: sunday).city).to eq(cubatao)
+      expect(clerk.work_schedule_days.find_by(date: sunday).city).to eq(cubatao)
+    end
   end
 
-  it 'enters the day off without a city when the tenant has no base city' do
-    ipatinga.update!(base: false)
+  context 'when the tenant has no base city' do
+    before { ipatinga.update!(base: false) }
 
-    described_class.call(tenant, sunday)
+    it 'enters the day off without a city' do
+      described_class.call(tenant, sunday)
 
-    expect(mechanic.work_schedule_days.find_by(date: sunday).city).to be_nil
+      expect(mechanic.work_schedule_days.find_by(date: sunday).city).to be_nil
+    end
   end
 
-  it 'does not enter the same Sunday twice' do
-    described_class.call(tenant, sunday)
+  context 'when the Sunday was already entered' do
+    before { described_class.call(tenant, sunday) }
 
-    expect { expect(described_class.call(tenant, sunday)).to eq([]) }.not_to change(WorkScheduleDay, :count)
+    it 'does not enter the same Sunday twice' do
+      expect { expect(described_class.call(tenant, sunday)).to eq([]) }.not_to change(WorkScheduleDay, :count)
+    end
   end
 
   context 'when the Sunday is not free or the employee is not on the schedule' do
