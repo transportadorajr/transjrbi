@@ -100,6 +100,10 @@ describe 'Work schedule days', :hr do
 
         expect(page).to have_text('Lançamento salvo na escala.')
         expect(page).to have_current_path(work_schedule_path(jose, week: '2026-11-29'))
+        expect(dl_to_hash('#work_schedule_summary')).to eq(
+          'EMPRESA' => 'TransJR', 'FOLGAS NA SEMANA' => '1 de 2 folgas', 'DIAS SEM FOLGA' => '-',
+          'DOMINGO DE FOLGA' => 'Folga neste domingo', 'AVISOS' => '-'
+        )
         expect(page).to have_css('#work_schedule_days li', text: %r{29/11/2026 \(domingo\)\s*Folga na base\s*Ipatinga/MG})
         expect(WorkScheduleDay.last).to have_attributes(tenant:, employee: jose, date: Date.new(2026, 11, 29), kind_type: 'day_off',
                                                         city: ipatinga)
@@ -117,7 +121,13 @@ describe 'Work schedule days', :hr do
 
         expect(page).to have_text('Lançamento salvo na escala.')
         expect(page).to have_current_path(work_schedules_path(name: 'JOSE', week: '2026-11-29'))
-        expect(page).to have_css("#employee_#{jose.id}", text: '1 de 2 folgas')
+        expect(Employee.count).to eq(1)
+        expect(html_table_to_rows).to eq(
+          [
+            ['NOME', 'FOLGAS NA SEMANA', 'DOMINGO DE FOLGA', 'AVISOS', 'AÇÕES'],
+            ['JOSE SILVA', '1 de 2 folgas', 'Próximo até 06/12', '', ''],
+          ],
+        )
         expect(WorkScheduleDay.last).to have_attributes(tenant:, employee: jose, date: Date.new(2026, 11, 30), kind_type: 'day_off',
                                                         city: ipatinga)
       end
