@@ -5012,6 +5012,14 @@ pt-BR:
     show:
       subtitle: Consulta da ordem de serviço do veículo em manutenção. Somente leitura.
       back: Voltar para a disponibilidade da frota
+  logistics:
+    work_schedules:
+      index:
+        title: Folgas da semana
+        employees: Funcionários na escala 5x2
+    absences:
+      index:
+        title: Férias e afastamentos
   vehicle_availabilities:
     index:
       title: Disponibilidade da frota
@@ -5200,6 +5208,9 @@ pt-BR:
     route_distances: Trechos de km
     intelligence: Inteligência
     vehicle_availability: Disponibilidade da frota
+    logistics: Logística
+    logistics_work_schedules: Folgas da semana
+    logistics_absences: Férias e afastamentos
     freight_billing: Faturamento
     trips: Viagens
     export_summary: Resumo da exportação

@@ -22,9 +22,10 @@ module Dashboard
 
     attr_reader :month
 
-    def initialize(tenant:, month: nil)
+    def initialize(tenant:, month: nil, employees: nil)
       @tenant = tenant
       @month = Vacation.month_dates(month || Date.current.strftime('%Y-%m')).first
+      @employees = employees || tenant.employees
     end
 
     def dates
@@ -68,20 +69,20 @@ module Dashboard
 
     private
 
-    attr_reader :tenant
+    attr_reader :tenant, :employees
 
     def absences_in(dates)
       (vacation_absences(dates) + leave_absences(dates)).sort_by { |absence| [absence.start_on, absence.employee.name, absence.kind] }
     end
 
     def vacation_absences(dates)
-      tenant.vacations.overlapping(dates).preload(:employee).map do |vacation|
+      tenant.vacations.overlapping(dates).where(employee: employees).preload(:employee).map do |vacation|
         Absence.new(employee: vacation.employee, kind: :vacation, start_on: vacation.start_on, end_on: vacation.end_on, leave_reason_type: nil)
       end
     end
 
     def leave_absences(dates)
-      leaves = tenant.work_schedule_days.leave.by_period(dates).preload(:employee).order(:employee_id, :date).to_a
+      leaves = tenant.work_schedule_days.leave.by_period(dates).where(employee: employees).preload(:employee).order(:employee_id, :date).to_a
 
       leaves.slice_when { |previous, current| !same_leave?(previous, current) }.map do |block|
         Absence.new(employee: block.first.employee, kind: :leave, start_on: block.first.date, end_on: block.last.date,

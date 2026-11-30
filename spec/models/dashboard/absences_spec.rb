@@ -69,4 +69,17 @@ RSpec.describe Dashboard::Absences do
       expect(described_class.new(tenant:, month: 'abc').month).to eq(Date.new(2026, 11, 1))
     end
   end
+
+  context 'when the absences are limited to some employees' do
+    let!(:driver_position) { create(:job_position, tenant:, area_type: 'driver') }
+
+    before { bruno.update!(job_position: driver_position) }
+
+    it 'lists only the absences of those employees' do
+      calendar = described_class.new(tenant:, month: '2026-11', employees: tenant.employees.by_area_type('driver'))
+
+      expect(calendar.absences.map { |absence| [absence.employee.name, absence.kind] }).to eq([['BRUNO', :leave], ['BRUNO', :leave]])
+      expect(calendar.employees_count).to eq(1)
+    end
+  end
 end
