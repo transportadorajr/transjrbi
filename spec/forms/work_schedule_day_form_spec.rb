@@ -73,7 +73,7 @@ RSpec.describe WorkScheduleDayForm do
                                    leave_reason_type: 'medical_appointment')
 
         expect { expect(form.save).to be_falsey }.not_to change(WorkScheduleDay, :count)
-        expect(form.errors.full_messages).to eq(['De já tem lançamento em: 24/11/2026'])
+        expect(form.errors.full_messages).to eq(['De já tem lançamento em: 24/11/2026 (Folga)'])
       end
     end
 
