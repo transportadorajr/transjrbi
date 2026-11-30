@@ -11,6 +11,7 @@ class JobPosition < ApplicationRecord
     'AUXILIAR DE MECÂNICO' => :mechanic,
     'ENCARREGADO DE OFICINA' => :mechanic,
   }.freeze
+  FIXED_SUNDAY_OFF_AREAS = %i[mechanic administrative].freeze
 
   sortable :name
 

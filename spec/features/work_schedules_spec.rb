@@ -301,6 +301,37 @@ describe 'Work schedules', :hr do
     end
   end
 
+  context 'when the mechanics and the administrative staff have a fixed Sunday off', flipper: :hr do
+    let!(:owner) { create(:user, tenant:, user_type: :owner) }
+    let!(:base_city) { create(:city, tenant:, name: 'Ipatinga', state: 'MG', base: true) }
+
+    before do
+      workshop = create(:job_position, tenant:, name: 'MECÂNICO', area_type: 'mechanic')
+      office = create(:job_position, tenant:, name: 'ASSISTENTE ADMINISTRATIVO', area_type: 'administrative')
+      road = create(:job_position, tenant:, name: 'MOTORISTA DE CARRETA', area_type: 'driver')
+      create(:employee, tenant:, name: 'ANA PAULA', legal_id: '11144477735', job_position: office)
+      create(:employee, tenant:, name: 'JOSE SILVA', legal_id: '52998224725', job_position: road)
+      create(:employee, tenant:, name: 'PEDRO ALVES', legal_id: '39053344705', job_position: workshop)
+      WorkSchedules::FixSundayDaysOffCommand.call(tenant, Date.new(2026, 12, 6))
+      login_as(owner, scope: :user)
+    end
+
+    scenario 'shows the Sunday off already entered on the schedule of the week' do
+      visit work_schedules_path(week: '2026-12-06')
+
+      expect(Employee.count).to eq(3)
+      expect(WorkScheduleDay.count).to eq(2)
+      expect(html_table_to_rows).to eq(
+        [
+          ['Nome', 'Folgas na semana', 'Domingo de folga', 'Avisos', 'Ações'],
+          ['ANA PAULA', '1 de 2 folgas', 'Folga neste domingo', '', 'Opções Visualizar Lançar folga ou afastamento'],
+          ['JOSE SILVA', '0 de 2 folgas', 'Sem domingo registrado', '', 'Opções Visualizar Lançar folga ou afastamento'],
+          ['PEDRO ALVES', '1 de 2 folgas', 'Folga neste domingo', '', 'Opções Visualizar Lançar folga ou afastamento'],
+        ],
+      )
+    end
+  end
+
   context 'when the employees have schedule alerts', flipper: :hr do
     let!(:owner) { create(:user, tenant:, user_type: :owner) }
     let!(:city) { create(:city, tenant:) }
