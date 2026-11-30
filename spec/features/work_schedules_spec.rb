@@ -126,7 +126,8 @@ describe 'Work schedules', :hr do
         expect(page).to have_css('.page-header', text: 'JOSE SILVA')
         expect(page).to have_css('.detail-card-title', text: 'Semana de 22/11/2026 a 28/11/2026')
         expect(dl_to_hash('#work_schedule_summary')).to eq(
-          'Empresa' => 'TransJR', 'Folgas na semana' => '2 de 2 folgas', 'Domingo de folga' => 'Sem domingo registrado', 'Avisos' => '-',
+          'Empresa' => 'TransJR', 'Folgas na semana' => '2 de 2 folgas', 'Dias sem folga' => '0 dias (última folga em 25/11/2026)',
+          'Domingo de folga' => 'Sem domingo registrado', 'Avisos' => '-'
         )
         expect(work_schedule_days).to eq(
           [
@@ -279,7 +280,7 @@ describe 'Work schedules', :hr do
       expect(Employee.count).to eq(3)
       expect(all('.counter-card').map { |card| card.text.squish }).to eq(
         ['Funcionários com aviso 2', 'Menos de 2 folgas na semana 2', 'Semana em viagem sem folga 0', 'Domingo de folga atrasado 1',
-         'Folgas acumuladas após semanas sem folga 0', 'Escala da próxima semana não lançada 0'],
+         'Folgas acumuladas após semanas sem folga 0', 'Mais de 30 dias sem folga 0', 'Escala da próxima semana não lançada 0'],
       )
       expect(html_table_to_rows.map { |row| [row.first, row[-2]] }).to eq(
         [
@@ -300,7 +301,7 @@ describe 'Work schedules', :hr do
       expect(Employee.count).to eq(3)
       expect(all('.counter-card').map { |card| card.text.squish }).to eq(
         ['Funcionários com aviso 2', 'Menos de 2 folgas na semana 2', 'Semana em viagem sem folga 0', 'Domingo de folga atrasado 1',
-         'Folgas acumuladas após semanas sem folga 0', 'Escala da próxima semana não lançada 0'],
+         'Folgas acumuladas após semanas sem folga 0', 'Mais de 30 dias sem folga 0', 'Escala da próxima semana não lançada 0'],
       )
       expect(html_table_to_rows.map(&:first)).to eq(['Nome', 'ANA PAULA'])
       expect(page).to have_text('1 registro')
@@ -344,13 +345,13 @@ describe 'Work schedules', :hr do
       expect(Employee.count).to eq(2)
       expect(all('.counter-card').map { |card| card.text.squish }).to eq(
         ['Funcionários com aviso 2', 'Menos de 2 folgas na semana 0', 'Semana em viagem sem folga 1', 'Domingo de folga atrasado 0',
-         'Folgas acumuladas após semanas sem folga 1', 'Escala da próxima semana não lançada 0'],
+         'Folgas acumuladas após semanas sem folga 1', 'Mais de 30 dias sem folga 1', 'Escala da próxima semana não lançada 0'],
       )
       expect(html_table_to_rows.map { |row| [row.first, row[-2]] }).to eq(
         [
           %w[Nome Avisos],
           ['ANA PAULA', 'Folgas acumuladas'],
-          ['JOSE SILVA', 'Semana em viagem sem folga'],
+          ['JOSE SILVA', 'Semana em viagem sem folgaMais de 30 dias sem folga'],
         ],
       )
     end
@@ -362,6 +363,88 @@ describe 'Work schedules', :hr do
 
       expect(Employee.count).to eq(2)
       expect(html_table_to_rows.map(&:first)).to eq(['Nome', 'JOSE SILVA'])
+    end
+  end
+
+  context 'when an employee is more than 30 days without a day off', flipper: :hr do
+    let!(:owner) { create(:user, tenant:, user_type: :owner) }
+    let!(:city) { create(:city, tenant:, name: 'Cubatão', state: 'SP') }
+    let!(:ana) { create(:employee, tenant:, name: 'ANA PAULA', legal_id: '11144477735') }
+    let!(:jose) { create(:employee, tenant:, name: 'JOSE SILVA', legal_id: '52998224725') }
+
+    before do
+      create(:work_schedule_day, employee: ana, date: Date.new(2026, 10, 26), city:)
+      create(:work_schedule_day, employee: jose, date: Date.new(2026, 10, 24), city:)
+      create(:work_schedule_day, :leave, employee: jose, date: Date.new(2026, 11, 20))
+      login_as(owner, scope: :user)
+    end
+
+    scenario 'warns about the employee and counts it' do
+      visit work_schedules_path
+
+      expect(Employee.count).to eq(2)
+      expect(WorkScheduleDay.count).to eq(3)
+      expect(all('.counter-card').map { |card| card.text.squish }).to include('Mais de 30 dias sem folga 1')
+      expect(html_table_to_rows.map { |row| [row.first, row[-2]] }).to eq(
+        [
+          %w[Nome Avisos],
+          ['ANA PAULA', ''],
+          ['JOSE SILVA', 'Mais de 30 dias sem folga'],
+        ],
+      )
+      expect(page).to have_css('.badge.bg-danger-subtle', text: 'Mais de 30 dias sem folga')
+    end
+
+    scenario 'filters the employees more than 30 days without a day off' do
+      visit work_schedules_path
+      select 'Mais de 30 dias sem folga', from: 'Aviso'
+      click_on 'Aplicar Filtros'
+
+      expect(Employee.count).to eq(2)
+      expect(html_table_to_rows.map(&:first)).to eq(['Nome', 'JOSE SILVA'])
+    end
+
+    scenario 'shows the days without a day off of the employee' do
+      visit work_schedule_path(jose, week: '2026-11-22')
+
+      expect(dl_to_hash('#work_schedule_summary')).to eq(
+        'Empresa' => 'TransJR', 'Folgas na semana' => '0 de 2 folgas', 'Dias sem folga' => '32 dias (última folga em 24/10/2026)',
+        'Domingo de folga' => 'Sem domingo registrado', 'Avisos' => 'Mais de 30 dias sem folga'
+      )
+
+      visit work_schedule_path(ana, week: '2026-11-22')
+
+      expect(dl_to_hash('#work_schedule_summary')).to include('Dias sem folga' => '30 dias (última folga em 26/10/2026)', 'Avisos' => '-')
+    end
+
+    scenario 'lists the alert in the PDF export' do
+      visit work_schedules_path(format: :pdf)
+
+      text = PDF::Inspector::Text.analyze(page.body).strings.join
+      expect(Employee.count).to eq(2)
+      expect(text).to include('Mais de 30 dias sem folga')
+    end
+  end
+
+  context 'when an employee is more than 30 days without a day off on a phone', :js, flipper: :hr do
+    let!(:owner) { create(:user, tenant:, user_type: :owner) }
+    let!(:jose) { create(:employee, tenant:, name: 'JOSE SILVA') }
+
+    before do
+      create(:work_schedule_day, employee: jose, date: Date.new(2026, 10, 20))
+      use_mobile_screen
+      login_as(owner, scope: :user)
+    end
+
+    scenario 'shows the alert on the card of the employee' do
+      visit work_schedules_path
+
+      expect(Employee.count).to eq(1)
+      within("#card_employee_#{jose.id}") do
+        expect(page).to have_text('JOSE SILVA')
+        expect(page).to have_text('Mais de 30 dias sem folga')
+      end
+      expect(page.evaluate_script('document.documentElement.scrollWidth <= window.innerWidth')).to be(true)
     end
   end
 

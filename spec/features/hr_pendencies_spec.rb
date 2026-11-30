@@ -125,6 +125,25 @@ describe 'HR pendencies', :hr do
       expect(page).to have_current_path(vacation_balances_path(name: 'EDSON ROCHA', status: 'overdue'))
     end
 
+    context 'when an employee is more than 30 days without a day off' do
+      before do
+        create(:work_schedule_day, employee: bruno, date: Date.new(2026, 10, 20))
+        [ana, carlos, edson].each { |employee| create(:work_schedule_day, employee:, date: Date.new(2026, 11, 16)) }
+      end
+
+      scenario 'counts the employee in the irregular days off' do
+        visit hr_pendencies_path(pendency: 'irregular_days_off')
+
+        expect(Employee.count).to eq(6)
+        expect(html_table_to_rows).to eq([['Nome', 'Empresa', 'Pendências', 'Ações'], ['BRUNO COSTA', 'MME', 'Sem seguro de vida Folgas irregulares', '']])
+
+        within("#employee_#{bruno.id}") { click_on 'Folgas irregulares' }
+
+        expect(page).to have_current_path(work_schedules_path(name: 'BRUNO COSTA', alert: 'any'))
+        expect(html_table_to_rows.map { |row| [row.first, row[-2]] }).to eq([%w[Nome Avisos], ['BRUNO COSTA', 'Mais de 30 dias sem folga']])
+      end
+    end
+
     context 'when every active employee is up to date' do
       before do
         create(:life_insurance, employee: bruno)

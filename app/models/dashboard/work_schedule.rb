@@ -3,10 +3,11 @@ module Dashboard
     DAYS_OFF_PER_WEEK = 2
     WEEK_START = :sunday
     WEEK_LENGTH = 7
-    ALERTS = %i[few_days_off trip_week_without_day_off sunday_overdue accumulated_days_off next_week_missing].freeze
+    ALERTS = %i[few_days_off trip_week_without_day_off sunday_overdue accumulated_days_off long_without_day_off next_week_missing].freeze
     ACCUMULATED_LOOKBACK_WEEKS = 4
     ACCUMULATED_BLOCK_DAYS = 3
     NEXT_WEEK_DEADLINE_WDAY = 4
+    MAX_DAYS_WITHOUT_DAY_OFF = 30
     ANY_ALERT = 'any'.freeze
 
     Day = Data.define(:date, :status, :city, :leave_reason_type, :entry) do
@@ -21,7 +22,7 @@ module Dashboard
 
     Sunday = Data.define(:status, :last_on, :due_on)
 
-    Row = Data.define(:employee, :days, :sunday, :alerts) do
+    Row = Data.define(:employee, :days, :sunday, :alerts, :days_without_day_off, :last_day_off_on) do
       def days_off_count
         days.count(&:day_off?)
       end
@@ -78,15 +79,26 @@ module Dashboard
       days_off = days_off_history_for(employees)
       next_week_entries = next_week_entries_for(employees)
       vacations = vacation_dates_for(employees)
+      last_rests = last_rests_for(employees)
 
       employees.map do |employee|
         days = dates.map { |date| day_for(entries[[employee.id, date]], trips[employee.driver_code], date, vacations[employee.id]) }
         sunday = sunday_for(employee, last_sundays[employee.id], days.first)
+        days_without_day_off = days_without_day_off(employee, last_rests[employee.id])
 
         alerts = alerts_for(employee, days, sunday, days_off[employee.id], next_week_entries, vacations[employee.id])
+        alerts << :long_without_day_off if days_without_day_off.to_i > MAX_DAYS_WITHOUT_DAY_OFF
 
-        Row.new(employee:, days:, sunday:, alerts:)
+        Row.new(employee:, days:, sunday:, alerts: alerts.sort_by { |kind| ALERTS.index(kind) }, days_without_day_off:,
+                last_day_off_on: last_rests[employee.id])
       end
+    end
+
+    def reference_date
+      today = Date.current
+      return if week_start > today
+
+      [today, dates.last].min
     end
 
     private
@@ -136,6 +148,23 @@ module Dashboard
     def next_week_deadline?
       today = Date.current
       dates.cover?(today) && today.wday >= NEXT_WEEK_DEADLINE_WDAY
+    end
+
+    def days_without_day_off(employee, last_rest)
+      return if reference_date.nil? || history_start.nil?
+
+      first_day = [history_start, employee.admitted_on].compact.max
+      [(reference_date - [last_rest, first_day - 1].compact.max).to_i, 0].max
+    end
+
+    def last_rests_for(employees)
+      return {} if reference_date.nil?
+
+      ids = employees.map(&:id)
+      days_off = tenant.work_schedule_days.day_off.where(employee_id: ids).where(date: ..reference_date).group(:employee_id).maximum(:date)
+      vacations = tenant.vacations.where(employee_id: ids).where(start_on: ..reference_date).group(:employee_id).maximum(:end_on)
+
+      ids.index_with { |id| [days_off[id], vacations[id] && [vacations[id], reference_date].min].compact.max }
     end
 
     def trip_week_without_day_off?(days)
