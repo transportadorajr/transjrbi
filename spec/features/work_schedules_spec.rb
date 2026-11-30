@@ -392,7 +392,7 @@ describe 'Work schedules', :hr do
           ['JOSE SILVA', 'Mais de 30 dias sem folga'],
         ],
       )
-      expect(page).to have_css('.badge.bg-danger-subtle', text: 'Mais de 30 dias sem folga')
+      expect(page).to have_css('.badge.bg-warning-subtle', text: 'Mais de 30 dias sem folga')
     end
 
     scenario 'filters the employees more than 30 days without a day off' do
@@ -414,7 +414,10 @@ describe 'Work schedules', :hr do
 
       visit work_schedule_path(ana, week: '2026-11-22')
 
-      expect(dl_to_hash('#work_schedule_summary')).to include('Dias sem folga' => '30 dias (última folga em 26/10/2026)', 'Avisos' => '-')
+      expect(dl_to_hash('#work_schedule_summary')).to eq(
+        'Empresa' => 'TransJR', 'Folgas na semana' => '0 de 2 folgas', 'Dias sem folga' => '30 dias (última folga em 26/10/2026)',
+        'Domingo de folga' => 'Sem domingo registrado', 'Avisos' => '-'
+      )
     end
 
     scenario 'lists the alert in the PDF export' do

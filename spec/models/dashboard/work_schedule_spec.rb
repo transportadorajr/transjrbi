@@ -376,12 +376,17 @@ RSpec.describe Dashboard::WorkSchedule do
         expect(days_without_day_off('2026-12-02').pluck(1..).uniq).to eq([[nil, nil, false]])
       end
     end
+  end
 
-    it 'does not warn while the tenant has never entered a schedule' do
+  context 'when the tenant has never entered a schedule' do
+    let!(:ana) { create(:employee, tenant:, name: 'ANA', legal_id: '00000000051', admitted_on: Date.new(2025, 1, 5)) }
+
+    it 'does not count the days without a day off' do
       travel_to Date.new(2026, 11, 25) do
-        WorkScheduleDay.delete_all
+        row = schedule.rows(tenant.employees.preload(:driver)).first
 
-        expect(days_without_day_off('2026-11-25').pluck(1).uniq).to eq([nil])
+        expect(WorkScheduleDay.count).to eq(0)
+        expect([row.employee, row.days_without_day_off, row.last_day_off_on, row.alerts]).to eq([ana, nil, nil, []])
       end
     end
   end

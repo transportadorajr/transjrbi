@@ -16,7 +16,7 @@
     <%= counter_card(:warning, t('.alerts.trip_week_without_day_off'), @alert_counts[:trip_week_without_day_off]) %>
     <%= counter_card(:danger, t('.alerts.sunday_overdue'), @alert_counts[:sunday_overdue]) %>
     <%= counter_card(:primary, t('.alerts.accumulated_days_off'), @alert_counts[:accumulated_days_off]) %>
-    <%= counter_card(:danger, t('.alerts.long_without_day_off', days: Dashboard::WorkSchedule::MAX_DAYS_WITHOUT_DAY_OFF),
+    <%= counter_card(:warning, t('.alerts.long_without_day_off', days: Dashboard::WorkSchedule::MAX_DAYS_WITHOUT_DAY_OFF),
                      @alert_counts[:long_without_day_off]) %>
     <%= counter_card(:warning, t('.alerts.next_week_missing'), @alert_counts[:next_week_missing]) %>
   </div>
