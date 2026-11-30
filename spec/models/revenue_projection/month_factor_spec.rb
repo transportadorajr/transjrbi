@@ -8,11 +8,13 @@ RSpec.describe RevenueProjection::MonthFactor do
     expect(factor.errors.attribute_names).to eq(%i[month value learned_at])
   end
 
-  it 'stores a single factor of each month per tenant' do
-    factor = create(:revenue_projection_month_factor)
+  context 'with the factor of a month already stored' do
+    let!(:factor) { create(:revenue_projection_month_factor) }
 
-    expect(build(:revenue_projection_month_factor, tenant: factor.tenant)).not_to be_valid
-    expect { build(:revenue_projection_month_factor, tenant: factor.tenant).save!(validate: false) }.to raise_error(ActiveRecord::RecordNotUnique)
+    it 'stores a single factor of each month per tenant' do
+      expect(build(:revenue_projection_month_factor, tenant: factor.tenant)).not_to be_valid
+      expect { build(:revenue_projection_month_factor, tenant: factor.tenant).save!(validate: false) }.to raise_error(ActiveRecord::RecordNotUnique)
+    end
   end
 
   it 'is learned only with enough days of the month' do

@@ -90,12 +90,14 @@ RSpec.describe RevenueProjections::LearnFactorsCommand do
     end
   end
 
-  it 'keeps a learned month factor inside its limits' do
-    (Date.new(2025, 11, 3)..Date.new(2025, 11, 19)).reject(&:sunday?).each { forecast(it, 'regular', 100_000, 40_000) }
+  context 'with a month of the year before far below its usual days' do
+    before { (Date.new(2025, 11, 3)..Date.new(2025, 11, 19)).reject(&:sunday?).each { forecast(it, 'regular', 100_000, 40_000) } }
 
-    described_class.call(tenant, at:)
+    it 'keeps a learned month factor inside its limits' do
+      described_class.call(tenant, at:)
 
-    expect(tenant.revenue_projection_month_factors.sole.value).to eq(BigDecimal('0.7'))
+      expect(tenant.revenue_projection_month_factors.sole.value).to eq(BigDecimal('0.7'))
+    end
   end
 
   it 'keeps a learned factor inside its limits' do

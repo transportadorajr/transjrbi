@@ -559,7 +559,11 @@ describe 'Revenue projection history' do
           find_by_id('history_days').find('tr', text: '03/11 ter').click_on('Ver o cálculo da previsão de 03/11/2026')
 
           within('#revenue_projection_calculation_modal') do
-            expect(dl_to_hash).to include('Mesmo mês do ano anterior' => '× 0,85 (11/2025)')
+            expect(dl_to_hash).to eq(
+              'Tipo do dia' => 'Dia normal', 'Valor típico do dia da semana' => 'R$ 1.500,00',
+              'Mesmo mês do ano anterior' => '× 0,85 (11/2025)', 'Ajuste aplicado' => '× 1,00',
+              'Previsão do dia' => 'R$ 1.500,00', 'Faixa provável' => 'R$ 1.500,00 a R$ 1.500,00'
+            )
             expect(page).to have_text('o desempenho do mesmo mês do ano anterior frente às 12 semanas que o antecederam')
             expect(page).to have_no_text('1,20')
           end
