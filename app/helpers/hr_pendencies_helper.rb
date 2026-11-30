@@ -47,6 +47,10 @@ module HrPendenciesHelper
     options_for_select(Employee.enum_options_for_select(:company_type), params[:company_type])
   end
 
+  def hr_pendency_area_type_options
+    options_for_select(JobPosition.enum_options_for_select(:area_type), params[:area_type])
+  end
+
   private
 
   def hr_pendency_days(kind)

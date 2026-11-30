@@ -29,6 +29,26 @@ RSpec.describe Employees::SeedCommand do
       expect(other_tenant.employees.count).to eq(0)
     end
 
+    it 'classifies the job positions of the payroll by area' do
+      described_class.call(tenant)
+
+      expect(tenant.job_positions.where.not(area_type: 'administrative').order(:name).pluck(:name, :area_type)).to eq(
+        [
+          ['AUXILIAR DE MECÂNICO', 'mechanic'], ['ENCARREGADO DE OFICINA', 'mechanic'], ['MANOBRISTA', 'driver'],
+          ['MECÂNICO', 'mechanic'], ['MOTORISTA DE CARRETA', 'driver'], ['MOTORISTA DE RODOTREM', 'driver']
+        ],
+      )
+      expect(tenant.job_positions.administrative.count).to eq(10)
+    end
+
+    it 'keeps the area chosen for a job position already registered' do
+      mechanic = create(:job_position, tenant:, name: 'MECÂNICO', area_type: 'administrative')
+
+      described_class.call(tenant)
+
+      expect(mechanic.reload.area_type).to eq('administrative')
+    end
+
     it 'can run again without duplicating the records' do
       described_class.call(tenant)
 

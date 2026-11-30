@@ -228,6 +228,48 @@ describe 'Work schedules', :hr do
           ],
         )
       end
+
+      context 'when the employees have job positions of different areas' do
+        let!(:truck_driver) { create(:job_position, tenant:, name: 'MOTORISTA DE CARRETA', area_type: 'driver') }
+        let!(:clerk) { create(:job_position, tenant:, name: 'AUXILIAR ADMINISTRATIVO') }
+
+        before do
+          jose.update!(job_position: truck_driver)
+          ana.update!(job_position: clerk)
+        end
+
+        scenario 'filters the employees by area keeping the week' do
+          visit work_schedules_path(week: '2026-11-18')
+          select 'Administrativo', from: 'Função'
+          click_on 'Aplicar Filtros'
+
+          expect(page).to have_css('.page-header', text: 'Semana de 15/11/2026 a 21/11/2026')
+          expect(Employee.count).to eq(4)
+          expect(html_table_to_rows).to eq(
+            [
+              ['Nome', 'Folgas na semana', 'Domingo de folga', 'Avisos', 'Ações'],
+              ['ANA PAULA', '0 de 2 folgas', 'Sem domingo registrado', 'Menos de 2 folgas', 'Opções Visualizar Lançar folga ou afastamento'],
+            ],
+          )
+
+          visit work_schedules_path(area_type: 'driver')
+
+          expect(html_table_to_rows).to eq(
+            [
+              ['Nome', 'Folgas na semana', 'Domingo de folga', 'Avisos', 'Ações'],
+              ['JOSE SILVA', '2 de 2 folgas', 'Sem domingo registrado', '', 'Opções Visualizar Lançar folga ou afastamento'],
+            ],
+          )
+        end
+
+        scenario 'exports only the employees of the area to the PDF' do
+          visit work_schedules_path(area_type: 'driver', format: :pdf)
+
+          text = PDF::Inspector::Text.analyze(page.body).strings.join
+          expect(text).to include('JOSE SILVA')
+          expect(text).not_to include('ANA PAULA')
+        end
+      end
     end
   end
 

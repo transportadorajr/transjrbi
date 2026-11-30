@@ -16,7 +16,7 @@ module Employees
     end
 
     def call
-      job_positions = data.fetch('job_positions').index_with { |name| tenant.job_positions.find_or_create_by!(name:) }
+      job_positions = data.fetch('job_positions').index_with { |name| find_or_create_job_position(name) }
 
       data.fetch('employees').each { |attributes| seed_employee(attributes, job_positions) }
     end
@@ -27,6 +27,10 @@ module Employees
 
     def data
       @data ||= JSON.parse(File.read(path))
+    end
+
+    def find_or_create_job_position(name)
+      tenant.job_positions.create_with(area_type: JobPosition.area_type_for(name)).find_or_create_by!(name:)
     end
 
     def seed_employee(attributes, job_positions)

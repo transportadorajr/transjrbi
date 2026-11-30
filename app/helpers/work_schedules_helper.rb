@@ -145,6 +145,10 @@ module WorkSchedulesHelper
     options_for_select(Employee.enum_options_for_select(:company_type), params[:company_type])
   end
 
+  def work_schedule_area_type_options
+    options_for_select(JobPosition.enum_options_for_select(:area_type), params[:area_type])
+  end
+
   private
 
   def work_schedule_show_menu(employee, schedule)

@@ -1,6 +1,7 @@
 class WorkSchedulesController < BaseController
   has_scope :by_name, as: :name
   has_scope :by_company_type, as: :company_type
+  has_scope :by_area_type, as: :area_type
 
   def index
     authorize!(:read, :work_schedules)

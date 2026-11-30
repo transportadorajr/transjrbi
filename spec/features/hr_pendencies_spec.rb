@@ -99,6 +99,43 @@ describe 'HR pendencies', :hr do
       expect(html_table_to_rows).to eq([['Nome', 'Empresa', 'Pendências', 'Ações'], ['BRUNO COSTA', 'MME', 'Sem seguro de vida', '']])
     end
 
+    context 'when the employees have job positions of different areas' do
+      let!(:truck_driver) { create(:job_position, tenant:, name: 'MOTORISTA DE CARRETA', area_type: 'driver') }
+      let!(:mechanic) { create(:job_position, tenant:, name: 'MECÂNICO', area_type: 'mechanic') }
+      let!(:clerk) { create(:job_position, tenant:, name: 'AUXILIAR ADMINISTRATIVO') }
+
+      before do
+        bruno.update!(job_position: truck_driver)
+        carlos.update!(job_position: mechanic)
+        edson.update!(job_position: clerk)
+      end
+
+      scenario 'filters the employees by area keeping the counters of the area' do
+        visit hr_pendencies_path
+        select 'Mecânicos', from: 'Função'
+        click_on 'Aplicar Filtros'
+
+        expect(Employee.count).to eq(6)
+        expect(html_table_to_rows).to eq(
+          [
+            ['Nome', 'Empresa', 'Pendências', 'Ações'],
+            ['CARLOS LIMA', 'MM Espinola', 'Sem contato de emergência Pesquisa de Ger. Risco vencida', ''],
+          ],
+        )
+        expect(all('.counter-card').first(3).map { |card| card.text.squish }).to eq(
+          ['Sem seguro de vida 0', 'Sem contato de emergência 1', 'Pesquisa de Ger. Risco vencida 1'],
+        )
+
+        visit hr_pendencies_path(area_type: 'driver')
+
+        expect(html_table_to_rows).to eq([['Nome', 'Empresa', 'Pendências', 'Ações'], ['BRUNO COSTA', 'MME', 'Sem seguro de vida', '']])
+
+        visit hr_pendencies_path(area_type: 'administrative')
+
+        expect(html_table_to_rows).to eq([['Nome', 'Empresa', 'Pendências', 'Ações'], ['EDSON ROCHA', 'MM Espinola', 'Férias vencidas', '']])
+      end
+    end
+
     scenario 'sorts the employees by name' do
       visit hr_pendencies_path(sort: 'name', direction: 'desc')
 
