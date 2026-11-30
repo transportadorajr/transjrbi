@@ -24,6 +24,16 @@ module Dashboard
         .sort_by(&:date)
     end
 
+    def reference_month
+      date.prev_year.beginning_of_month
+    end
+
+    def month_factor
+      return @month_factor if defined?(@month_factor)
+
+      @month_factor = tenant.revenue_projection_month_factors.find_by(month: reference_month)
+    end
+
     private
 
     attr_reader :tenant, :memory

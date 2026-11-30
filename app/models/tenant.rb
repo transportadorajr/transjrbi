@@ -38,6 +38,7 @@ class Tenant < ApplicationRecord
   has_many :revenue_projection_daily_totals, class_name: 'RevenueProjection::DailyTotal', dependent: :delete_all
   has_many :revenue_projection_day_forecasts, class_name: 'RevenueProjection::DayForecast', dependent: :delete_all
   has_many :revenue_projection_factors, class_name: 'RevenueProjection::Factor', dependent: :delete_all
+  has_many :revenue_projection_month_factors, class_name: 'RevenueProjection::MonthFactor', dependent: :delete_all
   has_many :revenue_projection_snapshots, class_name: 'RevenueProjection::Snapshot', dependent: :delete_all
   has_many :revenue_projection_day_notes, class_name: 'RevenueProjection::DayNote', dependent: :delete_all
   has_many :revenue_goals, dependent: :delete_all

@@ -30,7 +30,7 @@ module RevenueProjections
         calendar = RevenueProjection::Calendar.new(tenant.holidays.activated.where(date: (dates.first - RevenueProjection::Forecaster::BASELINE_DAYS)..dates.last)
                                                      .index_by(&:date))
 
-        RevenueProjection::Forecaster.new(daily_totals, calendar, RevenueProjection::FactorSet.new(RevenueProjection::Factor.where(tenant:)))
+        RevenueProjection::Forecaster.new(daily_totals, calendar, RevenueProjection::FactorSet.for(tenant))
       end
     end
 

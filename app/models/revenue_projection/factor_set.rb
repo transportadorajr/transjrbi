@@ -1,7 +1,14 @@
 module RevenueProjection
   class FactorSet
-    def initialize(factors)
+    class << self
+      def for(tenant)
+        new(Factor.where(tenant:), MonthFactor.where(tenant:))
+      end
+    end
+
+    def initialize(factors, month_factors = [])
       @values = factors.to_h { |factor| [[factor.factor_type.to_sym, factor.wday], factor.value.to_f] }
+      @month_values = month_factors.to_h { |factor| [factor.month, factor.value.to_f] }
     end
 
     def value(factor_type, wday = nil)
@@ -12,8 +19,13 @@ module RevenueProjection
       value(:weekday_bias, wday)
     end
 
-    def day_factor(day_type, wday)
-      day_type.to_sym == :regular ? bias(wday) : value(day_type) * bias(wday)
+    def month_factor(date)
+      month_values.fetch(date.prev_year.beginning_of_month, MonthFactor::DEFAULT)
+    end
+
+    def day_factor(day_type, date)
+      factor = day_type.to_sym == :regular ? bias(date.wday) : value(day_type) * bias(date.wday)
+      factor * month_factor(date)
     end
 
     def to_h
@@ -22,6 +34,6 @@ module RevenueProjection
 
     private
 
-    attr_reader :values
+    attr_reader :values, :month_values
   end
 end

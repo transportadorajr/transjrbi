@@ -18,7 +18,7 @@ module RevenueProjection
       return if values.empty?
 
       day_type = calendar.day_type(date)
-      factor = factors.day_factor(day_type, date.wday)
+      factor = factors.day_factor(day_type, date)
 
       Forecast.new(date:, day_type:, typical_cents: percentile(values, MEDIAN).round, factor:,
                    forecast_cents: (percentile(values, MEDIAN) * factor).round, low_cents: (percentile(values, LOW) * factor).round,

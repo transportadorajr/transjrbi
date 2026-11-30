@@ -4,11 +4,12 @@ RSpec.describe RevenueProjections::RefreshMemoryCommand do
   let(:tenant) { create(:tenant) }
   let(:at) { Time.zone.local(2026, 11, 11, 6) }
 
-  def issue_regular_days(from, to)
+  def issue_regular_days(from, to, share: 1.0)
     (from..to).each do |date|
       next if date.sunday?
 
-      create(:atua_transport_document, tenant:, issued_at: date.in_time_zone.change(hour: 10), freight_cents: date.saturday? ? 50_000 : 100_000)
+      create(:atua_transport_document, tenant:, issued_at: date.in_time_zone.change(hour: 10),
+                                       freight_cents: ((date.saturday? ? 50_000 : 100_000) * share).round)
     end
   end
 
@@ -67,6 +68,44 @@ RSpec.describe RevenueProjections::RefreshMemoryCommand do
 
       expect(tenant.revenue_projection_daily_totals.find_by!(date: Date.new(2026, 10, 12)).day_type).to eq('weekday_holiday')
       expect(tenant.revenue_projection_day_forecasts.find_by!(date: Date.new(2026, 10, 12)).day_type).to eq('weekday_holiday')
+    end
+  end
+
+  context 'with the months of the year before imported after the memory was built' do
+    before do
+      issue_regular_days(Date.new(2026, 8, 17), Date.new(2026, 11, 10))
+      described_class.call(tenant, at:)
+      issue_regular_days(Date.new(2025, 8, 18), Date.new(2025, 10, 31))
+      issue_regular_days(Date.new(2025, 11, 1), Date.new(2025, 11, 30), share: 0.8)
+    end
+
+    it 'consolidates the imported months and rebuilds their forecasts after the warm-up of the block' do
+      described_class.call(tenant, at: at + 1.day)
+
+      totals = tenant.revenue_projection_daily_totals.where(date: ..Date.new(2025, 12, 31))
+      expect(totals.minimum(:date)).to eq(Date.new(2025, 8, 18))
+      expect(totals.maximum(:date)).to eq(Date.new(2025, 11, 30))
+      expect(totals.count).to eq(105)
+      forecasts = tenant.revenue_projection_day_forecasts.where(date: ..Date.new(2025, 12, 31))
+      expect(forecasts.minimum(:date)).to eq(Date.new(2025, 9, 15))
+      expect(forecasts.with_actual.count).to eq(forecasts.count)
+      expect(tenant.revenue_projection_day_forecasts.where(date: Date.new(2026, 8, 17)...Date.new(2026, 9, 14)).count).to eq(0)
+    end
+
+    it 'learns the month of the year before and forecasts the same month of this year with it' do
+      described_class.call(tenant, at: at + 1.day)
+
+      expect(tenant.revenue_projection_month_factors.find_by!(month: Date.new(2025, 11, 1))).to have_attributes(value: BigDecimal('0.8'), learned?: true)
+      expect(tenant.revenue_projection_day_forecasts.find_by!(date: Date.new(2026, 11, 12)))
+        .to have_attributes(typical_cents: 100_000, factor: BigDecimal('0.8'), forecast_cents: 80_000)
+    end
+
+    it 'does not duplicate the imported months when run again' do
+      described_class.call(tenant, at: at + 1.day)
+
+      expect { described_class.call(tenant, at: at + 1.day) }
+        .to not_change(RevenueProjection::DailyTotal, :count).and not_change(RevenueProjection::DayForecast, :count)
+        .and not_change(RevenueProjection::MonthFactor, :count)
     end
   end
 

@@ -538,12 +538,36 @@ describe 'Revenue projection history' do
         within('#revenue_projection_calculation_modal') do
           expect(page).to have_text('Cálculo da previsão de 03/11/2026')
           expect(dl_to_hash).to eq(
-            'Tipo do dia' => 'Dia normal', 'Valor típico do dia da semana' => 'R$ 1.500,00', 'Ajuste aplicado' => '× 1,00',
+            'Tipo do dia' => 'Dia normal', 'Valor típico do dia da semana' => 'R$ 1.500,00',
+            'Mesmo mês do ano anterior' => 'Sem histórico suficiente de 11/2025', 'Ajuste aplicado' => '× 1,00',
             'Previsão do dia' => 'R$ 1.500,00', 'Faixa provável' => 'R$ 1.500,00 a R$ 1.500,00'
           )
           expect(page).to have_text('Dias normais de terça-feira entre 11/08/2026 e 02/11/2026: 10.')
           expect(html_table_to_rows(table: find_by_id('calculation_history')).drop(1).map(&:second).uniq).to eq(['R$ 1.500,00'])
           expect(html_table_to_rows(table: find_by_id('calculation_history')).size).to eq(11)
+        end
+      end
+
+      context 'with the same month of the year before learned' do
+        before do
+          create(:revenue_projection_month_factor, tenant:, month: Date.new(2025, 11, 1), value: 0.85, observations_count: 22)
+          create(:revenue_projection_month_factor, tenant: other_tenant, month: Date.new(2025, 11, 1), value: 1.2, observations_count: 22)
+        end
+
+        scenario 'shows how the same month of the year before weighed on the forecast of a day', :js do
+          visit revenue_projection_history_path
+          find_by_id('history_days').find('tr', text: '03/11 ter').click_on('Ver o cálculo da previsão de 03/11/2026')
+
+          within('#revenue_projection_calculation_modal') do
+            expect(dl_to_hash).to eq(
+              'Tipo do dia' => 'Dia normal', 'Valor típico do dia da semana' => 'R$ 1.500,00',
+              'Mesmo mês do ano anterior' => '× 0,85 (11/2025)', 'Ajuste aplicado' => '× 1,00',
+              'Previsão do dia' => 'R$ 1.500,00', 'Faixa provável' => 'R$ 1.500,00 a R$ 1.500,00'
+            )
+            expect(page).to have_text('o desempenho do mesmo mês do ano anterior frente às 12 semanas que o antecederam')
+            expect(page).to have_no_text('1,20')
+          end
+          expect(tenant.revenue_projection_month_factors.find_by!(month: Date.new(2025, 11, 1)).value).to eq(BigDecimal('0.85'))
         end
       end
 
