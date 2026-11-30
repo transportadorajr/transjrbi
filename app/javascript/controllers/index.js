@@ -13,6 +13,9 @@ application.register('password-visibility', PasswordVisibilityController);
 import SidebarController from './sidebar_controller';
 application.register('sidebar', SidebarController);
 
+import OffcanvasController from './offcanvas_controller';
+application.register('offcanvas', OffcanvasController);
+
 import ClipboardController from './clipboard_controller';
 application.register('clipboard', ClipboardController);
 
