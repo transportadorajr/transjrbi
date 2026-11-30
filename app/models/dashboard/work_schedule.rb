@@ -59,12 +59,12 @@ module Dashboard
       tenant.employees.scheduled_in(dates).preload(:driver)
     end
 
-    def with_alert(rows, kind)
-      case kind.to_s
-      when ANY_ALERT then rows.select { |row| row.alerts.any? }
-      when *ALERTS.map(&:to_s) then rows.select { |row| row.alerts.include?(kind.to_sym) }
-      else rows
-      end
+    def with_alert(rows, kinds)
+      kinds = Array(kinds).map(&:to_s) & [ANY_ALERT, *ALERTS.map(&:to_s)]
+      return rows if kinds.empty?
+      return rows.select { |row| row.alerts.any? } if kinds.include?(ANY_ALERT)
+
+      rows.select { |row| row.alerts.intersect?(kinds.map(&:to_sym)) }
     end
 
     def alert_counts(rows)

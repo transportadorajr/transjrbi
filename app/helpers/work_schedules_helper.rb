@@ -99,10 +99,12 @@ module WorkSchedulesHelper
   end
 
   def work_schedule_alert_options
-    options = [[t('work_schedules.filters.any_alert'), Dashboard::WorkSchedule::ANY_ALERT],
-               *Dashboard::WorkSchedule::ALERTS.map { |kind| [work_schedule_alert_text(kind), kind] }]
+    [[t('work_schedules.filters.any_alert'), Dashboard::WorkSchedule::ANY_ALERT],
+     *Dashboard::WorkSchedule::ALERTS.map { |kind| [work_schedule_alert_text(kind), kind] }]
+  end
 
-    options_for_select(options, params[:alert])
+  def work_schedule_selected_alerts
+    Array(params[:alert])
   end
 
   def work_schedule_day_text(day)

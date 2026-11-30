@@ -48,7 +48,11 @@ module HrPendenciesHelper
   end
 
   def hr_pendency_area_type_options
-    options_for_select(JobPosition.enum_options_for_select(:area_type), params[:area_type])
+    JobPosition.enum_options_for_select(:area_type)
+  end
+
+  def hr_pendency_selected_area_types
+    Array(params[:area_type])
   end
 
   private
