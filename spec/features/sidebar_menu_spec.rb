@@ -86,6 +86,32 @@ describe 'Sidebar menu', flipper: %i[trips_dashboard maintenance] do
         expect(page).to have_no_link('Usuários', visible: :all)
       end
     end
+
+    scenario 'closes the menu with the X after going back to a page left with the menu open', :js do
+      use_mobile_screen
+
+      visit root_path
+      first('[data-bs-target="#sidebarOffcanvas"]').click
+      within('#sidebarOffcanvas') do
+        click_on 'Fiscal'
+        click_on 'Manifestos'
+      end
+
+      expect(page).to have_current_path(manifests_path)
+
+      page.go_back
+
+      expect(page).to have_current_path(root_path)
+      expect(page).to have_no_css('#sidebarOffcanvas.show')
+
+      first('[data-bs-target="#sidebarOffcanvas"]').click
+      expect(page).to have_css('#sidebarOffcanvas.show')
+
+      find('#sidebarOffcanvas .btn-close').click
+
+      expect(page).to have_no_css('#sidebarOffcanvas.show')
+      expect(page).to have_no_css('.offcanvas-backdrop')
+    end
   end
 
   context 'when an operator with fleet accesses is signed in' do
