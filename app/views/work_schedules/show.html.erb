@@ -28,6 +28,9 @@
         <dt class="col-12 col-md-3"><%= t('work_schedules.index.days_off') %></dt>
         <dd class="col-12 col-md-9"><%= work_schedule_days_off_tag(@row) %></dd>
 
+        <dt class="col-12 col-md-3"><%= t('.days_without_day_off') %></dt>
+        <dd class="col-12 col-md-9"><%= work_schedule_days_without_day_off_text(@row) %></dd>
+
         <dt class="col-12 col-md-3"><%= t('work_schedules.index.sunday') %></dt>
         <dd class="col-12 col-md-9"><%= work_schedule_sunday_tag(@row.sunday) %></dd>
 

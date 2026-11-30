@@ -3673,6 +3673,13 @@ pt-BR:
     days_off:
       one: '%{count} de %{total} folgas'
       other: '%{count} de %{total} folgas'
+    days_without_day_off:
+      since:
+        one: '%{count} dia (última folga em %{date})'
+        other: '%{count} dias (última folga em %{date})'
+      never:
+        one: '%{count} dia (nenhuma folga lançada)'
+        other: '%{count} dias (nenhuma folga lançada)'
     status:
       trip: Em viagem
       day_off: Folga
@@ -3686,6 +3693,7 @@ pt-BR:
       trip_week_without_day_off: Semana em viagem sem folga
       sunday_overdue: Domingo atrasado
       accumulated_days_off: Folgas acumuladas
+      long_without_day_off: Mais de %{days} dias sem folga
       next_week_missing: Próxima semana não lançada
     filters:
       alert: Aviso
@@ -3711,10 +3719,12 @@ pt-BR:
         trip_week_without_day_off: Semana em viagem sem folga
         sunday_overdue: Domingo de folga atrasado
         accumulated_days_off: Folgas acumuladas após semanas sem folga
+        long_without_day_off: Mais de %{days} dias sem folga
         next_week_missing: Escala da próxima semana não lançada
     show:
       back: Voltar para a escala
       summary: Resumo da semana
+      days_without_day_off: Dias sem folga
   employees:
     status:
       active: Ativo

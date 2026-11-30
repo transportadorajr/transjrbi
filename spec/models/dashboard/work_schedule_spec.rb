@@ -187,7 +187,7 @@ RSpec.describe Dashboard::WorkSchedule do
         rows = schedule.rows(tenant.employees.preload(:driver).order(:name))
 
         expect(schedule.alert_counts(rows)).to eq(few_days_off: 2, trip_week_without_day_off: 0, sunday_overdue: 1, accumulated_days_off: 0,
-                                                  next_week_missing: 0, any: 3)
+                                                  long_without_day_off: 0, next_week_missing: 0, any: 3)
         expect(schedule.with_alert(rows, 'any').map { |row| row.employee.name }).to eq(%w[BRUNO CARLOS MARIA])
         expect(schedule.with_alert(rows, 'sunday_overdue').map { |row| row.employee.name }).to eq(%w[MARIA])
         expect(schedule.with_alert(rows, 'unknown').size).to eq(5)
@@ -230,12 +230,12 @@ RSpec.describe Dashboard::WorkSchedule do
 
         expect(rows.map { |row| [row.employee.name, row.alerts] }).to eq(
           [
-            ['DIEGO', [:trip_week_without_day_off]],
+            ['DIEGO', %i[trip_week_without_day_off long_without_day_off]],
             ['LUIZ', [:accumulated_days_off]],
             ['MARCOS', []],
             ['NELSON', []],
-            ['PAULO', [:accumulated_days_off]],
-            ['RUI', []],
+            ['PAULO', %i[accumulated_days_off long_without_day_off]],
+            ['RUI', [:long_without_day_off]],
           ],
         )
       end
@@ -317,6 +317,76 @@ RSpec.describe Dashboard::WorkSchedule do
     it 'does not warn about days off missing on a vacation week or next week' do
       travel_to Date.new(2026, 11, 26) do
         expect(rows_of('2026-11-25').map(&:alerts)).to eq([[], []])
+      end
+    end
+  end
+
+  describe 'days without a day off alert' do
+    let!(:away_city) { create(:city, tenant:, name: 'Cubatão', state: 'SP', base: false) }
+    let!(:ana) { create(:employee, tenant:, name: 'ANA', legal_id: '00000000041') }
+    let!(:bruno) { create(:employee, tenant:, name: 'BRUNO', legal_id: '00000000042') }
+    let!(:carlos) { create(:employee, tenant:, name: 'CARLOS', legal_id: '00000000043') }
+    let!(:diego) { create(:employee, tenant:, name: 'DIEGO', legal_id: '00000000044') }
+    let!(:edson) { create(:employee, tenant:, name: 'EDSON', legal_id: '00000000045', admitted_on: Date.new(2025, 1, 5)) }
+    let!(:fabio) { create(:employee, tenant:, name: 'FABIO', legal_id: '00000000046', admitted_on: Date.new(2026, 11, 1)) }
+    let!(:gil) { create(:employee, tenant:, name: 'GIL', legal_id: '00000000047') }
+
+    before do
+      create(:work_schedule_day, :leave, employee: gil, date: Date.new(2026, 9, 1))
+      create(:work_schedule_day, employee: ana, date: Date.new(2026, 10, 25), city: away_city)
+      create(:work_schedule_day, employee: bruno, date: Date.new(2026, 10, 26), city: away_city)
+      create(:work_schedule_day, employee: carlos, date: Date.new(2026, 11, 10), city: away_city)
+      create(:work_schedule_day, employee: diego, date: Date.new(2026, 10, 1), city: away_city)
+      create(:work_schedule_day, :leave, employee: diego, date: Date.new(2026, 11, 20))
+      create(:vacation, employee: edson, start_on: Date.new(2026, 10, 12), end_on: Date.new(2026, 11, 10))
+    end
+
+    def days_without_day_off(week)
+      described_class.new(tenant:, week:).rows(tenant.employees.preload(:driver).order(:name))
+        .map { |row| [row.employee.name, row.days_without_day_off, row.last_day_off_on, row.alerts.include?(:long_without_day_off)] }
+    end
+
+    it 'warns about the employees more than 30 days without a day off up to today' do
+      travel_to Date.new(2026, 11, 25) do
+        expect(days_without_day_off('2026-11-25')).to eq(
+          [
+            ['ANA', 31, Date.new(2026, 10, 25), true],
+            ['BRUNO', 30, Date.new(2026, 10, 26), false],
+            ['CARLOS', 15, Date.new(2026, 11, 10), false],
+            ['DIEGO', 55, Date.new(2026, 10, 1), true],
+            ['EDSON', 15, Date.new(2026, 11, 10), false],
+            ['FABIO', 25, nil, false],
+            ['GIL', 86, nil, true],
+          ],
+        )
+      end
+    end
+
+    it 'counts the days up to the end of a past week' do
+      travel_to Date.new(2026, 11, 25) do
+        expect(days_without_day_off('2026-10-28').map { |name, days, _last, alert| [name, days, alert] }).to eq(
+          [['ANA', 6, false], ['BRUNO', 5, false], ['CARLOS', 61, true], ['DIEGO', 30, false], ['EDSON', 0, false], ['FABIO', 0, false],
+           ['GIL', 61, true]],
+        )
+      end
+    end
+
+    it 'does not count the days of a future week' do
+      travel_to Date.new(2026, 11, 25) do
+        expect(days_without_day_off('2026-12-02').pluck(1..).uniq).to eq([[nil, nil, false]])
+      end
+    end
+  end
+
+  context 'when the tenant has never entered a schedule' do
+    let!(:ana) { create(:employee, tenant:, name: 'ANA', legal_id: '00000000051', admitted_on: Date.new(2025, 1, 5)) }
+
+    it 'does not count the days without a day off' do
+      travel_to Date.new(2026, 11, 25) do
+        row = schedule.rows(tenant.employees.preload(:driver)).first
+
+        expect(WorkScheduleDay.count).to eq(0)
+        expect([row.employee, row.days_without_day_off, row.last_day_off_on, row.alerts]).to eq([ana, nil, nil, []])
       end
     end
   end

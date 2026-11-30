@@ -2,7 +2,7 @@ module WorkSchedulesHelper
   WORK_SCHEDULE_SUNDAY_KINDS = { taken: :success, due: :warning, overdue: :danger, on_track: :info, unknown: :secondary }.freeze
   WORK_SCHEDULE_ALERT_KINDS = {
     few_days_off: :warning, trip_week_without_day_off: :warning, sunday_overdue: :danger, accumulated_days_off: :primary,
-    next_week_missing: :warning
+    long_without_day_off: :warning, next_week_missing: :warning
   }.freeze
 
   def work_schedule_week_label(schedule)
@@ -67,6 +67,13 @@ module WorkSchedulesHelper
     )
   end
 
+  def work_schedule_days_without_day_off_text(row)
+    return tax_value(nil) if row.days_without_day_off.nil?
+    return t('work_schedules.days_without_day_off.never', count: row.days_without_day_off) if row.last_day_off_on.nil?
+
+    t('work_schedules.days_without_day_off.since', count: row.days_without_day_off, date: l(row.last_day_off_on))
+  end
+
   def work_schedule_sunday_tag(sunday)
     status_badge(work_schedule_sunday_text(sunday), kind: WORK_SCHEDULE_SUNDAY_KINDS.fetch(sunday.status))
   end
@@ -84,7 +91,7 @@ module WorkSchedulesHelper
   end
 
   def work_schedule_alert_text(kind)
-    t("work_schedules.alerts.#{kind}", total: Dashboard::WorkSchedule::DAYS_OFF_PER_WEEK)
+    t("work_schedules.alerts.#{kind}", total: Dashboard::WorkSchedule::DAYS_OFF_PER_WEEK, days: Dashboard::WorkSchedule::MAX_DAYS_WITHOUT_DAY_OFF)
   end
 
   def work_schedule_alerts_text(row)

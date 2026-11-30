@@ -21,6 +21,7 @@ RSpec.describe Dashboard::HrPendencies do
     create(:risk_assessment, employee: diego, provider_type: 'apisul', valid_until: Date.new(2026, 11, 24))
     create(:risk_assessment, employee: diego, provider_type: 'opentech', score: nil, valid_until: Date.new(2026, 12, 10))
     create(:work_schedule_day, employee: gustavo, date: Date.new(2026, 10, 4))
+    [ana, bruno, carlos, diego, edson, fabio].each { |employee| create(:work_schedule_day, employee:, date: Date.new(2026, 11, 16)) }
     create(:employee, tenant:, name: 'HELENA', legal_id: nil, activated: false)
     create(:employee, name: 'IVO DE OUTRA')
   end
