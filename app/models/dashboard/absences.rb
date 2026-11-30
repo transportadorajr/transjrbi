@@ -20,12 +20,12 @@ module Dashboard
       delegate :any?, to: :absences
     end
 
-    attr_reader :month, :area_type
+    attr_reader :month
 
-    def initialize(tenant:, month: nil, area_type: nil)
+    def initialize(tenant:, month: nil, employees: nil)
       @tenant = tenant
       @month = Vacation.month_dates(month || Date.current.strftime('%Y-%m')).first
-      @area_type = area_type.to_s if JobPosition.area_types.key?(area_type.to_s)
+      @employees = employees || tenant.employees
     end
 
     def dates
@@ -69,7 +69,7 @@ module Dashboard
 
     private
 
-    attr_reader :tenant
+    attr_reader :tenant, :employees
 
     def absences_in(dates)
       (vacation_absences(dates) + leave_absences(dates)).sort_by { |absence| [absence.start_on, absence.employee.name, absence.kind] }
@@ -88,10 +88,6 @@ module Dashboard
         Absence.new(employee: block.first.employee, kind: :leave, start_on: block.first.date, end_on: block.last.date,
                     leave_reason_type: block.first.leave_reason_type)
       end
-    end
-
-    def employees
-      area_type ? tenant.employees.by_area_type(area_type) : tenant.employees
     end
 
     def same_leave?(previous, current)

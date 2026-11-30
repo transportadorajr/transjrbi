@@ -24,7 +24,7 @@ class JobPosition < ApplicationRecord
   validates :name, presence: true, uniqueness: { scope: :tenant_id }
 
   scope :by_name, ->(name) { where(arel_table[:name].matches("%#{sanitize_sql_like(name)}%")) }
-  scope :by_area_type, ->(area_type) { where(area_type:) }
+  scope :by_area_type, ->(area_type) { where(area_type: Array(area_type).map(&:to_s) & area_types.keys) }
 
   class << self
     def statuses

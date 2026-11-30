@@ -91,7 +91,17 @@ describe 'Logistics absences' do
       select 'Todos', from: 'Função'
       click_on 'Aplicar Filtros'
 
+      expect(Vacation.count).to eq(4)
+      expect(WorkScheduleDay.count).to eq(2)
       expect(html_table_to_rows.map(&:first)).to eq(['Funcionário', 'JOSE SILVA', 'PEDRO ALVES', 'ANA PAULA'])
+    end
+
+    scenario 'shows no absence for an unknown area' do
+      visit logistics_absences_path(area_type: 'pilot')
+
+      expect(Vacation.count).to eq(4)
+      expect(page).to have_css('.card', text: "Funcionários fora no mês\n0")
+      expect(page).to have_text('Nenhum registro encontrado')
     end
 
     scenario 'moves between the months keeping the area filter' do
@@ -103,6 +113,7 @@ describe 'Logistics absences' do
 
       click_on 'Mês anterior'
 
+      expect(Vacation.count).to eq(4)
       expect(html_table_to_rows.map(&:first)).to eq(['Funcionário', 'ANA PAULA'])
     end
   end
@@ -120,6 +131,7 @@ describe 'Logistics absences' do
     scenario 'sees the absences without the HR menu' do
       visit logistics_absences_path
 
+      expect(Vacation.count).to eq(1)
       expect(html_table_to_rows.map(&:first)).to eq(['Funcionário', 'JOSE SILVA'])
       expect(page).to have_no_link('Lançar férias')
     end

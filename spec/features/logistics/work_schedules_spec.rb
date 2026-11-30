@@ -80,7 +80,15 @@ describe 'Logistics work schedules' do
       select 'Todos', from: 'Função'
       click_on 'Aplicar Filtros'
 
+      expect(Employee.count).to eq(4)
       expect(html_table_to_rows.map(&:first)).to eq(['Nome', 'ANA PAULA', 'JOSE SILVA', 'MARIA LIMA'])
+    end
+
+    scenario 'shows no employee for an unknown area' do
+      visit logistics_work_schedules_path(area_type: 'pilot')
+
+      expect(Employee.count).to eq(4)
+      expect(page).to have_text('Nenhum registro encontrado')
     end
 
     scenario 'moves between the weeks keeping the filters' do
@@ -88,6 +96,7 @@ describe 'Logistics work schedules' do
       click_on 'Próxima semana'
 
       expect(page).to have_css('.page-header', text: 'Semana de 29/11/2026 a 05/12/2026')
+      expect(Employee.count).to eq(4)
       expect(html_table_to_rows.map(&:first)).to eq(['Nome', 'MARIA LIMA'])
       expect(html_table_to_rows.last[1]).to eq('Férias')
     end
@@ -106,6 +115,7 @@ describe 'Logistics work schedules' do
     scenario 'sees the week without the HR actions' do
       visit logistics_work_schedules_path
 
+      expect(Employee.count).to eq(1)
       expect(html_table_to_rows.map(&:first)).to eq(['Nome', 'JOSE SILVA'])
       expect(page).to have_no_link('JOSE SILVA')
       expect(page).to have_no_link('Lançar folga')

@@ -50,6 +50,10 @@ RSpec.describe JobPosition do
       expect(described_class.by_area_type('mechanic')).to eq([mechanic])
       expect(described_class.by_area_type('administrative')).to eq([truck_driver])
     end
+
+    it 'finds nothing for an unknown area instead of failing' do
+      expect(described_class.by_area_type('pilot')).to eq([])
+    end
   end
 
   describe '.area_type_for' do
