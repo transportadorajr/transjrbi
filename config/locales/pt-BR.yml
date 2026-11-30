@@ -3655,6 +3655,7 @@ pt-BR:
         Obrigatória na folga. Vem sugerida a cidade onde a pessoa mais folgou ou, para motoristas, o destino da última viagem
         encerrada.
       leave_reason_hint: Obrigatório no afastamento.
+      taken_date: '%{date} (%{kind})'
     city:
       base: '%{city} (base)'
       not_base: '%{city}'

@@ -21,7 +21,7 @@ class WorkScheduleDaysController < BaseController
     @day_form = WorkScheduleDayForm.new(tenant: current_tenant, **day_params)
 
     if @day_form.save
-      redirect_back_or_to work_schedules_path(week: @day_form.start_on.iso8601), notice: t('.success'), status: :see_other
+      redirect_to entry_week_path(@day_form.start_on), notice: t('.success'), status: :see_other
     else
       render formats: :turbo_stream, status: :unprocessable_content
     end
@@ -45,6 +45,18 @@ class WorkScheduleDaysController < BaseController
     Date.iso8601(params[:date].to_s)
   rescue Date::Error
     Date.current
+  end
+
+  def entry_week_path(date)
+    entry_week = Dashboard::WorkSchedule.new(tenant: current_tenant, week: date.iso8601)
+    referer = url_from(request.referer)
+    return work_schedules_path(week: entry_week.week_start.iso8601) if referer.nil?
+
+    uri = URI.parse(referer)
+    query = Rack::Utils.parse_nested_query(uri.query)
+    return referer if Dashboard::WorkSchedule.new(tenant: current_tenant, week: query['week']).week_start == entry_week.week_start
+
+    "#{uri.path}?#{query.except('page').merge('week' => entry_week.week_start.iso8601).to_query}"
   end
 
   def day_params

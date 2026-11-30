@@ -87,6 +87,66 @@ describe 'Work schedule days', :hr do
         expect(WorkScheduleDay.last).to have_attributes(tenant:, employee: jose, date: Date.new(2026, 11, 25), kind_type: 'day_off',
                                                         city: ipatinga)
       end
+
+      scenario 'shows the entry after entering a day off in the week after the one on the screen' do
+        visit work_schedule_path(jose, week: '2026-11-22')
+        click_on 'Lançar folga ou afastamento'
+
+        within('#work_schedule_day_modal') do
+          fill_in 'De', with: '2026-11-29'
+
+          expect { click_on 'Lançar' }.to change(WorkScheduleDay, :count).by(1)
+        end
+
+        expect(page).to have_text('Lançamento salvo na escala.')
+        expect(page).to have_current_path(work_schedule_path(jose, week: '2026-11-29'))
+        expect(dl_to_hash('#work_schedule_summary')).to eq(
+          'EMPRESA' => 'TransJR', 'FOLGAS NA SEMANA' => '1 de 2 folgas', 'DIAS SEM FOLGA' => '-',
+          'DOMINGO DE FOLGA' => 'Folga neste domingo', 'AVISOS' => '-'
+        )
+        expect(page).to have_css('#work_schedule_days li', text: %r{29/11/2026 \(domingo\)\s*Folga na base\s*Ipatinga/MG})
+        expect(WorkScheduleDay.last).to have_attributes(tenant:, employee: jose, date: Date.new(2026, 11, 29), kind_type: 'day_off',
+                                                        city: ipatinga)
+      end
+
+      scenario 'keeps the filters of the schedule when the day off falls in another week' do
+        visit work_schedules_path(name: 'JOSE', week: '2026-11-22')
+        within("#employee_#{jose.id}") { click_on 'Lançar folga ou afastamento' }
+
+        within('#work_schedule_day_modal') do
+          fill_in 'De', with: '2026-11-30'
+
+          expect { click_on 'Lançar' }.to change(WorkScheduleDay, :count).by(1)
+        end
+
+        expect(page).to have_text('Lançamento salvo na escala.')
+        expect(page).to have_current_path(work_schedules_path(name: 'JOSE', week: '2026-11-29'))
+        expect(Employee.count).to eq(1)
+        expect(html_table_to_rows).to eq(
+          [
+            ['NOME', 'FOLGAS NA SEMANA', 'DOMINGO DE FOLGA', 'AVISOS', 'AÇÕES'],
+            ['JOSE SILVA', '1 de 2 folgas', 'Próximo até 06/12', '', ''],
+          ],
+        )
+        expect(WorkScheduleDay.last).to have_attributes(tenant:, employee: jose, date: Date.new(2026, 11, 30), kind_type: 'day_off',
+                                                        city: ipatinga)
+      end
+
+      context 'when the day already has an entry' do
+        before { create(:work_schedule_day, employee: jose, date: Date.new(2026, 11, 29), city: ipatinga) }
+
+        scenario 'tells which entry is already on the day and keeps the modal open' do
+          visit work_schedule_path(jose, week: '2026-11-22')
+          click_on 'Lançar folga ou afastamento'
+
+          within('#work_schedule_day_modal') do
+            fill_in 'De', with: '2026-11-29'
+
+            expect { click_on 'Lançar' }.not_to change(WorkScheduleDay, :count)
+            expect(page).to have_text('já tem lançamento em: 29/11/2026 (Folga)')
+          end
+        end
+      end
     end
 
     context 'when the driver is on a trip' do

@@ -94,8 +94,8 @@ class WorkScheduleDayForm < BaseForm
   def dates_must_be_free
     return if employee.nil? || errors.any?
 
-    taken = employee.work_schedule_days.by_period(dates).order(:date).pluck(:date)
-    errors.add(:start_on, :taken, dates: format_dates(taken)) if taken.any?
+    taken = employee.work_schedule_days.by_period(dates).order(:date).pluck(:date, :kind_type)
+    errors.add(:start_on, :taken, dates: format_taken_dates(taken)) if taken.any?
 
     vacation_dates = employee.vacations.overlapping(dates.first..dates.last).flat_map { |vacation| vacation.dates.to_a } & dates
     errors.add(:start_on, :on_vacation, dates: format_dates(vacation_dates.sort)) if vacation_dates.any?
@@ -110,5 +110,11 @@ class WorkScheduleDayForm < BaseForm
 
   def format_dates(dates)
     dates.map { |date| I18n.l(date) }.to_sentence
+  end
+
+  def format_taken_dates(taken)
+    taken.map do |date, kind|
+      I18n.t('work_schedule_days.form.taken_date', date: I18n.l(date), kind: WorkScheduleDay.human_enum_name(:kind_type, kind))
+    end.to_sentence
   end
 end
