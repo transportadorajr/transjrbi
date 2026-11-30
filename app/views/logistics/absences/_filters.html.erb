@@ -1,0 +1,19 @@
+<%= render layout: 'components/new_modal',
+           locals: { id: 'filtersModal', title: t('shared.filters'), title_icon: :filter,
+                     dialog_class: 'modal-fullscreen-sm-down', show_footer: false } do %>
+  <%= form_with url: logistics_absences_path, method: :get do |f| %>
+    <%= f.hidden_field :month, value: calendar.month.strftime('%Y-%m') %>
+    <div class="row g-3">
+      <div class="col-12">
+        <%= f.label :area_type, JobPosition.human_attribute_name(:area_type), class: 'form-label fw-medium' %>
+        <%= f.select :area_type, logistics_area_type_options, { include_blank: t('shared.all') }, class: 'form-select bg-light' %>
+      </div>
+    </div>
+
+    <div class="d-flex flex-column gap-2 mt-4">
+      <%= f.button t('shared.apply_filters'), class: 'btn btn-primary w-100 btn-round' %>
+      <%= link_to t('shared.clear_filters'), logistics_absences_path(month: calendar.month.strftime('%Y-%m')),
+                  class: 'btn btn-light w-100 btn-round' %>
+    </div>
+  <% end %>
+<% end %>

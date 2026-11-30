@@ -55,6 +55,7 @@ end
   'maintenance_parts' => { name: 'Peças da manutenção', writable: true },
   'maintenance_services' => { name: 'Serviços da manutenção', writable: true },
   'vehicle_availability' => { name: 'Disponibilidade da frota', writable: false },
+  'logistics_absences' => { name: 'Folgas e férias (logística)', writable: false },
   'hr' => { name: 'Módulo de RH', writable: false },
   'hr_pendencies' => { name: 'Pendências do RH', writable: false },
   'employees' => { name: 'Funcionários', writable: true },

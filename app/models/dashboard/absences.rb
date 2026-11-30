@@ -20,11 +20,12 @@ module Dashboard
       delegate :any?, to: :absences
     end
 
-    attr_reader :month
+    attr_reader :month, :area_type
 
-    def initialize(tenant:, month: nil)
+    def initialize(tenant:, month: nil, area_type: nil)
       @tenant = tenant
       @month = Vacation.month_dates(month || Date.current.strftime('%Y-%m')).first
+      @area_type = area_type.to_s if JobPosition.area_types.key?(area_type.to_s)
     end
 
     def dates
@@ -75,18 +76,22 @@ module Dashboard
     end
 
     def vacation_absences(dates)
-      tenant.vacations.overlapping(dates).preload(:employee).map do |vacation|
+      tenant.vacations.overlapping(dates).where(employee: employees).preload(:employee).map do |vacation|
         Absence.new(employee: vacation.employee, kind: :vacation, start_on: vacation.start_on, end_on: vacation.end_on, leave_reason_type: nil)
       end
     end
 
     def leave_absences(dates)
-      leaves = tenant.work_schedule_days.leave.by_period(dates).preload(:employee).order(:employee_id, :date).to_a
+      leaves = tenant.work_schedule_days.leave.by_period(dates).where(employee: employees).preload(:employee).order(:employee_id, :date).to_a
 
       leaves.slice_when { |previous, current| !same_leave?(previous, current) }.map do |block|
         Absence.new(employee: block.first.employee, kind: :leave, start_on: block.first.date, end_on: block.last.date,
                     leave_reason_type: block.first.leave_reason_type)
       end
+    end
+
+    def employees
+      area_type ? tenant.employees.by_area_type(area_type) : tenant.employees
     end
 
     def same_leave?(previous, current)
