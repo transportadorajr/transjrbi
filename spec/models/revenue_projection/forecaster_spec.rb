@@ -24,6 +24,18 @@ RSpec.describe RevenueProjection::Forecaster do
                                           low_cents: 192_500, high_cents: 412_500)
     end
 
+    context 'with the same month of the year before learned' do
+      let(:factors) do
+        RevenueProjection::FactorSet.new([build(:revenue_projection_factor, factor_type: 'weekday_bias', wday: 1, value: 1.1)],
+                                         [build(:revenue_projection_month_factor, month: Date.new(2025, 11, 1), value: 0.8)])
+      end
+
+      it 'weighs the forecast by the same month of the year before' do
+        expect(forecaster.forecast(Date.new(2026, 11, 16))).to have_attributes(typical_cents: 250_000, forecast_cents: 220_000,
+                                                                               low_cents: 154_000, high_cents: 330_000)
+      end
+    end
+
     it 'uses only the days before the reference date' do
       expect(forecaster.forecast(Date.new(2026, 11, 16), as_of: Date.new(2026, 11, 3))).to have_attributes(typical_cents: 200_000)
     end

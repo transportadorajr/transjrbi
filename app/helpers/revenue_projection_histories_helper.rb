@@ -226,6 +226,7 @@ module RevenueProjectionHistoriesHelper
     {
       RevenueProjection::DayForecast.human_attribute_name(:day_type) => RevenueProjection::DayForecast.human_enum_name(:day_type, calculation.day_type),
       RevenueProjection::DayForecast.human_attribute_name(:typical) => revenue_projection_history_money(calculation.typical_cents),
+      RevenueProjection::MonthFactor.human_attribute_name(:value) => revenue_projection_history_calculation_month_factor(calculation),
       RevenueProjection::DayForecast.human_attribute_name(:factor) => t('revenue_projection_histories.calculation.factor_value',
                                                                         factor: number_with_precision(calculation.factor, precision: 2)),
       RevenueProjection::DayForecast.human_attribute_name(:forecast) => revenue_projection_history_money(calculation.forecast_cents),
@@ -273,6 +274,13 @@ module RevenueProjectionHistoriesHelper
   end
 
   private
+
+  def revenue_projection_history_calculation_month_factor(calculation)
+    month = l(calculation.reference_month, format: :month_year)
+    return t('revenue_projection_histories.calculation.month_factor_missing', month:) unless calculation.month_factor&.learned?
+
+    t('revenue_projection_histories.calculation.month_factor_value', factor: number_with_precision(calculation.month_factor.value, precision: 2), month:)
+  end
 
   def revenue_projection_history_range_cards(history)
     safe_join([

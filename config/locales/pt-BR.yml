@@ -166,6 +166,8 @@ pt-BR:
         typical: Valor típico do dia da semana
         factor: Ajuste aplicado
         forecast: Previsão do dia
+      revenue_projection/month_factor:
+        value: Mesmo mês do ano anterior
       work_schedule_day:
         employee: Funcionário
         date: Data
@@ -3266,9 +3268,11 @@ pt-BR:
       title: Cálculo da previsão de %{date}
       explanation: >-
         A previsão é o valor típico daquele dia da semana (a mediana do faturado nos dias normais das últimas 12 semanas)
-        multiplicado pelo ajuste aplicado. O ajuste junta o peso do tipo do dia (feriado, emenda, fim de mês) e a correção
-        aprendida para o dia da semana.
+        multiplicado pelo ajuste aplicado. O ajuste junta o peso do tipo do dia (feriado, emenda, fim de mês), a correção
+        aprendida para o dia da semana e o desempenho do mesmo mês do ano anterior frente às 12 semanas que o antecederam.
       factor_value: × %{factor}
+      month_factor_value: × %{factor} (%{month})
+      month_factor_missing: Sem histórico suficiente de %{month}
       range: Faixa provável
       range_value: '%{low} a %{high}'
       history_title: Histórico utilizado

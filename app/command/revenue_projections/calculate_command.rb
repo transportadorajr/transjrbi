@@ -90,7 +90,7 @@ module RevenueProjections
     end
 
     def factors
-      @factors ||= RevenueProjection::FactorSet.new(RevenueProjection::Factor.where(tenant:))
+      @factors ||= RevenueProjection::FactorSet.for(tenant)
     end
 
     def forecaster

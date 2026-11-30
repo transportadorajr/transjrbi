@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_30_144402) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_30_230544) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -1371,6 +1371,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_144402) do
     t.index ["tenant_id", "factor_type", "wday"], name: "idx_on_tenant_id_factor_type_wday_d8a11b5f56", unique: true, nulls_not_distinct: true
   end
 
+  create_table "revenue_projection_month_factors", force: :cascade do |t|
+    t.bigint "tenant_id", null: false
+    t.date "month", null: false
+    t.decimal "value", precision: 6, scale: 4, null: false
+    t.integer "observations_count", default: 0, null: false
+    t.datetime "learned_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["tenant_id", "month"], name: "index_revenue_projection_month_factors_on_tenant_id_and_month", unique: true
+  end
+
   create_table "revenue_projection_snapshots", force: :cascade do |t|
     t.bigint "tenant_id", null: false
     t.enum "period_type", null: false, enum_type: "revenue_projection_period_type"
@@ -1688,6 +1699,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_144402) do
   add_foreign_key "revenue_projection_day_notes", "tenants"
   add_foreign_key "revenue_projection_day_notes", "users"
   add_foreign_key "revenue_projection_factors", "tenants"
+  add_foreign_key "revenue_projection_month_factors", "tenants"
   add_foreign_key "revenue_projection_snapshots", "tenants"
   add_foreign_key "risk_assessments", "employees"
   add_foreign_key "risk_assessments", "tenants"

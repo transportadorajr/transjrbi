@@ -21,6 +21,7 @@ module RevenueProjections
       return unless first_date && first_date < today
 
       ConsolidateDaysCommand.call(tenant, consolidation_start...today)
+      consolidate_imported_days
       refresh_day_types
       backfill_forecasts
       LearnFactorsCommand.call(tenant, at:)
@@ -69,15 +70,37 @@ module RevenueProjections
       end
     end
 
-    def backfill_forecasts
-      start = [tenant.revenue_projection_day_forecasts.maximum(:date)&.next_day, first_date + BACKFILL_WARMUP_DAYS].compact.max
-      return if start >= today
+    def consolidate_imported_days
+      consolidated_months = tenant.revenue_projection_daily_totals.pluck(:date).to_set(&:beginning_of_month)
+      dates = billed_months.excluding(*consolidated_months).flat_map { it.all_month.to_a }.select { it.between?(first_date, today - 1) }
 
-      (start...today).each_slice(BACKFILL_SLICE_DAYS) do |dates|
-        LearnFactorsCommand.call(tenant, at: dates.first.in_time_zone)
-        ForecastDaysCommand.call(tenant, dates.first..dates.last, backfilled: true)
-        ConsolidateDaysCommand.call(tenant, dates.first..dates.last)
+      consecutive_runs(dates).each { ConsolidateDaysCommand.call(tenant, it) }
+    end
+
+    def billed_months
+      tenant.billable_freights.active.not_canceled.where(issued_at: ...today.beginning_of_day).group_by_month(:issued_at, series: false).count.keys
+    end
+
+    def backfill_forecasts
+      consecutive_runs(dates_to_forecast).each do |run|
+        run.each_slice(BACKFILL_SLICE_DAYS) do |dates|
+          LearnFactorsCommand.call(tenant, at: dates.first.in_time_zone)
+          ForecastDaysCommand.call(tenant, dates.first..dates.last, backfilled: true)
+          ConsolidateDaysCommand.call(tenant, dates.first..dates.last)
+        end
       end
+    end
+
+    def dates_to_forecast
+      forecasted = tenant.revenue_projection_day_forecasts.pluck(:date).to_set
+
+      consecutive_runs(tenant.revenue_projection_daily_totals.where(date: ...today).pluck(:date))
+        .flat_map { it.drop(BACKFILL_WARMUP_DAYS) }
+        .reject { forecasted.include?(it) }
+    end
+
+    def consecutive_runs(dates)
+      dates.sort.chunk_while { |previous, date| date == previous.next_day }
     end
   end
 end
