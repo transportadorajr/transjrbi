@@ -10,6 +10,10 @@ shared:
     cron: '0 5 1 12 * America/Sao_Paulo'
     class: 'Holidays::SeedNationalJob'
     description: 'Registers the national holidays of the next year of every tenant'
+  work_schedules_fixed_sunday_days_off:
+    cron: '0 5 * * 1 America/Sao_Paulo'
+    class: 'WorkSchedules::FixSundayDaysOffJob'
+    description: 'Enters the fixed Sunday day off of the mechanics and the administrative staff for the coming Sunday of every tenant with the HR module'
   tonnage_rates_monthly_copy:
     cron: '5 0 1 * * America/Sao_Paulo'
     class: 'TonnageRates::ReplicateMonthJob'

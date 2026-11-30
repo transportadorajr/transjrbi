@@ -36,6 +36,7 @@ class Employee < ApplicationRecord
   }
   scope :by_company_type, ->(company_type) { where(company_type:) }
   scope :by_area_type, ->(area_type) { where(job_position: JobPosition.by_area_type(area_type)) }
+  scope :with_fixed_sunday_off, -> { where(job_position: JobPosition.by_area_type(JobPosition::FIXED_SUNDAY_OFF_AREAS)) }
   scope :by_work_schedule_type, ->(work_schedule_type) { where(work_schedule_type:) }
   scope :without_life_insurance, ->(date = Date.current) {
     activated.where.not(id: LifeInsurance.covered_on(date).select(:employee_id))
