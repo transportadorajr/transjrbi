@@ -26,7 +26,7 @@ RSpec.describe RevenueProjections::RefreshMemoryCommand do
       expect(past.with_actual.count).to eq(58)
       expect(tenant.revenue_projection_day_forecasts.find_by!(date: at.to_date)).to have_attributes(backfilled: false, forecast_cents: 100_000,
                                                                                                     actual_cents: nil)
-      expect(tenant.revenue_projection_factors.count).to eq(12)
+      expect(tenant.revenue_projection_factors.count).to eq(13)
       expect(tenant.revenue_projection_factors.find_by!(factor_type: 'weekday_bias', wday: 3)).to have_attributes(value: 1, learned: true)
     end
 
@@ -92,12 +92,12 @@ RSpec.describe RevenueProjections::RefreshMemoryCommand do
       expect(tenant.revenue_projection_day_forecasts.where(date: Date.new(2026, 8, 17)...Date.new(2026, 9, 14)).count).to eq(0)
     end
 
-    it 'learns the month of the year before and forecasts the same month of this year with it' do
+    it 'does not weigh the forecast of a month by the same month of the year before' do
       described_class.call(tenant, at: at + 1.day)
 
-      expect(tenant.revenue_projection_month_factors.find_by!(month: Date.new(2025, 11, 1))).to have_attributes(value: BigDecimal('0.8'), learned?: true)
+      expect(RevenueProjection::MonthFactor.count).to eq(0)
       expect(tenant.revenue_projection_day_forecasts.find_by!(date: Date.new(2026, 11, 12)))
-        .to have_attributes(typical_cents: 100_000, factor: BigDecimal('0.8'), forecast_cents: 80_000)
+        .to have_attributes(typical_cents: 100_000, factor: 1, forecast_cents: 100_000)
     end
 
     it 'does not duplicate the imported months when run again' do
@@ -105,7 +105,6 @@ RSpec.describe RevenueProjections::RefreshMemoryCommand do
 
       expect { described_class.call(tenant, at: at + 1.day) }
         .to not_change(RevenueProjection::DailyTotal, :count).and not_change(RevenueProjection::DayForecast, :count)
-        .and not_change(RevenueProjection::MonthFactor, :count)
     end
   end
 

@@ -24,15 +24,20 @@ RSpec.describe RevenueProjection::Forecaster do
                                           low_cents: 192_500, high_cents: 412_500)
     end
 
-    context 'with the same month of the year before learned' do
-      let(:factors) do
-        RevenueProjection::FactorSet.new([build(:revenue_projection_factor, factor_type: 'weekday_bias', wday: 1, value: 1.1)],
-                                         [build(:revenue_projection_month_factor, month: Date.new(2025, 11, 1), value: 0.8)])
+    context 'with the year end break' do
+      let(:daily_totals) do
+        [[Date.new(2026, 12, 7), 200_000], [Date.new(2026, 12, 14), 200_000], [Date.new(2026, 12, 21), 50_000], [Date.new(2026, 12, 28), 50_000]]
+          .to_h { |date, billed_cents| [date, build(:revenue_projection_daily_total, tenant:, date:, billed_cents:, hourly_cents: hourly)] }
+      end
+      let(:factors) { RevenueProjection::FactorSet.new([]) }
+
+      it 'reduces the forecast of a day of the year end break by its factor' do
+        expect(forecaster.forecast(Date.new(2026, 12, 21), as_of: Date.new(2026, 12, 15)))
+          .to have_attributes(day_type: :year_end_break, typical_cents: 200_000, factor: 0.65, forecast_cents: 130_000)
       end
 
-      it 'weighs the forecast by the same month of the year before' do
-        expect(forecaster.forecast(Date.new(2026, 11, 16))).to have_attributes(typical_cents: 250_000, forecast_cents: 220_000,
-                                                                               low_cents: 154_000, high_cents: 330_000)
+      it 'leaves the days of the year end break out of the typical billing of january' do
+        expect(forecaster.forecast(Date.new(2027, 1, 11))).to have_attributes(day_type: :regular, typical_cents: 200_000, forecast_cents: 200_000)
       end
     end
 

@@ -20,6 +20,23 @@ RSpec.describe RevenueProjections::CalculateCommand do
     create(:atua_import, tenant:, status_type: 'succeeded', finished_at: time)
   end
 
+  context 'with twelve weeks of regular billing before the year end break' do
+    let(:thursday) { Time.zone.local(2026, 12, 10, 15) }
+
+    before do
+      issue_regular_days(Date.new(2026, 9, 14), Date.new(2026, 12, 10))
+      sync_at(thursday)
+    end
+
+    it 'reduces the days from december 20 on by the year end break factor' do
+      days = described_class.call(tenant, period_type: :month, at: thursday).days.index_by(&:date)
+
+      expect(days[Date.new(2026, 12, 18)].expected_cents).to eq(100_000)
+      expect(days[Date.new(2026, 12, 21)].expected_cents).to eq(65_000)
+      expect(days[Date.new(2026, 12, 31)].expected_cents).to eq(65_000)
+    end
+  end
+
   context 'with twelve weeks of regular billing' do
     before do
       issue_regular_days(Date.new(2026, 8, 17), Date.new(2026, 11, 11))
@@ -52,6 +69,17 @@ RSpec.describe RevenueProjections::CalculateCommand do
       result = described_class.call(tenant, period_type: :month, at: wednesday)
 
       expect(result.projected).to eq(Money.from_cents(2_350_000))
+    end
+
+    context 'with a strong factor of the same month of the year before stored' do
+      let!(:month_factor) { create(:revenue_projection_month_factor, tenant:, month: Date.new(2025, 11, 1), value: 1.3, observations_count: 22) }
+
+      it 'does not weigh the projection by the same month of the year before' do
+        result = described_class.call(tenant, period_type: :month, at: wednesday)
+
+        expect(result.projected).to eq(Money.from_cents(2_300_000))
+        expect(RevenueProjection::MonthFactor.where(tenant:).sole).to eq(month_factor)
+      end
     end
 
     it 'corrects each weekday with the bias learned in the memory' do

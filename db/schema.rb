@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_170249) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_174501) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -48,8 +48,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_170249) do
   create_enum "maintenance_order_status_type", ["open", "in_progress", "waiting_parts", "finished", "cancelled"]
   create_enum "maintenance_part_movement_type", ["entry", "exit", "adjustment"]
   create_enum "revenue_goal_target_type", ["company", "vehicle", "customer_group", "region", "driver", "trailer", "truck_group"]
-  create_enum "revenue_projection_day_type", ["regular", "weekday_holiday", "saturday_holiday", "bridge_day", "optional_day", "month_end"]
-  create_enum "revenue_projection_factor_type", ["weekday_holiday", "saturday_holiday", "bridge_day", "optional_day", "month_end", "weekday_bias"]
+  create_enum "revenue_projection_day_type", ["regular", "weekday_holiday", "saturday_holiday", "bridge_day", "optional_day", "month_end", "year_end_break"]
+  create_enum "revenue_projection_factor_type", ["weekday_holiday", "saturday_holiday", "bridge_day", "optional_day", "month_end", "weekday_bias", "year_end_break"]
   create_enum "revenue_projection_period_type", ["month", "week"]
   create_enum "risk_assessment_provider_type", ["apisul", "opentech"]
   create_enum "risk_assessment_status_type", ["recommended", "not_recommended", "in_progress"]

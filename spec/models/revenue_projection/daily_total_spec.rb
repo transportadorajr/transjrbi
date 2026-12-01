@@ -14,7 +14,7 @@ RSpec.describe RevenueProjection::DailyTotal do
 
   it 'translates every day type' do
     expect(described_class.day_types.keys.map { described_class.human_enum_name(:day_type, it) }).to eq(
-      ['Dia normal', 'Feriado em dia útil', 'Feriado no sábado', 'Emenda', 'Ponto facultativo', 'Fim de mês'],
+      ['Dia normal', 'Feriado em dia útil', 'Feriado no sábado', 'Emenda', 'Ponto facultativo', 'Fim de mês', 'Férias coletivas'],
     )
   end
 end
