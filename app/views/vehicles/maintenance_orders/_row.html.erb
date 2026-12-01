@@ -1,0 +1,9 @@
+<tr id="<%= dom_id(maintenance_order) %>">
+  <td class="text-nowrap"><%= vehicle_maintenance_order_number(maintenance_order) %></td>
+  <td class="text-nowrap"><%= maintenance_order_opened_at(maintenance_order) %></td>
+  <td class="d-none d-md-table-cell"><%= maintenance_order.maintenance_type_name %></td>
+  <td class="d-none d-lg-table-cell text-break"><%= maintenance_order.reported_defect %></td>
+  <td class="d-none d-lg-table-cell text-break"><%= tax_value(maintenance_order.performed_service) %></td>
+  <td class="d-none d-md-table-cell text-nowrap"><%= vehicle_maintenance_order_finished_at(maintenance_order) %></td>
+  <td class="text-end"><%= maintenance_order_status_badge(maintenance_order) %></td>
+</tr>

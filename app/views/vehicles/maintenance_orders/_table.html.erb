@@ -1,0 +1,19 @@
+<div class="table-responsive">
+  <table class="table table-hover align-middle mb-0" id="vehicle_maintenance_orders">
+    <thead class="table-light">
+      <tr>
+        <th><%= MaintenanceOrder.human_attribute_name(:number) %></th>
+        <th><%= MaintenanceOrder.human_attribute_name(:opened_at) %></th>
+        <th class="d-none d-md-table-cell"><%= MaintenanceOrder.human_attribute_name(:maintenance_type) %></th>
+        <th class="d-none d-lg-table-cell"><%= MaintenanceOrder.human_attribute_name(:reported_defect) %></th>
+        <th class="d-none d-lg-table-cell"><%= MaintenanceOrder.human_attribute_name(:performed_service) %></th>
+        <th class="d-none d-md-table-cell"><%= MaintenanceOrder.human_attribute_name(:finished_at) %></th>
+        <th class="text-end"><%= MaintenanceOrder.human_attribute_name(:status_type) %></th>
+      </tr>
+    </thead>
+    <tbody>
+      <%= render partial: 'vehicles/maintenance_orders/row', collection: maintenance_orders, as: :maintenance_order %>
+    </tbody>
+  </table>
+</div>
+<%= paginate maintenance_orders, param_name: :maintenance_orders_page %>

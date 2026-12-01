@@ -342,6 +342,77 @@ describe 'Vehicles' do
         end
       end
 
+      scenario 'does not show the maintenance orders without the maintenance module' do
+        create(:maintenance_order, tenant:, plate: 'EXU0F72')
+
+        visit vehicle_path(vehicle)
+
+        expect(MaintenanceOrder.count).to eq(1)
+        expect(page).to have_no_text('Ordens de serviço')
+        expect(page).to have_no_table('vehicle_maintenance_orders')
+      end
+
+      context 'with the maintenance module', flipper: :maintenance do
+        scenario 'tells that the vehicle has no maintenance orders' do
+          visit vehicle_path(vehicle)
+
+          expect(MaintenanceOrder.count).to eq(0)
+          expect(page).to have_text('Ordens de serviço')
+          expect(page).to have_text('Nenhuma ordem de serviço para este veículo.')
+        end
+
+        context 'when the plate has maintenance orders' do
+          let!(:brakes) do
+            create(:maintenance_order, tenant:, number: 1201, plate: 'EXU0F72', opened_at: Time.zone.local(2026, 10, 3, 8, 15),
+                                       maintenance_type: 'corrective', reported_defect: 'Freio puxando para a direita',
+                                       performed_service: 'Troca das pastilhas', status_type: 'finished',
+                                       finished_at: Time.zone.local(2026, 10, 4, 17, 40))
+          end
+          let!(:oil) do
+            create(:maintenance_order, tenant:, number: 1250, plate: 'EXU0F72', opened_at: Time.zone.local(2026, 11, 20, 7),
+                                       maintenance_type: 'preventive', reported_defect: 'Troca de óleo', status_type: 'in_progress')
+          end
+
+          before do
+            create(:maintenance_order, tenant:, number: 1300, plate: 'BEV4G50', reported_defect: 'Pneu da carreta')
+            create(:maintenance_order, tenant: other_tenant, number: 1201, plate: 'EXU0F72', reported_defect: 'Outra empresa')
+          end
+
+          scenario 'lists the maintenance orders of the plate with their status' do
+            visit vehicle_path(vehicle)
+
+            expect(MaintenanceOrder.count).to eq(4)
+            expect(html_table_to_rows(table: find_by_id('vehicle_maintenance_orders'))).to eq(
+              [
+                ['Nº da OS', 'Abertura', 'Tipo de manutenção', 'Defeito relatado', 'Serviço executado', 'Conclusão', 'Situação'],
+                ['1250', '20/11/2026 07:00', 'Preventiva', 'Troca de óleo', '-', '-', 'Em execução'],
+                ['1201', '03/10/2026 08:15', 'Corretiva', 'Freio puxando para a direita', 'Troca das pastilhas', '04/10/2026 17:40', 'Concluída'],
+              ],
+            )
+          end
+
+          scenario 'does not link the maintenance order outside the maintenance module' do
+            visit vehicle_path(vehicle)
+
+            expect(page).to have_css('#vehicle_maintenance_orders', text: '1250')
+            expect(page).to have_no_link('1250')
+          end
+
+          scenario 'paginates the maintenance orders without moving the other tables' do
+            create_list(:maintenance_order, 10, tenant:, plate: 'EXU0F72', opened_at: Time.zone.local(2026, 11, 25, 9))
+
+            visit vehicle_path(vehicle)
+
+            expect(html_table_to_rows(table: find_by_id('vehicle_maintenance_orders')).size).to eq(11)
+
+            click_on 'Próxima'
+
+            expect(page).to have_current_path(/maintenance_orders_page=2/)
+            expect(html_table_to_rows(table: find_by_id('vehicle_maintenance_orders')).drop(1).map(&:first)).to eq(%w[1250 1201])
+          end
+        end
+      end
+
       scenario 'tells that the vehicle has no expenses' do
         visit vehicle_path(vehicle)
 
@@ -458,6 +529,37 @@ describe 'Vehicles' do
           expect(page).to have_no_text('PNEUS')
         end
       end
+
+      context 'when the plate has maintenance orders', flipper: :maintenance do
+        let!(:maintenance_order) { create(:maintenance_order, tenant:, number: 1201, plate: 'EXU0F72', reported_defect: 'Freio puxando') }
+
+        scenario 'shows the maintenance orders without access to them' do
+          visit vehicle_path(vehicle)
+
+          expect(MaintenanceOrder.count).to eq(1)
+          expect(page).to have_css('#vehicle_maintenance_orders', text: 'Freio puxando')
+          expect(page).to have_no_link('1201')
+        end
+      end
+    end
+  end
+
+  context 'on the maintenance module', :maintenance, flipper: :maintenance do
+    let!(:maintenance_orders_resource) { create(:resource, name: 'Ordens de serviço', slug: 'maintenance_orders') }
+    let!(:maintenance_resource) { create(:resource, name: 'Módulo de manutenção', slug: 'maintenance', writable: false) }
+    let!(:owner) { create(:user, tenant:, user_type: :owner) }
+    let!(:vehicle) { create(:atua_vehicle, tenant:, plate: 'EXU0F72') }
+    let!(:trip) { create(:atua_transport_document, tenant:, vehicle_code: vehicle.code, issued_at: Time.current) }
+    let!(:maintenance_order) { create(:maintenance_order, tenant:, number: 1201, plate: 'EXU0F72') }
+
+    before { login_as(owner, scope: :user) }
+
+    scenario 'opens the maintenance order of the vehicle' do
+      visit vehicle_path(vehicle)
+
+      click_on '1201'
+
+      expect(page).to have_current_path(maintenance_order_path(maintenance_order))
     end
   end
 
@@ -522,6 +624,22 @@ describe 'Vehicles' do
 
         expect(page).to have_css('#vehicle_expenses td', text: 'R$ 2.000,00')
         expect(page).to have_no_css('#vehicle_expenses th', text: 'Origem')
+        expect(page.evaluate_script('document.documentElement.scrollWidth <= window.innerWidth')).to be(true)
+      end
+    end
+
+    context 'when the plate has maintenance orders', flipper: :maintenance do
+      before do
+        create(:maintenance_order, tenant:, number: 1201, plate: 'EXU0F72', reported_defect: 'Freio puxando', status_type: 'finished',
+                                   finished_at: Time.zone.local(2026, 11, 12, 17))
+      end
+
+      scenario 'keeps only the number, the opening and the status without horizontal scroll' do
+        visit vehicle_path(vehicle)
+
+        expect(page).to have_css('#vehicle_maintenance_orders td', text: 'Concluída')
+        expect(page).to have_no_css('#vehicle_maintenance_orders th', text: 'Defeito relatado', visible: :visible)
+        expect(page).to have_no_text('Freio puxando')
         expect(page.evaluate_script('document.documentElement.scrollWidth <= window.innerWidth')).to be(true)
       end
     end
