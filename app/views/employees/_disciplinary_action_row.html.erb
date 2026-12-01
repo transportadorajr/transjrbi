@@ -1,0 +1,9 @@
+<tr id="<%= dom_id(item) %>">
+  <td class="text-nowrap"><%= disciplinary_action_kind_badge(item) %></td>
+  <td class="text-nowrap"><%= l(item.occurred_on) %></td>
+  <td class="d-none d-md-table-cell text-nowrap"><%= disciplinary_action_suspension_text(item) %></td>
+  <td class="d-none d-lg-table-cell text-break"><%= item.reason %></td>
+  <td class="text-end text-nowrap">
+    <%= responsive_actions_menu(disciplinary_actions_menu(item)) %>
+  </td>
+</tr>

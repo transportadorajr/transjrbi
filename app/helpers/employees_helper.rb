@@ -105,6 +105,20 @@ module EmployeesHelper
     render 'employees/risk_assessments', employee:, risk_assessments:
   end
 
+  def employee_disciplinary_actions_card(employee, disciplinary_actions)
+    return unless can?(:read, :disciplinary_actions)
+
+    render 'employees/disciplinary_actions', employee:, disciplinary_actions:
+  end
+
+  def employee_new_disciplinary_action_button(employee)
+    return unless can?(:create, :disciplinary_actions)
+
+    link_to new_disciplinary_action_path(employee_id: employee.id), class: 'btn btn-outline-secondary btn-round' do
+      safe_join([icon(:'exclamation-octagon', class: 'me-2'), t('employees.disciplinary_actions.new_disciplinary_action')])
+    end
+  end
+
   def employee_life_insurance_card(life_insurance)
     return unless can?(:read, :life_insurances)
     return render('employees/no_life_insurance') if life_insurance.nil?

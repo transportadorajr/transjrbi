@@ -63,3 +63,6 @@ application.register('signature-pad', SignaturePadController);
 
 import PaginationController from './pagination_controller';
 application.register('pagination', PaginationController);
+
+import ToggleFieldsController from './toggle_fields_controller';
+application.register('toggle-fields', ToggleFieldsController);
