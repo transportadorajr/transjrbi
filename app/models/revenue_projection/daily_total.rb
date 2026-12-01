@@ -1,6 +1,6 @@
 module RevenueProjection
   class DailyTotal < ApplicationRecord
-    DAY_TYPES = %i[regular weekday_holiday saturday_holiday bridge_day optional_day month_end].freeze
+    DAY_TYPES = %i[regular weekday_holiday saturday_holiday bridge_day optional_day month_end year_end_break].freeze
     HOURS = 24
 
     belongs_to :tenant

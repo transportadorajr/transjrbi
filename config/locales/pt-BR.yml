@@ -175,8 +175,6 @@ pt-BR:
         typical: Valor típico do dia da semana
         factor: Ajuste aplicado
         forecast: Previsão do dia
-      revenue_projection/month_factor:
-        value: Mesmo mês do ano anterior
       work_schedule_day:
         employee: Funcionário
         date: Data
@@ -1865,6 +1863,7 @@ pt-BR:
         bridge_day: Emenda
         optional_day: Ponto facultativo
         month_end: Fim de mês
+        year_end_break: Férias coletivas
     revenue_projection/day_forecast:
       day_type: *revenue_projection_day_types
     revenue_projection/factor:
@@ -1875,6 +1874,7 @@ pt-BR:
         optional_day: Ponto facultativo
         month_end: Fim de mês
         weekday_bias: Correção do dia da semana
+        year_end_break: Férias coletivas
     revenue_projection/snapshot:
       period_type:
         month: Mês
@@ -3378,11 +3378,9 @@ pt-BR:
       title: Cálculo da previsão de %{date}
       explanation: >-
         A previsão é o valor típico daquele dia da semana (a mediana do faturado nos dias normais das últimas 12 semanas)
-        multiplicado pelo ajuste aplicado. O ajuste junta o peso do tipo do dia (feriado, emenda, fim de mês), a correção
-        aprendida para o dia da semana e o desempenho do mesmo mês do ano anterior frente às 12 semanas que o antecederam.
+        multiplicado pelo ajuste aplicado. O ajuste junta o peso do tipo do dia (feriado, emenda, fim de mês, férias
+        coletivas de 20/12 a 06/01) e a correção aprendida para o dia da semana.
       factor_value: × %{factor}
-      month_factor_value: × %{factor} (%{month})
-      month_factor_missing: Sem histórico suficiente de %{month}
       range: Faixa provável
       range_value: '%{low} a %{high}'
       history_title: Histórico utilizado

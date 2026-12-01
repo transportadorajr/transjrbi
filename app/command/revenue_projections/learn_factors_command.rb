@@ -21,14 +21,12 @@ module RevenueProjections
     def call
       RevenueProjection::Factor.upsert_all(rows, unique_by: %i[tenant_id factor_type wday],
                                                  update_only: %i[value observations_count learned learned_at])
-      store_month_rows
 
       rows.size
     end
 
     def factor_set
-      RevenueProjection::FactorSet.new(rows.map { RevenueProjection::Factor.new(it.slice(:factor_type, :wday, :value)) },
-                                       month_rows.map { RevenueProjection::MonthFactor.new(it.slice(:month, :value)) })
+      RevenueProjection::FactorSet.new(rows.map { RevenueProjection::Factor.new(it.slice(:factor_type, :wday, :value)) })
     end
 
     private
@@ -45,7 +43,7 @@ module RevenueProjections
 
     def biases
       @biases ||= forecasts(WINDOWS[:weekday_bias]).regular.group_by(&:wday).transform_values do |rows|
-        rows.map { it.actual_cents / (it.typical_cents * month_factor(it.date)) }
+        rows.map { it.actual_cents / it.typical_cents.to_f }
       end
     end
 
@@ -56,7 +54,7 @@ module RevenueProjections
     def day_type_rows
       (RevenueProjection::Factor::FACTOR_TYPES - [:weekday_bias]).map do |factor_type|
         ratios = forecasts(WINDOWS.fetch(factor_type, HOLIDAY_WINDOW)).where(day_type: factor_type).map do |forecast|
-          forecast.actual_cents / (forecast.typical_cents * learned_bias(forecast.wday) * month_factor(forecast.date))
+          forecast.actual_cents / (forecast.typical_cents * learned_bias(forecast.wday))
         end
 
         factor_row(factor_type, ratios)
@@ -75,33 +73,6 @@ module RevenueProjections
 
       { tenant_id: tenant.id, factor_type:, wday:, value: value.round(4), observations_count: ratios.size, learned:, learned_at: at,
         created_at: now, updated_at: now }
-    end
-
-    def store_month_rows
-      return if month_rows.none?
-
-      RevenueProjection::MonthFactor.upsert_all(month_rows, unique_by: %i[tenant_id month], update_only: %i[value observations_count learned_at])
-    end
-
-    def month_rows
-      @month_rows ||= month_ratios.map do |month, ratios|
-        learned = ratios.size >= RevenueProjection::MonthFactor::MIN_OBSERVATIONS
-        value = learned ? median(ratios).clamp(RevenueProjection::MonthFactor::LIMITS) : RevenueProjection::MonthFactor::DEFAULT
-        now = Time.current
-
-        { tenant_id: tenant.id, month:, value: value.round(4), observations_count: ratios.size, learned_at: at, created_at: now, updated_at: now }
-      end
-    end
-
-    def month_ratios
-      tenant.revenue_projection_day_forecasts.with_actual.regular.where(date: ...at.to_date.beginning_of_month).where(typical_cents: 1..)
-        .group_by { it.date.beginning_of_month }
-        .transform_values { |forecasts| forecasts.map { it.actual_cents / it.typical_cents.to_f } }
-    end
-
-    def month_factor(date)
-      @month_values ||= month_rows.to_h { [it[:month], it[:value]] }
-      @month_values.fetch(date.prev_year.beginning_of_month, RevenueProjection::MonthFactor::DEFAULT)
     end
 
     def median(values)

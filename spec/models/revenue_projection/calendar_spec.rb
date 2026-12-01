@@ -23,6 +23,22 @@ RSpec.describe RevenueProjection::Calendar do
       expect(calendar.day_type(Date.new(2026, 11, 15))).to eq(:regular)
     end
 
+    it 'marks the days from december 20 to january 6 out of sundays as the year end break' do
+      expect([Date.new(2025, 12, 19), Date.new(2025, 12, 20), Date.new(2025, 12, 21), Date.new(2025, 12, 22), Date.new(2026, 1, 6), Date.new(2026, 1, 7)]
+        .map { calendar.day_type(it) }).to eq(%i[regular year_end_break regular year_end_break year_end_break regular])
+    end
+
+    it 'keeps the holidays of the year end break as holidays' do
+      christmas = described_class.new({ Date.new(2026, 12, 25) => holiday(Date.new(2026, 12, 25)) })
+
+      expect(christmas.day_type(Date.new(2026, 12, 25))).to eq(:weekday_holiday)
+    end
+
+    it 'treats the month end inside the year end break as the year end break' do
+      expect(calendar.day_type(Date.new(2026, 12, 30))).to eq(:year_end_break)
+      expect(calendar).to be_month_end(Date.new(2026, 12, 30))
+    end
+
     it 'marks the last three days of the month out of sundays as month end' do
       expect((Date.new(2026, 11, 25)..Date.new(2026, 11, 30)).map { calendar.day_type(it) })
         .to eq(%i[regular regular month_end month_end regular month_end])
