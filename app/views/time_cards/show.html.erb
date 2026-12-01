@@ -1,0 +1,50 @@
+<% content_for :title, @time_card.employee.name %>
+
+<div class="page-shell">
+  <div class="mb-3 page-breadcrumb">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><%= link_to t('time_cards.index.title'), time_card_month_path(@time_card) %></li>
+        <li class="breadcrumb-item active" aria-current="page"><%= @time_card.employee.name %></li>
+      </ol>
+    </nav>
+    <%= page_header_tag @time_card.employee.name, back_path: time_card_month_path(@time_card), back_title: t('.back'),
+                                                  wrapper_class: 'mb-0' do %>
+      <%= pdf_export_button %>
+      <%= xlsx_export_button %>
+    <% end %>
+  </div>
+
+  <div class="card table-card mb-4">
+    <div class="table-card-header">
+      <div class="table-card-heading">
+        <p class="table-card-title"><%= t('.days') %></p>
+        <p class="table-card-subtitle"><%= t('.manual_punch_note') %></p>
+      </div>
+    </div>
+    <div class="table-card-body">
+      <% if @days.any? %>
+        <%= render 'day_table', collection: @days %>
+      <% else %>
+        <%= render 'shared/no_content' %>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="card detail-card">
+    <div class="detail-card-header">
+      <p class="detail-card-title"><%= t('.totals') %></p>
+    </div>
+    <div class="detail-card-body">
+      <dl class="row detail-list mb-0" id="time_card_totals">
+        <dt class="col-7 col-md-3"><%= TimeCard.human_attribute_name(:start_on) %></dt>
+        <dd class="col-5 col-md-9"><%= time_card_period_text(@time_card) %></dd>
+
+        <% TimeCard::TOTALS.each do |total| %>
+          <dt class="col-7 col-md-3"><%= TimeCard.human_attribute_name(total) %></dt>
+          <dd class="col-5 col-md-9"><%= time_card_hours(@time_card.public_send(total)) %></dd>
+        <% end %>
+      </dl>
+    </div>
+  </div>
+</div>

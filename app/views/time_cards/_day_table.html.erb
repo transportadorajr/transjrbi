@@ -1,0 +1,25 @@
+<div class="table-responsive">
+  <table class="table app-table align-middle mb-0">
+    <thead>
+      <tr>
+        <th><%= TimeCardDay.human_attribute_name(:date) %></th>
+        <th><%= TimeCardDay.human_attribute_name(:status_type) %></th>
+        <th class="d-none d-md-table-cell"><%= TimeCardDay.human_attribute_name(:punches) %></th>
+        <th class="d-none d-lg-table-cell text-end"><%= TimeCard.human_attribute_name(:normal_minutes) %></th>
+        <th class="d-none d-lg-table-cell text-end"><%= TimeCard.human_attribute_name(:absence_minutes) %></th>
+        <th class="text-end"><%= TimeCard.human_attribute_name(:overtime_50_minutes) %></th>
+        <th class="d-none d-lg-table-cell text-end"><%= TimeCard.human_attribute_name(:overtime_100_minutes) %></th>
+        <th class="d-none d-lg-table-cell text-end"><%= TimeCard.human_attribute_name(:night_minutes) %></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% collection.each do |item| %>
+        <%= render 'day_row', item: %>
+      <% end %>
+    </tbody>
+  </table>
+</div>
+
+<div class="table-pagination">
+  <%= paginate collection %>
+</div>

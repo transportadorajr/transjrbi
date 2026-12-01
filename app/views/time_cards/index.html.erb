@@ -1,0 +1,40 @@
+<% content_for :title, t('.title') %>
+
+<div class="page-shell">
+  <%= page_header_tag t('.title'), subtitle: t('.subtitle', month: time_card_month_text(@month)) do %>
+    <%= link_to_filters('#filtersModal', class: 'btn btn-outline-secondary btn-round') %>
+    <%= pdf_export_button %>
+    <%= xlsx_export_button %>
+    <%= time_card_import_button %>
+  <% end %>
+
+  <%= render 'filters' %>
+  <%= render 'import', time_card_import_form: @time_card_import_form %>
+
+  <div class="row g-3 mb-4">
+    <%= counter_card(:dark, t('.employees'), @time_cards.total_count, col_class: 'col-12 col-md-6 col-xl-3') %>
+    <%= counter_card(:primary, TimeCard.human_attribute_name(:overtime_50_minutes), time_card_hours(@totals[:overtime_50_minutes]),
+                     col_class: 'col-12 col-md-6 col-xl-3') %>
+    <%= counter_card(:primary, TimeCard.human_attribute_name(:overtime_100_minutes), time_card_hours(@totals[:overtime_100_minutes]),
+                     col_class: 'col-12 col-md-6 col-xl-3') %>
+    <%= counter_card(:warning, TimeCard.human_attribute_name(:absence_minutes), time_card_hours(@totals[:absence_minutes]),
+                     col_class: 'col-12 col-md-6 col-xl-3') %>
+  </div>
+
+  <div class="card table-card">
+    <div class="table-card-header">
+      <div class="table-card-heading">
+        <p class="table-card-title"><%= t('.title') %></p>
+        <p class="table-card-subtitle"><%= t('shared.total_records', count: @time_cards.total_count) %></p>
+      </div>
+      <%= sort_menu(time_card_total_columns) %>
+    </div>
+    <div class="table-card-body">
+      <% if @time_cards.any? %>
+        <%= render 'table', collection: @time_cards %>
+      <% else %>
+        <%= render 'shared/no_content' %>
+      <% end %>
+    </div>
+  </div>
+</div>

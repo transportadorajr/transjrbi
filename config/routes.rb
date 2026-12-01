@@ -88,6 +88,9 @@ Rails.application.routes.draw do
     resources :vacations, except: :show
     resources :absences, only: :index
     resources :vacation_balances, only: :index
+    resources :time_cards, only: %i[index show] do
+      post :import, on: :collection
+    end
     resources :risk_assessments, except: :show
     resources :life_insurances, only: %i[index new create edit update] do
       resource :exclusion, only: %i[new create], controller: :life_insurance_exclusions

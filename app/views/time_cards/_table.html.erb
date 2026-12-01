@@ -1,0 +1,25 @@
+<div class="table-responsive">
+  <table class="table app-table align-middle mb-0">
+    <thead>
+      <tr>
+        <%= sortable_header(TimeCard.human_attribute_name(:employee), :employee_name) %>
+        <th class="d-none d-lg-table-cell"><%= TimeCard.human_attribute_name(:start_on) %></th>
+        <%= time_card_total_header(:normal_minutes, 'd-none d-md-table-cell') %>
+        <%= time_card_total_header(:absence_minutes, 'd-none d-md-table-cell') %>
+        <%= time_card_total_header(:overtime_50_minutes) %>
+        <%= time_card_total_header(:overtime_100_minutes, 'd-none d-md-table-cell') %>
+        <%= time_card_total_header(:night_minutes, 'd-none d-lg-table-cell') %>
+        <th class="text-end"><%= t('shared.actions') %></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% collection.each do |item| %>
+        <%= render 'row', item: %>
+      <% end %>
+    </tbody>
+  </table>
+</div>
+
+<div class="table-pagination">
+  <%= paginate collection %>
+</div>
