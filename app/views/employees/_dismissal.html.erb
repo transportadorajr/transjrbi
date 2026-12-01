@@ -1,0 +1,21 @@
+<div class="card detail-card mb-4" id="dismissal">
+  <div class="detail-card-header">
+    <p class="detail-card-title"><%= t('employees.dismissal.title') %></p>
+    <p class="detail-card-subtitle mb-0"><%= t('employees.dismissal.subtitle', days: Employee::SEVERANCE_PAYMENT_DAYS) %></p>
+  </div>
+  <div class="detail-card-body">
+    <dl class="row detail-list mb-0" id="dismissal_data">
+      <dt class="col-12 col-md-3"><%= Employee.human_attribute_name(:dismissed_on) %></dt>
+      <dd class="col-12 col-md-9"><%= employee_date(employee.dismissed_on) %></dd>
+
+      <dt class="col-12 col-md-3"><%= Employee.human_attribute_name(:severance_due_on) %></dt>
+      <dd class="col-12 col-md-9"><%= employee_date(employee.severance_due_on) %></dd>
+
+      <dt class="col-12 col-md-3"><%= Employee.human_attribute_name(:severance_paid_on) %></dt>
+      <dd class="col-12 col-md-9"><%= employee_date(employee.severance_paid_on) %></dd>
+
+      <dt class="col-12 col-md-3"><%= Employee.human_attribute_name(:severance_status) %></dt>
+      <dd class="col-12 col-md-9"><%= employee_severance_status_badge(employee) %></dd>
+    </dl>
+  </div>
+</div>

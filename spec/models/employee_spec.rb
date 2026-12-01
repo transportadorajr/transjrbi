@@ -130,6 +130,102 @@ RSpec.describe Employee do
     end
   end
 
+  describe 'experience periods' do
+    it 'splits the 90 days of experience into 45 + 45 days by default' do
+      employee = build(:employee, admitted_on: Date.new(2026, 10, 1))
+
+      expect(employee.first_experience_days).to eq(45)
+      expect(employee.second_experience_days).to eq(45)
+      expect(employee.first_experience_ends_on).to eq(Date.new(2026, 11, 14))
+      expect(employee.second_experience_ends_on).to eq(Date.new(2026, 12, 29))
+    end
+
+    it 'calculates the second period from the first one' do
+      employee = build(:employee, admitted_on: Date.new(2026, 10, 1), first_experience_days: 30)
+
+      expect(employee.second_experience_days).to eq(60)
+      expect(employee.first_experience_ends_on).to eq(Date.new(2026, 10, 30))
+      expect(employee.second_experience_ends_on).to eq(Date.new(2026, 12, 29))
+    end
+
+    it 'has no second period when the first one covers the 90 days' do
+      employee = build(:employee, admitted_on: Date.new(2026, 10, 1), first_experience_days: 90)
+
+      expect(employee.second_experience_days).to eq(0)
+      expect(employee.first_experience_ends_on).to eq(Date.new(2026, 12, 29))
+      expect(employee.second_experience_ends_on).to be_nil
+    end
+
+    it 'tells whether the experience is still running on the date' do
+      employee = build(:employee, admitted_on: Date.new(2026, 10, 1))
+
+      expect(employee.experience_status(Date.new(2026, 12, 29))).to eq(:in_progress)
+      expect(employee.experience_status(Date.new(2026, 12, 30))).to eq(:finished)
+      expect(build(:employee, admitted_on: nil).experience_status).to be_nil
+    end
+  end
+
+  describe '.experience_ending' do
+    let!(:first_ending) { create(:employee, tenant:, legal_id: nil, admitted_on: Date.new(2026, 10, 14)) }
+    let!(:second_ending) { create(:employee, tenant:, legal_id: nil, admitted_on: Date.new(2026, 9, 1)) }
+    let!(:shorter_first) { create(:employee, tenant:, legal_id: nil, admitted_on: Date.new(2026, 10, 29), first_experience_days: 30) }
+    let!(:without_extension) do
+      create(:employee, tenant:, legal_id: nil, admitted_on: Date.new(2026, 7, 1), first_experience_days: 90)
+    end
+
+    before do
+      create(:employee, tenant:, legal_id: nil, admitted_on: Date.new(2026, 10, 1))
+      create(:employee, tenant:, legal_id: nil, admitted_on: nil)
+    end
+
+    it 'lists the employees whose first or second experience period ends within 7 days' do
+      expect(described_class.experience_ending(Date.new(2026, 11, 25))).to contain_exactly(first_ending, second_ending, shorter_first)
+    end
+
+    it 'lists an employee without extension only at the end of the 90 days' do
+      expect(described_class.experience_ending(Date.new(2026, 8, 10))).to be_empty
+      expect(described_class.experience_ending(Date.new(2026, 9, 25))).to contain_exactly(without_extension)
+    end
+  end
+
+  describe 'dismissal' do
+    it 'gives 10 days after the dismissal to pay the severance' do
+      employee = build(:employee, dismissed_on: Date.new(2026, 11, 20))
+
+      expect(employee).to be_dismissed
+      expect(employee.severance_due_on).to eq(Date.new(2026, 11, 30))
+      expect(employee.severance_status(Date.new(2026, 11, 30))).to eq(:pending)
+      expect(employee.severance_status(Date.new(2026, 12, 1))).to eq(:overdue)
+    end
+
+    it 'marks the severance as paid once the payment date is set' do
+      employee = build(:employee, dismissed_on: Date.new(2026, 11, 20), severance_paid_on: Date.new(2026, 12, 5))
+
+      expect(employee.severance_status(Date.new(2026, 12, 10))).to eq(:paid)
+    end
+
+    it 'has no severance while the employee is not dismissed' do
+      employee = build(:employee)
+
+      expect(employee).not_to be_dismissed
+      expect(employee.severance_due_on).to be_nil
+      expect(employee.severance_status).to be_nil
+    end
+  end
+
+  describe '.severance_pending' do
+    let!(:unpaid) { create(:employee, tenant:, legal_id: nil, dismissed_on: Date.new(2026, 11, 20)) }
+
+    before do
+      create(:employee, tenant:, legal_id: nil, dismissed_on: Date.new(2026, 11, 2), severance_paid_on: Date.new(2026, 11, 10))
+      create(:employee, tenant:, legal_id: nil)
+    end
+
+    it 'lists the dismissed employees whose severance is not paid' do
+      expect(described_class.severance_pending).to contain_exactly(unpaid)
+    end
+  end
+
   describe '#driver_code' do
     let!(:driver) { create(:driver, tenant:, code: 4321) }
 

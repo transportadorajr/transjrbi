@@ -6,6 +6,10 @@ class Employee < ApplicationRecord
   GENDERS = %i[female male].freeze
   WORK_SCHEDULES = %i[five_two not_scheduled].freeze
   SUNDAY_OFF_INTERVAL_DAYS = { 'female' => 15, 'male' => 28 }.freeze
+  EXPERIENCE_TOTAL_DAYS = 90
+  DEFAULT_FIRST_EXPERIENCE_DAYS = 45
+  EXPERIENCE_ENDING_DAYS = 7
+  SEVERANCE_PAYMENT_DAYS = 10
 
   self.ignored_columns += %w[role]
 
@@ -45,6 +49,17 @@ class Employee < ApplicationRecord
   }
   scope :without_emergency_contact, -> { where.not(id: EmergencyContact.select(:employee_id)) }
   scope :by_emergency_contact, ->(value) { value == 'missing' ? without_emergency_contact : where(id: EmergencyContact.select(:employee_id)) }
+  scope :experience_ending, ->(date = Date.current) {
+    first_ending = where(
+      'employees.admitted_on + employees.first_experience_days - 1 BETWEEN :from AND :to',
+      from: date, to: date + EXPERIENCE_ENDING_DAYS,
+    )
+    second_ending = where(first_experience_days: ...EXPERIENCE_TOTAL_DAYS)
+      .where(admitted_on: (date - (EXPERIENCE_TOTAL_DAYS - 1))..(date + EXPERIENCE_ENDING_DAYS - (EXPERIENCE_TOTAL_DAYS - 1)))
+
+    first_ending.or(second_ending)
+  }
+  scope :severance_pending, -> { where.not(dismissed_on: nil).where(severance_paid_on: nil) }
   scope :scheduled_in, ->(dates) {
     activated.five_two.where(admitted_on: nil).or(activated.five_two.where(admitted_on: ..dates.last))
   }
@@ -69,30 +84,68 @@ class Employee < ApplicationRecord
   def sunday_off_interval
     SUNDAY_OFF_INTERVAL_DAYS.fetch(gender_type).days
   end
+
+  def second_experience_days
+    EXPERIENCE_TOTAL_DAYS - first_experience_days
+  end
+
+  def first_experience_ends_on
+    admitted_on && (admitted_on + (first_experience_days - 1))
+  end
+
+  def second_experience_ends_on
+    return unless admitted_on && second_experience_days.positive?
+
+    admitted_on + (EXPERIENCE_TOTAL_DAYS - 1)
+  end
+
+  def experience_status(date = Date.current)
+    return unless admitted_on
+
+    date > (second_experience_ends_on || first_experience_ends_on) ? :finished : :in_progress
+  end
+
+  def dismissed?
+    dismissed_on.present?
+  end
+
+  def severance_due_on
+    dismissed_on && (dismissed_on + SEVERANCE_PAYMENT_DAYS)
+  end
+
+  def severance_status(date = Date.current)
+    return unless dismissed?
+    return :paid if severance_paid_on
+
+    date > severance_due_on ? :overdue : :pending
+  end
 end
 
 # == Schema Information
 #
 # Table name: employees
 #
-#  id                   :bigint           not null, primary key
-#  activated_at         :datetime
-#  admitted_on          :date
-#  born_on              :date
-#  company_type         :enum             not null
-#  cost_center          :string
-#  gender_type          :enum             not null
-#  name                 :string           not null
-#  nickname             :string
-#  registration         :string
-#  work_schedule_type   :enum             default("five_two"), not null
-#  created_at           :datetime         not null
-#  updated_at           :datetime         not null
-#  driver_id            :bigint
-#  job_position_id      :bigint
-#  legal_id             :string
-#  tenant_id            :bigint           not null
-#  workshop_employee_id :bigint
+#  id                    :bigint           not null, primary key
+#  activated_at          :datetime
+#  admitted_on           :date
+#  born_on               :date
+#  company_type          :enum             not null
+#  cost_center           :string
+#  dismissed_on          :date
+#  first_experience_days :integer          default(45), not null
+#  gender_type           :enum             not null
+#  name                  :string           not null
+#  nickname              :string
+#  registration          :string
+#  severance_paid_on     :date
+#  work_schedule_type    :enum             default("five_two"), not null
+#  created_at            :datetime         not null
+#  updated_at            :datetime         not null
+#  driver_id             :bigint
+#  job_position_id       :bigint
+#  legal_id              :string
+#  tenant_id             :bigint           not null
+#  workshop_employee_id  :bigint
 #
 # Indexes
 #

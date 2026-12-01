@@ -8,8 +8,11 @@ module Dashboard
       vacation_overdue: :vacations,
       vacation_due_soon: :vacations,
       irregular_days_off: :work_schedules,
+      experience_ending: :employees,
+      severance_pending: :employees,
     }.freeze
     KINDS = RESOURCES.keys.freeze
+    INACTIVE_EMPLOYEE_KINDS = %i[severance_pending].freeze
     IRREGULAR_DAYS_OFF_ALERTS = (Dashboard::WorkSchedule::ALERTS - %i[next_week_missing]).freeze
 
     Row = Data.define(:employee, :pendencies)
@@ -29,7 +32,7 @@ module Dashboard
     end
 
     def rows(employees)
-      employees = employees.activated
+      employees = listed_employees(employees)
       pendencies = pendencies_for(employees.reorder(nil))
 
       employees.to_a.filter_map do |employee|
@@ -52,8 +55,17 @@ module Dashboard
 
     attr_reader :tenant, :today
 
+    def listed_employees(employees)
+      return employees.activated unless kinds.intersect?(INACTIVE_EMPLOYEE_KINDS)
+
+      employees.activated.or(employees.severance_pending)
+    end
+
     def pendencies_for(employees)
-      kinds.index_with { |kind| Set.new(send(:"#{kind}_ids", employees)) }
+      kinds.index_with do |kind|
+        scope = INACTIVE_EMPLOYEE_KINDS.include?(kind) ? employees : employees.activated
+        Set.new(send(:"#{kind}_ids", scope))
+      end
     end
 
     def uninsured_ids(employees)
@@ -85,6 +97,14 @@ module Dashboard
 
       schedule.rows(schedule.employees.where(id: employees.select(:id)))
         .select { |row| row.alerts.intersect?(IRREGULAR_DAYS_OFF_ALERTS) }.map { |row| row.employee.id }
+    end
+
+    def experience_ending_ids(employees)
+      employees.experience_ending(today).pluck(:id)
+    end
+
+    def severance_pending_ids(employees)
+      employees.severance_pending.pluck(:id)
     end
 
     def risk_assessments(employees)

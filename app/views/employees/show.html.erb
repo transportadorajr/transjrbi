@@ -9,6 +9,7 @@
       </ol>
     </nav>
     <%= page_header_tag @employee.name, back_path: employees_path, back_title: t('.back'), wrapper_class: 'mb-0' do %>
+      <%= employee_dismissal_button(@employee) %>
       <%= employee_edit_button(@employee) %>
     <% end %>
   </div>
@@ -63,6 +64,10 @@
       </dl>
     </div>
   </div>
+
+  <%= render 'employees/admission', employee: @employee %>
+
+  <%= employee_dismissal_card(@employee) %>
 
   <%= emergency_contacts_card(@employee, @emergency_contacts) %>
 

@@ -1,4 +1,7 @@
 module EmployeesHelper
+  EMPLOYEE_EXPERIENCE_STATUS_KINDS = { in_progress: :warning, finished: :success }.freeze
+  EMPLOYEE_SEVERANCE_STATUS_KINDS = { paid: :success, pending: :warning, overdue: :danger }.freeze
+
   def employees_menu(employee)
     menus = []
 
@@ -131,6 +134,60 @@ module EmployeesHelper
 
     link_to new_risk_assessment_path(employee_id: employee.id), class: 'btn btn-outline-secondary btn-round' do
       safe_join([icon(:'shield-check', class: 'me-2'), t('employees.risk_assessments.new_risk_assessment')])
+    end
+  end
+
+  def employee_second_experience_hint(employee_form)
+    days = employee_form.second_experience_days
+    return t('employees.form.no_experience_extension', total: Employee::EXPERIENCE_TOTAL_DAYS) unless days.positive?
+
+    t('employees.form.second_experience_hint', count: days, total: Employee::EXPERIENCE_TOTAL_DAYS)
+  end
+
+  def employee_experience_period(days, ends_on)
+    return t('employees.admission.period_days', count: days) unless ends_on
+
+    t('employees.admission.period', count: days, date: l(ends_on))
+  end
+
+  def employee_second_experience_period(employee)
+    return t('employees.admission.no_extension') unless employee.second_experience_days.positive?
+
+    employee_experience_period(employee.second_experience_days, employee.second_experience_ends_on)
+  end
+
+  def employee_experience_status_badge(employee)
+    status = employee.experience_status
+    return t('employees.admission.without_admission') unless status
+
+    status_badge(t("employees.admission.status.#{status}"), kind: EMPLOYEE_EXPERIENCE_STATUS_KINDS.fetch(status))
+  end
+
+  def employee_dismissal_card(employee)
+    return unless employee.dismissed?
+
+    render 'employees/dismissal', employee:
+  end
+
+  def employee_severance_status_badge(employee)
+    status = employee.severance_status
+
+    status_badge(t("employees.dismissal.status.#{status}"), kind: EMPLOYEE_SEVERANCE_STATUS_KINDS.fetch(status))
+  end
+
+  def employee_severance_due_hint(dismissal_form)
+    due_on = dismissal_form.severance_due_on
+    return t('employees.dismissals.modal.severance_hint', days: Employee::SEVERANCE_PAYMENT_DAYS) unless due_on
+
+    t('employees.dismissals.modal.severance_due_hint', date: l(due_on))
+  end
+
+  def employee_dismissal_button(employee)
+    return unless can?(:update, :employees)
+
+    label = employee.dismissed? ? t('employees.show.edit_dismissal') : t('employees.show.dismiss')
+    link_to edit_employee_dismissal_path(employee), class: 'btn btn-outline-danger btn-round', data: { turbo_stream: true } do
+      safe_join([icon(:'person-dash', class: 'me-2'), label])
     end
   end
 

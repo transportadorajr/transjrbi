@@ -3,6 +3,7 @@ $counter-accent-colors: (
   cyan: #087990,
   orange: #c35a00,
   pink: #c2255c,
+  teal: #0f7a6c,
 );
 
 @each $name, $color in $counter-accent-colors {
@@ -552,6 +553,12 @@ $counter-accent-colors: (
     letter-spacing: 0.08em;
     color: #a9a9a9;
     margin: 0;
+  }
+
+  .detail-card-subtitle {
+    font-size: 0.78rem;
+    color: #a9a9a9;
+    margin: 2px 0 0;
   }
 
   .detail-card-body {

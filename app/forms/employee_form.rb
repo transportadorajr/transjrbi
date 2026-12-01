@@ -11,6 +11,7 @@ class EmployeeForm < BaseForm
   attribute :gender_type, :string
   attribute :born_on, :date
   attribute :admitted_on, :date
+  attribute :first_experience_days, :integer, default: Employee::DEFAULT_FIRST_EXPERIENCE_DAYS
   attribute :work_schedule_type, :string, default: 'five_two'
   attribute :workshop_employee_id, :integer
   attribute :active, :boolean, default: true
@@ -22,6 +23,9 @@ class EmployeeForm < BaseForm
   before_validation :normalize_fields
 
   validates :name, :legal_id, :company_type, :gender_type, :work_schedule_type, presence: true
+  validates :first_experience_days, numericality: {
+    only_integer: true, greater_than: 0, less_than_or_equal_to: Employee::EXPERIENCE_TOTAL_DAYS
+  }
   validates :company_type, inclusion: { in: Employee::COMPANIES.map(&:to_s) }, allow_blank: true
   validates :gender_type, inclusion: { in: Employee::GENDERS.map(&:to_s) }, allow_blank: true
   validates :work_schedule_type, inclusion: { in: Employee::WORK_SCHEDULES.map(&:to_s) }, allow_blank: true
@@ -42,6 +46,7 @@ class EmployeeForm < BaseForm
         name: employee.name, nickname: employee.nickname, legal_id: employee.legal_id, company_type: employee.company_type,
         registration: employee.registration, job_position_id: employee.job_position_id, cost_center: employee.cost_center,
         gender_type: employee.gender_type, born_on: employee.born_on, admitted_on: employee.admitted_on,
+        first_experience_days: employee.first_experience_days,
         work_schedule_type: employee.work_schedule_type, workshop_employee_id: employee.workshop_employee_id,
         active: employee.activated?, tenant: employee.tenant
       )
@@ -52,6 +57,10 @@ class EmployeeForm < BaseForm
 
   def employee
     @employee ||= tenant.employees.new
+  end
+
+  def second_experience_days
+    Employee::EXPERIENCE_TOTAL_DAYS - first_experience_days.to_i
   end
 
   def available_workshop_employees
@@ -68,7 +77,7 @@ class EmployeeForm < BaseForm
     transaction do
       employee.update!(
         name:, nickname:, legal_id:, company_type:, registration:, job_position_id:, cost_center:, gender_type:, born_on:,
-        admitted_on:, work_schedule_type:, workshop_employee_id:, activated: active
+        admitted_on:, first_experience_days:, work_schedule_type:, workshop_employee_id:, activated: active
       )
       Employees::LinkDriverCommand.call(employee) unless activation_only?
     end
