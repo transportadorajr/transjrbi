@@ -34,6 +34,11 @@
         <div class="col-12 col-lg-4">
           <%= f.input :admitted_on, as: :date, html5: true, input_html: { class: 'form-control' } %>
         </div>
+        <div class="col-12 col-lg-4">
+          <%= f.input :first_experience_days, as: :integer, required: true, hint: employee_second_experience_hint(employee_form),
+                                              input_html: { class: 'form-control', inputmode: :numeric, min: 1,
+                                                            max: Employee::EXPERIENCE_TOTAL_DAYS } %>
+        </div>
         <div class="col-12 col-lg-6">
           <%= f.input :job_position_id, collection: employee_job_position_options(employee_form),
                                         include_blank: t('employees.form.no_job_position'),

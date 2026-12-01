@@ -20,9 +20,34 @@ RSpec.describe EmployeeForm do
       expect(Employee.last).to have_attributes(
         tenant:, name: 'JOSÉ DA SILVA', nickname: 'ZÉ', legal_id: '52998224725', company_type: 'mm_espinola',
         registration: '0042', job_position:, cost_center: 'FROTA', gender_type: 'male', born_on: Date.new(1980, 5, 10),
-        admitted_on: Date.new(2015, 3, 2), work_schedule_type: 'five_two', driver: nil, workshop_employee: nil
+        admitted_on: Date.new(2015, 3, 2), first_experience_days: 45, work_schedule_type: 'five_two', driver: nil,
+        workshop_employee: nil
       )
       expect(Employee.last).to be_activated
+    end
+
+    it 'saves another split of the experience period' do
+      form = described_class.new(**attributes, first_experience_days: '30')
+
+      expect { expect(form.save).to be(true) }.to change(Employee, :count).by(1)
+      expect(Employee.last).to have_attributes(first_experience_days: 30, second_experience_days: 60)
+      expect(form.second_experience_days).to eq(60)
+    end
+
+    it 'accepts a first period that covers the whole experience' do
+      form = described_class.new(**attributes, first_experience_days: '90')
+
+      expect { expect(form.save).to be(true) }.to change(Employee, :count).by(1)
+      expect(Employee.last.second_experience_days).to eq(0)
+    end
+
+    it 'rejects a first experience period out of the 90 days' do
+      { '0' => 'deve ser maior que 0', '91' => 'deve ser menor ou igual a 90', '' => 'não é um número' }.each do |days, message|
+        form = described_class.new(**attributes, first_experience_days: days)
+
+        expect { expect(form.save).to be_falsey }.not_to change(Employee, :count)
+        expect(form.errors.full_messages).to eq(["1º período de experiência (dias) #{message}"])
+      end
     end
 
     it 'rejects an employee without the required fields' do

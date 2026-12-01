@@ -276,6 +276,13 @@ pt-BR:
         gender_type: Sexo
         born_on: Data de nascimento
         admitted_on: Data de admissão
+        first_experience_days: 1º período de experiência
+        second_experience_days: 2º período de experiência
+        experience_status: Situação da experiência
+        dismissed_on: Data de saída
+        severance_due_on: Prazo para pagar a rescisão
+        severance_paid_on: Data do pagamento da rescisão
+        severance_status: Situação da rescisão
         work_schedule_type: Escala
         driver: Motorista no Atua
         driver_id: Motorista no Atua
@@ -1200,9 +1207,13 @@ pt-BR:
         gender_type: Sexo
         born_on: Data de nascimento
         admitted_on: Data de admissão
+        first_experience_days: 1º período de experiência (dias)
         work_schedule_type: Escala
         workshop_employee_id: Funcionário da oficina
         active: Ativo
+      employee_dismissal_form:
+        dismissed_on: Data de saída
+        severance_paid_on: Data do pagamento da rescisão
       job_position_form:
         name: Nome
         area_type: Função
@@ -1514,6 +1525,12 @@ pt-BR:
               taken: já está cadastrado em outro funcionário
             admitted_on:
               before_born_on: deve ser posterior à data de nascimento
+        employee_dismissal_form:
+          attributes:
+            dismissed_on:
+              before_admitted_on: não pode ser anterior à data de admissão
+            severance_paid_on:
+              before_dismissed_on: não pode ser anterior à data de saída
         workshop_employee_form:
           attributes:
             name:
@@ -3569,6 +3586,8 @@ pt-BR:
       vacation_overdue: Férias vencidas
       vacation_due_soon: Férias vencem em até %{days} dias
       irregular_days_off: Folgas irregulares
+      experience_ending: Experiência vence em até %{days} dias
+      severance_pending: Rescisão a pagar
     table:
       pendencies: Pendências
     filters:
@@ -3576,7 +3595,9 @@ pt-BR:
       pendency: Pendência
     index:
       title: Pendências do RH
-      subtitle: Funcionários ativos com algo a resolver. Toque na pendência para abrir a tela onde ela é resolvida.
+      subtitle: >-
+        Funcionários ativos, e demitidos com a rescisão a pagar, com algo a resolver. Toque na pendência para abrir a tela
+        onde ela é resolvida.
       employees: Funcionários com pendências
   uninsured_employees:
     index:
@@ -3874,6 +3895,40 @@ pt-BR:
       no_workshop_employee: Não vinculado
       no_job_position: Sem cargo
       no_legal_id: Não informado
+      dismiss: Registrar demissão
+      edit_dismissal: Alterar demissão
+    admission:
+      title: Admissão e experiência
+      subtitle: O contrato de experiência soma %{days} dias, divididos em dois períodos.
+      period:
+        one: '%{count} dia, até %{date}'
+        other: '%{count} dias, até %{date}'
+      period_days:
+        one: '%{count} dia'
+        other: '%{count} dias'
+      no_extension: Sem prorrogação
+      without_admission: Cadastre a data de admissão para calcular a experiência.
+      status:
+        in_progress: Em experiência
+        finished: Experiência concluída
+    dismissal:
+      title: Demissão
+      subtitle: A rescisão deve ser paga em até %{days} dias após a saída.
+      status:
+        paid: Paga
+        pending: A pagar
+        overdue: Atrasada
+    dismissals:
+      modal:
+        title: Demissão do funcionário
+        text: >-
+          Ao registrar a saída, o funcionário fica inativo e sai da escala de folgas. A rescisão deve ser paga em até %{days}
+          dias após a saída; deixe a data do pagamento em branco até ela ser paga.
+        submit: Salvar demissão
+        severance_hint: Prazo de %{days} dias após a saída.
+        severance_due_hint: Prazo para pagar até %{date}.
+      update:
+        success: Demissão registrada com sucesso.
     new:
       title: Novo Funcionário
       back: Voltar para funcionários
@@ -3892,6 +3947,10 @@ pt-BR:
       active_hint: Funcionários inativos saem da escala de folgas.
       driver_hint: O motorista do Atua é vinculado automaticamente pelo CPF informado nos CT-es.
       no_job_position: Sem cargo
+      second_experience_hint:
+        one: 'O 2º período é calculado: %{count} dia, completando %{total} dias de experiência.'
+        other: 'O 2º período é calculado: %{count} dias, completando %{total} dias de experiência.'
+      no_experience_extension: Sem prorrogação, o 1º período já cobre os %{total} dias de experiência.
   job_positions:
     status:
       active: Ativo

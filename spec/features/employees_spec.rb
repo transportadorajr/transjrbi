@@ -237,6 +237,127 @@ describe 'Employees', :hr do
         expect(jose.reload.job_position).to be_nil
       end
 
+      context 'when the employee is in the experience period' do
+        around { |example| travel_to(Time.zone.local(2026, 11, 25, 10)) { example.run } }
+
+        before { jose.update!(admitted_on: Date.new(2026, 10, 1)) }
+
+        scenario 'shows the end of each experience period' do
+          visit employee_path(jose)
+
+          expect(dl_to_hash('#admission_data')).to eq(
+            'Data de admissão' => '01/10/2026', '1º período de experiência' => '45 dias, até 14/11/2026',
+            '2º período de experiência' => '45 dias, até 29/12/2026', 'Situação da experiência' => 'Em experiência'
+          )
+          expect(page).to have_no_css('#dismissal')
+          expect(page).to have_link('Registrar demissão', href: edit_employee_dismissal_path(jose))
+        end
+
+        scenario 'changes the split of the experience period' do
+          visit edit_employee_path(jose)
+
+          expect(page).to have_field('1º período de experiência (dias)', with: '45')
+          expect(page).to have_text('O 2º período é calculado: 45 dias, completando 90 dias de experiência.')
+
+          fill_in '1º período de experiência (dias)', with: '30'
+
+          expect { click_on 'Salvar Alterações' }.not_to change(Employee, :count)
+
+          expect(page).to have_text('Funcionário atualizado com sucesso.')
+          expect(jose.reload).to have_attributes(first_experience_days: 30, second_experience_days: 60)
+          expect(dl_to_hash('#admission_data')).to include(
+            '1º período de experiência' => '30 dias, até 30/10/2026', '2º período de experiência' => '60 dias, até 29/12/2026',
+          )
+        end
+
+        scenario 'shows the error of a first experience period longer than 90 days' do
+          visit edit_employee_path(jose)
+          fill_in '1º período de experiência (dias)', with: '91'
+          click_on 'Salvar Alterações'
+
+          expect(page).to have_text('1º período de experiência (dias) deve ser menor ou igual a 90')
+          expect(jose.reload.first_experience_days).to eq(45)
+        end
+      end
+
+      context 'when registering a dismissal' do
+        around { |example| travel_to(Time.zone.local(2026, 11, 25, 10)) { example.run } }
+
+        before { jose.update!(admitted_on: Date.new(2024, 3, 10)) }
+
+        scenario 'registers the dismissal through the modal and deactivates the employee', :js do
+          visit employee_path(jose)
+          click_on 'Registrar demissão'
+
+          within('#employee_dismissal_modal') do
+            expect(page).to have_field('Data de saída', with: '2026-11-25')
+            fill_in 'Data de saída', with: Date.new(2026, 11, 20)
+            click_on 'Salvar demissão'
+          end
+
+          expect(page).to have_text('Demissão registrada com sucesso.')
+          expect(Employee.count).to eq(3)
+          expect(jose.reload).to have_attributes(dismissed_on: Date.new(2026, 11, 20), severance_paid_on: nil)
+          expect(jose).not_to be_activated
+          expect(dl_to_hash('#dismissal_data')).to eq(
+            'DATA DE SAÍDA' => '20/11/2026', 'PRAZO PARA PAGAR A RESCISÃO' => '30/11/2026',
+            'DATA DO PAGAMENTO DA RESCISÃO' => '-', 'SITUAÇÃO DA RESCISÃO' => 'A pagar'
+          )
+          expect(dl_to_hash('#employee_data')).to include('SITUAÇÃO' => 'Inativo')
+        end
+
+        scenario 'shows the error of a dismissal before the admission', :js do
+          visit employee_path(jose)
+          click_on 'Registrar demissão'
+
+          within('#employee_dismissal_modal') do
+            fill_in 'Data de saída', with: Date.new(2024, 3, 1)
+            click_on 'Salvar demissão'
+
+            expect(page).to have_text('não pode ser anterior à data de admissão')
+          end
+
+          expect(jose.reload).to have_attributes(dismissed_on: nil)
+          expect(jose).to be_activated
+        end
+
+        context 'when the employee is already dismissed' do
+          before { jose.update!(dismissed_on: Date.new(2026, 11, 10), activated: false) }
+
+          scenario 'shows the overdue severance and registers its payment on a phone', :js do
+            use_mobile_screen
+            visit employee_path(jose)
+
+            expect(dl_to_hash('#dismissal_data')).to include('SITUAÇÃO DA RESCISÃO' => 'Atrasada')
+
+            click_on 'Alterar demissão'
+
+            within('#employee_dismissal_modal') do
+              expect(page).to have_field('Data de saída', with: '2026-11-10')
+              expect(page).to have_text('Prazo para pagar até 20/11/2026.')
+              fill_in 'Data do pagamento da rescisão', with: Date.new(2026, 11, 24)
+              click_on 'Salvar demissão'
+            end
+
+            expect(page).to have_text('Demissão registrada com sucesso.')
+            expect(jose.reload).to have_attributes(dismissed_on: Date.new(2026, 11, 10), severance_paid_on: Date.new(2026, 11, 24))
+            expect(dl_to_hash('#dismissal_data')).to eq(
+              'DATA DE SAÍDA' => '10/11/2026', 'PRAZO PARA PAGAR A RESCISÃO' => '20/11/2026',
+              'DATA DO PAGAMENTO DA RESCISÃO' => '24/11/2026', 'SITUAÇÃO DA RESCISÃO' => 'Paga'
+            )
+          end
+        end
+
+        scenario 'does not register the dismissal of an employee of another tenant' do
+          visit employee_path(jose)
+
+          page.driver.submit :patch, employee_dismissal_path(stranger), { employee_dismissal: { dismissed_on: '2026-11-20' } }
+
+          expect(page.status_code).to eq(404)
+          expect(stranger.reload.dismissed_on).to be_nil
+        end
+      end
+
       scenario 'deactivates an employee from the listing' do
         visit employees_path
 
@@ -279,8 +400,8 @@ describe 'Employees', :hr do
         expect(page).to have_text('Funcionário cadastrado com sucesso.')
         expect(employee).to have_attributes(
           tenant:, name: 'CARLOS PEREIRA', legal_id: '52998224725', gender_type: 'male', company_type: 'mm_espinola',
-          admitted_on: Date.new(2021, 6, 1), work_schedule_type: 'five_two', workshop_employee: mechanic, driver_code: 777,
-          job_position: truck_driver
+          admitted_on: Date.new(2021, 6, 1), first_experience_days: 45, work_schedule_type: 'five_two', workshop_employee: mechanic,
+          driver_code: 777, job_position: truck_driver
         )
         expect(employee).to be_activated
       end

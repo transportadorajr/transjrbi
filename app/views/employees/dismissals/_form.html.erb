@@ -1,0 +1,21 @@
+<div id="employee_dismissal_form">
+  <p class="text-muted small"><%= t('employees.dismissals.modal.text', days: Employee::SEVERANCE_PAYMENT_DAYS) %></p>
+
+  <%= simple_form_for(dismissal_form, url: employee_dismissal_path(dismissal_form.employee), method: :patch) do |f| %>
+    <div class="row g-3">
+      <div class="col-12 col-lg-6">
+        <%= f.input :dismissed_on, as: :date, html5: true, required: true,
+                                   label_html: { class: 'fw-medium' }, input_html: { class: 'form-control bg-light' } %>
+      </div>
+      <div class="col-12 col-lg-6">
+        <%= f.input :severance_paid_on, as: :date, html5: true, hint: employee_severance_due_hint(dismissal_form),
+                                        label_html: { class: 'fw-medium' }, input_html: { class: 'form-control bg-light' } %>
+      </div>
+    </div>
+
+    <div class="d-flex flex-column flex-md-row-reverse gap-2 mt-4">
+      <%= f.button :submit, t('employees.dismissals.modal.submit'), class: 'btn btn-danger btn-round px-4' %>
+      <%= button_tag t('helpers.links.cancel'), type: :button, class: 'btn btn-light btn-round px-4', data: { bs_dismiss: 'modal' } %>
+    </div>
+  <% end %>
+</div>

@@ -7,6 +7,8 @@ module HrPendenciesHelper
     vacation_overdue: { color: :pink, icon: :'calendar-x' },
     vacation_due_soon: { color: :primary, icon: :'calendar-event' },
     irregular_days_off: { color: :warning, icon: :'calendar2-week' },
+    experience_ending: { color: :teal, icon: :'hourglass-bottom' },
+    severance_pending: { color: :dark, icon: :'person-dash' },
   }.freeze
 
   def hr_pendencies_menu(employee)
@@ -61,6 +63,7 @@ module HrPendenciesHelper
     case kind
     when :risk_assessment_expiring then RiskAssessment::EXPIRING_SOON_DAYS
     when :vacation_due_soon then VacationPeriod::DUE_SOON_DAYS
+    when :experience_ending then Employee::EXPERIENCE_ENDING_DAYS
     end
   end
 
@@ -72,6 +75,7 @@ module HrPendenciesHelper
     when :vacation_overdue then vacation_balances_path(name: employee.name, status: 'overdue')
     when :vacation_due_soon then vacation_balances_path(name: employee.name, status: 'due_soon')
     when :irregular_days_off then work_schedules_path(name: employee.name, alert: Dashboard::WorkSchedule::ANY_ALERT)
+    when :experience_ending, :severance_pending then employee_path(employee)
     end
   end
 

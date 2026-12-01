@@ -1,0 +1,21 @@
+<div class="card detail-card mb-4" id="admission">
+  <div class="detail-card-header">
+    <p class="detail-card-title"><%= t('employees.admission.title') %></p>
+    <p class="detail-card-subtitle mb-0"><%= t('employees.admission.subtitle', days: Employee::EXPERIENCE_TOTAL_DAYS) %></p>
+  </div>
+  <div class="detail-card-body">
+    <dl class="row detail-list mb-0" id="admission_data">
+      <dt class="col-12 col-md-3"><%= Employee.human_attribute_name(:admitted_on) %></dt>
+      <dd class="col-12 col-md-9"><%= employee_date(employee.admitted_on) %></dd>
+
+      <dt class="col-12 col-md-3"><%= Employee.human_attribute_name(:first_experience_days) %></dt>
+      <dd class="col-12 col-md-9"><%= employee_experience_period(employee.first_experience_days, employee.first_experience_ends_on) %></dd>
+
+      <dt class="col-12 col-md-3"><%= Employee.human_attribute_name(:second_experience_days) %></dt>
+      <dd class="col-12 col-md-9"><%= employee_second_experience_period(employee) %></dd>
+
+      <dt class="col-12 col-md-3"><%= Employee.human_attribute_name(:experience_status) %></dt>
+      <dd class="col-12 col-md-9"><%= employee_experience_status_badge(employee) %></dd>
+    </dl>
+  </div>
+</div>

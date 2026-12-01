@@ -72,16 +72,56 @@ describe 'HR pendencies', :hr do
       expect(all('.counter-card').map { |card| card.text.squish }).to eq(
         [
           'Sem seguro de vida 1', 'Sem contato de emergência 1', 'Pesquisa de Ger. Risco vencida 1', 'Pesquisa de Ger. Risco vence em até 30 dias 0',
-          'Férias vencidas 1', 'Férias vencem em até 60 dias 0', 'Folgas irregulares 0'
+          'Férias vencidas 1', 'Férias vencem em até 60 dias 0', 'Folgas irregulares 0', 'Experiência vence em até 7 dias 0',
+          'Rescisão a pagar 0'
         ],
       )
       expect(all('.counter-value').map { |value| value[:class].split.grep(/\Avalue-/) }).to eq(
-        [['value-purple'], ['value-cyan'], ['value-danger'], ['value-orange'], ['value-pink'], ['value-primary'], ['value-warning']],
+        [['value-purple'], ['value-cyan'], ['value-danger'], ['value-orange'], ['value-pink'], ['value-primary'], ['value-warning'],
+         ['value-teal'], ['value-dark']],
       )
       expect(all('.counter-icon-wrap i').pluck(:class)).to eq(
         ['bi bi-shield-x', 'bi bi-telephone-x', 'bi bi-file-earmark-x', 'bi bi-hourglass-split', 'bi bi-calendar-x', 'bi bi-calendar-event',
-         'bi bi-calendar2-week'],
+         'bi bi-calendar2-week', 'bi bi-hourglass-bottom', 'bi bi-person-dash'],
       )
+    end
+
+    context 'when an employee is in the experience period and another one was dismissed' do
+      let!(:julia) do
+        create(:employee, tenant:, name: 'JULIA ALVES', legal_id: '74682489070', company_type: 'mme', admitted_on: Date.new(2026, 10, 14))
+      end
+      let!(:kleber) do
+        create(:employee, tenant:, name: 'KLEBER SOUZA', legal_id: '15350946056', activated: false, dismissed_on: Date.new(2026, 11, 10))
+      end
+
+      before do
+        create(:life_insurance, employee: julia)
+        create(:emergency_contact, employee: julia)
+        create(:employee, tenant:, name: 'LUIZ PAGO', legal_id: nil, activated: false, dismissed_on: Date.new(2026, 11, 2),
+                          severance_paid_on: Date.new(2026, 11, 10))
+      end
+
+      scenario 'lists the ending experience and the unpaid severance with a link to the employee' do
+        visit hr_pendencies_path(pendency: 'experience_ending')
+
+        expect(Employee.count).to eq(9)
+        expect(html_table_to_rows).to eq(
+          [['Nome', 'Empresa', 'Pendências', 'Ações'], ['JULIA ALVES', 'MME', 'Experiência vence em até 7 dias', '']],
+        )
+        expect(page).to have_link('Experiência vence em até 7 dias', href: employee_path(julia))
+
+        visit hr_pendencies_path(pendency: 'severance_pending')
+
+        expect(html_table_to_rows).to eq(
+          [['Nome', 'Empresa', 'Pendências', 'Ações'], ['KLEBER SOUZA', 'TransJR', 'Rescisão a pagar', '']],
+        )
+        expect(page).to have_link('Rescisão a pagar', href: employee_path(kleber))
+        expect(page).to have_css('.badge.bg-dark-subtle.text-dark', text: 'Rescisão a pagar')
+        expect(page).to have_no_text('LUIZ PAGO')
+        expect(all('.counter-card').last(2).map { |card| card.text.squish }).to eq(
+          ['Experiência vence em até 7 dias 1', 'Rescisão a pagar 1'],
+        )
+      end
     end
 
     scenario 'filters the employees by pendency, name and company' do

@@ -80,6 +80,7 @@ Rails.application.routes.draw do
     resources :hr_pendencies, only: :index
     resources :employees, except: :destroy, concerns: :activatable do
       resources :emergency_contacts, only: %i[new create edit update destroy], shallow: true
+      resource :dismissal, only: %i[edit update], controller: 'employees/dismissals'
     end
     resources :emergency_contacts, only: :index
     resources :job_positions, except: %i[show destroy], concerns: :activatable
