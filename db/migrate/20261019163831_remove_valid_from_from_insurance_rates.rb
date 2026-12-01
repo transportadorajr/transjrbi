@@ -1,13 +1,14 @@
 class RemoveValidFromFromInsuranceRates < ActiveRecord::Migration[8.1]
   def up
     tenant_ids = select_values('SELECT tenant_id FROM insurance_rates GROUP BY tenant_id HAVING COUNT(*) > 1')
+    today = connection.quote(Date.current)
 
     execute <<~SQL.squish
       CREATE TEMPORARY TABLE kept_insurance_rates ON COMMIT DROP AS
       SELECT DISTINCT ON (tenant_id) tenant_id, id
       FROM insurance_rates
-      ORDER BY tenant_id, (valid_from <= CURRENT_DATE) DESC,
-               CASE WHEN valid_from <= CURRENT_DATE THEN valid_from END DESC NULLS LAST, valid_from
+      ORDER BY tenant_id, (valid_from <= #{today}) DESC,
+               CASE WHEN valid_from <= #{today} THEN valid_from END DESC NULLS LAST, valid_from
     SQL
 
     execute <<~SQL.squish
