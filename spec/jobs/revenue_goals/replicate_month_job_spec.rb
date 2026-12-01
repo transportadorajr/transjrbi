@@ -24,12 +24,15 @@ RSpec.describe RevenueGoals::ReplicateMonthJob do
       .to contain_exactly(['vehicle', 'RHJ5A50', 2_000_000])
   end
 
-  it 'keeps the goals already entered in the month' do
-    create(:revenue_goal, :vehicle, tenant:, month:, plate: 'AJR4391', amount_cents: 1_500_000)
+  context 'when the month already has a goal entered' do
+    let!(:entered_goal) { create(:revenue_goal, :vehicle, tenant:, month:, plate: 'AJR4391', amount_cents: 1_500_000) }
 
-    expect { described_class.perform_now }.to change(RevenueGoal, :count).by(2)
+    it 'keeps the goals already entered in the month' do
+      expect { described_class.perform_now }.to change(RevenueGoal, :count).by(2)
 
-    expect(tenant.revenue_goals.for_month(month).vehicle.sole).to have_attributes(plate: 'AJR4391', amount_cents: 1_500_000)
+      expect(tenant.revenue_goals.for_month(month).vehicle.sole).to eq(entered_goal)
+      expect(entered_goal.reload.amount_cents).to eq(1_500_000)
+    end
   end
 
   it 'copies nothing when it runs again' do
