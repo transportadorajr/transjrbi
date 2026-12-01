@@ -71,12 +71,15 @@ RSpec.describe RevenueProjections::CalculateCommand do
       expect(result.projected).to eq(Money.from_cents(2_350_000))
     end
 
-    it 'does not weigh the projection by the same month of the year before' do
-      create(:revenue_projection_month_factor, tenant:, month: Date.new(2025, 11, 1), value: 1.3, observations_count: 22)
+    context 'with a strong factor of the same month of the year before stored' do
+      let!(:month_factor) { create(:revenue_projection_month_factor, tenant:, month: Date.new(2025, 11, 1), value: 1.3, observations_count: 22) }
 
-      result = described_class.call(tenant, period_type: :month, at: wednesday)
+      it 'does not weigh the projection by the same month of the year before' do
+        result = described_class.call(tenant, period_type: :month, at: wednesday)
 
-      expect(result.projected).to eq(Money.from_cents(2_300_000))
+        expect(result.projected).to eq(Money.from_cents(2_300_000))
+        expect(RevenueProjection::MonthFactor.where(tenant:).sole).to eq(month_factor)
+      end
     end
 
     it 'corrects each weekday with the bias learned in the memory' do

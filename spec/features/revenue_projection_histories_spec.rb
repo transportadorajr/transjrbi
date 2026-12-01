@@ -573,7 +573,8 @@ describe 'Revenue projection history' do
       context 'with the days of the last year end break' do
         before do
           create(:revenue_projection_daily_total, tenant:, date: Date.new(2025, 12, 22), billed_cents: 60_000, documents_count: 2, day_type: 'year_end_break')
-          create(:revenue_projection_day_forecast, tenant:, date: Date.new(2025, 12, 22), forecast_cents: 65_000, day_type: 'year_end_break')
+          create(:revenue_projection_day_forecast, tenant:, date: Date.new(2025, 12, 22), day_type: 'year_end_break', typical_cents: 100_000, factor: 0.65,
+                                                   forecast_cents: 65_000, low_cents: 58_500, high_cents: 71_500)
         end
 
         scenario 'marks a day of the year end break and shows its factor', :js do
@@ -584,7 +585,10 @@ describe 'Revenue projection history' do
           day.click_on('Ver o cálculo da previsão de 22/12/2025')
 
           within('#revenue_projection_calculation_modal') do
-            expect(dl_to_hash).to include('Tipo do dia' => 'Férias coletivas', 'Previsão do dia' => 'R$ 650,00')
+            expect(dl_to_hash).to eq(
+              'Tipo do dia' => 'Férias coletivas', 'Valor típico do dia da semana' => 'R$ 1.000,00', 'Ajuste aplicado' => '× 0,65',
+              'Previsão do dia' => 'R$ 650,00', 'Faixa provável' => 'R$ 585,00 a R$ 715,00'
+            )
           end
           expect(RevenueProjection::DayForecast.where(tenant:, day_type: 'year_end_break').count).to eq(1)
         end
