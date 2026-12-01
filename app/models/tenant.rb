@@ -52,6 +52,7 @@ class Tenant < ApplicationRecord
   has_many :vacations, dependent: :delete_all
   has_many :time_cards, dependent: :delete_all
   has_many :risk_assessments, dependent: :delete_all
+  has_many :disciplinary_actions, dependent: :delete_all
   has_many :life_insurances, dependent: :delete_all
   has_many :life_insurance_policies, dependent: :delete_all
   has_many :emergency_contacts, dependent: :delete_all

@@ -115,6 +115,9 @@ pt-BR:
       time_card_day:
         one: Dia do cartão ponto
         other: Dias do cartão ponto
+      disciplinary_action:
+        one: Advertência ou suspensão
+        other: Advertências e suspensões
       risk_assessment:
         one: Pesquisa de gerenciadora de risco
         other: Pesquisas de gerenciadoras de risco
@@ -231,6 +234,17 @@ pt-BR:
         secondary_phone: Outro telefone
         position: Prioridade
         notes: Observações
+      disciplinary_action:
+        employee: Funcionário
+        kind_type: Tipo
+        occurred_on: Data da ocorrência
+        reason: Motivo
+        notes: Observações
+        suspension_days: Dias de suspensão
+        suspension_start_on: Início da suspensão
+        suspension_end_on: Fim da suspensão
+        created_at: Criado em
+        updated_at: Atualizado em
       risk_assessment:
         employee: Funcionário
         provider_type: Gerenciadora
@@ -1180,6 +1194,15 @@ pt-BR:
         secondary_phone: Outro telefone
         position: Prioridade
         notes: Observações
+      disciplinary_action_form:
+        employee: Funcionário
+        employee_id: Funcionário
+        kind_type: Tipo
+        occurred_on: Data da ocorrência
+        reason: Motivo
+        notes: Observações
+        suspension_days: Dias de suspensão
+        suspension_start_on: Início da suspensão
       risk_assessment_form:
         employee: Funcionário
         employee_id: Funcionário
@@ -1724,6 +1747,11 @@ pt-BR:
         sibling: Irmão(ã)
         godparent: Compadre/Comadre
         other: Outro
+    disciplinary_action:
+      kind_type:
+        verbal_warning: Advertência verbal
+        written_warning: Advertência escrita
+        suspension: Suspensão
     risk_assessment:
       provider_type:
         apisul: Apisul
@@ -2003,6 +2031,9 @@ pt-BR:
       emergency_contact:
         create: Cadastrar Contato
         update: Salvar Alterações
+      disciplinary_action:
+        create: Registrar Advertência
+        update: Salvar Alterações
       risk_assessment:
         create: Cadastrar Pesquisa
         update: Salvar Alterações
@@ -2053,6 +2084,9 @@ pt-BR:
         update: Salvar Metas
     tooltips:
       emergency_contact:
+        edit: Alterar
+        destroy: Excluir
+      disciplinary_action:
         edit: Alterar
         destroy: Excluir
       risk_assessment:
@@ -2403,6 +2437,7 @@ pt-BR:
     advance_icms: ICMS antecipado
     hr_pendencies: Pendências do RH
     vacations: Férias
+    disciplinary_actions: Advertências e suspensões
     risk_assessments: Gerenciadoras de risco
     life_insurances: Seguro de vida
     hr: Módulo de RH
@@ -3662,6 +3697,42 @@ pt-BR:
       emergency_contact_data_text: Pessoa a avisar se acontecer um acidente com %{employee}. São dados pessoais, visíveis só para quem tem acesso aos contatos de emergência.
       position_hint: O contato 1 é o primeiro a ser chamado.
       phone_hint: 'Com DDD. Número de outro país: digite o código do país antes, ex.: 54 9 3772 57-3358.'
+  disciplinary_actions:
+    suspension: Suspensão
+    suspension_period:
+      one: '%{count} dia: %{start} a %{finish}'
+      other: '%{count} dias: %{start} a %{finish}'
+    index:
+      title: Advertências e suspensões
+      subtitle: Advertências verbais, advertências escritas e suspensões aplicadas aos funcionários, conforme a CLT.
+      new_disciplinary_action: Registrar Advertência
+      confirm_destroy: Tem certeza que deseja excluir este registro?
+      total: Total de registros
+      pdf:
+        header: Relatório de Advertências e Suspensões
+        filename: advertencias_e_suspensoes_%{time}.pdf
+    filters:
+      name: Nome do funcionário
+      start_date: Ocorrência a partir de
+      end_date: Ocorrência até
+    new:
+      title: Registrar Advertência
+      back: Voltar para advertências
+    create:
+      success: Advertência registrada com sucesso.
+    edit:
+      title: Alterar Advertência
+      back: Voltar para advertências
+    update:
+      success: Advertência atualizada com sucesso.
+    destroy:
+      success: Advertência excluída com sucesso.
+    form:
+      disciplinary_action_data: Dados da Advertência
+      disciplinary_action_data_text: Registre a medida aplicada, o motivo e, na suspensão, a partir de quando e por quantos dias o funcionário fica afastado.
+      employee_placeholder: Selecione o funcionário
+      reason_hint: Descreva o fato que motivou a medida.
+      suspension_days_hint: A CLT permite no máximo %{max} dias seguidos de suspensão.
   risk_assessments:
     index:
       title: Gerenciadoras de risco
@@ -3870,6 +3941,10 @@ pt-BR:
       title: Contatos de emergência
       subtitle: Quem avisar em caso de acidente, na ordem de prioridade.
       new_emergency_contact: Cadastrar contato
+    disciplinary_actions:
+      title: Advertências e suspensões
+      subtitle: Medidas disciplinares aplicadas ao funcionário, da mais recente para a mais antiga.
+      new_disciplinary_action: Registrar advertência
     risk_assessments:
       title: Gerenciadoras de risco
       subtitle: Pesquisas do funcionário na Apisul e na Opentech.
@@ -5350,6 +5425,7 @@ pt-BR:
     vacations: Férias
     absences: Quem está fora
     vacation_balances: Férias a vencer
+    disciplinary_actions: Advertências
     risk_assessments: Gerenciadoras de risco
     life_insurances: Seguro de vida
     life_insurance_movements: Movimentos do seguro

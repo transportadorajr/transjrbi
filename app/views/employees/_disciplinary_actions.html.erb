@@ -1,0 +1,16 @@
+<div class="card table-card mt-4" id="disciplinary_actions">
+  <div class="table-card-header">
+    <div class="table-card-heading">
+      <p class="table-card-title"><%= t('employees.disciplinary_actions.title') %></p>
+      <p class="table-card-subtitle"><%= t('employees.disciplinary_actions.subtitle') %></p>
+    </div>
+    <%= employee_new_disciplinary_action_button(employee) %>
+  </div>
+  <div class="table-card-body">
+    <% if disciplinary_actions.any? %>
+      <%= render 'employees/disciplinary_action_table', collection: disciplinary_actions %>
+    <% else %>
+      <%= render 'shared/no_content' %>
+    <% end %>
+  </div>
+</div>

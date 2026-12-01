@@ -15,7 +15,7 @@ describe HostModule do
 
       expect(host_module.key).to eq(:hr)
       expect(host_module.resources).to eq(%i[hr hr_pendencies employees job_positions work_schedules vacations risk_assessments life_insurances emergency_contacts
-                                             time_cards])
+                                             time_cards disciplinary_actions])
       expect(host_module.feature).to eq(:hr)
     end
 

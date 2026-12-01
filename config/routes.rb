@@ -93,6 +93,7 @@ Rails.application.routes.draw do
       post :import, on: :collection
     end
     resources :risk_assessments, except: :show
+    resources :disciplinary_actions, except: :show
     resources :life_insurances, only: %i[index new create edit update] do
       resource :exclusion, only: %i[new create], controller: :life_insurance_exclusions
     end
