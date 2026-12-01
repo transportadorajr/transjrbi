@@ -1,0 +1,36 @@
+<%= render layout: 'components/new_modal',
+           locals: { id: 'filtersModal', title: t('shared.filters'), title_icon: :filter,
+                     dialog_class: 'modal-fullscreen-sm-down', show_footer: false } do %>
+  <%= form_with url: disciplinary_actions_path, method: :get, data: { controller: 'date-range' } do |f| %>
+    <%= sort_fields %>
+    <div class="row g-3">
+      <div class="col-12">
+        <%= f.label :name, t('disciplinary_actions.filters.name'), class: 'form-label fw-medium' %>
+        <%= f.text_field :name, value: params[:name], class: 'form-control bg-light', autocomplete: :off,
+                                placeholder: t('disciplinary_actions.filters.name') %>
+      </div>
+      <div class="col-12">
+        <%= f.label :kind_type, DisciplinaryAction.human_attribute_name(:kind_type), class: 'form-label fw-medium' %>
+        <%= f.select :kind_type, disciplinary_action_kind_type_options, { include_blank: t('shared.all') }, class: 'form-select bg-light' %>
+      </div>
+      <div class="col-12 col-md-6">
+        <%= f.label :start_date, t('disciplinary_actions.filters.start_date'), class: 'form-label fw-medium' %>
+        <%= f.date_field :start_date, value: params[:start_date], class: 'form-control bg-light',
+                                      data: { date_range_target: 'start', action: 'change->date-range#openEnd' } %>
+      </div>
+      <div class="col-12 col-md-6">
+        <%= f.label :end_date, t('disciplinary_actions.filters.end_date'), class: 'form-label fw-medium' %>
+        <%= f.date_field :end_date, value: params[:end_date], class: 'form-control bg-light', data: { date_range_target: 'end' } %>
+      </div>
+      <div class="col-12">
+        <%= f.label :company_type, Employee.human_attribute_name(:company_type), class: 'form-label fw-medium' %>
+        <%= f.select :company_type, disciplinary_action_company_type_options, { include_blank: t('shared.all') }, class: 'form-select bg-light' %>
+      </div>
+    </div>
+
+    <div class="d-flex flex-column gap-2 mt-4">
+      <%= f.button t('shared.apply_filters'), class: 'btn btn-primary w-100 btn-round' %>
+      <%= link_to t('shared.clear_filters'), disciplinary_actions_path, class: 'btn btn-light w-100 btn-round' %>
+    </div>
+  <% end %>
+<% end %>

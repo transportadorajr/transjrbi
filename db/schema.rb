@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_105645) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_133953) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -26,6 +26,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_105645) do
   create_enum "atua_transport_document_cargo_destination_type", ["national", "export", "import"]
   create_enum "commission_rule_base_type", ["freight", "freight_without_icms"]
   create_enum "commission_rule_destination_type", ["national", "foreign"]
+  create_enum "disciplinary_action_kind_type", ["verbal_warning", "written_warning", "suspension"]
   create_enum "emergency_contact_relationship_type", ["spouse", "partner", "fiance", "mother", "father", "child", "sibling", "godparent", "other"]
   create_enum "employee_company_type", ["transjr", "mme", "mm_espinola"]
   create_enum "employee_gender_type", ["female", "male"]
@@ -655,6 +656,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_105645) do
     t.datetime "in_export_summary_at"
     t.index ["tenant_id", "name"], name: "index_customer_groups_on_tenant_id_and_name", unique: true
     t.index ["tenant_id"], name: "index_customer_groups_on_tenant_id"
+  end
+
+  create_table "disciplinary_actions", force: :cascade do |t|
+    t.bigint "tenant_id", null: false
+    t.bigint "employee_id", null: false
+    t.enum "kind_type", null: false, enum_type: "disciplinary_action_kind_type"
+    t.date "occurred_on", null: false
+    t.text "reason", null: false
+    t.text "notes"
+    t.integer "suspension_days"
+    t.date "suspension_start_on"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["employee_id"], name: "index_disciplinary_actions_on_employee_id"
+    t.index ["tenant_id", "occurred_on"], name: "index_disciplinary_actions_on_tenant_id_and_occurred_on"
+    t.index ["tenant_id"], name: "index_disciplinary_actions_on_tenant_id"
   end
 
   create_table "distance_adjustments", force: :cascade do |t|
@@ -1660,6 +1677,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_105645) do
   add_foreign_key "commission_rules", "customer_groups"
   add_foreign_key "commission_rules", "tenants"
   add_foreign_key "customer_groups", "tenants"
+  add_foreign_key "disciplinary_actions", "employees"
+  add_foreign_key "disciplinary_actions", "tenants"
   add_foreign_key "distance_adjustments", "tenants"
   add_foreign_key "drivers", "tenants"
   add_foreign_key "emergency_contacts", "employees"

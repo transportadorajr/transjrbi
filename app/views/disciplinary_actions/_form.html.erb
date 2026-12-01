@@ -1,0 +1,54 @@
+<div class="card form-card">
+  <div class="form-card-header">
+    <p class="form-card-title"><%= t('disciplinary_actions.form.disciplinary_action_data') %></p>
+    <p class="form-card-subtitle"><%= t('disciplinary_actions.form.disciplinary_action_data_text') %></p>
+  </div>
+  <%= simple_form_for(disciplinary_action_form, url: disciplinary_action_form_url(disciplinary_action_form),
+                                                data: { controller: 'toggle-fields', toggle_fields_match_value: 'suspension' }) do |f| %>
+    <div class="form-card-body">
+      <div class="row g-3">
+        <div class="col-12">
+          <%= f.label :employee_id, for: nil, id: 'disciplinary_action_employee_select_label', class: 'form-label' %>
+          <%= disciplinary_action_employee_field(f, disciplinary_action_form) %>
+          <%= f.error :employee_id, class: 'invalid-feedback d-block' %>
+          <%= f.error :employee, class: 'invalid-feedback d-block' %>
+        </div>
+        <div class="col-12 col-lg-6">
+          <%= f.input :kind_type, as: :select, collection: DisciplinaryAction.enum_options_for_select(:kind_type), required: true,
+                                  include_blank: t('helpers.select.prompt'),
+                                  input_html: { class: 'form-select', data: { toggle_fields_target: 'source', action: 'toggle-fields#toggle' } } %>
+        </div>
+        <div class="col-12 col-lg-6">
+          <%= f.input :occurred_on, as: :date, html5: true, required: true, input_html: { class: 'form-control' } %>
+        </div>
+        <div class="col-12">
+          <%= f.input :reason, as: :text, required: true, hint: t('disciplinary_actions.form.reason_hint'),
+                               input_html: { class: 'form-control', rows: 3 } %>
+        </div>
+      </div>
+
+      <div class="<%= disciplinary_action_suspension_fields_class(disciplinary_action_form) %> mt-0 pt-3" data-toggle-fields-target="fields">
+        <div class="col-12 col-lg-6">
+          <%= f.input :suspension_start_on, as: :date, html5: true, required: true, input_html: { class: 'form-control' } %>
+        </div>
+        <div class="col-12 col-lg-6">
+          <%= f.input :suspension_days, as: :integer, required: true,
+                                        hint: t('disciplinary_actions.form.suspension_days_hint', max: DisciplinaryAction::MAX_SUSPENSION_DAYS),
+                                        input_html: { class: 'form-control', min: 1, max: DisciplinaryAction::MAX_SUSPENSION_DAYS, inputmode: :numeric } %>
+        </div>
+      </div>
+
+      <div class="row g-3 mt-0 pt-3">
+        <div class="col-12">
+          <%= f.input :notes, as: :text, input_html: { class: 'form-control', rows: 3 } %>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-card-footer">
+      <%= f.button :submit, disciplinary_action_form_submit_label(disciplinary_action_form),
+                   class: 'btn btn-primary btn-primary-action px-4 btn-round' %>
+      <%= link_to t('helpers.links.cancel'), disciplinary_actions_path, class: 'btn btn-outline-secondary px-4 btn-round' %>
+    </div>
+  <% end %>
+</div>

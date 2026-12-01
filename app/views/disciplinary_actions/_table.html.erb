@@ -1,0 +1,23 @@
+<div class="table-responsive">
+  <table class="table app-table align-middle mb-0">
+    <thead>
+      <tr>
+        <%= sortable_header(DisciplinaryAction.human_attribute_name(:employee), :employee_name) %>
+        <th><%= DisciplinaryAction.human_attribute_name(:kind_type) %></th>
+        <%= sortable_header(DisciplinaryAction.human_attribute_name(:occurred_on), :occurred_on, first_direction: :desc) %>
+        <th class="d-none d-md-table-cell"><%= t('disciplinary_actions.suspension') %></th>
+        <th class="d-none d-lg-table-cell"><%= DisciplinaryAction.human_attribute_name(:reason) %></th>
+        <th class="text-end"><%= t('shared.actions') %></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% collection.each do |item| %>
+        <%= render 'row', item: %>
+      <% end %>
+    </tbody>
+  </table>
+</div>
+
+<div class="table-pagination">
+  <%= paginate collection %>
+</div>

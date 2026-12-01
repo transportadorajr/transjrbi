@@ -20,6 +20,8 @@ class EmployeesController < BaseController
     @vacation_periods = listing_page(VacationPeriod.recent_for_employee(@employee).reverse, param_name: :periods_page)
     @risk_assessments = listing_page(@employee.risk_assessments.order(:provider_type), param_name: :risk_assessments_page)
     @emergency_contacts = listing_page(@employee.emergency_contacts, param_name: :emergency_contacts_page)
+    @disciplinary_actions = listing_page(@employee.disciplinary_actions.order(occurred_on: :desc, id: :desc),
+                                         param_name: :disciplinary_actions_page)
     @life_insurance = @employee.life_insurances.covered_on(Date.current).preload(:life_insurance_policy).first
   end
 

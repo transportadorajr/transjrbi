@@ -66,6 +66,7 @@ end
   'life_insurances' => { name: 'Seguro de vida', writable: true },
   'emergency_contacts' => { name: 'Contatos de emergência', writable: true },
   'time_cards' => { name: 'Cartão ponto', writable: true },
+  'disciplinary_actions' => { name: 'Advertências e suspensões', writable: true },
 }.each do |slug, attributes|
   Resource.find_or_create_by!(slug:) do |resource|
     resource.assign_attributes(attributes)

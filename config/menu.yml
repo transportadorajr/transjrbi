@@ -259,6 +259,12 @@ shared:
       url: /job_positions
       controllers:
         - job_positions
+    - name: disciplinary_actions
+      resource: disciplinary_actions
+      icon: exclamation-octagon
+      url: /disciplinary_actions
+      controllers:
+        - disciplinary_actions
     - name: hr_absences
       icon: calendar-x
       menus:
