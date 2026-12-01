@@ -1,5 +1,7 @@
 <%= render layout: 'components/new_modal',
            locals: { id: 'employee_dismissal_modal', title: t('employees.dismissals.modal.title'), title_icon: :'person-dash',
                      dialog_class: 'modal-fullscreen-sm-down', auto_show: true, show_footer: false } do %>
+  <p class="text-muted small"><%= t('employees.dismissals.modal.text', days: Employee::SEVERANCE_PAYMENT_DAYS) %></p>
+
   <%= render 'employees/dismissals/form', dismissal_form: %>
 <% end %>

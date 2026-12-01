@@ -1,7 +1,7 @@
 require 'rails_helper'
 
 RSpec.describe EmployeeDismissalForm do
-  let(:employee) { create(:employee, admitted_on: Date.new(2024, 3, 10)) }
+  let!(:employee) { create(:employee, admitted_on: Date.new(2024, 3, 10)) }
 
   describe '.for_employee' do
     around { |example| travel_to(Time.zone.local(2026, 12, 1, 10)) { example.run } }
@@ -13,11 +13,13 @@ RSpec.describe EmployeeDismissalForm do
                                       severance_due_on: Date.new(2026, 12, 11))
     end
 
-    it 'keeps the dates of a dismissed employee' do
-      employee.update!(dismissed_on: Date.new(2026, 11, 20), severance_paid_on: Date.new(2026, 11, 28))
+    context 'when the employee is already dismissed' do
+      before { employee.update!(dismissed_on: Date.new(2026, 11, 20), severance_paid_on: Date.new(2026, 11, 28)) }
 
-      expect(described_class.for_employee(employee)).to have_attributes(dismissed_on: Date.new(2026, 11, 20),
-                                                                        severance_paid_on: Date.new(2026, 11, 28))
+      it 'keeps the dates of the dismissal' do
+        expect(described_class.for_employee(employee)).to have_attributes(dismissed_on: Date.new(2026, 11, 20),
+                                                                          severance_paid_on: Date.new(2026, 11, 28))
+      end
     end
   end
 
@@ -31,12 +33,15 @@ RSpec.describe EmployeeDismissalForm do
       expect(employee).not_to be_activated
     end
 
-    it 'registers the severance payment of a dismissed employee' do
-      employee.update!(dismissed_on: Date.new(2026, 11, 20), activated: false)
-      form = described_class.new(employee:, dismissed_on: '2026-11-20', severance_paid_on: '2026-11-28')
+    context 'when the employee is already dismissed' do
+      before { employee.update!(dismissed_on: Date.new(2026, 11, 20), activated: false) }
 
-      expect(form.save).to be(true)
-      expect(employee.reload).to have_attributes(dismissed_on: Date.new(2026, 11, 20), severance_paid_on: Date.new(2026, 11, 28))
+      it 'registers the severance payment' do
+        form = described_class.new(employee:, dismissed_on: '2026-11-20', severance_paid_on: '2026-11-28')
+
+        expect { expect(form.save).to be(true) }.not_to change(Employee, :count)
+        expect(employee.reload).to have_attributes(dismissed_on: Date.new(2026, 11, 20), severance_paid_on: Date.new(2026, 11, 28))
+      end
     end
 
     it 'requires the dismissal date' do

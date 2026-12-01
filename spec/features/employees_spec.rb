@@ -292,11 +292,11 @@ describe 'Employees', :hr do
           within('#employee_dismissal_modal') do
             expect(page).to have_field('Data de saída', with: '2026-11-25')
             fill_in 'Data de saída', with: Date.new(2026, 11, 20)
-            click_on 'Salvar demissão'
+
+            expect { click_on 'Salvar demissão' }.not_to change(Employee, :count)
           end
 
           expect(page).to have_text('Demissão registrada com sucesso.')
-          expect(Employee.count).to eq(3)
           expect(jose.reload).to have_attributes(dismissed_on: Date.new(2026, 11, 20), severance_paid_on: nil)
           expect(jose).not_to be_activated
           expect(dl_to_hash('#dismissal_data')).to eq(
@@ -336,7 +336,8 @@ describe 'Employees', :hr do
               expect(page).to have_field('Data de saída', with: '2026-11-10')
               expect(page).to have_text('Prazo para pagar até 20/11/2026.')
               fill_in 'Data do pagamento da rescisão', with: Date.new(2026, 11, 24)
-              click_on 'Salvar demissão'
+
+              expect { click_on 'Salvar demissão' }.not_to change(Employee, :count)
             end
 
             expect(page).to have_text('Demissão registrada com sucesso.')

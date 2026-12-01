@@ -211,13 +211,18 @@ RSpec.describe Employee do
       expect(employee.severance_due_on).to be_nil
       expect(employee.severance_status).to be_nil
     end
+  end
 
-    it 'lists the dismissed employees whose severance is not paid' do
-      pending = create(:employee, tenant:, legal_id: nil, dismissed_on: Date.new(2026, 11, 20))
+  describe '.severance_pending' do
+    let!(:unpaid) { create(:employee, tenant:, legal_id: nil, dismissed_on: Date.new(2026, 11, 20)) }
+
+    before do
       create(:employee, tenant:, legal_id: nil, dismissed_on: Date.new(2026, 11, 2), severance_paid_on: Date.new(2026, 11, 10))
       create(:employee, tenant:, legal_id: nil)
+    end
 
-      expect(described_class.severance_pending).to contain_exactly(pending)
+    it 'lists the dismissed employees whose severance is not paid' do
+      expect(described_class.severance_pending).to contain_exactly(unpaid)
     end
   end
 

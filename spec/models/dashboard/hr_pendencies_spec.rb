@@ -69,10 +69,12 @@ RSpec.describe Dashboard::HrPendencies do
     expect(dashboard.with_kind(rows, 'experience_ending').map { |row| row.employee.name }).to eq(['JULIA'])
   end
 
-  it 'does not list a dismissed employee once the severance is paid' do
-    kleber.update!(severance_paid_on: Date.new(2026, 11, 25))
+  context 'when the severance of the dismissed employee is paid' do
+    before { kleber.update!(severance_paid_on: Date.new(2026, 11, 25)) }
 
-    expect(rows.map { |row| row.employee.name }).not_to include('KLEBER')
+    it 'does not list the dismissed employee' do
+      expect(rows.map { |row| row.employee.name }).not_to include('KLEBER')
+    end
   end
 
   context 'when the severance pendency is not checked' do
