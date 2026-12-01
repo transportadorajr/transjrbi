@@ -89,7 +89,7 @@ describe 'Disciplinary actions', :hr do
         create(:disciplinary_action, employee: ana, kind_type: 'written_warning', occurred_on: Date.new(2026, 11, 10), reason: 'Uso do celular')
       end
 
-      before { create(:disciplinary_action, employee: create(:employee, tenant: other_tenant, name: 'FUNCIONÁRIO DE OUTRA')) }
+      let!(:other_tenant_action) { create(:disciplinary_action, employee: create(:employee, tenant: other_tenant, name: 'FUNCIONÁRIO DE OUTRA')) }
 
       scenario 'lists the disciplinary actions from the HR menu, the most recent first' do
         visit disciplinary_actions_path
@@ -161,9 +161,7 @@ describe 'Disciplinary actions', :hr do
       end
 
       scenario 'does not show a disciplinary action of another tenant' do
-        other = DisciplinaryAction.find_by!(tenant: other_tenant)
-
-        visit edit_disciplinary_action_path(other)
+        visit edit_disciplinary_action_path(other_tenant_action)
 
         expect(page.status_code).to eq(404)
       end

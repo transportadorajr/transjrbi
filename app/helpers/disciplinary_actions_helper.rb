@@ -1,7 +1,5 @@
 module DisciplinaryActionsHelper
   DISCIPLINARY_ACTION_KINDS = { verbal_warning: :info, written_warning: :warning, suspension: :danger }.freeze
-  DISCIPLINARY_ACTION_COUNTER_KINDS = { verbal_warning: :warning, written_warning: :warning, suspension: :danger }.freeze
-
   def disciplinary_actions_menu(disciplinary_action)
     menus = []
 
@@ -16,8 +14,7 @@ module DisciplinaryActionsHelper
       [
         counter_card(:dark, t('disciplinary_actions.index.total'), counts.values.sum, col_class: 'col-6 col-lg-3'),
         *DisciplinaryAction::KINDS.map do |kind|
-          counter_card(DISCIPLINARY_ACTION_COUNTER_KINDS.fetch(kind), DisciplinaryAction.human_enum_name(:kind_type, kind), counts.fetch(kind),
-                       col_class: 'col-6 col-lg-3')
+          counter_card(:warning, DisciplinaryAction.human_enum_name(:kind_type, kind), counts.fetch(kind), col_class: 'col-6 col-lg-3')
         end,
       ],
     )

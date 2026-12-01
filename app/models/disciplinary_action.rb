@@ -38,3 +38,31 @@ class DisciplinaryAction < ApplicationRecord
     suspension_start_on + suspension_days - 1
   end
 end
+
+# == Schema Information
+#
+# Table name: disciplinary_actions
+#
+#  id                  :bigint           not null, primary key
+#  kind_type           :enum             not null
+#  notes               :text
+#  occurred_on         :date             not null
+#  reason              :text             not null
+#  suspension_days     :integer
+#  suspension_start_on :date
+#  created_at          :datetime         not null
+#  updated_at          :datetime         not null
+#  employee_id         :bigint           not null
+#  tenant_id           :bigint           not null
+#
+# Indexes
+#
+#  index_disciplinary_actions_on_employee_id                (employee_id)
+#  index_disciplinary_actions_on_tenant_id                  (tenant_id)
+#  index_disciplinary_actions_on_tenant_id_and_occurred_on  (tenant_id,occurred_on)
+#
+# Foreign Keys
+#
+#  fk_rails_...  (employee_id => employees.id)
+#  fk_rails_...  (tenant_id => tenants.id)
+#

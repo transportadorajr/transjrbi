@@ -50,22 +50,28 @@ RSpec.describe DisciplinaryActionForm do
       expect(form.errors.full_messages).to eq(['Dias de suspensão deve ser menor ou igual a 30'])
     end
 
-    it 'ignores an employee of another tenant' do
-      stranger = create(:employee, name: 'FUNCIONÁRIO DE OUTRA')
+    context 'when the employee belongs to another tenant' do
+      let!(:stranger) { create(:employee, name: 'FUNCIONÁRIO DE OUTRA') }
 
-      form = described_class.new(tenant:, employee_id: stranger.id, kind_type: 'verbal_warning', occurred_on: Date.new(2026, 11, 20), reason: 'Atraso')
+      it 'ignores the employee' do
+        form = described_class.new(tenant:, employee_id: stranger.id, kind_type: 'verbal_warning', occurred_on: Date.new(2026, 11, 20),
+                                   reason: 'Atraso')
 
-      expect(form.save).to be_falsey
-      expect(form.errors.full_messages).to eq(['Funcionário não pode ficar em branco'])
+        expect(form.save).to be_falsey
+        expect(form.errors.full_messages).to eq(['Funcionário não pode ficar em branco'])
+      end
     end
 
-    it 'clears the suspension when a suspension becomes a warning' do
-      existing = create(:disciplinary_action, :suspension, employee: jose)
-      form = described_class.for_disciplinary_action(existing)
-      form.assign_attributes(kind_type: 'written_warning')
+    context 'when the employee already has a suspension' do
+      let!(:existing) { create(:disciplinary_action, :suspension, employee: jose) }
 
-      expect(form.save).to be(true)
-      expect(existing.reload).to have_attributes(kind_type: 'written_warning', suspension_days: nil, suspension_start_on: nil)
+      it 'clears the suspension when it becomes a warning' do
+        form = described_class.for_disciplinary_action(existing)
+        form.assign_attributes(kind_type: 'written_warning')
+
+        expect(form.save).to be(true)
+        expect(existing.reload).to have_attributes(kind_type: 'written_warning', suspension_days: nil, suspension_start_on: nil)
+      end
     end
   end
 end
