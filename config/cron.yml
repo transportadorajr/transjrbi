@@ -18,6 +18,10 @@ shared:
     cron: '5 0 1 * * America/Sao_Paulo'
     class: 'TonnageRates::ReplicateMonthJob'
     description: 'Copies the active tonnage rates of every tenant into the new month, keeping the same values until they are reviewed'
+  revenue_goals_monthly_copy:
+    cron: '10 0 1 * * America/Sao_Paulo'
+    class: 'RevenueGoals::ReplicateMonthJob'
+    description: 'Copies the revenue goals of the previous month of every tenant into the new month, except the company goal, which the logistics directors enter'
   revenue_projection_memory:
     cron: '0 6 * * * America/Sao_Paulo'
     class: 'RevenueProjections::RefreshMemoryJob'
