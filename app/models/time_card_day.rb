@@ -1,7 +1,11 @@
 class TimeCardDay < ApplicationRecord
+  include Exportable
+
   STATUSES = %i[worked absence day_off holiday medical_certificate unrecorded].freeze
 
   paginates_per 16
+
+  TimeCard::HOURS_FIELDS.each { |total, field| export_field(field) { |day| TimeCard.hours_text(day.public_send(total)) } }
 
   belongs_to :tenant
   belongs_to :time_card

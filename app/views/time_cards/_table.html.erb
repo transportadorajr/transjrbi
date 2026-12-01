@@ -4,11 +4,11 @@
       <tr>
         <%= sortable_header(TimeCard.human_attribute_name(:employee), :employee_name) %>
         <th class="d-none d-lg-table-cell"><%= TimeCard.human_attribute_name(:start_on) %></th>
-        <%= time_card_total_header(:normal_minutes, 'd-none d-md-table-cell') %>
-        <%= time_card_total_header(:absence_minutes, 'd-none d-md-table-cell') %>
-        <%= time_card_total_header(:overtime_50_minutes) %>
-        <%= time_card_total_header(:overtime_100_minutes, 'd-none d-md-table-cell') %>
-        <%= time_card_total_header(:night_minutes, 'd-none d-lg-table-cell') %>
+        <th class="d-none d-md-table-cell text-end"><%= TimeCard.human_attribute_name(:normal_minutes) %></th>
+        <th class="d-none d-md-table-cell text-end"><%= TimeCard.human_attribute_name(:absence_minutes) %></th>
+        <th class="text-end"><%= TimeCard.human_attribute_name(:overtime_50_minutes) %></th>
+        <th class="d-none d-md-table-cell text-end"><%= TimeCard.human_attribute_name(:overtime_100_minutes) %></th>
+        <th class="d-none d-lg-table-cell text-end"><%= TimeCard.human_attribute_name(:night_minutes) %></th>
         <th class="text-end"><%= t('shared.actions') %></th>
       </tr>
     </thead>

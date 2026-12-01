@@ -12,13 +12,7 @@
   <%= render 'import', time_card_import_form: @time_card_import_form %>
 
   <div class="row g-3 mb-4">
-    <%= counter_card(:dark, t('.employees'), @time_cards.total_count, col_class: 'col-12 col-md-6 col-xl-3') %>
-    <%= counter_card(:primary, TimeCard.human_attribute_name(:overtime_50_minutes), time_card_hours(@totals[:overtime_50_minutes]),
-                     col_class: 'col-12 col-md-6 col-xl-3') %>
-    <%= counter_card(:primary, TimeCard.human_attribute_name(:overtime_100_minutes), time_card_hours(@totals[:overtime_100_minutes]),
-                     col_class: 'col-12 col-md-6 col-xl-3') %>
-    <%= counter_card(:warning, TimeCard.human_attribute_name(:absence_minutes), time_card_hours(@totals[:absence_minutes]),
-                     col_class: 'col-12 col-md-6 col-xl-3') %>
+    <%= counter_card(:dark, t('.employees'), @time_cards.total_count) %>
   </div>
 
   <div class="card table-card">
@@ -27,7 +21,6 @@
         <p class="table-card-title"><%= t('.title') %></p>
         <p class="table-card-subtitle"><%= t('shared.total_records', count: @time_cards.total_count) %></p>
       </div>
-      <%= sort_menu(time_card_total_columns) %>
     </div>
     <div class="table-card-body">
       <% if @time_cards.any? %>
@@ -35,6 +28,20 @@
       <% else %>
         <%= render 'shared/no_content' %>
       <% end %>
+    </div>
+  </div>
+
+  <div class="card detail-card mt-4">
+    <div class="detail-card-header">
+      <p class="detail-card-title"><%= t('.totals') %></p>
+    </div>
+    <div class="detail-card-body">
+      <dl class="row detail-list mb-0" id="time_cards_totals">
+        <% TimeCard::TOTALS.each do |total| %>
+          <dt class="col-7 col-md-3"><%= TimeCard.human_attribute_name(total) %></dt>
+          <dd class="col-5 col-md-9"><%= time_card_hours(@totals[total]) %></dd>
+        <% end %>
+      </dl>
     </div>
   </div>
 </div>

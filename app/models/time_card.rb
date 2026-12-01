@@ -1,11 +1,15 @@
 class TimeCard < ApplicationRecord
   include Sortable
+  include Exportable
 
   TOTALS = %i[normal_minutes absence_minutes overtime_50_minutes overtime_100_minutes night_minutes].freeze
+  HOURS_FIELDS = TOTALS.index_with { |total| :"#{total.to_s.delete_suffix('_minutes')}_hours" }.freeze
 
   sortable :employee_name, -> { sort_text(Employee.arel_table[:name]) }
-  sortable :start_on, -> { arel_table[:start_on] }
-  TOTALS.each { |total| sortable total, -> { arel_table[total] } }
+
+  export_field(:employee) { |time_card| time_card.employee.name }
+  export_field(:company_type) { |time_card| time_card.employee.company_type_name }
+  HOURS_FIELDS.each { |total, field| export_field(field) { |time_card| hours_text(time_card.public_send(total)) } }
 
   belongs_to :tenant
   belongs_to :employee
@@ -25,6 +29,10 @@ class TimeCard < ApplicationRecord
   class << self
     def latest_month(relation)
       (relation.maximum(:start_on) || Date.current).strftime('%Y-%m')
+    end
+
+    def hours_text(minutes)
+      format('%<hours>02d:%<minutes>02d', hours: minutes / 60, minutes: minutes % 60)
     end
 
     def totals(relation)

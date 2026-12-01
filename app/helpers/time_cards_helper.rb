@@ -12,7 +12,7 @@ module TimeCardsHelper
   end
 
   def time_card_hours(minutes)
-    format('%<hours>02d:%<minutes>02d', hours: minutes / 60, minutes: minutes % 60)
+    TimeCard.hours_text(minutes)
   end
 
   def time_card_day_hours(minutes)
@@ -62,33 +62,6 @@ module TimeCardsHelper
     end
   end
 
-  def time_card_total_header(total, css_class = nil)
-    sortable_header(TimeCard.human_attribute_name(total), total, first_direction: :desc, class: [css_class, 'text-end'].compact.join(' '))
-  end
-
-  def time_card_total_columns
-    TimeCard::TOTALS.map { |total| [TimeCard.human_attribute_name(total), total, :desc] }
-  end
-
-  def time_cards_xlsx_sheets(time_cards)
-    columns = [xlsx_field(TimeCard.human_attribute_name(:employee)) { |time_card| time_card.employee.name },
-               xlsx_field(Employee.human_attribute_name(:company_type)) { |time_card| time_card.employee.company_type_name },
-               xlsx_field(TimeCard.human_attribute_name(:start_on), :date, &:start_on),
-               xlsx_field(TimeCard.human_attribute_name(:end_on), :date, &:end_on),
-               *time_card_total_xlsx_fields]
-
-    [Export::Sheet.new(name: t('time_cards.index.title'), columns:, rows: time_cards)]
-  end
-
-  def time_card_days_xlsx_sheets(time_card, days)
-    columns = [xlsx_field(TimeCardDay.human_attribute_name(:date), :date, &:date),
-               xlsx_field(TimeCardDay.human_attribute_name(:status_type), &:status_type_name),
-               xlsx_field(TimeCardDay.human_attribute_name(:punches)) { |day| time_card_day_punches_text(day) },
-               *time_card_total_xlsx_fields]
-
-    [Export::Sheet.new(name: time_card.employee.name.truncate(31, omission: ''), columns:, rows: days)]
-  end
-
   def time_cards_pdf_report(time_cards, month)
     PdfReport.new(
       title: t('time_cards.index.pdf.header'),
@@ -129,10 +102,6 @@ module TimeCardsHelper
     return punch unless day.manual_punch?(punch)
 
     content_tag(:span, "#{punch}*", class: 'text-warning-emphasis fw-semibold', title: t('time_cards.show.manual_punch'))
-  end
-
-  def time_card_total_xlsx_fields
-    TimeCard::TOTALS.map { |total| xlsx_field(TimeCard.human_attribute_name(total)) { |record| time_card_hours(record.public_send(total)) } }
   end
 
   def time_card_total_pdf_columns

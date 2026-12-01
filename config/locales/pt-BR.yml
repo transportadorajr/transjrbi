@@ -190,12 +190,28 @@ pt-BR:
         overtime_50_minutes: Extras 50%
         overtime_100_minutes: Extras 100%
         night_minutes: Adicional noturno
+        company_type: Empresa
+        normal_hours: Horas normais
+        absence_hours: Faltas
+        overtime_50_hours: Extras 50%
+        overtime_100_hours: Extras 100%
+        night_hours: Adicional noturno
       time_card_day:
         employee: Funcionário
         date: Data
         status_type: Situação
         punches: Marcações
         manual_punches: Marcações manuais
+        normal_minutes: Horas normais
+        absence_minutes: Faltas
+        overtime_50_minutes: Extras 50%
+        overtime_100_minutes: Extras 100%
+        night_minutes: Adicional noturno
+        normal_hours: Horas normais
+        absence_hours: Faltas
+        overtime_50_hours: Extras 50%
+        overtime_100_hours: Extras 100%
+        night_hours: Adicional noturno
       vacation:
         employee: Funcionário
         acquisition_start_on: Período aquisitivo
@@ -3698,6 +3714,7 @@ pt-BR:
       subtitle: Horas normais, faltas e horas extras de %{month}, importadas do cartão ponto do Secullum.
       import: Importar Cartão Ponto
       employees: Funcionários
+      totals: Totais do mês
       pdf:
         header: Relatório de Cartão Ponto
         filename: cartao_ponto_%{time}.pdf
@@ -3712,7 +3729,7 @@ pt-BR:
       manual_punch: Batida lançada manualmente
       totals: Totais do período
       pdf:
-        header: Cartão Ponto de %{name}
+        header: Relatório de Cartão Ponto - %{name}
         filename: cartao_ponto_%{time}.pdf
     import:
       success:

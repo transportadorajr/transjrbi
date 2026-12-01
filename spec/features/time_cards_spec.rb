@@ -59,8 +59,9 @@ describe 'Time cards', :hr do
             ['JOSE SILVA', '01/11/2026 a 30/11/2026', '115:33', '12:27', '36:52', '00:00', '00:11', ''],
           ],
         )
-        expect(page.all('.counter-card').map { |card| card.text.squish }).to eq(
-          ['Funcionários 2', 'Extras 50% 38:52', 'Extras 100% 01:00', 'Faltas 12:27'],
+        expect(page.all('.counter-card').map { |card| card.text.squish }).to eq(['Funcionários 2'])
+        expect(dl_to_hash('#time_cards_totals')).to eq(
+          'Horas normais' => '275:33', 'Faltas' => '12:27', 'Extras 50%' => '38:52', 'Extras 100%' => '01:00', 'Adicional noturno' => '00:11',
         )
         expect(page).to have_link('Importar Cartão Ponto')
         expect(page).to have_no_text('FUNCIONÁRIO DE OUTRA')
@@ -79,17 +80,30 @@ describe 'Time cards', :hr do
         visit time_cards_path(month: '2026-11', company_type: 'mm_espinola')
 
         expect(html_table_to_rows.drop(1).map(&:first)).to eq(['JOSE SILVA'])
-        expect(page.all('.counter-card').map { |card| card.text.squish }).to eq(
-          ['Funcionários 1', 'Extras 50% 36:52', 'Extras 100% 00:00', 'Faltas 12:27'],
+        expect(page.all('.counter-card').map { |card| card.text.squish }).to eq(['Funcionários 1'])
+        expect(dl_to_hash('#time_cards_totals')).to eq(
+          'Horas normais' => '115:33', 'Faltas' => '12:27', 'Extras 50%' => '36:52', 'Extras 100%' => '00:00', 'Adicional noturno' => '00:11',
         )
       end
 
-      scenario 'sorts the time cards by the overtime' do
+      scenario 'sorts the time cards by the employee name' do
         visit time_cards_path
-        within('thead') { click_on 'Extras 50%' }
+        within('thead') { click_on 'Funcionário' }
 
-        expect(page).to have_current_path(time_cards_path(sort: :overtime_50_minutes, direction: :desc))
+        expect(page).to have_current_path(time_cards_path(sort: :employee_name, direction: :asc))
+        expect(html_table_to_rows.drop(1).map(&:first)).to eq(['ANA PAULA', 'JOSE SILVA'])
+
+        within('thead') { click_on 'Funcionário' }
+
+        expect(page).to have_current_path(time_cards_path(sort: :employee_name, direction: :desc))
         expect(html_table_to_rows.drop(1).map(&:first)).to eq(['JOSE SILVA', 'ANA PAULA'])
+      end
+
+      scenario 'does not sort the time cards by the hours' do
+        visit time_cards_path(sort: :overtime_50_minutes, direction: :desc)
+
+        expect(html_table_to_rows.drop(1).map(&:first)).to eq(['ANA PAULA', 'JOSE SILVA'])
+        within('thead') { expect(page).to have_no_link('Extras 50%') }
       end
 
       scenario 'shows the days of the time card of an employee' do
@@ -136,7 +150,7 @@ describe 'Time cards', :hr do
 
         text = PDF::Inspector::Text.analyze(page.body).strings.join
         expect(page.response_headers['Content-Type']).to include('application/pdf')
-        expect(text).to include('Cartão Ponto de JOSE SILVA', '01/11/2026 a 30/11/2026', '08:20 12:04 13:30* 19:08', 'Atestado', '115:33')
+        expect(text).to include('Relatório de Cartão Ponto - JOSE SILVA', '01/11/2026 a 30/11/2026', '08:20 12:04 13:30* 19:08', 'Atestado', '115:33')
       end
 
       scenario 'exports the time cards of the month to Excel', :xlsx_service, flipper: { hr: :tenant } do
@@ -144,10 +158,26 @@ describe 'Time cards', :hr do
         click_on 'Exportar Excel'
 
         expect(page.response_headers['Content-Disposition']).to include('attachment', "cartao-ponto-#{Date.current.iso8601}.xlsx")
-        expect(downloaded_xlsx_rows).to eq(
+        expect(downloaded_xlsx_rows.map { |row| row.first(3) + row.last(6) }).to eq(
           [
-            ['Funcionário', 'Empresa', 'Período', 'Fim do período', 'Horas normais', 'Faltas', 'Extras 50%', 'Extras 100%', 'Adicional noturno'],
-            ['JOSE SILVA', 'MM Espinola', Date.new(2026, 11, 1), Date.new(2026, 11, 30), '115:33', '12:27', '36:52', '00:00', '00:11'],
+            ['Funcionário', 'Período', 'Fim do período', 'Empresa', 'Horas normais', 'Faltas', 'Extras 50%', 'Extras 100%', 'Adicional noturno'],
+            ['JOSE SILVA', Date.new(2026, 11, 1), Date.new(2026, 11, 30), 'MM Espinola', '115:33', '12:27', '36:52', '00:00', '00:11'],
+          ],
+        )
+      end
+
+      scenario 'exports the time card of an employee to Excel', :xlsx_service, flipper: { hr: :tenant } do
+        visit time_card_path(jose_card)
+        click_on 'Exportar Excel'
+
+        expect(page.response_headers['Content-Disposition']).to include('attachment', "cartao-ponto-#{Date.current.iso8601}.xlsx")
+        expect(downloaded_xlsx_rows.map { |row| row.first(4) + row.last(5) }).to eq(
+          [
+            ['Data', 'Situação', 'Marcações', 'Marcações manuais', 'Horas normais', 'Faltas', 'Extras 50%', 'Extras 100%', 'Adicional noturno'],
+            [Date.new(2026, 11, 3), 'Trabalhado', '08:15, 12:10, 13:27, 21:07', nil, '08:00', '00:00', '03:35', '00:00', '00:00'],
+            [Date.new(2026, 11, 9), 'Falta', nil, nil, '00:00', '08:00', '00:00', '00:00', '00:00'],
+            [Date.new(2026, 11, 16), 'Trabalhado', '08:20, 12:04, 13:30, 19:08', '13:30', '08:00', '00:00', '01:22', '00:00', '00:00'],
+            [Date.new(2026, 11, 18), 'Atestado', '13:32, 18:00', nil, '00:00', '00:00', '04:28', '00:00', '00:00'],
           ],
         )
       end
@@ -265,11 +295,6 @@ describe 'Time cards', :hr do
       expect(page).to have_css('th', text: 'FUNCIONÁRIO')
       expect(page).to have_css('th', text: 'EXTRAS 50%')
       expect(page).to have_no_css('th', text: 'HORAS NORMAIS')
-
-      click_on 'Ordenar por'
-      within('.table-card-header') { click_on 'Horas normais' }
-
-      expect(page).to have_current_path(time_cards_path(sort: :normal_minutes, direction: :desc))
 
       within("#time_card_#{time_card.id}") { click_link 'Visualizar' }
 
