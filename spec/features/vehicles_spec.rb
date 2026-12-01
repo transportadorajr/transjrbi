@@ -342,14 +342,16 @@ describe 'Vehicles' do
         end
       end
 
-      scenario 'does not show the maintenance orders without the maintenance module' do
-        create(:maintenance_order, tenant:, plate: 'EXU0F72')
+      context 'when the plate has a maintenance order without the maintenance module' do
+        let!(:maintenance_order) { create(:maintenance_order, tenant:, plate: 'EXU0F72') }
 
-        visit vehicle_path(vehicle)
+        scenario 'does not show the maintenance orders' do
+          visit vehicle_path(vehicle)
 
-        expect(MaintenanceOrder.count).to eq(1)
-        expect(page).to have_no_text('Ordens de serviço')
-        expect(page).to have_no_table('vehicle_maintenance_orders')
+          expect(MaintenanceOrder.count).to eq(1)
+          expect(page).to have_no_text('Ordens de serviço')
+          expect(page).to have_no_table('vehicle_maintenance_orders')
+        end
       end
 
       context 'with the maintenance module', flipper: :maintenance do
@@ -398,17 +400,20 @@ describe 'Vehicles' do
             expect(page).to have_no_link('1250')
           end
 
-          scenario 'paginates the maintenance orders without moving the other tables' do
-            create_list(:maintenance_order, 10, tenant:, plate: 'EXU0F72', opened_at: Time.zone.local(2026, 11, 25, 9))
+          context 'when they fill more than one page' do
+            let!(:newer_orders) { create_list(:maintenance_order, 10, tenant:, plate: 'EXU0F72', opened_at: Time.zone.local(2026, 11, 25, 9)) }
 
-            visit vehicle_path(vehicle)
+            scenario 'paginates the maintenance orders without moving the other tables' do
+              visit vehicle_path(vehicle)
 
-            expect(html_table_to_rows(table: find_by_id('vehicle_maintenance_orders')).size).to eq(11)
+              expect(MaintenanceOrder.count).to eq(14)
+              expect(html_table_to_rows(table: find_by_id('vehicle_maintenance_orders')).size).to eq(11)
 
-            click_on 'Próxima'
+              click_on 'Próxima'
 
-            expect(page).to have_current_path(/maintenance_orders_page=2/)
-            expect(html_table_to_rows(table: find_by_id('vehicle_maintenance_orders')).drop(1).map(&:first)).to eq(%w[1250 1201])
+              expect(page).to have_current_path(/maintenance_orders_page=2/)
+              expect(html_table_to_rows(table: find_by_id('vehicle_maintenance_orders')).drop(1).map(&:first)).to eq(%w[1250 1201])
+            end
           end
         end
       end
