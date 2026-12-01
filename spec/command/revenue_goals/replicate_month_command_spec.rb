@@ -36,6 +36,16 @@ RSpec.describe RevenueGoals::ReplicateMonthCommand do
       .to have_attributes(truck_group_id: truck_group_goal.truck_group_id, amount_cents: 11_000_000)
   end
 
+  it 'skips the excluded target types' do
+    create(:revenue_goal, :region, tenant:, month: month.prev_month, amount_cents: 4_000_000)
+
+    expect { described_class.call(tenant, month, except: %w[company]) }.to change(RevenueGoal, :count).by(2)
+
+    expect(tenant.revenue_goals.for_month(month).map { [it.target_type, it.plate, it.amount_cents] })
+      .to contain_exactly(['vehicle', 'AJR4391', 1_000_000], ['vehicle', 'RHJ5A50', 2_500_000], ['region', nil, 4_000_000])
+    expect(tenant.revenue_goals.for_month(month).company).to be_empty
+  end
+
   it 'copies nothing when it runs again' do
     described_class.call(tenant, month)
 
