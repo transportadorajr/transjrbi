@@ -50,6 +50,7 @@ class Tenant < ApplicationRecord
   has_many :maintenance_services, dependent: :delete_all
   has_many :work_schedule_days, dependent: :delete_all
   has_many :vacations, dependent: :delete_all
+  has_many :time_cards, dependent: :delete_all
   has_many :risk_assessments, dependent: :delete_all
   has_many :life_insurances, dependent: :delete_all
   has_many :life_insurance_policies, dependent: :delete_all

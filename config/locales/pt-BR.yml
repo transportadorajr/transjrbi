@@ -109,6 +109,12 @@ pt-BR:
       vacation:
         one: Férias
         other: Férias
+      time_card:
+        one: Cartão ponto
+        other: Cartões ponto
+      time_card_day:
+        one: Dia do cartão ponto
+        other: Dias do cartão ponto
       risk_assessment:
         one: Pesquisa de gerenciadora de risco
         other: Pesquisas de gerenciadoras de risco
@@ -175,6 +181,37 @@ pt-BR:
         leave_reason_type: Motivo do afastamento
         city: Cidade
         notes: Observações
+      time_card:
+        employee: Funcionário
+        start_on: Período
+        end_on: Fim do período
+        normal_minutes: Horas normais
+        absence_minutes: Faltas
+        overtime_50_minutes: Extras 50%
+        overtime_100_minutes: Extras 100%
+        night_minutes: Adicional noturno
+        company_type: Empresa
+        normal_hours: Horas normais
+        absence_hours: Faltas
+        overtime_50_hours: Extras 50%
+        overtime_100_hours: Extras 100%
+        night_hours: Adicional noturno
+      time_card_day:
+        employee: Funcionário
+        date: Data
+        status_type: Situação
+        punches: Marcações
+        manual_punches: Marcações manuais
+        normal_minutes: Horas normais
+        absence_minutes: Faltas
+        overtime_50_minutes: Extras 50%
+        overtime_100_minutes: Extras 100%
+        night_minutes: Adicional noturno
+        normal_hours: Horas normais
+        absence_hours: Faltas
+        overtime_50_hours: Extras 50%
+        overtime_100_hours: Extras 100%
+        night_hours: Adicional noturno
       vacation:
         employee: Funcionário
         acquisition_start_on: Período aquisitivo
@@ -866,6 +903,10 @@ pt-BR:
         creates: Leitura e Edição
     errors:
       models:
+        time_card:
+          attributes:
+            end_on:
+              before_start_on: deve ser igual ou posterior ao início do período
         life_insurance:
           attributes:
             excluded_on:
@@ -1258,6 +1299,8 @@ pt-BR:
         active: Ativo
       route_distance_import_form:
         file: Planilha
+      time_card_import_form:
+        files: Arquivos do cartão ponto
       transport_document_distance_form:
         distance_km: KM considerado
       customer_country_form:
@@ -1573,6 +1616,10 @@ pt-BR:
           attributes:
             file:
               invalid_extension: deve ser uma planilha do Excel (%{extensions})
+        time_card_import_form:
+          attributes:
+            files:
+              invalid_extension: devem ser planilhas do Excel (%{extensions})
         truck_group_form:
           attributes:
             fuel_valid_month:
@@ -1634,6 +1681,14 @@ pt-BR:
         customer_group: Grupo de clientes
         region: Macro região
         truck_group: Grupo de caminhões
+    time_card_day:
+      status_type:
+        worked: Trabalhado
+        absence: Falta
+        day_off: Folga
+        holiday: Feriado
+        medical_certificate: Atestado
+        unrecorded: Sem marcação
     work_schedule_day:
       kind_type:
         day_off: Folga
@@ -1994,6 +2049,8 @@ pt-BR:
       vacation:
         edit: Alterar
         destroy: Excluir
+      time_card:
+        show: Visualizar
       admin/http_request:
         show: Visualizar
       dashboard/revenue_projection_history/day_row:
@@ -2325,6 +2382,7 @@ pt-BR:
         title: Sem acesso à manutenção
         description: Seu usuário ainda não tem acesso às telas da manutenção. Peça a liberação ao responsável pela sua empresa.
   resource_names:
+    time_cards: Cartão ponto
     advance_icms: ICMS antecipado
     hr_pendencies: Pendências do RH
     vacations: Férias
@@ -3649,6 +3707,46 @@ pt-BR:
       rules_hint: >-
         As férias podem ser divididas em até %{parts} períodos: um deles com pelo menos %{main} dias e os demais com pelo
         menos %{minimum} dias cada.
+  time_cards:
+    period: '%{start} a %{finish}'
+    index:
+      title: Cartão ponto
+      subtitle: Horas normais, faltas e horas extras de %{month}, importadas do cartão ponto do Secullum.
+      import: Importar Cartão Ponto
+      employees: Funcionários
+      totals: Totais do mês
+      pdf:
+        header: Relatório de Cartão Ponto
+        filename: cartao_ponto_%{time}.pdf
+    filters:
+      month: Mês
+      name: Nome do funcionário
+    show:
+      title: Cartão ponto
+      back: Voltar para o cartão ponto
+      days: Dias do período
+      manual_punch_note: '(*) Batida lançada manualmente.'
+      manual_punch: Batida lançada manualmente
+      totals: Totais do período
+      pdf:
+        header: Relatório de Cartão Ponto - %{name}
+        filename: cartao_ponto_%{time}.pdf
+    import:
+      success:
+        one: Cartão ponto importado para 1 funcionário.
+        other: Cartão ponto importado para %{count} funcionários.
+      empty: Nenhum cartão ponto do Secullum foi encontrado no arquivo.
+      unreadable: 'Não foi possível ler o arquivo: %{reason}.'
+      unknown_employee: 'Nenhum funcionário cadastrado com o CPF ou a matrícula de %{name}.'
+      more_errors:
+        one: E mais 1 cartão com erro.
+        other: E mais %{count} cartões com erro.
+    import_modal:
+      title: Importar Cartão Ponto
+      instructions: >-
+        Envie o cartão ponto exportado do Secullum em Excel. Cada funcionário é encontrado pelo CPF ou pela matrícula
+        (nº da folha) e o período importado substitui o que já tinha sido importado para ele.
+      submit: Importar
   work_schedule_days:
     form:
       title: Lançar folga ou afastamento
@@ -5187,6 +5285,7 @@ pt-BR:
       hour_minute: '%H:%M'
   menus:
     hr_pendencies: Pendências
+    time_cards: Cartão ponto
     hr_absences: Ausências
     insurances: Seguros
     vacations: Férias

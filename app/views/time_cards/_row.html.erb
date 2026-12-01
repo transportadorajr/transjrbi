@@ -1,0 +1,12 @@
+<tr id="<%= dom_id(item) %>">
+  <td class="fw-semibold text-break"><%= link_to item.employee.name, time_card_path(item), class: 'text-reset' %></td>
+  <td class="d-none d-lg-table-cell text-nowrap"><%= time_card_period_text(item) %></td>
+  <td class="d-none d-md-table-cell text-end text-nowrap"><%= time_card_hours(item.normal_minutes) %></td>
+  <td class="d-none d-md-table-cell text-end text-nowrap"><%= time_card_hours(item.absence_minutes) %></td>
+  <td class="text-end text-nowrap"><%= time_card_hours(item.overtime_50_minutes) %></td>
+  <td class="d-none d-md-table-cell text-end text-nowrap"><%= time_card_hours(item.overtime_100_minutes) %></td>
+  <td class="d-none d-lg-table-cell text-end text-nowrap"><%= time_card_hours(item.night_minutes) %></td>
+  <td class="text-end text-nowrap">
+    <%= responsive_actions_menu(time_cards_menu(item)) %>
+  </td>
+</tr>

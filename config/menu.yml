@@ -282,6 +282,11 @@ shared:
           url: /vacations
           controllers:
             - vacations
+        - name: time_cards
+          resource: time_cards
+          url: /time_cards
+          controllers:
+            - time_cards
     - name: insurances
       icon: umbrella
       menus:

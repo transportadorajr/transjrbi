@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_30_230544) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_105645) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -52,6 +52,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_230544) do
   create_enum "revenue_projection_period_type", ["month", "week"]
   create_enum "risk_assessment_provider_type", ["apisul", "opentech"]
   create_enum "risk_assessment_status_type", ["recommended", "not_recommended", "in_progress"]
+  create_enum "time_card_day_status_type", ["worked", "absence", "day_off", "holiday", "medical_certificate", "unrecorded"]
   create_enum "user_type", ["owner", "admin", "operator"]
   create_enum "work_schedule_day_kind_type", ["day_off", "leave"]
   create_enum "work_schedule_day_leave_reason_type", ["medical_appointment", "medical_certificate"]
@@ -1469,6 +1470,44 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_230544) do
     t.index ["legal_id"], name: "index_tenants_on_legal_id", unique: true
   end
 
+  create_table "time_card_days", force: :cascade do |t|
+    t.bigint "tenant_id", null: false
+    t.bigint "time_card_id", null: false
+    t.bigint "employee_id", null: false
+    t.date "date", null: false
+    t.enum "status_type", null: false, enum_type: "time_card_day_status_type"
+    t.string "punches", default: [], null: false, array: true
+    t.string "manual_punches", default: [], null: false, array: true
+    t.integer "normal_minutes", default: 0, null: false
+    t.integer "absence_minutes", default: 0, null: false
+    t.integer "overtime_50_minutes", default: 0, null: false
+    t.integer "overtime_100_minutes", default: 0, null: false
+    t.integer "night_minutes", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["employee_id", "date"], name: "index_time_card_days_on_employee_id_and_date", unique: true
+    t.index ["tenant_id"], name: "index_time_card_days_on_tenant_id"
+    t.index ["time_card_id"], name: "index_time_card_days_on_time_card_id"
+  end
+
+  create_table "time_cards", force: :cascade do |t|
+    t.bigint "tenant_id", null: false
+    t.bigint "employee_id", null: false
+    t.date "start_on", null: false
+    t.date "end_on", null: false
+    t.integer "normal_minutes", default: 0, null: false
+    t.integer "absence_minutes", default: 0, null: false
+    t.integer "overtime_50_minutes", default: 0, null: false
+    t.integer "overtime_100_minutes", default: 0, null: false
+    t.integer "night_minutes", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["employee_id", "start_on"], name: "index_time_cards_on_employee_id_and_start_on", unique: true
+    t.index ["employee_id"], name: "index_time_cards_on_employee_id"
+    t.index ["tenant_id", "start_on"], name: "index_time_cards_on_tenant_id_and_start_on"
+    t.index ["tenant_id"], name: "index_time_cards_on_tenant_id"
+  end
+
   create_table "tonnage_rates", force: :cascade do |t|
     t.bigint "tenant_id", null: false
     t.bigint "customer_group_id", null: false
@@ -1707,6 +1746,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_230544) do
   add_foreign_key "road_routes", "locations", column: "origin_id"
   add_foreign_key "route_distances", "tenants"
   add_foreign_key "suppliers", "tenants"
+  add_foreign_key "time_card_days", "employees"
+  add_foreign_key "time_card_days", "tenants"
+  add_foreign_key "time_card_days", "time_cards", on_delete: :cascade
+  add_foreign_key "time_cards", "employees"
+  add_foreign_key "time_cards", "tenants"
   add_foreign_key "tonnage_rates", "customer_groups"
   add_foreign_key "tonnage_rates", "tenants"
   add_foreign_key "tonnage_rates", "tonnage_rates", column: "copied_from_id"
