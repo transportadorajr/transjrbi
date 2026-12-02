@@ -28,6 +28,7 @@ RSpec.describe Ability do
     end
 
     it 'enters every module even without its access resource registered' do
+      expect(ability).to be_able_to(:read, :app)
       expect(ability).to be_able_to(:read, :maintenance)
       expect(ability).to be_able_to(:read, :hr)
     end
@@ -303,6 +304,17 @@ RSpec.describe Ability do
 
     it 'cannot read users' do
       expect(ability).not_to be_able_to(:read, User)
+    end
+  end
+
+  describe '.logistics_resources' do
+    before do
+      %w[manifests customers vehicles maintenance maintenance_orders hr employees app].each { |slug| create(:resource, slug:) }
+      create(:resource, slug: 'expenses', activated_at: nil)
+    end
+
+    it 'lists the active resources out of the maintenance and HR modules' do
+      expect(described_class.logistics_resources).to contain_exactly(:manifests, :customers, :vehicles)
     end
   end
 end

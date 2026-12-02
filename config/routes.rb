@@ -40,7 +40,7 @@ Rails.application.routes.draw do
   get 'manifest' => 'rails/pwa#manifest', as: :pwa_manifest
   get 'service-worker' => 'rails/pwa#service_worker', as: :pwa_service_worker
 
-  constraints subdomain: [Transjrbi::APP_SUBDOMAIN, Transjrbi::MAINTENANCE_SUBDOMAIN, Transjrbi::HR_SUBDOMAIN] do
+  constraints subdomain: [Transjrbi::APP_SUBDOMAIN, Transjrbi::LOGISTICS_SUBDOMAIN, Transjrbi::MAINTENANCE_SUBDOMAIN, Transjrbi::HR_SUBDOMAIN] do
     devise_for :users, controllers: { confirmations: 'users/confirmations', sessions: 'users/sessions' }
 
     devise_scope :user do
@@ -51,11 +51,11 @@ Rails.application.routes.draw do
     resource :account_password, only: %i[edit update]
   end
 
-  constraints subdomain: [Transjrbi::APP_SUBDOMAIN, Transjrbi::MAINTENANCE_SUBDOMAIN] do
+  constraints subdomain: [Transjrbi::APP_SUBDOMAIN, Transjrbi::LOGISTICS_SUBDOMAIN, Transjrbi::MAINTENANCE_SUBDOMAIN] do
     resources :vehicles, only: %i[index show]
   end
 
-  constraints subdomain: Transjrbi::MAINTENANCE_SUBDOMAIN do
+  constraints subdomain: [Transjrbi::APP_SUBDOMAIN, Transjrbi::MAINTENANCE_SUBDOMAIN] do
     resources :maintenance_orders, except: :destroy do
       member do
         patch :start
@@ -73,10 +73,13 @@ Rails.application.routes.draw do
     resources :maintenance_parts, except: %i[show destroy], concerns: :activatable
     resources :maintenance_services, except: %i[show destroy], concerns: :activatable
     resources :maintenance_part_movements, only: %i[index new create]
+  end
+
+  constraints subdomain: Transjrbi::MAINTENANCE_SUBDOMAIN do
     root 'maintenance_home#index', as: :maintenance_root
   end
 
-  constraints subdomain: Transjrbi::HR_SUBDOMAIN do
+  constraints subdomain: [Transjrbi::APP_SUBDOMAIN, Transjrbi::HR_SUBDOMAIN] do
     resources :hr_pendencies, only: :index
     resources :employees, except: :destroy, concerns: :activatable do
       resources :emergency_contacts, only: %i[new create edit update destroy], shallow: true
@@ -100,10 +103,13 @@ Rails.application.routes.draw do
     resources :life_insurance_movements, only: :index
     resources :life_insurance_policies, except: %i[show destroy]
     resources :uninsured_employees, only: :index
+  end
+
+  constraints subdomain: Transjrbi::HR_SUBDOMAIN do
     root 'hr_home#index', as: :hr_root
   end
 
-  constraints subdomain: Transjrbi::APP_SUBDOMAIN do
+  constraints subdomain: [Transjrbi::APP_SUBDOMAIN, Transjrbi::LOGISTICS_SUBDOMAIN] do
     resource :company, only: %i[show edit update]
     resources :users, only: %i[index show new create edit update destroy] do
       member do
@@ -187,7 +193,7 @@ Rails.application.routes.draw do
 
   constraints subdomain: ['', 'www'] do
     get '(*path)', to: redirect { |_params, request|
-      "#{request.protocol}#{Rails.application.config.x.app_host}#{request.port_string}#{request.fullpath}"
+      "#{request.protocol}#{Rails.application.config.x.logistics_host}#{request.port_string}#{request.fullpath}"
     }
   end
 end

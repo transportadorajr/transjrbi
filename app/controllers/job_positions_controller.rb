@@ -1,4 +1,5 @@
 class JobPositionsController < BaseController
+  include HrFeature
   include Activation
 
   has_scope :by_name, as: :name

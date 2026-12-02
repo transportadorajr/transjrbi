@@ -209,13 +209,8 @@ describe 'HR subdomain', :hr do
     end
   end
 
-  context 'when the owner opens the maintenance subdomain', flipper: %i[hr maintenance] do
+  context 'when the owner opens the maintenance subdomain', :maintenance, hr: false, flipper: %i[hr maintenance] do
     let!(:owner) { create(:user, tenant:, user_type: :owner) }
-
-    around do |example|
-      Capybara.app_host = "http://#{Rails.application.config.x.maintenance_host}"
-      example.run
-    end
 
     before { login_as(owner, scope: :user) }
 
@@ -226,13 +221,8 @@ describe 'HR subdomain', :hr do
     end
   end
 
-  context 'when the owner opens the app', flipper: :hr do
+  context 'when the owner opens the logistics subdomain', hr: false, flipper: :hr do
     let!(:owner) { create(:user, tenant:, user_type: :owner) }
-
-    around do |example|
-      Capybara.app_host = "http://#{Rails.application.config.x.app_host}"
-      example.run
-    end
 
     before { login_as(owner, scope: :user) }
 

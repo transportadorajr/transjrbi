@@ -1,5 +1,5 @@
 shared:
-  companies:
+  logistics:
     - name: intelligence
       icon: graph-up-arrow
       menus:

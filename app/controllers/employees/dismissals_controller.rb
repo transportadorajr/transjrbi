@@ -1,5 +1,7 @@
 module Employees
   class DismissalsController < BaseController
+    include HrFeature
+
     before_action :set_employee
 
     def edit

@@ -372,22 +372,23 @@ Because two versions of the app serve at the same time during every deploy, the 
 
 The application is served from two subdomains, both derived from `config.x.domain` in `config/application.rb`:
 
-- `River::APP_SUBDOMAIN` (`app`) — the product used by our customers, reachable at `config.x.app_host`.
+- `River::APP_SUBDOMAIN` (`app`) — the full product: the logistics screens plus the maintenance and HR modules, reachable at `config.x.app_host`. Only users with read access to the `app` resource enter it (owners have it through every resource).
+- `Transjrbi::LOGISTICS_SUBDOMAIN` (`logistica`) — the logistics product used by our customers' teams, reachable at `config.x.logistics_host`. It is the default host: the bare domain, the Devise e-mails and the feature specs point to it.
 - `River::ADMIN_SUBDOMAIN` (`admin`) — the internal back office, reachable at `config.x.admin_host`.
 
 - `Transjrbi::MAINTENANCE_SUBDOMAIN` (`manutencao`) — the workshop's maintenance module, reachable at `config.x.maintenance_host`.
 - `Transjrbi::HR_SUBDOMAIN` (`rh`) — the HR module, reachable at `config.x.hr_host`.
 
-Each subdomain gets its own `constraints subdomain: ...` block in `config/routes.rb`, and the admin block wraps a `namespace :admin, path: '/'` so the back office lives at the root of its own subdomain (`admin.<domain>/`, `admin.<domain>/login`, …). Both hosts are whitelisted in `config.hosts` (`config/environments/production.rb`); locally they resolve through `app.localhost` / `admin.localhost` with no extra setup.
+Each subdomain gets its own `constraints subdomain: ...` block in `config/routes.rb`, and the admin block wraps a `namespace :admin, path: '/'` so the back office lives at the root of its own subdomain (`admin.<domain>/`, `admin.<domain>/login`, …). Both hosts are whitelisted in `config.hosts` (`config/environments/production.rb`); locally they resolve through `app.localhost` / `logistica.localhost` / `admin.localhost` with no extra setup.
 
-On the VPS both hosts are served by Traefik (`deploy/compose.yaml`): the `web` service's router matches `app.${APP_DOMAIN}` and `admin.${APP_DOMAIN}` and Traefik issues a Let's Encrypt certificate for each one. A new subdomain needs its DNS record pointing at the VPS and its own `Host(...)` in that router rule; any other host gets Traefik's 404.
+On the VPS every host is served by Traefik (`deploy/compose.yaml`): the `web` service's router matches `app`, `logistica`, `admin`, `manutencao` and `rh` under `${APP_DOMAIN}` and Traefik issues a Let's Encrypt certificate for each one. A new subdomain needs its DNS record pointing at the VPS and its own `Host(...)` in that router rule; any other host gets Traefik's 404.
 
 ### Maintenance Subdomain
 
-The maintenance subdomain serves only the maintenance module (work orders, workshop employees, suppliers) and the vehicles registration — never the truck groups or any other app screen. It uses the same `User` login, the `application` layout and the same styles:
+The maintenance subdomain serves only the maintenance module (work orders, workshop employees, suppliers) and the vehicles registration — never the truck groups or any other logistics screen. It uses the same `User` login, the `application` layout and the same styles:
 
-- Routes shared by the app and the maintenance subdomain (Devise, password screens, `vehicles`) live in the `constraints subdomain: [APP_SUBDOMAIN, MAINTENANCE_SUBDOMAIN]` block; the maintenance routes live only in the `MAINTENANCE_SUBDOMAIN` block, whose root (`MaintenanceHomeController`) redirects to the first maintenance screen the user can read.
-- The sidebar comes from the `maintenance` key of `config/menu.yml` (`sidebar_menus` in `MenuHelper`). The app's sidebar has no maintenance entry: the module is reached only through its own subdomain.
+- Devise and the password screens are served on every app subdomain, and `vehicles` on `app`, `logistica` and `manutencao`; the maintenance routes live in the `[APP_SUBDOMAIN, MAINTENANCE_SUBDOMAIN]` block, and the `MAINTENANCE_SUBDOMAIN` block holds only its root (`MaintenanceHomeController`), which redirects to the first maintenance screen the user can read.
+- The sidebar comes from the `maintenance` key of `config/menu.yml` (`sidebar_menus` in `MenuHelper`). The `logistica` sidebar has no maintenance entry; on the `app` host the module shows up as the Manutenção group.
 - `BaseController#current_ability` builds `Ability` with `resources: Ability::MAINTENANCE_RESOURCES` on the maintenance subdomain, so links to app screens (drivers, CT-es, expenses) are hidden there. Add a resource to that list before exposing a new screen on the subdomain.
 - The whole subdomain answers 404 when the tenant has the `maintenance` Flipper flag off.
 - Entering the subdomain requires read access to the `maintenance` resource (owners have it through every resource). A signed-in user without it is signed out and sent back to the login screen by `require_host_module_access` (`ModuleHost`); the access to each screen is still checked by its own resource.
@@ -395,12 +396,14 @@ The maintenance subdomain serves only the maintenance module (work orders, works
 
 ### Module Subdomains
 
-The maintenance and HR subdomains are module hosts, declared in `HostModule` (`app/models/host_module.rb`) with their subdomain, the Flipper flag that turns them on, and the resources their screens may use. `ModuleHost` (`app/controllers/concerns/module_host.rb`), included by `BaseController`, finds the module of the request and applies the same rules to every one of them:
+Every app subdomain is a module host, declared in `HostModule` (`app/models/host_module.rb`) with its subdomain, the resources its screens may use (`nil` for every resource, or a lambda computed on each request), the Flipper flag that turns it on (`nil` for always on) and the access resource required to enter it (`nil` for any signed-in user). `ModuleHost` (`app/controllers/concerns/module_host.rb`), included by `BaseController`, finds the module of the request and applies the same rules to every one of them:
 
 - The whole subdomain answers 404 when the tenant has the module's Flipper flag off.
-- Entering it requires read access to the resource named after the module key (`maintenance`, `hr`); a user without it is signed out and sent to the login screen with the `errors.messages.<key>_access_denied` message.
-- `current_ability` is built with the module's resources only, so links to screens of other modules are hidden.
-- The sidebar comes from the `config/menu.yml` key named after the module key.
+- Entering it requires read access to its access resource (`app`, `maintenance`, `hr`); a user without it is signed out and sent to the login screen with the `errors.messages.<key>_access_denied` message. The `logistica` host has no access resource: each screen checks its own.
+- `current_ability` is built with the module's resources only (`HostModule#allowed_resources`), so links to screens of other modules are hidden. The logistics resources are every active resource out of the maintenance module and HR (`Ability.logistics_resources`).
+- The sidebar comes from `Menu.sidebar`, which reads the `config/menu.yml` key named after the module key. On the `app` host it is the `logistics` menu followed by a Manutenção and an RH group, built from the `maintenance` and `hr` keys.
+
+The `app` host also serves the maintenance and HR routes (their `constraints subdomain:` blocks list `APP_SUBDOMAIN`), so every maintenance and HR controller must include `MaintenanceFeature`/`HrFeature` to answer 404 there when the tenant has the module's flag off. Their roots (`maintenance_root`, `hr_root`) stay on their own subdomains. Tag a feature spec with `:app` to run it against the `app` host; untagged feature specs run against `logistica`.
 
 A new module subdomain needs its constant and host in `config/application.rb`, an entry in `HostModule.all`, its own `constraints subdomain:` block (add it to the shared Devise/password block), a `Host(...)` in the Traefik rule of `deploy/compose.yaml`, its DNS record, the access resource and the Flipper flag in `db/seeds.rb`, and a Capybara metadata tag in `spec/support/capybara.rb`.
 

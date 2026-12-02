@@ -13,7 +13,7 @@ class BaseController < ApplicationController
   private
 
   def current_ability
-    @current_ability ||= Ability.new(current_user, resources: host_module&.resources)
+    @current_ability ||= Ability.new(current_user, resources: host_module&.allowed_resources)
   end
 
   def current_tenant

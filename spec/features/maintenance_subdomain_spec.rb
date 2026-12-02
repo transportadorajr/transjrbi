@@ -168,13 +168,8 @@ describe 'Maintenance subdomain', :maintenance do
     end
   end
 
-  context 'when the owner opens the app', flipper: :maintenance do
+  context 'when the owner opens the logistics subdomain', maintenance: false, flipper: :maintenance do
     let!(:owner) { create(:user, tenant:, user_type: :owner) }
-
-    around do |example|
-      Capybara.app_host = "http://#{Rails.application.config.x.app_host}"
-      example.run
-    end
 
     before { login_as(owner, scope: :user) }
 

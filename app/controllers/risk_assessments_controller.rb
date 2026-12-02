@@ -1,4 +1,6 @@
 class RiskAssessmentsController < BaseController
+  include HrFeature
+
   has_scope :by_name, as: :name
   has_scope :by_company_type, as: :company_type
   has_scope :by_provider_type, as: :provider_type

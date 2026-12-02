@@ -10,6 +10,10 @@ class Ability
     def resources_outside_maintenance
       Resource.activated.pluck(:slug).map(&:to_sym) - MAINTENANCE_MODULE_RESOURCES
     end
+
+    def logistics_resources
+      resources_outside_maintenance - HR_RESOURCES - HostModule.access_slugs
+    end
   end
 
   def initialize(user, resources: nil)
@@ -46,7 +50,7 @@ class Ability
   end
 
   def owner_slugs
-    Resource.activated.pluck(:slug).map(&:to_sym) | HostModule.all.map(&:key)
+    Resource.activated.pluck(:slug).map(&:to_sym) | HostModule.access_slugs
   end
 
   def resource_allowed?(slug)

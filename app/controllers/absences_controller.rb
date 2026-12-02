@@ -1,4 +1,6 @@
 class AbsencesController < BaseController
+  include HrFeature
+
   def index
     authorize!(:read, :vacations)
 

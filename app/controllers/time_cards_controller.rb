@@ -1,4 +1,6 @@
 class TimeCardsController < BaseController
+  include HrFeature
+
   IMPORT_ERRORS_SHOWN = 10
 
   has_scope :by_name, as: :name

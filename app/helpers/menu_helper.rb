@@ -8,7 +8,7 @@ module MenuHelper
   end
 
   def sidebar_menus
-    Menu.find_and_wrap(host_module&.key || :companies)
+    Menu.sidebar(host_module&.key || :logistics)
   end
 
   def visible_menus(menus)

@@ -19,14 +19,62 @@ describe HostModule do
       expect(host_module.feature).to eq(:hr)
     end
 
-    it 'returns nil for the app subdomain' do
-      expect(described_class.find_by_subdomain('app')).to be_nil
+    it 'finds the app with every resource behind the full access' do
+      host_module = described_class.find_by_subdomain('app')
+
+      expect(host_module.key).to eq(:app)
+      expect(host_module.allowed_resources).to be_nil
+      expect(host_module.access).to eq(:app)
+      expect(host_module).to be_access_required
+    end
+
+    it 'finds the logistics module open to every signed in user' do
+      host_module = described_class.find_by_subdomain('logistica')
+
+      expect(host_module.key).to eq(:logistics)
+      expect(host_module.feature).to be_nil
+      expect(host_module).not_to be_access_required
+    end
+
+    it 'returns nil for an unknown subdomain' do
+      expect(described_class.find_by_subdomain('www')).to be_nil
+    end
+  end
+
+  describe '.access_slugs' do
+    it 'lists the access resources of the modules that require one' do
+      expect(described_class.access_slugs).to eq(%i[app maintenance hr])
+    end
+  end
+
+  describe '#allowed_resources' do
+    before do
+      %w[manifests maintenance_orders vehicles employees app].each { |slug| create(:resource, slug:) }
+    end
+
+    it 'computes the logistics resources on every call' do
+      host_module = described_class.find_by_subdomain('logistica')
+
+      expect(host_module.allowed_resources).to contain_exactly(:manifests, :vehicles)
+
+      create(:resource, slug: 'customers')
+
+      expect(host_module.allowed_resources).to contain_exactly(:manifests, :vehicles, :customers)
+    end
+
+    it 'keeps the fixed resources of the maintenance module' do
+      expect(described_class.find_by_subdomain('manutencao').allowed_resources).to eq(Ability::MAINTENANCE_RESOURCES)
     end
   end
 
   describe '#enabled?' do
     let(:tenant) { create(:tenant) }
     let(:host_module) { described_class.find_by_subdomain('rh') }
+
+    it 'is always enabled for a module without a flag' do
+      expect(described_class.find_by_subdomain('logistica').enabled?(tenant)).to be(true)
+      expect(described_class.find_by_subdomain('app').enabled?(tenant)).to be(true)
+    end
 
     it 'is disabled when the flag is off for the tenant' do
       expect(host_module.enabled?(tenant)).to be(false)

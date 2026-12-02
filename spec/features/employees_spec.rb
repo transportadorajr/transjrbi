@@ -26,17 +26,12 @@ describe 'Employees', :hr do
     end
   end
 
-  context 'when the owner opens the app', flipper: :hr do
+  context 'when the owner opens the logistics subdomain', hr: false, flipper: :hr do
     let!(:owner) { create(:user, tenant:, user_type: :owner) }
-
-    around do |example|
-      Capybara.app_host = "http://#{Rails.application.config.x.app_host}"
-      example.run
-    end
 
     before { login_as(owner, scope: :user) }
 
-    scenario 'does not open the employees out of the HR subdomain' do
+    scenario 'does not open the employees on the logistics subdomain' do
       visit employees_path
 
       expect(page.status_code).to eq(404)

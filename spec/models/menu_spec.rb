@@ -101,4 +101,27 @@ RSpec.describe Menu do
       expect(menu.landing(ability)).to be_nil
     end
   end
+
+  describe '.sidebar' do
+    it 'uses the menu of the module' do
+      expect(described_class.sidebar(:maintenance).pluck(:name)).to eq(described_class.find_and_wrap(:maintenance).pluck(:name))
+    end
+
+    it 'adds the maintenance and HR groups after the logistics menu on the app' do
+      menus = described_class.sidebar(:app)
+      logistics = described_class.find_and_wrap(:logistics)
+
+      expect(menus.first(logistics.size).pluck(:name)).to eq(logistics.pluck(:name))
+      expect(menus.last(2).map(&:name)).to eq(%w[Manutenção RH])
+      expect(menus.last(2).map(&:feature)).to eq(%i[maintenance hr])
+    end
+
+    it 'flattens the HR groups and leaves out the items the logistics menu already has' do
+      maintenance, hr = described_class.sidebar(:app).last(2)
+
+      expect(maintenance.menus.pluck(:url)).to eq(%w[/maintenance_orders /workshop_employees /suppliers /maintenance_parts /maintenance_services])
+      expect(hr.menus.pluck(:url)).to include('/employees', '/vacations', '/life_insurances')
+      expect(hr.menus).to all(satisfy { |menu| menu.menus.empty? })
+    end
+  end
 end
