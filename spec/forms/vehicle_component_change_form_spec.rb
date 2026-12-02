@@ -75,14 +75,17 @@ RSpec.describe VehicleComponentChangeForm do
       expect(form.errors.full_messages).to eq(['Item só pode ser registrado em cavalos Mercedes-Benz'])
     end
 
-    it 'rejects a plate out of the own tractors, a future date and invalid kilometers' do
-      create(:atua_vehicle, tenant:, plate: 'BEV4G50', category: 'Carreta', ownership: 'Próprio')
-      form = described_class.new(tenant:, plate: 'BEV4G50', component_type: 'oil', changed_on: Date.new(2026, 12, 3), odometer_km: -1,
-                                 interval_km: 0)
+    context 'when the plate is a trailer' do
+      let!(:trailer) { create(:atua_vehicle, tenant:, plate: 'BEV4G50', category: 'Carreta', ownership: 'Próprio') }
 
-      expect { expect(form.save).to be_falsey }.not_to change(VehicleComponentChange, :count)
-      expect(form.errors.full_messages).to contain_exactly('Placa não é um cavalo da frota própria', 'Data da troca não pode ser no futuro',
-                                                           'KM na troca deve ser maior ou igual a 0', 'Intervalo (km) deve ser maior que 0')
+      it 'rejects a plate out of the own tractors, a future date and invalid kilometers' do
+        form = described_class.new(tenant:, plate: trailer.plate, component_type: 'oil', changed_on: Date.new(2026, 12, 3), odometer_km: -1,
+                                   interval_km: 0)
+
+        expect { expect(form.save).to be_falsey }.not_to change(VehicleComponentChange, :count)
+        expect(form.errors.full_messages).to contain_exactly('Placa não é um cavalo da frota própria', 'Data da troca não pode ser no futuro',
+                                                             'KM na troca deve ser maior ou igual a 0', 'Intervalo (km) deve ser maior que 0')
+      end
     end
 
     context 'when the change already exists' do

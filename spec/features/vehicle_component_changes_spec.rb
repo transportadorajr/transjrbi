@@ -127,31 +127,40 @@ describe 'Vehicle component changes', :maintenance do
       expect(page).to have_text('Item só pode ser registrado em cavalos Mercedes-Benz')
     end
 
-    scenario 'does not register a change of a vehicle of another tenant' do
-      create(:atua_vehicle, tenant: other_tenant, plate: 'ZZZ9Z99', category: 'Caminhão / Cavalo', ownership: 'Próprio')
+    context 'when another tenant has a tractor' do
+      let!(:stranger_tractor) do
+        create(:atua_vehicle, tenant: other_tenant, plate: 'ZZZ9Z99', category: 'Caminhão / Cavalo', ownership: 'Próprio')
+      end
 
-      expect do
-        page.driver.submit :post, vehicle_component_changes_path,
-                           { vehicle_component_change: { plate: 'ZZZ9Z99', component_type: 'oil', changed_on: '2026-11-20', odometer_km: '1000' } }
-      end.not_to change(VehicleComponentChange, :count)
+      scenario 'does not register a change of a vehicle of another tenant' do
+        expect do
+          page.driver.submit :post, vehicle_component_changes_path,
+                             { vehicle_component_change: { plate: stranger_tractor.plate, component_type: 'oil', changed_on: '2026-11-20',
+                                                           odometer_km: '1000' } }
+        end.not_to change(VehicleComponentChange, :count)
 
-      expect(page.status_code).to eq(422)
+        expect(page.status_code).to eq(422)
+      end
     end
 
-    scenario 'exports the changes to a spreadsheet', :xlsx_service do
-      create(:vehicle_component_change, tenant:, plate: 'RHJ4E07', changed_on: Date.new(2026, 11, 23), odometer_km: 462_512, created_by: owner)
+    context 'when the owner registered a change' do
+      let!(:oil) do
+        create(:vehicle_component_change, tenant:, plate: 'RHJ4E07', changed_on: Date.new(2026, 11, 23), odometer_km: 462_512, created_by: owner)
+      end
 
-      visit vehicle_component_changes_path(format: :xlsx)
+      scenario 'exports the changes to a spreadsheet', :xlsx_service do
+        visit vehicle_component_changes_path(format: :xlsx)
 
-      expect(page.response_headers['Content-Disposition']).to include("trocas-na-estrada-#{Date.current.iso8601}.xlsx")
-      expect(downloaded_xlsx_rows).to eq(
-        [
-          ['Placa', 'Item', 'Data da troca', 'KM na troca', 'Intervalo (km)', 'Observação', 'Registrado por', 'Criado em', 'Atualizado em',
-           'Próxima troca (km)'],
-          ['RHJ4E07', 'Óleo', Date.new(2026, 11, 23), 462_512, 40_000, nil, 'Bruna Dona', Time.utc(2026, 12, 2, 10),
-           Time.utc(2026, 12, 2, 10), 502_512],
-        ],
-      )
+        expect(page.response_headers['Content-Disposition']).to include("trocas-na-estrada-#{Date.current.iso8601}.xlsx")
+        expect(downloaded_xlsx_rows).to eq(
+          [
+            ['Placa', 'Item', 'Data da troca', 'KM na troca', 'Intervalo (km)', 'Observação', 'Registrado por', 'Criado em', 'Atualizado em',
+             'Próxima troca (km)'],
+            [oil.plate, 'Óleo', Date.new(2026, 11, 23), 462_512, 40_000, nil, 'Bruna Dona', Time.utc(2026, 12, 2, 10),
+             Time.utc(2026, 12, 2, 10), 502_512],
+          ],
+        )
+      end
     end
 
     context 'when the screen is opened on a phone', :js do

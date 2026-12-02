@@ -19,7 +19,11 @@ RSpec.describe VehicleComponentChanges::BackfillCommand do
     ])
   end
 
-  it 'registers nothing for a tenant without the tractors of the spreadsheet' do
-    expect { described_class.call(create(:tenant)) }.not_to change(VehicleComponentChange, :count)
+  context 'when the tenant has none of the tractors of the spreadsheet' do
+    let!(:other_tenant) { create(:tenant) }
+
+    it 'registers nothing' do
+      expect { described_class.call(other_tenant) }.not_to change(VehicleComponentChange, :count)
+    end
   end
 end
