@@ -5,7 +5,7 @@ Capybara.server = :puma, { Silent: true }
 Capybara.javascript_driver = :cuprite
 Capybara.default_max_wait_time = 10
 Capybara.save_path = 'tmp'
-Capybara.app_host = "http://#{Rails.application.config.x.app_host}"
+Capybara.app_host = "http://#{Rails.application.config.x.logistics_host}"
 Capybara.always_include_port = true
 Capybara.register_driver(:cuprite) do |app|
   Capybara::Cuprite::Driver.new(app, window_size: [1920, 1080], headless: ENV['INSPECTOR'].blank?, timeout: 30,
@@ -47,6 +47,15 @@ RSpec.configure do |config|
   config.around(:each, :maintenance, type: :feature) do |example|
     original_app_host = Capybara.app_host
     Capybara.app_host = "http://#{Rails.application.config.x.maintenance_host}"
+
+    example.run
+  ensure
+    Capybara.app_host = original_app_host
+  end
+
+  config.around(:each, :app, type: :feature) do |example|
+    original_app_host = Capybara.app_host
+    Capybara.app_host = "http://#{Rails.application.config.x.app_host}"
 
     example.run
   ensure

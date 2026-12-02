@@ -11,6 +11,7 @@ module Transjrbi
   ADMIN_SUBDOMAIN = 'admin'.freeze
   MAINTENANCE_SUBDOMAIN = 'manutencao'.freeze
   HR_SUBDOMAIN = 'rh'.freeze
+  LOGISTICS_SUBDOMAIN = 'logistica'.freeze
 
   class Application < Rails::Application
     # Initialize configuration defaults for originally generated Rails version.
@@ -41,6 +42,7 @@ module Transjrbi
     config.x.admin_host = "#{ADMIN_SUBDOMAIN}.#{config.x.domain}"
     config.x.maintenance_host = "#{MAINTENANCE_SUBDOMAIN}.#{config.x.domain}"
     config.x.hr_host = "#{HR_SUBDOMAIN}.#{config.x.domain}"
+    config.x.logistics_host = "#{LOGISTICS_SUBDOMAIN}.#{config.x.domain}"
     config.action_dispatch.tld_length = config.x.domain.count('.')
   end
 end

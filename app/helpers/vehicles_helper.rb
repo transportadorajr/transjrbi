@@ -44,7 +44,7 @@ module VehiclesHelper
   end
 
   def vehicle_maintenance_order_number(maintenance_order)
-    return maintenance_order.number unless host_module&.key == :maintenance && can?(:read, :maintenance_orders)
+    return maintenance_order.number unless host_module&.key.in?(%i[app maintenance]) && can?(:read, :maintenance_orders)
 
     link_to maintenance_order.number, maintenance_order_path(maintenance_order), class: 'fw-semibold text-decoration-none'
   end

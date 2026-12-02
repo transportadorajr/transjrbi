@@ -6,6 +6,13 @@ class Menu < SimpleDelegator
       wrap(dig(namespace, *path)[:menus], **)
     end
 
+    def sidebar(namespace)
+      return find_and_wrap(namespace) unless namespace == :app
+
+      find_and_wrap(:logistics) + [module_group(:maintenance, :'wrench-adjustable', MaintenanceOrder::FEATURE),
+                                   module_group(:hr, :'person-vcard', Hr::FEATURE)]
+    end
+
     def dig(namespace, *path)
       initial = menus_config[namespace].is_a?(Hash) ? menus_config[namespace] : { menus: menus_config[namespace] }
       path.reduce(initial) { |parent, name| parent[:menus].find { |m| m[:name] == name } }
@@ -19,6 +26,15 @@ class Menu < SimpleDelegator
       return unless menus
 
       menus.map { |menu| Menu.new(**menu.with_indifferent_access, **) }
+    end
+
+    private
+
+    def module_group(namespace, icon, feature)
+      logistics_urls = menus_config[:logistics].flat_map { |menu| menu[:menus] || [menu] }.pluck(:url)
+      menus = menus_config[namespace].flat_map { |menu| menu[:menus] || [menu] }.reject { |menu| logistics_urls.include?(menu[:url]) }
+
+      Menu.new(name: :"#{namespace}_module", icon:, feature:, menus:)
     end
   end
 

@@ -1,4 +1,6 @@
 class LifeInsurancePoliciesController < BaseController
+  include HrFeature
+
   has_scope :by_company_type, as: :company_type
 
   before_action :set_life_insurance_policy, only: %i[edit update]

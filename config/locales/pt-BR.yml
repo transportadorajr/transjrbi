@@ -1970,6 +1970,7 @@ pt-BR:
   errors:
     messages:
       access_denied: Você não possui acesso a esta funcionalidade.
+      app_access_denied: Você não possui acesso completo ao sistema. Acesse pelo endereço da logística.
       hr_access_denied: Você não possui acesso ao módulo de RH.
       maintenance_access_denied: Você não possui acesso ao módulo de manutenção.
   helpers:
@@ -5418,6 +5419,8 @@ pt-BR:
       date_time: '%d/%m/%Y %H:%M'
       hour_minute: '%H:%M'
   menus:
+    hr_module: RH
+    maintenance_module: Manutenção
     hr_pendencies: Pendências
     time_cards: Cartão ponto
     hr_absences: Ausências

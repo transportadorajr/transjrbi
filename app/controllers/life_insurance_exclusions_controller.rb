@@ -1,4 +1,6 @@
 class LifeInsuranceExclusionsController < BaseController
+  include HrFeature
+
   before_action :set_life_insurance
 
   def new

@@ -1,4 +1,6 @@
 class WorkScheduleDaysController < BaseController
+  include HrFeature
+
   before_action :set_work_schedule_day, only: %i[show destroy]
 
   def show
