@@ -405,7 +405,7 @@ Every app subdomain is a module host, declared in `HostModule` (`app/models/host
 
 The `app` host also serves the maintenance and HR routes (their `constraints subdomain:` blocks list `APP_SUBDOMAIN`), so every maintenance and HR controller must include `MaintenanceFeature`/`HrFeature` to answer 404 there when the tenant has the module's flag off. Their roots (`maintenance_root`, `hr_root`) stay on their own subdomains. Tag a feature spec with `:app` to run it against the `app` host; untagged feature specs run against `logistica`.
 
-A new module subdomain needs its constant and host in `config/application.rb`, an entry in `HostModule.all`, its own `constraints subdomain:` block (add it to the shared Devise/password block), a `Host(...)` in the Traefik rule of `deploy/compose.yaml`, its DNS record, the access resource and the Flipper flag in `db/seeds.rb`, and a Capybara metadata tag in `spec/support/capybara.rb`.
+A new module subdomain needs its constant and host in `config/application.rb`, an entry in `HostModule.all`, its own `constraints subdomain:` block (add it to the shared Devise/password block), a `Host(...)` in the Traefik rule of `deploy/compose.yaml`, its DNS record, the access resource and the Flipper flag in `db/seeds.rb` when the module requires them, and a Capybara metadata tag in `spec/support/capybara.rb` unless it is the default `logistica` host.
 
 ### HR Subdomain
 

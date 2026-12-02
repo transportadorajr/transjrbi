@@ -52,14 +52,17 @@ describe HostModule do
       %w[manifests maintenance_orders vehicles employees app].each { |slug| create(:resource, slug:) }
     end
 
-    it 'computes the logistics resources on every call' do
-      host_module = described_class.find_by_subdomain('logistica')
+    it 'lists the logistics resources out of the maintenance module and HR' do
+      expect(described_class.find_by_subdomain('logistica').allowed_resources).to contain_exactly(:manifests, :vehicles)
+    end
 
-      expect(host_module.allowed_resources).to contain_exactly(:manifests, :vehicles)
+    context 'when a resource is registered after the modules were loaded' do
+      let!(:host_module) { described_class.find_by_subdomain('logistica') }
+      let!(:customers) { create(:resource, slug: 'customers') }
 
-      create(:resource, slug: 'customers')
-
-      expect(host_module.allowed_resources).to contain_exactly(:manifests, :vehicles, :customers)
+      it 'includes the new resource in the logistics resources' do
+        expect(host_module.allowed_resources).to contain_exactly(:manifests, :vehicles, customers.slug.to_sym)
+      end
     end
 
     it 'keeps the fixed resources of the maintenance module' do

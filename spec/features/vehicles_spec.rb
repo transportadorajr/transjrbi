@@ -393,11 +393,23 @@ describe 'Vehicles' do
             )
           end
 
-          scenario 'does not link the maintenance order outside the maintenance module' do
+          scenario 'does not link the maintenance order on the logistics subdomain' do
             visit vehicle_path(vehicle)
 
             expect(page).to have_css('#vehicle_maintenance_orders', text: '1250')
             expect(page).to have_no_link('1250')
+          end
+
+          context 'on the app subdomain', :app do
+            let!(:maintenance_orders_resource) { create(:resource, slug: 'maintenance_orders') }
+
+            scenario 'links the maintenance order to its screen' do
+              visit vehicle_path(vehicle)
+
+              click_on '1250'
+
+              expect(page).to have_current_path(maintenance_order_path(oil))
+            end
           end
 
           context 'when they fill more than one page' do
