@@ -5298,6 +5298,8 @@ pt-BR:
       no_empty_legs: Nenhum trecho rodado vazio por esta placa.
       expenses: Despesas do veículo
       no_expenses: Nenhuma despesa vinculada a este veículo ou aos fretes dele.
+      maintenance_orders: Ordens de serviço
+      no_maintenance_orders: Nenhuma ordem de serviço para este veículo.
     empty_legs:
       total: Total de KM vazio
     expenses:

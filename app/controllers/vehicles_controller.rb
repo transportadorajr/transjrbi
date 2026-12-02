@@ -28,6 +28,7 @@ class VehiclesController < BaseController
     @empty_legs = empty_legs.joins(:next_manifest).preload(:origin, :destination, :next_manifest)
       .order(Atua::Manifest.trip_at.desc, id: :desc).page(params[:page])
     @empty_legs_total = empty_legs.calculated.sum(:distance_km)
+    load_maintenance_orders if MaintenanceOrder.enabled?(current_tenant)
     load_expenses if can?(:read, :expenses)
   end
 
@@ -35,6 +36,11 @@ class VehiclesController < BaseController
 
   def return_to_from_referer?
     params[:return_to].blank? && referer_return_path.present?
+  end
+
+  def load_maintenance_orders
+    @maintenance_orders = current_tenant.maintenance_orders.where(plate: @vehicle.plate).order(opened_at: :desc, id: :desc)
+      .page(params[:maintenance_orders_page])
   end
 
   def load_expenses

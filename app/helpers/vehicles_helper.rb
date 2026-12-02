@@ -31,6 +31,30 @@ module VehiclesHelper
     render 'vehicles/empty_legs/table', empty_legs:, total:
   end
 
+  def vehicle_maintenance_orders(maintenance_orders)
+    return if maintenance_orders.nil?
+
+    render 'vehicles/maintenance_orders/card', maintenance_orders:
+  end
+
+  def vehicle_maintenance_orders_table(maintenance_orders)
+    return content_tag(:p, t('vehicles.show.no_maintenance_orders'), class: 'text-body-secondary mb-0') if maintenance_orders.none?
+
+    render 'vehicles/maintenance_orders/table', maintenance_orders:
+  end
+
+  def vehicle_maintenance_order_number(maintenance_order)
+    return maintenance_order.number unless host_module&.key == :maintenance && can?(:read, :maintenance_orders)
+
+    link_to maintenance_order.number, maintenance_order_path(maintenance_order), class: 'fw-semibold text-decoration-none'
+  end
+
+  def vehicle_maintenance_order_finished_at(maintenance_order)
+    return tax_value(nil) if maintenance_order.finished_at.nil?
+
+    l(maintenance_order.finished_at, format: :date_time)
+  end
+
   def vehicle_expenses(expenses, totals)
     return if expenses.nil?
 
