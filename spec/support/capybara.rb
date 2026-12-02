@@ -15,7 +15,7 @@ end
 
 module CapybaraHelpers
   def use_mobile_screen(width: 390, height: 844)
-    page.driver.resize(width, height)
+    page.current_window.resize_to(width, height)
   end
 end
 

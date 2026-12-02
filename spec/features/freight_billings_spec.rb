@@ -2007,7 +2007,7 @@ describe 'Freight billing' do
     end
 
     scenario 'keeps every indicator value inside its card' do
-      page.driver.resize(1346, 900)
+      page.current_window.resize_to(1346, 900)
       visit freight_billing_path(october)
 
       overflowing = page.evaluate_script(
@@ -2175,7 +2175,7 @@ describe 'Freight billing' do
       end
 
       scenario 'plots the month comparison and the freight per km side by side on a wide screen', :js do
-        page.driver.resize(1600, 900)
+        page.current_window.resize_to(1600, 900)
         visit freight_billing_path(november)
 
         expect(page).to have_css('#freight_billing_comparison canvas')
