@@ -1,0 +1,40 @@
+<div class="card form-card">
+  <div class="form-card-header">
+    <p class="form-card-title"><%= t('vehicle_component_changes.form.change_data') %></p>
+    <p class="form-card-subtitle"><%= t('vehicle_component_changes.form.change_text') %></p>
+  </div>
+  <%= simple_form_for(change_form, url: vehicle_component_change_form_url(change_form)) do |f| %>
+    <div class="form-card-body">
+      <div class="row g-3">
+        <div class="col-12 col-lg-4">
+          <%= f.label :plate, required: true, for: nil, id: 'plate_select_label', class: 'form-label' %>
+          <%= render 'components/select2', id: 'plate_select', name: "#{f.object_name}[plate]",
+                                           options: vehicle_component_change_plate_options(change_form.plates), selected: change_form.plate,
+                                           placeholder: t('vehicle_component_changes.form.plate_placeholder') %>
+        </div>
+        <div class="col-12 col-lg-4">
+          <%= f.input :component_type, collection: vehicle_component_change_component_options, required: true,
+                                       input_html: { class: 'form-select' } %>
+        </div>
+        <div class="col-12 col-lg-4">
+          <%= f.input :changed_on, as: :date, html5: true, required: true, input_html: { class: 'form-control' } %>
+        </div>
+        <div class="col-12 col-lg-6">
+          <%= f.input :odometer_km, as: :integer, required: true, input_html: { class: 'form-control', inputmode: :numeric, min: 0 } %>
+        </div>
+        <div class="col-12 col-lg-6">
+          <%= f.input :interval_km, as: :integer, hint: vehicle_component_change_interval_hint,
+                                    input_html: { class: 'form-control', inputmode: :numeric, min: 1 } %>
+        </div>
+        <div class="col-12">
+          <%= f.input :notes, as: :text, input_html: { class: 'form-control', rows: 3 } %>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-card-footer">
+      <%= f.button :submit, vehicle_component_change_submit_label(change_form), class: 'btn btn-primary btn-primary-action px-4 btn-round' %>
+      <%= link_to t('helpers.links.cancel'), vehicle_component_changes_path, class: 'btn btn-outline-secondary px-4 btn-round' %>
+    </div>
+  <% end %>
+</div>

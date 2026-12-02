@@ -44,6 +44,7 @@ class Tenant < ApplicationRecord
   has_many :revenue_goals, dependent: :delete_all
   has_many :maintenance_part_movements, dependent: :delete_all
   has_many :maintenance_orders, dependent: :destroy
+  has_many :vehicle_component_changes, dependent: :delete_all
   has_many :workshop_employees, dependent: :delete_all
   has_many :suppliers, dependent: :delete_all
   has_many :maintenance_parts, dependent: :delete_all

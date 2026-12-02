@@ -1,7 +1,8 @@
 class Ability
   include CanCan::Ability
 
-  MAINTENANCE_RESOURCES = %i[maintenance maintenance_orders workshop_employees suppliers maintenance_parts maintenance_services vehicles].freeze
+  MAINTENANCE_RESOURCES = %i[maintenance maintenance_orders workshop_employees suppliers maintenance_parts maintenance_services
+                             vehicle_component_changes component_change_alerts vehicles].freeze
   MAINTENANCE_MODULE_RESOURCES = (MAINTENANCE_RESOURCES - %i[vehicles]).freeze
   HR_RESOURCES = %i[hr hr_pendencies employees job_positions work_schedules vacations risk_assessments life_insurances emergency_contacts
                     time_cards disciplinary_actions].freeze

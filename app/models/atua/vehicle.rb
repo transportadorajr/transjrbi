@@ -17,6 +17,7 @@ module Atua
     TRACTOR_CATEGORY = 'Caminhão / Cavalo'.freeze
     FLEET_KINDS = { tractor: TRACTOR_CATEGORY, trailer: TRAILER_CATEGORY }.freeze
     OWN_OWNERSHIP = 'Próprio'.freeze
+    MERCEDES_BRAND = 'MERCEDES-BENZ'.freeze
     AVAILABILITIES = %i[available in_maintenance].freeze
     DRIVER_JOIN = 'LEFT JOIN drivers ON drivers.tenant_id = atua_vehicles.tenant_id AND drivers.code = atua_vehicles.driver_code'.freeze
 
@@ -47,6 +48,7 @@ module Atua
       where(TransportDocument.active.not_canceled.where(issued_at: period).where(documents[:tenant_id].eq(arel_table[:tenant_id]))
         .where(ownership).arel.exists)
     }
+    scope :own_tractors, -> { own_fleet.where(category: TRACTOR_CATEGORY) }
     scope :own_fleet, -> { where(ownership: OWN_OWNERSHIP, category: FLEET_KINDS.values).where.not(plate: [nil, '']) }
     scope :in_maintenance, -> { where(pending_maintenance_orders.arel.exists) }
     scope :available, -> { where.not(pending_maintenance_orders.arel.exists) }
@@ -76,6 +78,10 @@ module Atua
       def fleet_kinds
         FLEET_KINDS.keys.index_by { |kind| I18n.t(kind, scope: 'vehicle_availabilities.fleet_kinds') }
       end
+    end
+
+    def mercedes?
+      brand.to_s.upcase == MERCEDES_BRAND
     end
 
     def expenses

@@ -119,7 +119,8 @@ RSpec.describe Menu do
     it 'flattens the HR groups and leaves out the items the logistics menu already has' do
       maintenance, hr = described_class.sidebar(:app).last(2)
 
-      expect(maintenance.menus.pluck(:url)).to eq(%w[/maintenance_orders /workshop_employees /suppliers /maintenance_parts /maintenance_services])
+      expect(maintenance.menus.pluck(:url)).to eq(%w[/maintenance_orders /workshop_employees /suppliers /maintenance_parts /maintenance_services
+                                                     /component_change_alerts /vehicle_component_changes])
       expect(hr.menus.pluck(:url)).to include('/employees', '/vacations', '/life_insurances')
       expect(hr.menus).to all(satisfy { |menu| menu.menus.empty? })
     end

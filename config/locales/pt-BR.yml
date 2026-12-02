@@ -1,6 +1,9 @@
 pt-BR:
   activerecord:
     models:
+      vehicle_component_change:
+        one: Troca na estrada
+        other: Trocas na estrada
       tenant:
         one: Empresa
         other: Empresas
@@ -146,6 +149,17 @@ pt-BR:
         one: Motorista excluído
         other: Motoristas excluídos
     attributes:
+      vehicle_component_change:
+        plate: Placa
+        component_type: Item
+        changed_on: Data da troca
+        odometer_km: KM na troca
+        interval_km: Intervalo (km)
+        next_change_km: Próxima troca (km)
+        notes: Observação
+        created_by: Registrado por
+        created_at: Criado em
+        updated_at: Atualizado em
       excluded_driver:
         name: Motorista
         code: Código no Atua
@@ -975,6 +989,13 @@ pt-BR:
       password_change_form: Troca de senha
       account_password_form: Alteração de senha
     attributes:
+      vehicle_component_change_form:
+        plate: Placa
+        component_type: Item
+        changed_on: Data da troca
+        odometer_km: KM na troca
+        interval_km: Intervalo (km)
+        notes: Observação
       revenue_projection_history_filter_form:
         start_date: Data inicial
         end_date: Data final
@@ -1351,6 +1372,14 @@ pt-BR:
         active: Ativo
     errors:
       models:
+        vehicle_component_change_form:
+          attributes:
+            plate:
+              inclusion: não é um cavalo da frota própria
+            component_type:
+              mercedes_only: só pode ser registrado em cavalos Mercedes-Benz
+            changed_on:
+              future: não pode ser no futuro
         freight_billing_filter_form:
           attributes:
             end_date:
@@ -1711,6 +1740,11 @@ pt-BR:
               same_as_current: deve ser diferente da senha atual
   enums:
   enums:
+    vehicle_component_change:
+      component_type:
+        oil: Óleo
+        battery: Bateria
+        arla_filter: Filtro de Arla
     revenue_goal:
       target_type:
         company: Transportadora
@@ -2059,6 +2093,9 @@ pt-BR:
       maintenance_catalog:
         create: Cadastrar
         update: Salvar Alterações
+      vehicle_component_change:
+        create: Registrar Troca
+        update: Salvar Alterações
       maintenance_part_movement:
         entry: Registrar Entrada
         adjustment: Registrar Ajuste
@@ -2084,6 +2121,8 @@ pt-BR:
       revenue_goals:
         update: Salvar Metas
     tooltips:
+      vehicle_component_change:
+        edit: Alterar
       emergency_contact:
         edit: Alterar
         destroy: Excluir
@@ -2251,6 +2290,7 @@ pt-BR:
         edit: Alterar
         destroy: Excluir
         show_vehicle: Ver veículo
+        register_change: Registrar troca
       empty_leg:
         show: Visualizar
       atua/expense:
@@ -2435,6 +2475,8 @@ pt-BR:
         description: Seu usuário ainda não tem acesso às telas da manutenção. Peça a liberação ao responsável pela sua empresa.
   resource_names:
     time_cards: Cartão ponto
+    component_change_alerts: Alertas de troca
+    vehicle_component_changes: Trocas na estrada
     advance_icms: ICMS antecipado
     hr_pendencies: Pendências do RH
     vacations: Férias
@@ -4273,6 +4315,63 @@ pt-BR:
     tabs:
       parts: Peças
       movements: Movimentações
+  vehicle_component_changes:
+    index:
+      title: Trocas na estrada
+      subtitle: Trocas de óleo, bateria e filtro de Arla feitas fora da oficina, que definem a próxima troca de cada cavalo.
+      new_change: Nova Troca
+      alerts: Alertas de troca
+    new:
+      title: Nova Troca
+      back: Voltar para trocas na estrada
+    create:
+      success: Troca registrada com sucesso.
+    edit:
+      title: Alterar Troca
+      back: Voltar para trocas na estrada
+    update:
+      success: Troca atualizada com sucesso.
+    filters:
+      plate: Placa
+      component_type: Item
+    form:
+      change_data: Dados da Troca
+      change_text: Informe o KM do painel no momento da troca. A próxima troca é o KM da troca somado ao intervalo.
+      plate_placeholder: Buscar cavalo da frota própria
+      interval_hint: Em branco, repete o intervalo da última troca do item nesta placa. Sem troca anterior, o óleo usa %{interval} km.
+    km: '%{distance} km'
+  component_change_alerts:
+    bands:
+      ok: Acima de 5.000 km
+      attention: Entre 1.000 e 5.000 km
+      critical: Abaixo de 1.000 km
+      unregistered: Sem registro
+    index:
+      title: Alertas de troca
+      subtitle: KM que falta para a próxima troca de óleo, bateria e filtro de Arla de cada cavalo da frota própria.
+      note: O KM atual é estimado a partir da última leitura (troca ou OS) somada ao KM dos manifestos e ao KM vazio desde então.
+      rows: Trocas por cavalo
+      changes: Trocas na estrada
+      overdue: Vencida
+    filters:
+      plate: Placa
+      component_type: Item
+      band: Faixa
+    table:
+      last_change: Última troca
+      current_km: KM atual (estimado)
+      next_change: Próxima troca
+      remaining_km: Falta (km)
+      read_on: 'Leitura em %{date}'
+    xlsx:
+      plate: Placa
+      component: Item
+      changed_on: Data da troca
+      odometer_km: KM na troca
+      current_km: KM atual (estimado)
+      next_change_km: Próxima troca (km)
+      remaining_km: Falta (km)
+      band: Faixa
   maintenance_part_movements:
     index:
       title: Peças e Estoque
@@ -5421,6 +5520,9 @@ pt-BR:
   menus:
     hr_module: RH
     maintenance_module: Manutenção
+    component_change_alerts: Alertas de troca
+    vehicle_component_changes: Trocas na estrada
+    register_change: Registrar troca
     hr_pendencies: Pendências
     time_cards: Cartão ponto
     hr_absences: Ausências
