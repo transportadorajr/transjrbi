@@ -1,0 +1,23 @@
+<div class="table-responsive">
+  <table class="table app-table align-middle mb-0">
+    <thead>
+      <tr>
+        <th><%= VehicleComponentChange.human_attribute_name(:plate) %></th>
+        <th class="d-none d-md-table-cell"><%= t('component_change_alerts.table.last_change') %></th>
+        <th class="d-none d-lg-table-cell"><%= t('component_change_alerts.table.current_km') %></th>
+        <th class="d-none d-lg-table-cell"><%= t('component_change_alerts.table.next_change') %></th>
+        <th><%= t('component_change_alerts.table.remaining_km') %></th>
+        <th class="text-end"><%= t('shared.actions') %></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% collection.each do |item| %>
+        <%= render 'row', item: %>
+      <% end %>
+    </tbody>
+  </table>
+</div>
+
+<div class="table-pagination">
+  <%= paginate collection %>
+</div>

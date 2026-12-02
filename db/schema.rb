@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_174501) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_190841) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -55,6 +55,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_174501) do
   create_enum "risk_assessment_status_type", ["recommended", "not_recommended", "in_progress"]
   create_enum "time_card_day_status_type", ["worked", "absence", "day_off", "holiday", "medical_certificate", "unrecorded"]
   create_enum "user_type", ["owner", "admin", "operator"]
+  create_enum "vehicle_component_change_component_type", ["oil", "battery", "arla_filter"]
   create_enum "work_schedule_day_kind_type", ["day_off", "leave"]
   create_enum "work_schedule_day_leave_reason_type", ["medical_appointment", "medical_certificate"]
   create_enum "workshop_employee_role_type", ["mechanic", "supervisor"]
@@ -1617,6 +1618,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_174501) do
     t.index ["tenant_id"], name: "index_vacations_on_tenant_id"
   end
 
+  create_table "vehicle_component_changes", force: :cascade do |t|
+    t.bigint "tenant_id", null: false
+    t.string "plate", null: false
+    t.enum "component_type", null: false, enum_type: "vehicle_component_change_component_type"
+    t.date "changed_on", null: false
+    t.integer "odometer_km", null: false
+    t.integer "interval_km", null: false
+    t.text "notes"
+    t.bigint "created_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_by_id"], name: "index_vehicle_component_changes_on_created_by_id"
+    t.index ["tenant_id", "plate", "component_type", "changed_on"], name: "idx_on_tenant_id_plate_component_type_changed_on_5d56fe75f1"
+    t.index ["tenant_id"], name: "index_vehicle_component_changes_on_tenant_id"
+  end
+
   create_table "work_schedule_days", force: :cascade do |t|
     t.bigint "tenant_id", null: false
     t.bigint "employee_id", null: false
@@ -1781,6 +1798,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_174501) do
   add_foreign_key "users", "tenants"
   add_foreign_key "vacations", "employees"
   add_foreign_key "vacations", "tenants"
+  add_foreign_key "vehicle_component_changes", "tenants"
+  add_foreign_key "vehicle_component_changes", "users", column: "created_by_id"
   add_foreign_key "work_schedule_days", "cities", on_delete: :nullify
   add_foreign_key "work_schedule_days", "employees"
   add_foreign_key "work_schedule_days", "tenants"

@@ -1,0 +1,25 @@
+<%= render layout: 'components/new_modal',
+           locals: { id: 'filtersModal', title: t('shared.filters'), title_icon: :filter,
+                     dialog_class: 'modal-fullscreen-sm-down', show_footer: false } do %>
+  <%= form_with url: vehicle_component_changes_path, method: :get do |f| %>
+    <%= sort_fields %>
+    <div class="row g-3">
+      <div class="col-12">
+        <%= f.label :plate, t('vehicle_component_changes.filters.plate'), class: 'form-label fw-medium' %>
+        <%= f.text_field :plate, value: params[:plate], class: 'form-control bg-light text-uppercase', autocomplete: :off,
+                                 placeholder: t('vehicle_component_changes.filters.plate') %>
+      </div>
+
+      <div class="col-12">
+        <%= f.label :component_type, t('vehicle_component_changes.filters.component_type'), class: 'form-label fw-medium' %>
+        <%= f.select :component_type, component_change_alert_component_options, { include_blank: t('shared.all') },
+                     { class: 'form-select bg-light' } %>
+      </div>
+    </div>
+
+    <div class="d-flex flex-column gap-2 mt-4">
+      <%= f.button t('shared.apply_filters'), class: 'btn btn-primary w-100 btn-round' %>
+      <%= link_to t('shared.clear_filters'), vehicle_component_changes_path, class: 'btn btn-light w-100 btn-round' %>
+    </div>
+  <% end %>
+<% end %>

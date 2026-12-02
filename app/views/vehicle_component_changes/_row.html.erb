@@ -1,0 +1,11 @@
+<tr id="<%= dom_id(item) %>">
+  <td class="fw-semibold text-nowrap"><%= item.plate %></td>
+  <td><%= item.component_type_name %></td>
+  <td class="text-nowrap"><%= l(item.changed_on) %></td>
+  <td class="d-none d-md-table-cell text-nowrap"><%= component_change_km(item.odometer_km) %></td>
+  <td class="d-none d-lg-table-cell text-nowrap"><%= component_change_km(item.interval_km) %></td>
+  <td class="d-none d-md-table-cell text-nowrap"><%= component_change_km(item.next_change_km) %></td>
+  <td class="text-end text-nowrap">
+    <%= responsive_actions_menu(vehicle_component_changes_menu(item)) %>
+  </td>
+</tr>

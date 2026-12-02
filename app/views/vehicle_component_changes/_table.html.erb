@@ -1,0 +1,25 @@
+<div class="table-responsive">
+  <table class="table app-table align-middle mb-0">
+    <thead>
+      <tr>
+        <%= sortable_header(VehicleComponentChange.human_attribute_name(:plate), :plate) %>
+        <th><%= VehicleComponentChange.human_attribute_name(:component_type) %></th>
+        <%= sortable_header(VehicleComponentChange.human_attribute_name(:changed_on), :changed_on, first_direction: :desc) %>
+        <%= sortable_header(VehicleComponentChange.human_attribute_name(:odometer_km), :odometer_km, first_direction: :desc,
+                                                                                                     class: 'd-none d-md-table-cell') %>
+        <th class="d-none d-lg-table-cell"><%= VehicleComponentChange.human_attribute_name(:interval_km) %></th>
+        <th class="d-none d-md-table-cell"><%= VehicleComponentChange.human_attribute_name(:next_change_km) %></th>
+        <th class="text-end"><%= t('shared.actions') %></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% collection.each do |item| %>
+        <%= render 'row', item: %>
+      <% end %>
+    </tbody>
+  </table>
+</div>
+
+<div class="table-pagination">
+  <%= paginate collection %>
+</div>

@@ -55,6 +55,8 @@ end
   'suppliers' => { name: 'Fornecedores', writable: true },
   'maintenance_parts' => { name: 'Peças da manutenção', writable: true },
   'maintenance_services' => { name: 'Serviços da manutenção', writable: true },
+  'vehicle_component_changes' => { name: 'Trocas na estrada', writable: true },
+  'component_change_alerts' => { name: 'Alertas de troca', writable: false },
   'vehicle_availability' => { name: 'Disponibilidade da frota', writable: false },
   'logistics_absences' => { name: 'Folgas e férias (logística)', writable: false },
   'hr' => { name: 'Módulo de RH', writable: false },

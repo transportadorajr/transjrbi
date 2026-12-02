@@ -1,0 +1,68 @@
+class VehicleComponentChange < ApplicationRecord
+  include Sortable
+  include Exportable
+
+  COMPONENTS = %i[oil battery arla_filter].freeze
+  MERCEDES_COMPONENTS = %i[arla_filter].freeze
+  DEFAULT_INTERVALS_KM = { oil: 40_000 }.freeze
+
+  belongs_to :tenant
+  belongs_to :created_by, class_name: 'User', optional: true
+
+  enum :component_type, COMPONENTS.index_with(&:to_s), validate: true
+
+  export_field(:created_by) { |change| change.created_by&.name }
+  export_field(:next_change_km, :integer, &:next_change_km)
+
+  sortable :plate
+  sortable :changed_on, -> { arel_table[:changed_on] }
+  sortable :odometer_km, -> { arel_table[:odometer_km] }
+
+  validates :plate, :changed_on, :odometer_km, :interval_km, presence: true
+
+  scope :by_plate, ->(plate) { where(arel_table[:plate].matches("%#{sanitize_sql_like(Atua::Vehicle.normalize_plate(plate))}%")) }
+  scope :by_component_type, ->(component_type) { COMPONENTS.include?(component_type.to_s.to_sym) ? where(component_type:) : all }
+  scope :latest, -> { where(id: select('DISTINCT ON (plate, component_type) id').order(:plate, :component_type, changed_on: :desc, id: :desc)) }
+
+  class << self
+    def components_for(vehicle)
+      vehicle&.mercedes? ? COMPONENTS : COMPONENTS - MERCEDES_COMPONENTS
+    end
+
+    def default_interval_km(component_type)
+      DEFAULT_INTERVALS_KM[component_type.to_s.to_sym]
+    end
+  end
+
+  def next_change_km
+    odometer_km + interval_km
+  end
+end
+
+# == Schema Information
+#
+# Table name: vehicle_component_changes
+#
+#  id             :bigint           not null, primary key
+#  changed_on     :date             not null
+#  component_type :enum             not null
+#  interval_km    :integer          not null
+#  notes          :text
+#  odometer_km    :integer          not null
+#  plate          :string           not null
+#  created_at     :datetime         not null
+#  updated_at     :datetime         not null
+#  created_by_id  :bigint
+#  tenant_id      :bigint           not null
+#
+# Indexes
+#
+#  idx_on_tenant_id_plate_component_type_changed_on_5d56fe75f1  (tenant_id,plate,component_type,changed_on)
+#  index_vehicle_component_changes_on_created_by_id             (created_by_id)
+#  index_vehicle_component_changes_on_tenant_id                 (tenant_id)
+#
+# Foreign Keys
+#
+#  fk_rails_...  (created_by_id => users.id)
+#  fk_rails_...  (tenant_id => tenants.id)
+#

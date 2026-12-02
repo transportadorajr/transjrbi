@@ -234,6 +234,18 @@ shared:
       url: /maintenance_services
       controllers:
         - maintenance_services
+    - name: component_change_alerts
+      resource: component_change_alerts
+      icon: exclamation-triangle
+      url: /component_change_alerts
+      controllers:
+        - component_change_alerts
+    - name: vehicle_component_changes
+      resource: vehicle_component_changes
+      icon: droplet-half
+      url: /vehicle_component_changes
+      controllers:
+        - vehicle_component_changes
     - name: vehicles
       resource: vehicles
       icon: truck

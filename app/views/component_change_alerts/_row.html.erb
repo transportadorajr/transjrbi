@@ -1,0 +1,18 @@
+<tr id="<%= "#{item.plate}_#{item.component_type}" %>">
+  <td>
+    <div class="table-identity">
+      <span class="fw-semibold text-nowrap"><%= item.plate %></span>
+      <span class="text-muted text-small d-block"><%= component_change_alert_component(item) %></span>
+    </div>
+  </td>
+  <td class="d-none d-md-table-cell text-nowrap"><%= component_change_alert_last_change(item) %></td>
+  <td class="d-none d-lg-table-cell text-nowrap"><%= component_change_alert_current_km(item) %></td>
+  <td class="d-none d-lg-table-cell text-nowrap"><%= component_change_alert_next_change(item) %></td>
+  <td class="text-nowrap">
+    <span class="d-block"><%= component_change_km(item.remaining_km) %></span>
+    <%= component_change_alert_badge(item) %>
+  </td>
+  <td class="text-end text-nowrap">
+    <%= responsive_actions_menu(component_change_alert_menu(item)) %>
+  </td>
+</tr>
