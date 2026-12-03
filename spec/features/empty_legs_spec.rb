@@ -254,6 +254,10 @@ describe 'Empty legs' do
           'Dt. Viagem' => '25/11/2026', 'Placa' => 'BEJ4G50', 'Próxima viagem' => 'CE 4633', 'Viagem anterior' => '41660',
           'Região da carga' => 'Outras'
         )
+        expect(dl_to_hash('#empty_leg_data')).to eq(
+          'Saída (última entrega)' => 'CUIABA/MT', 'Chegada (coleta)' => 'CAMPO VERDE/MT', 'KM vazio' => '131,20 km',
+          'Precisão' => 'Centro da cidade', 'Situação' => 'Calculado', 'Calculado em' => I18n.l(to_ce.calculated_at, format: :date_time)
+        )
         click_on 'CE 4633'
 
         expect(page).to have_current_path(transport_document_path(ce))
