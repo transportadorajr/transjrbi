@@ -62,6 +62,7 @@ describe 'Component change alerts', :maintenance do
         expect(page).to have_css('.sidebar-desktop .active', text: 'Troca de óleo')
         expect(page).to have_css('.counter-card', text: "Acima de 5.000 km\n2")
         expect(page).to have_css('.counter-card', text: "Sem registro\n0")
+        expect(VehicleComponentChange.count).to eq(5)
         expect(html_table_to_rows).to eq(
           [
             ['Placa', 'Última troca', 'KM atual', 'Próxima troca', 'Falta (km)', 'Ações'],
@@ -82,6 +83,7 @@ describe 'Component change alerts', :maintenance do
         expect(page).to have_css('h1.page-title', text: 'Troca de bateria')
         expect(page).to have_css('.counter-card', text: "Entre 1.000 e 5.000 km\n1")
         expect(page).to have_css('.counter-card', text: "Sem registro\n1")
+        expect(VehicleComponentChange.count).to eq(5)
         expect(html_table_to_rows).to eq(
           [
             ['Placa', 'Última troca', 'KM atual', 'Próxima troca', 'Falta (km)', 'Ações'],
@@ -98,6 +100,7 @@ describe 'Component change alerts', :maintenance do
         expect(page).to have_current_path(component_change_alert_path(:arla_filter))
         expect(page).to have_css('h1.page-title', text: 'Troca do filtro de Arla')
         expect(page).to have_css('.counter-card', text: "Abaixo de 1.000 km\n1")
+        expect(VehicleComponentChange.count).to eq(5)
         expect(html_table_to_rows).to eq(
           [
             ['Placa', 'Última troca', 'KM atual', 'Próxima troca', 'Falta (km)', 'Ações'],
@@ -126,17 +129,27 @@ describe 'Component change alerts', :maintenance do
         visit component_change_alert_path(:oil)
 
         expect(Atua::Vehicle.own_tractors.where(tenant:).count).to eq(3)
-        expect(html_table_to_rows.drop(1).map { |row| row.first.split.first }).to eq(%w[RHJ4E07 TBR2J02])
+        expect(html_table_to_rows).to eq([['Placa', 'Última troca', 'KM atual', 'Próxima troca', 'Falta (km)', 'Ações'], ['RHJ4E07 SCANIA', '462.000 km 20/11/2026', '463.200 km Estimado desde a leitura de 20/11/2026', '502.000 km', '38.800 km Acima de 5.000 km', ''], ['TBR2J02 MERCEDES-BENZ', '283.000 km 23/11/2026', '290.000 km Atua em 02/12/2026', '343.000 km', '53.000 km Acima de 5.000 km', '']])
         expect(page).to have_no_text('SVD1A23')
       end
 
-      scenario 'shows a tractor again once its first change is registered' do
-        create(:vehicle_component_change, tenant:, plate: 'SVD1A23', component_type: :oil, changed_on: Date.new(2026, 11, 30),
-                                          odometer_km: 100_000, interval_km: 40_000)
+      context 'when the first change of the untracked tractor is registered' do
+        before do
+          create(:vehicle_component_change, tenant:, plate: 'SVD1A23', component_type: :oil, changed_on: Date.new(2026, 11, 30),
+                                            odometer_km: 100_000, interval_km: 40_000)
+        end
 
-        visit component_change_alert_path(:battery, plate: 'SVD1A23')
+        scenario 'shows the tractor on the screens of every item' do
+          visit component_change_alert_path(:battery, plate: 'SVD1A23')
 
-        expect(html_table_to_rows.drop(1).map(&:first)).to eq(['SVD1A23 -'])
+          expect(VehicleComponentChange.count).to eq(6)
+          expect(html_table_to_rows).to eq(
+            [
+              ['Placa', 'Última troca', 'KM atual', 'Próxima troca', 'Falta (km)', 'Ações'],
+              ['SVD1A23 -', '-', '100.000 km Estimado desde a leitura de 30/11/2026', '-', '- Sem registro', ''],
+            ],
+          )
+        end
       end
 
       scenario 'searches a plate and filters the band' do
@@ -145,11 +158,11 @@ describe 'Component change alerts', :maintenance do
         click_on 'Aplicar Filtros'
 
         expect(page).to have_current_path(component_change_alert_path(:battery), ignore_query: true)
-        expect(html_table_to_rows.drop(1).map(&:first)).to eq(['RHJ4E07 SCANIA'])
+        expect(html_table_to_rows).to eq([['Placa', 'Última troca', 'KM atual', 'Próxima troca', 'Falta (km)', 'Ações'], ['RHJ4E07 SCANIA', '400.000 km 10/01/2026', '463.200 km Estimado desde a leitura de 20/11/2026', '465.000 km', '1.800 km Entre 1.000 e 5.000 km', '']])
 
         visit component_change_alert_path(:battery, band: 'unregistered')
 
-        expect(html_table_to_rows.drop(1).map(&:first)).to eq(['TBR2J02 MERCEDES-BENZ'])
+        expect(html_table_to_rows).to eq([['Placa', 'Última troca', 'KM atual', 'Próxima troca', 'Falta (km)', 'Ações'], ['TBR2J02 MERCEDES-BENZ', '-', '290.000 km Atua em 02/12/2026', '-', '- Sem registro', '']])
       end
 
       scenario 'registers a change from the alert' do
@@ -201,7 +214,12 @@ describe 'Component change alerts', :maintenance do
     scenario 'sees the alerts without the option to register a change' do
       visit component_change_alert_path(:oil)
 
-      expect(html_table_to_rows.drop(1).map(&:first)).to eq(['RHJ4E07 SCANIA'])
+      expect(html_table_to_rows).to eq(
+        [
+          ['Placa', 'Última troca', 'KM atual', 'Próxima troca', 'Falta (km)', 'Ações'],
+          ['RHJ4E07 SCANIA', '400.000 km 02/12/2026', '400.000 km Estimado desde a leitura de 02/12/2026', '440.000 km', '40.000 km Acima de 5.000 km', ''],
+        ],
+      )
       expect(page).to have_no_link('Registrar troca')
     end
   end

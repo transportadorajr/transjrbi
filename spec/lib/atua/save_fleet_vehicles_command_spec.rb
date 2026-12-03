@@ -53,11 +53,11 @@ RSpec.describe Atua::SaveFleetVehiclesCommand do
   end
 
   context 'when no vehicle of the report is registered' do
-    it 'creates no vehicle and removes nothing' do
-      create(:atua_vehicle, tenant:, code: 999, plate: 'XYZ9A99')
+    let!(:unrelated) { create(:atua_vehicle, tenant:, code: 999, plate: 'XYZ9A99') }
 
+    it 'creates no vehicle and removes nothing' do
       expect(described_class.call(import, spreadsheet)).to have_attributes(inserted: 0, updated: 0, removed: 0)
-      expect(tenant.atua_vehicles.active.count).to eq(1)
+      expect(tenant.atua_vehicles.active).to eq([unrelated])
     end
   end
 

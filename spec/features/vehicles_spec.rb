@@ -85,18 +85,33 @@ describe 'Vehicles' do
         expect(page).to have_no_text('RHJ4E07')
       end
 
-      scenario 'sorts the vehicles by the Atua odometer from the highest' do
-        trailer.update!(odometer_km: 10)
+      context 'when both vehicles have an Atua odometer' do
+        before { trailer.update!(odometer_km: 10) }
 
-        visit vehicles_path
-        within('thead') { click_on 'Km no Atua' }
+        scenario 'sorts the vehicles by the Atua odometer from the highest' do
+          visit vehicles_path
+          within('thead') { click_on 'Km no Atua' }
 
-        expect(page).to have_current_path(vehicles_path(sort: 'odometer_km', direction: 'desc'))
-        expect(html_table_to_rows.drop(1).map(&:first)).to eq(['EXU0F72 VOLVO FH 540', 'BEV4G50 -'])
+          expect(page).to have_current_path(vehicles_path(sort: 'odometer_km', direction: 'desc'))
+          expect(Atua::Vehicle.count).to eq(6)
+          expect(html_table_to_rows).to eq(
+            [
+              ['Placa', 'Categoria', 'Ano fabricação/modelo', 'Propriedade', 'Motorista', 'Km no Atua', 'Ações'],
+              ['EXU0F72 VOLVO FH 540', 'Caminhão / Cavalo', '2021/2022', 'Próprio', 'JOSE DA SILVA', '462.345 km', ''],
+              ['BEV4G50 -', 'Carreta', '-', 'Terceiro', '-', '10 km', ''],
+            ],
+          )
 
-        within('thead') { click_on 'Km no Atua' }
+          within('thead') { click_on 'Km no Atua' }
 
-        expect(html_table_to_rows.drop(1).map(&:first)).to eq(['BEV4G50 -', 'EXU0F72 VOLVO FH 540'])
+          expect(html_table_to_rows).to eq(
+            [
+              ['Placa', 'Categoria', 'Ano fabricação/modelo', 'Propriedade', 'Motorista', 'Km no Atua', 'Ações'],
+              ['BEV4G50 -', 'Carreta', '-', 'Terceiro', '-', '10 km', ''],
+              ['EXU0F72 VOLVO FH 540', 'Caminhão / Cavalo', '2021/2022', 'Próprio', 'JOSE DA SILVA', '462.345 km', ''],
+            ],
+          )
+        end
       end
 
       scenario 'offers only the categories and ownerships of the vehicles listed in the current year' do
@@ -240,7 +255,26 @@ describe 'Vehicles' do
         visit vehicle_path(truck)
         use_mobile_screen
 
-        expect(dl_to_hash('#vehicle_data').transform_keys(&:downcase)['km no atua']).to eq('462.345 km Atualizado em 02/11/2026')
+        expect(dl_to_hash('#vehicle_data')).to eq(
+          'CÓDIGO' => truck.code.to_s,
+          'PLACA' => 'EXU0F72',
+          'CATEGORIA' => 'Caminhão / Cavalo',
+          'TIPO DO VEÍCULO' => '-',
+          'MARCA' => '-',
+          'MODELO' => '-',
+          'ANO FABRICAÇÃO/MODELO' => '-',
+          'COR' => '-',
+          'CARROCERIA' => '-',
+          'RODADO' => '-',
+          'CHASSI' => '-',
+          'RENAVAM' => '-',
+          'ANTT' => '-',
+          'CIDADE' => '-',
+          'SITUAÇÃO NA ATUA' => 'Normal',
+          'GERENCIAMENTO DE RISCO' => '-',
+          'VALIDADE DO CADASTRO' => '-',
+          'KM NO ATUA' => '462.345 km Atualizado em 02/11/2026',
+        )
         expect(page.evaluate_script('document.documentElement.scrollWidth <= window.innerWidth')).to be(true)
       end
     end
