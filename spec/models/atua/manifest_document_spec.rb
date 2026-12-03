@@ -89,7 +89,10 @@ RSpec.describe Atua::ManifestDocument do
 
   describe '#allocated_km' do
     let!(:movistar_cte) { create(:atua_transport_document, tenant:, number: '75978', freight_cents: 346_703) }
-    let!(:document) { create(:atua_manifest_document, tenant:, manifest_code: 41_883, transport_document_number: '75978', transport_document_series: movistar_cte.series, branch_name: movistar_cte.branch_name) }
+    let!(:document) do
+      create(:atua_manifest_document, tenant:, manifest_code: 41_883, transport_document_number: '75978', transport_document_series: movistar_cte.series,
+                                      branch_name: movistar_cte.branch_name)
+    end
 
     it 'shares the loaded km of the trip by the freight of each transport document, like the freight billing' do
       allocated_km = document.allocated_km(BigDecimal('930'), 1_060_279)
@@ -103,10 +106,12 @@ RSpec.describe Atua::ManifestDocument do
       expect(document.allocated_km(BigDecimal('930'), 0)).to be_nil
     end
 
-    it 'does not allocate km to a CE, which is left out of the freight of the trip' do
-      movistar_cte.update!(document_kind: 'ce')
+    context 'with a CE' do
+      let!(:movistar_cte) { create(:atua_transport_document, tenant:, number: '75978', freight_cents: 346_703, document_kind: 'ce') }
 
-      expect(document.reload.allocated_km(BigDecimal('930'), 1_060_279)).to be_nil
+      it 'does not allocate km to it, since it is left out of the freight of the trip' do
+        expect(document.allocated_km(BigDecimal('930'), 1_060_279)).to be_nil
+      end
     end
   end
 

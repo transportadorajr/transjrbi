@@ -365,8 +365,14 @@ describe 'Revenue projection history' do
 
         expect(Atua::TransportDocument.count).to eq(2)
         expect(all('#history_cards .counter-card').map { it.text.squish }.third).to eq('Faturado até agora R$ 61.346,56')
-        expect(html_table_to_rows(table: find_by_id('history_weeks')).drop(1).map { it.values_at(0, 3, 5) }).to eq([['01/12 a 05/12', 'R$ 61.346,56', 'Em andamento']])
-        expect(html_table_to_rows(table: find_by_id('history_days')).drop(1).map { it.values_at(0, 2, 4) }).to eq([['01/12 ter Hoje (parcial)', 'R$ 61.346,56', '2']])
+        expect(html_table_to_rows(table: find_by_id('history_weeks'))).to eq(
+          [['Semana', 'AberturaProjeção na abertura', 'Soma das previsões diárias', 'Faturado', 'Diferença', 'Situação'],
+           ['01/12 a 05/12', '-', 'R$ 0,00', 'R$ 61.346,56', '-', 'Em andamento']],
+        )
+        expect(html_table_to_rows(table: find_by_id('history_days'))).to eq(
+          [['Dia', 'Previsto', 'Faturado', 'Diferença', 'CT-es', 'Projeção do mês na manhã', 'Ações'],
+           ['01/12 ter Hoje (parcial)', '-', 'R$ 61.346,56', '-', '2', 'R$ 60.000,00', 'Opções Visualizar CT-es de 01/12/2026 Anotar o dia 01/12/2026']],
+        )
         expect(page).to have_css('#history_breakdown', text: 'O rateio da projeção aparece depois de 3 dias fechados no período')
         expect(html_table_to_rows(table: find_by_id('history_breakdown_table'))).to eq(
           [['Veículo', 'Faturado', 'Projeção rateada', 'A faturar', 'Participação'],

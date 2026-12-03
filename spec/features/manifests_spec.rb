@@ -643,7 +643,11 @@ describe 'Manifests' do
         visit manifest_path(manifest)
 
         expect(manifest.documents.count).to eq(2)
-        expect(dl_to_hash).to include('Bruto/km' => 'R$ 11,40')
+        expect(dl_to_hash).to eq(
+          'MDF-e' => '41883', 'Placa' => 'BEJ4G50', 'Motorista' => '-', 'Origem' => '-', 'Destino' => '-', 'Peso (kg)' => '-',
+          'KM rodado' => '930,01 km', 'Total dos CT-es' => 'R$ 10.602,79', 'Bruto/km' => 'R$ 11,40', 'Início da viagem' => '-',
+          'Encerrado em' => '-', 'Duração' => '-'
+        )
         expect(html_table_to_rows(table: find_by_id('manifest_documents'))).to eq(
           [
             ['CT-e', 'Cliente', 'KM rodado', 'KM rateado', 'Bruto/km'],
