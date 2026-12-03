@@ -40,7 +40,12 @@ module GoalsExportsHelper
   def goals_xlsx_week_columns
     [xlsx_field(t('goals.show.columns.week_goal'), :money, &:week_goal_cents),
      xlsx_field(t('goals.show.columns.week_realized'), :money, &:week_realized_cents),
-     xlsx_field(t('goals.show.columns.week_ratio'), :percentage) { |row| row.week_ratio&.*(100) }]
+     xlsx_field(t('goals.show.columns.week_ratio'), :percentage) { |row| row.week_ratio&.*(100) },
+     xlsx_field(t('goals.show.columns.week_partial_goal')) { |row| goals_xlsx_week_partial_goal(row) }]
+  end
+
+  def goals_xlsx_week_partial_goal(row)
+    t(row.week_partial_goal?.to_s, scope: 'goals.xlsx.booleans') if row.week_goal?
   end
 
   def goals_xlsx_status_column

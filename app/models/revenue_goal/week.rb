@@ -27,6 +27,10 @@ class RevenueGoal
       shares.sum.round if shares.any?
     end
 
+    def months_without_goal(target_type, value = nil)
+      calendar.business_days(period).map(&:beginning_of_month).uniq.reject { goal_for(it, target_type.to_s, value) }
+    end
+
     private
 
     attr_reader :goals, :calendar

@@ -20,7 +20,7 @@ module Dashboard
       end
     end
 
-    WeekRow = Data.define(:period, :opening_cents, :forecast_cents, :billed_cents, :closed) do
+    WeekRow = Data.define(:period, :opening_cents, :forecast_cents, :billed_cents, :closed, :live) do
       def difference_cents
         billed_cents - opening_cents if closed && opening_cents
       end
@@ -171,7 +171,8 @@ module Dashboard
         billed_dates = dates.select { it <= last_closed_date }
 
         WeekRow.new(period: range, opening_cents: week_opening_cents(range), forecast_cents: forecasts.values_at(*billed_dates).compact.sum(&:forecast_cents),
-                    billed_cents: billed_dates.sum { totals[it]&.billed_cents.to_i } + live_today_cents(range), closed: range.last <= last_closed_date)
+                    billed_cents: billed_dates.sum { totals[it]&.billed_cents.to_i } + live_today_cents(range), closed: range.last <= last_closed_date,
+                    live: live_today? && range.cover?(today))
       end
     end
 

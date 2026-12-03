@@ -5,5 +5,6 @@
   <div class="row g-2 g-md-3 counter-grid-compact" id="goal_week_cards">
     <%= goal_week_cards(dashboard.company) %>
   </div>
+  <%= goal_week_partial_note(dashboard.company) %>
   <%= tag.p t('goals.show.week_note'), class: 'small text-muted mb-0 mt-2' %>
 </div>

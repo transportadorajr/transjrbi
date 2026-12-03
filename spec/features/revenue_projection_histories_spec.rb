@@ -73,7 +73,7 @@ describe 'Revenue projection history' do
         expect(page).to have_text('Evolução da projeção do mês')
         expect(html_table_to_rows(table: find_by_id('history_weeks'))).to eq(
           [['Semana', 'AberturaProjeção na abertura', 'Soma das previsões diárias', 'Faturado', 'Diferença', 'Situação'],
-           ['01/11 a 07/11', 'R$ 1.800,00', 'R$ 1.300,00', 'R$ 1.600,00', '-', 'Em andamento']],
+           ['01/11 a 07/11', 'R$ 1.800,00', 'R$ 1.300,00', 'R$ 1.600,00 inclui hoje (parcial)', '-', 'Em andamento']],
         )
         expect(page).to have_css('#weeks_explanation', text: 'A projeção na abertura foi feita na manhã do domingo')
         expect(page).to have_no_css('#history_breakdown')
@@ -367,7 +367,7 @@ describe 'Revenue projection history' do
         expect(all('#history_cards .counter-card').map { it.text.squish }.third).to eq('Faturado até agora R$ 61.346,56')
         expect(html_table_to_rows(table: find_by_id('history_weeks'))).to eq(
           [['Semana', 'AberturaProjeção na abertura', 'Soma das previsões diárias', 'Faturado', 'Diferença', 'Situação'],
-           ['01/12 a 05/12', '-', 'R$ 0,00', 'R$ 61.346,56', '-', 'Em andamento']],
+           ['01/12 a 05/12', '-', 'R$ 0,00', 'R$ 61.346,56 inclui hoje (parcial)', '-', 'Em andamento']],
         )
         expect(html_table_to_rows(table: find_by_id('history_days'))).to eq(
           [['Dia', 'Previsto', 'Faturado', 'Diferença', 'CT-es', 'Projeção do mês na manhã', 'Ações'],
@@ -380,6 +380,24 @@ describe 'Revenue projection history' do
            ['BEJ4G50', 'R$ 21.346,56', '-', '-', '34,8%'],
            ['Total', 'R$ 61.346,56', '-', '-', '100,0%']],
         )
+      end
+
+      context 'with one of the freights of a customer group' do
+        let!(:alameda) { create(:customer_group, tenant:, name: 'ALAMEDA') }
+
+        before do
+          create(:atua_customer, tenant:, code: 7300, customer_group: alameda)
+          Atua::TransportDocument.find_by!(plate: 'BEJ4G50').update!(taker_code: 7300)
+        end
+
+        scenario 'matches the billed card, the week and the days of the customer group on the first day of the month' do
+          visit revenue_projection_history_path(customer_group_id: alameda.id)
+
+          expect(page).to have_css('#history_cut', text: 'Grupo de clientes: ALAMEDA')
+          expect(all('#history_cards .counter-card').map { it.text.squish }.third).to eq('Faturado até agora R$ 21.346,56')
+          expect(html_table_to_rows(table: find_by_id('history_weeks')).second.values_at(0, 3)).to eq(['01/12 a 05/12', 'R$ 21.346,56 inclui hoje (parcial)'])
+          expect(html_table_to_rows(table: find_by_id('history_days')).second.values_at(0, 2, 4)).to eq(['01/12 ter Hoje (parcial)', 'R$ 21.346,56', '1'])
+        end
       end
     end
 
