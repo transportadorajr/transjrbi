@@ -106,6 +106,16 @@ describe TypstHelper do
     end
   end
 
+  describe '#typst_filters' do
+    it 'renders every filter with its label in a centered line' do
+      expect(helper.typst_filters([%w[Placa BEJ4G50], %w[Motorista JOSE]])).to include('#align(center', '"Filtros: Placa: BEJ4G50 · Motorista: JOSE"')
+    end
+
+    it 'renders nothing without filters' do
+      expect(helper.typst_filters([])).to be_nil
+    end
+  end
+
   describe '#typst_highlights' do
     it 'renders every indicator as a labeled box in a grid of four columns' do
       markup = helper.typst_highlights([helper.pdf_highlight('Frete bruto', 'R$ 20.000,00'), helper.pdf_highlight('Viagens', 2)])

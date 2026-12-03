@@ -49,6 +49,31 @@ module GoalsHelper
     value
   end
 
+  def goal_week_goal(row)
+    return goal_money(row.week_goal_cents) unless row.week_partial_goal?
+
+    safe_join([goal_money(row.week_goal_cents), tag.span(t('goals.show.partial_goal'), class: 'd-block small text-muted')], ' ')
+  end
+
+  def goal_week_ratio(row)
+    return t('goals.show.incomplete_goal') if row.week_partial_goal?
+
+    goal_ratio(row.week_ratio)
+  end
+
+  def goal_week_missing(row)
+    return t('goals.show.incomplete_goal') if row.week_partial_goal?
+
+    goal_money(row.week_missing_cents)
+  end
+
+  def goal_week_partial_note(row)
+    return unless row.week_partial_goal?
+
+    months = row.week_months_without_goal.map { l(it, format: :month_name) }.to_sentence
+    tag.p(t('goals.show.week_partial_note', months:), class: 'small text-warning-emphasis mb-0 mt-2', id: 'goal_week_partial_note')
+  end
+
   def goal_ratio(ratio)
     return t('goals.no_goal') if ratio.nil?
 
@@ -114,11 +139,15 @@ module GoalsHelper
 
   def goal_week_cards(row)
     safe_join([
-                counter_card(:dark, t('goals.show.week_goal'), goal_money(row.week_goal_cents), col_class: GOAL_WEEK_CARD_COLUMNS),
+                counter_card(:dark, goal_week_goal_label(row), goal_money(row.week_goal_cents), col_class: GOAL_WEEK_CARD_COLUMNS),
                 counter_card(:primary, t('goals.show.week_realized'), goal_money(row.week_realized_cents), col_class: GOAL_WEEK_CARD_COLUMNS),
-                counter_card(:warning, t('goals.show.missing'), goal_money(row.week_missing_cents), col_class: GOAL_WEEK_CARD_COLUMNS),
-                counter_card(:dark, t('goals.show.ratio'), goal_ratio(row.week_ratio), col_class: GOAL_WEEK_CARD_COLUMNS),
+                counter_card(:warning, t('goals.show.missing'), goal_week_missing(row), col_class: GOAL_WEEK_CARD_COLUMNS),
+                counter_card(:dark, t('goals.show.ratio'), goal_week_ratio(row), col_class: GOAL_WEEK_CARD_COLUMNS),
               ])
+  end
+
+  def goal_week_goal_label(row)
+    t(row.week_partial_goal? ? 'week_partial_goal' : 'week_goal', scope: 'goals.show')
   end
 
   def goal_chart(dashboard)
@@ -140,7 +169,7 @@ module GoalsHelper
   end
 
   def goal_week_gauge(row, id:)
-    return unless row.week_goal? && row.week_goal_cents.positive?
+    return unless row.week_ratio
 
     goal_gauge(title: t('goals.show.gauges.week'), id:, needle: row.week_ratio, realized: row.week_ratio, missing_cents: row.week_missing_cents)
   end

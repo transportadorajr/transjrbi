@@ -356,6 +356,36 @@ describe 'Goals panel' do
       end
     end
 
+    context 'with a week that crosses into a month without a goal' do
+      before do
+        usiminas = create(:customer_group, tenant:, name: 'USIMINAS')
+        create(:revenue_goal, tenant:, month:, amount_cents: 10_000_000)
+        create(:revenue_goal, :customer_group, tenant:, month:, customer_group: usiminas, amount_cents: 5_000_000)
+        freight(tenant, 'AJR4391', 300_000, issued_at: Time.zone.local(2026, 11, 30, 10), taker: taker(tenant, usiminas))
+        freight(tenant, 'AJR4391', 200_000, issued_at: Time.zone.local(2026, 12, 1, 9), taker: taker(tenant, usiminas))
+        travel_to(Time.zone.local(2026, 12, 1, 18))
+      end
+
+      scenario 'flags the week goal as partial instead of showing a definitive attainment' do
+        visit goals_path
+
+        expect(page).to have_text('Semana de 29/11 a 05/12')
+        expect(all('#goal_week_cards .counter-card').map { it.text.squish }).to eq(
+          ['Meta parcial da semana R$ 4.000,00', 'Faturado na semana R$ 5.000,00', 'Falta para a meta Meta incompleta', 'Atingimento Meta incompleta'],
+        )
+        expect(page).to have_css('#goal_week_partial_note', text: 'Meta parcial: dezembro de 2026 não tem meta cadastrada')
+        expect(page).to have_no_css('#goal_week_gauge')
+        expect(html_table_to_rows(table: find_by_id('goal_customer_groups_table'))).to eq(
+          [
+            ['Grupo de clientes', 'Meta', 'Faturado', 'Atingimento', 'Meta da semana', 'Faturado na semana', 'Atingimento na semana', 'Situação', 'Projeções'],
+            ['USIMINAS', 'Sem meta', 'R$ 2.000,00', 'Sem meta', 'R$ 2.000,00 Meta parcial', 'R$ 5.000,00', 'Meta incompleta', 'Sem meta', ''],
+          ],
+        )
+        expect(RevenueGoal.where(tenant:).count).to eq(2)
+        expect(CustomerGroup.where(tenant:).count).to eq(1)
+      end
+    end
+
     context 'with more customer groups with goals than a page' do
       let(:groups) { (1..12).map { create(:customer_group, tenant:, name: format('GRUPO %02d', it)) } }
 
@@ -478,6 +508,22 @@ describe 'Goals panel' do
       expect(page).to have_no_css('#goal_vehicles_table th', text: 'FATURADO', visible: :visible)
       expect(page).to have_css('#goal_vehicles .dropdown-toggle', text: 'Ordenar por', visible: :visible)
       expect(page.evaluate_script('document.documentElement.scrollWidth <= window.innerWidth')).to be(true)
+    end
+
+    context 'with a week that crosses into a month without a goal' do
+      before do
+        create(:revenue_goal, tenant:, month:, amount_cents: 10_000_000)
+        travel_to(Time.zone.local(2026, 12, 1, 18))
+      end
+
+      scenario 'stacks the cards of a week with a partial goal without scrolling sideways' do
+        visit goals_path
+        use_mobile_screen(width: 360)
+
+        expect(page).to have_css('#goal_week_partial_note', visible: :visible)
+        expect(page).to have_css('#goal_week_cards .counter-card', text: 'Meta incompleta', visible: :visible)
+        expect(page.evaluate_script('document.documentElement.scrollWidth <= window.innerWidth')).to be(true)
+      end
     end
 
     scenario 'keeps only the month and the goal of the truck groups on a phone' do

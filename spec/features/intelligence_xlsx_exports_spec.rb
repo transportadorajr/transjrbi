@@ -344,7 +344,7 @@ describe 'Intelligence Excel exports', :xlsx_service do
       expect(downloaded_xlsx_records('Resumo')).to eq(
         [{ 'Mês' => 'Novembro de 2026', 'Meta' => 100_000, 'Faturado' => 11_500, 'Falta' => 88_500, 'Atingimento' => 0.115,
            'Projeção de fechamento' => 35_937.5, 'Ritmo necessário por dia útil' => 5_205.89, 'Situação' => 'Abaixo da meta',
-           'Meta da semana' => 24_000, 'Faturado na semana' => 0, 'Atingimento na semana' => 0 }],
+           'Meta da semana' => 24_000, 'Faturado na semana' => 0, 'Atingimento na semana' => 0, 'Meta parcial na semana' => 'Não' }],
       )
       expect(downloaded_xlsx_records('Ranking dos veículos')).to eq(
         [{ 'Placa' => 'AJR4391', 'Meta' => 10_000, 'Faturado' => 9_000, 'Falta' => 1_000, 'Atingimento' => 0.9, 'Projeção' => 28_125,

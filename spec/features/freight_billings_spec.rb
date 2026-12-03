@@ -1758,6 +1758,20 @@ describe 'Freight billing' do
         end
       end
 
+      scenario 'names every applied filter in the header of the PDF' do
+        visit freight_billing_path(october.merge(plate: 'rvr2c34', customer_group_id: usiminas.id, driver_code: 10, dimension: 'product_group', format: :pdf))
+
+        text = PDF::Inspector::Text.analyze(page.body).strings.join
+        expect(text).to include('Filtros: Placa: RVR2C34 · Motorista: JOSE SILVA · Grupo de clientes: USIMINAS')
+      end
+
+      scenario 'leaves the filters out of the PDF header when no filter is applied' do
+        visit freight_billing_path(october.merge(format: :pdf))
+
+        text = PDF::Inspector::Text.analyze(page.body).strings.join
+        expect(text).not_to include('Filtros:')
+      end
+
       scenario 'rejects a period that ends before it starts' do
         visit freight_billing_path(start_date: '2026-10-31', end_date: '2026-10-01')
 

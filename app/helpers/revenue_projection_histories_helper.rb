@@ -78,12 +78,6 @@ module RevenueProjectionHistoriesHelper
     end
   end
 
-  def revenue_projection_history_macro_region_name(macro_regions, value)
-    return t('dashboards.freight.none.macro_region') if value == MacroRegion::OTHERS
-
-    macro_regions.find_by(id: value)&.name
-  end
-
   def revenue_projection_history_start_select(history)
     return unless history.try(:snapshot_period?)
 
@@ -144,6 +138,10 @@ module RevenueProjectionHistoriesHelper
 
   def revenue_projection_history_week_label(row)
     t('revenue_projection_histories.show.week_period', start: l(row.period.first, format: :chart_week), finish: l(row.period.last, format: :chart_week))
+  end
+
+  def revenue_projection_history_week_live_note(row)
+    tag.span(t('revenue_projection_histories.show.week_includes_today'), class: 'd-block small text-muted') if row.live
   end
 
   def revenue_projection_history_week_status(row)

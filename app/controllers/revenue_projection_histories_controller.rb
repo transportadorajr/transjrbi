@@ -10,7 +10,7 @@ class RevenueProjectionHistoriesController < BaseController
     return redirect_to(revenue_projection_history_path, alert: @filter_form.errors.full_messages.to_sentence) if @filter_form.invalid?
 
     load_freight_filter_options
-    @cut_items = cut_items
+    @cut_items = freight_filter_items(@filter_form)
     @history = history
     @today_goal = @history.goal_row(today_goal) if @filter_form.period_type == 'today'
     @breakdown = breakdown
@@ -97,20 +97,6 @@ class RevenueProjectionHistoriesController < BaseController
       :revenue_projection_replay, current_tenant.id, @filter_form.query_params.to_a, Date.current, current_tenant.last_synced_at || Time.current.beginning_of_hour,
       current_tenant.holidays.cache_key_with_version, current_tenant.excluded_issuers.cache_key_with_version, freight_truck_groups.cache_key_with_version
     ]
-  end
-
-  def cut_items
-    @filter_form.cut_params.map { |attribute, value| [RevenueProjectionHistoryFilterForm.human_attribute_name(attribute), cut_value(attribute, value)] }
-  end
-
-  def cut_value(attribute, value)
-    case attribute
-    when :customer_group_id then @customer_groups.find_by(id: value)&.name
-    when :product_group_id, :product_id then current_tenant.product_groups.find_by(id: value)&.name
-    when :driver_code then @drivers.find { it.driver_code == value }&.driver_name
-    when :macro_region_id then helpers.revenue_projection_history_macro_region_name(@macro_regions, value)
-    when :truck_group_id then TruckGroupFilter.new(freight_truck_groups, value).name
-    end || value.to_s.upcase
   end
 
   def filter_params

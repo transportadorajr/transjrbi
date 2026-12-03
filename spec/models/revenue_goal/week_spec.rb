@@ -37,4 +37,19 @@ RSpec.describe RevenueGoal::Week do
     expect(week.goal_cents(:region, 43)).to be_nil
     expect(week.goal_cents(:company)).to be_nil
   end
+
+  it 'lists the months of the week without a goal of the target' do
+    week = described_class.new(Date.new(2026, 12, 1), goals: [goal(Date.new(2026, 11, 1), 2_500_000)], holidays: {})
+
+    expect(week.goal_cents(:company)).to eq(100_000)
+    expect(week.months_without_goal(:company)).to eq([Date.new(2026, 12, 1)])
+    expect(week.months_without_goal(:vehicle, 'AJR4391')).to eq([Date.new(2026, 11, 1), Date.new(2026, 12, 1)])
+  end
+
+  it 'lists no month when every month of the week has a goal' do
+    goals = [goal(Date.new(2026, 11, 1), 2_500_000), goal(Date.new(2026, 12, 1), 2_700_000)]
+    week = described_class.new(Date.new(2026, 12, 1), goals:, holidays: {})
+
+    expect(week.months_without_goal(:company)).to eq([])
+  end
 end

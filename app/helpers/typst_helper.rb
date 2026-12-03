@@ -69,6 +69,13 @@ module TypstHelper
     typst_markup("#align(center, text(10pt, fill: rgb(\"#{TYPST_MUTED_COLOR}\"), #{typst_text(typst_plain(subtitle))}))")
   end
 
+  def typst_filters(filters)
+    return if filters.blank?
+
+    items = filters.map { |label, value| t('shared.pdf.filter_item', label:, value:) }.join(' · ')
+    typst_subtitle(t('shared.pdf.filters', items:))
+  end
+
   def typst_highlights(highlights)
     return if highlights.blank?
 

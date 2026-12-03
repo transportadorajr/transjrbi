@@ -2333,6 +2333,9 @@ pt-BR:
     clear_filters: Limpar Filtros
     close: Fechar
     filters: Filtros
+    pdf:
+      filters: 'Filtros: %{items}'
+      filter_item: '%{label}: %{value}'
     product_option: '%{product} (%{group})'
     sort_by: Ordenar por
     select2:
@@ -3375,6 +3378,7 @@ pt-BR:
       week_opening: Projeção na abertura
       week_opening_short: Abertura
       week_forecast: Soma das previsões diárias
+      week_includes_today: inclui hoje (parcial)
       weeks_explanation: >-
         A projeção na abertura foi feita na manhã do domingo, com o histórico conhecido naquele dia. A soma das previsões
         diárias junta a previsão que cada dia recebeu na sua própria manhã, já com o histórico mais recente; por isso os
@@ -4623,6 +4627,9 @@ pt-BR:
     xlsx:
       summary: Resumo
       month: Mês
+      booleans:
+        'true': Sim
+        'false': Não
     dimensions:
       customer_group: Clientes
       vehicle: Veículo
@@ -4677,7 +4684,13 @@ pt-BR:
         Faturado acumulado dia a dia comparado com o previsto para chegar à meta, distribuída pelos dias úteis do mês.
       week_title: Semana de %{start} a %{finish}
       week_goal: Meta da semana
+      week_partial_goal: Meta parcial da semana
       week_realized: Faturado na semana
+      partial_goal: Meta parcial
+      incomplete_goal: Meta incompleta
+      week_partial_note: >-
+        Meta parcial: %{months} não tem meta cadastrada, então a meta da semana só cobre os dias úteis dos meses com meta. A
+        falta e o atingimento da semana não são calculados até que todos os meses da semana tenham meta.
       week_note: >-
         A meta da semana é a meta mensal distribuída pelos dias úteis. Numa semana que atravessa o mês, cada dia usa a meta do
         seu mês.
@@ -4688,6 +4701,7 @@ pt-BR:
         week_goal: Meta da semana
         week_realized: Faturado na semana
         week_ratio: Atingimento na semana
+        week_partial_goal: Meta parcial na semana
         goal: Meta
         realized: Faturado
         missing: Falta

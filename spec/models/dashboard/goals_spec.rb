@@ -170,7 +170,17 @@ RSpec.describe Dashboard::Goals do
       expect(company.week_goal_cents).to eq(2_400_000)
       expect(company.week_realized_cents).to eq(400_000)
       expect(company.week_missing_cents).to eq(2_000_000)
+      expect(company.week_partial_goal?).to be(false)
     end
+  end
+
+  it 'does not compute the attainment of a week whose goal misses one of its months' do
+    row = described_class::Row.new(key: 'company', label: 'Transportadora', goal_cents: nil, realized_cents: 0, projected_cents: nil,
+                                   week_goal_cents: 400_000, week_realized_cents: 500_000, week_months_without_goal: [Date.new(2026, 12, 1)])
+
+    expect(row.week_partial_goal?).to be(true)
+    expect(row.week_ratio).to be_nil
+    expect(row.week_missing_cents).to be_nil
   end
 
   it 'accumulates the billing and the goal day by day for the chart' do

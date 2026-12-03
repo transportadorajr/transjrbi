@@ -2,12 +2,13 @@ require 'rails_helper'
 
 describe PdfReport do
   describe '.new' do
-    it 'has no subtitle, totals or indicators by default' do
+    it 'has no subtitle, totals, indicators or filters by default' do
       report = described_class.new(title: 'Relatório de Cidades', columns: [], rows: [])
 
       expect(report.subtitle).to be_nil
       expect(report.totals).to be_nil
       expect(report.highlights).to eq([])
+      expect(report.filters).to eq([])
     end
   end
 

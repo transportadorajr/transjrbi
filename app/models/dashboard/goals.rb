@@ -16,10 +16,11 @@ module Dashboard
       regions: { list_all: false, cut: :macro_region_id, extra_label: 'dashboards.goals.no_region', extra_cut: MacroRegion::OTHERS },
     }.freeze
 
-    Row = Data.define(:key, :label, :goal_cents, :realized_cents, :projected_cents, :cut, :week_goal_cents, :week_realized_cents) do
+    Row = Data.define(:key, :label, :goal_cents, :realized_cents, :projected_cents, :cut, :week_goal_cents, :week_realized_cents,
+                      :week_months_without_goal) do
       extend ActiveModel::Naming
 
-      def initialize(cut: nil, week_goal_cents: nil, week_realized_cents: nil, **)
+      def initialize(cut: nil, week_goal_cents: nil, week_realized_cents: nil, week_months_without_goal: [], **)
         super
       end
 
@@ -31,12 +32,20 @@ module Dashboard
         !week_goal_cents.nil?
       end
 
+      def week_partial_goal?
+        week_goal? && week_months_without_goal.any?
+      end
+
+      def week_complete_goal?
+        week_goal? && week_months_without_goal.none?
+      end
+
       def week_missing_cents
-        [week_goal_cents - week_realized_cents.to_i, 0].max if week_goal?
+        [week_goal_cents - week_realized_cents.to_i, 0].max if week_complete_goal?
       end
 
       def week_ratio
-        week_realized_cents.to_i.to_d / week_goal_cents if week_goal? && week_goal_cents.positive?
+        week_realized_cents.to_i.to_d / week_goal_cents if week_complete_goal? && week_goal_cents.positive?
       end
 
       def goal?
@@ -98,7 +107,8 @@ module Dashboard
 
     def company
       @company ||= build_row(COMPANY_KEY, I18n.t('dashboards.goals.company'), company_goal&.amount_cents, realized_by_plate.values.sum,
-                             week_goal_cents: week&.goal_cents(:company), week_realized_cents: (week_realized_by_plate.values.sum if week))
+                             week_goal_cents: week&.goal_cents(:company), week_realized_cents: (week_realized_by_plate.values.sum if week),
+                             week_months_without_goal: week&.months_without_goal(:company) || [])
     end
 
     def week?
@@ -189,8 +199,9 @@ module Dashboard
     def breakdown_week(section, key)
       return {} unless week
 
-      { week_goal_cents: week.goal_cents(RevenueGoal::Targets::SECTIONS.fetch(section), key),
-        week_realized_cents: breakdown_week_realized(section).fetch(key, 0) }
+      target_type = RevenueGoal::Targets::SECTIONS.fetch(section)
+      { week_goal_cents: week.goal_cents(target_type, key), week_realized_cents: breakdown_week_realized(section).fetch(key, 0),
+        week_months_without_goal: week.months_without_goal(target_type, key) }
     end
 
     def breakdown_realized(section)

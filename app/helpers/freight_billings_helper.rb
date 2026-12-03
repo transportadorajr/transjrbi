@@ -308,7 +308,7 @@ module FreightBillingsHelper
     end)
   end
 
-  def freight_billing_pdf_report(dashboard, rows, filter_form)
+  def freight_billing_pdf_report(dashboard, rows, filter_form, filter_items: [])
     PdfReport.new(
       title: t('freight_billings.show.pdf.header'),
       subtitle: t('freight_billings.show.pdf.subtitle', table: freight_billing_table_title(dashboard), period: freight_billing_period_label(filter_form)),
@@ -316,6 +316,7 @@ module FreightBillingsHelper
       columns: freight_billing_pdf_columns(dashboard),
       rows: rows.map { |row| freight_billing_pdf_row(row, dashboard) },
       totals: (freight_billing_pdf_row(dashboard.total, dashboard) unless dashboard.empty?),
+      filters: filter_items,
     )
   end
 
