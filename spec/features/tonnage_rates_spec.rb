@@ -240,9 +240,11 @@ describe 'Tonnage rates' do
           fill_in 'Valor por tonelada', with: '950'
 
           expect(page).to have_field('Valor por tonelada', with: '9,50')
-          expect { click_on 'Cadastrar Custo' }.to change(TonnageRate, :count).by(1)
+          expect do
+            click_on 'Cadastrar Custo'
+            expect(page).to have_text('Custo cadastrado com sucesso.')
+          end.to change(TonnageRate, :count).by(1)
 
-          expect(page).to have_text('Custo cadastrado com sucesso.')
           expect(TonnageRate.last).to have_attributes(customer_group: gerdau, name: 'Outro custo', nickname: 'TISL',
                                                       origin_city: 'Santa Luzia', origin_state: 'MG', rate_cents: 950)
         end
