@@ -46,6 +46,8 @@ module Atua
     has_many :empty_leg_transport_documents, foreign_key: %i[tenant_id transport_document_code], primary_key: %i[tenant_id code],
                                              inverse_of: :transport_document
     has_many :empty_legs, through: :empty_leg_transport_documents
+    has_one :ce_empty_leg, class_name: 'EmptyLeg', foreign_key: %i[tenant_id next_transport_document_code], primary_key: %i[tenant_id code],
+                           inverse_of: :next_transport_document
     has_many :freight_expenses, dependent: :delete_all, inverse_of: :transport_document
     has_many :toll_vouchers, class_name: 'Atua::TollVoucher', foreign_key: %i[tenant_id transport_document_number branch_code],
                              primary_key: %i[tenant_id number branch_code], inverse_of: :transport_document
@@ -144,6 +146,7 @@ module Atua
     }
 
     scope :with_freight_totals, -> { select(arel_table[Arel.star], net_freight.as('net_cents')) }
+    scope :ce_trips, -> { active.not_canceled.freights.where(ce_trip_condition) }
     scope :billing_only, -> {
       where(document_kind: MapTransportDocumentsCommand::DOCUMENT_KINDS['CE'])
         .where(arel_table[:plate].eq(MapTransportDocumentsCommand::INTERNATIONAL_PLATE).or(billed_to_border))
@@ -172,6 +175,35 @@ module Atua
         vehicle_code = tenant.atua_vehicles.by_plate(MapTransportDocumentsCommand::INTERNATIONAL_PLATE).pick(:code)
 
         vehicle_code ? attributes.merge(vehicle_code:) : attributes
+      end
+
+      def ce_trip_condition
+        arel_table[:document_kind].eq(MapTransportDocumentsCommand::DOCUMENT_KINDS['CE'])
+          .and(arel_table[:plate].not_eq(nil)).and(arel_table[:plate].not_eq(''))
+          .and(arel_table[:plate].not_eq(MapTransportDocumentsCommand::INTERNATIONAL_PLATE))
+          .and(Arel::Nodes::NamedFunction.new('COALESCE', [Arel::Nodes::Grouping.new(billed_to_border), Arel::Nodes::False.new]).not)
+          .and(without_manifest)
+      end
+
+      def without_manifest
+        documents = ManifestDocument.arel_table
+
+        ManifestDocument.active.where(documents[:tenant_id].eq(arel_table[:tenant_id]))
+          .where(documents[:transport_document_number].eq(arel_table[:number]))
+          .where(documents[:transport_document_series].eq(arel_table[:series]))
+          .where(documents[:branch_name].eq(arel_table[:branch_name])).arel.exists.not
+      end
+
+      def issued_on_sql
+        "(atua_transport_documents.issued_at AT TIME ZONE 'UTC' AT TIME ZONE #{connection.quote(Time.zone.tzinfo.name)})::date"
+      end
+
+      def last_ce_trip_before(tenant_id, plate, time, code: nil)
+        issued_at = arel_table[:issued_at]
+        before = issued_at.lt(time)
+        before = before.or(issued_at.eq(time).and(arel_table[:code].lt(code))) if code
+
+        ce_trips.where(tenant_id:, plate:).where(before).order(issued_at: :desc, code: :desc).first
       end
 
       def billed_to_border
@@ -345,6 +377,19 @@ module Atua
 
     def toll_voucher_issuer
       raw_data['nm_emissao_vale_pedagio'].presence
+    end
+
+    def previous_trip
+      [Manifest.last_trip_before(tenant_id, plate, issued_at), self.class.last_ce_trip_before(tenant_id, plate, issued_at, code:)]
+        .compact.max_by(&:trip_time)
+    end
+
+    def trip_time
+      issued_at
+    end
+
+    def leg_documents
+      [self]
     end
 
     def atua_distance_km

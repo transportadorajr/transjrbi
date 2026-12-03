@@ -11,8 +11,8 @@ class EmptyLegsController < BaseController
   def index
     authorize!(:read, :empty_legs)
 
-    filtered = apply_scopes(current_tenant.empty_legs.joins(:next_manifest))
-    legs = filtered.calculated.with_loading_macro_region.preload(:origin, :destination, :next_manifest)
+    filtered = apply_scopes(current_tenant.empty_legs.with_next_trip)
+    legs = filtered.calculated.with_loading_macro_region.preload(:origin, :destination, :next_manifest, :next_transport_document)
 
     @dashboard = Dashboard::EmptyLegs.new(filtered)
     @empty_legs = listing_page(apply_sort(legs, EmptyLeg.arel_table[:distance_km].desc, id: :desc))
@@ -27,7 +27,7 @@ class EmptyLegsController < BaseController
     authorize!(:read, :empty_legs)
 
     @empty_leg = current_tenant.empty_legs.with_loading_macro_region
-      .preload(:origin, :destination, :next_manifest, :previous_manifest).find(params.expect(:id))
+      .preload(:origin, :destination, :next_manifest, :previous_manifest, :next_transport_document, :previous_transport_document).find(params.expect(:id))
   end
 
   private

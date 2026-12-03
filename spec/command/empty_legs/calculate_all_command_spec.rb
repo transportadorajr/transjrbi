@@ -38,26 +38,28 @@ RSpec.describe EmptyLegs::CalculateAllCommand do
     end
   end
 
-  context 'when legs were calculated up to and from a CE' do
-    let!(:to_ce_leg) do
-      create(:empty_leg, tenant:, previous_manifest_code: 41_200, next_manifest_code: 41_999).tap do |leg|
-        leg.update_columns(next_manifest_code: nil, next_transport_document_code: 94_633)
-      end
-    end
-    let!(:from_ce_leg) do
-      create(:empty_leg, tenant:, previous_manifest_code: 41_998, next_manifest_code: 41_300).tap do |leg|
-        leg.update_columns(previous_manifest_code: nil, previous_transport_document_code: 94_633)
-      end
+  context 'when a truck carries a CE without an MDF-e between two trips' do
+    let!(:ce) do
+      create(:atua_transport_document, tenant:, code: 94_633, document_kind: 'ce', plate: first_october_trip.plate, issued_at: Time.zone.local(2026, 10, 4))
     end
 
-    it 'removes the legs of the CE and links the trips around it' do
-      expect(EmptyLeg.where(tenant:).count).to eq(2)
+    it 'links the trips through the CE' do
+      legs = described_class.call(tenant, start_date: '2026-10-01', client:)
+
+      expect(legs.map { |leg| leg.slice(:previous_manifest_code, :previous_transport_document_code, :next_manifest_code, :next_transport_document_code).values })
+        .to contain_exactly([41_100, nil, 41_200, nil], [41_200, nil, nil, 94_633], [nil, 94_633, 41_300, nil])
+      expect(EmptyLeg.where(tenant:).count).to eq(3)
+    end
+
+    it 'removes the leg up to the CE and links the trips around it again when the CE is canceled' do
+      described_class.call(tenant, start_date: '2026-10-01', client:)
+      ce.update!(canceled_at: Time.current)
 
       described_class.call(tenant, start_date: '2026-10-01', client:)
 
-      expect(EmptyLeg.where(id: [to_ce_leg.id, from_ce_leg.id])).to be_empty
       expect(EmptyLeg.where(tenant:).order(:next_manifest_code).pluck(:previous_manifest_code, :next_manifest_code))
         .to eq([[41_100, 41_200], [41_200, 41_300]])
+      expect(EmptyLeg.where(tenant:).where.not(next_transport_document_code: nil)).to be_empty
       expect(EmptyLeg.exists?(other_tenant_leg.id)).to be(true)
     end
   end

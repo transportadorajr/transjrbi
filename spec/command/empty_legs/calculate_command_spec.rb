@@ -129,6 +129,66 @@ RSpec.describe EmptyLegs::CalculateCommand do
     end
   end
 
+  context 'when the truck carries a CE without an MDF-e between the trips' do
+    let!(:ce) do
+      create(:atua_transport_document, tenant:, code: 94_633, number: '4633', document_kind: 'ce', service_kind: 'Subcontratação', plate: 'RHJ4E07',
+                                       issued_at: Time.zone.local(2026, 10, 2, 10), origin_city: 'SETE LAGOAS', origin_state: 'MG',
+                                       destination_city: 'SANTA LUZIA', destination_state: 'MG')
+    end
+
+    before do
+      places['SETE LAGOAS, MG'] = place(-19.4658, -44.2467, 'Geography', 'Sete Lagoas')
+      places['SANTA LUZIA, MG'] = place(-19.7697, -43.8514, 'Geography', 'Santa Luzia')
+    end
+
+    it 'does not count the run between the trips as empty, splitting it at the CE that loaded the truck' do
+      to_ce = nil
+      from_ce = nil
+
+      expect do
+        to_ce = described_class.call(ce, client:)
+        from_ce = described_class.call(next_trip, client:)
+      end.to change(EmptyLeg, :count).by(2)
+
+      expect(to_ce).to have_attributes(previous_manifest_code: 41_100, previous_transport_document_code: nil, next_manifest_code: nil,
+                                       next_transport_document_code: 94_633, status_type: 'calculated')
+      expect(to_ce.origin).to have_attributes(street: 'RUA DAS FLORES 10', city: 'BETIM')
+      expect(to_ce.destination).to have_attributes(street: nil, city: 'SETE LAGOAS')
+      expect(to_ce.transport_documents).to contain_exactly(ce)
+      expect(from_ce).to have_attributes(previous_manifest_code: nil, previous_transport_document_code: 94_633, next_manifest_code: 41_200,
+                                         next_transport_document_code: nil)
+      expect(from_ce.origin).to have_attributes(street: nil, city: 'SANTA LUZIA')
+      expect(from_ce.destination).to have_attributes(street: 'AVENIDA JOAO CESAR 500', city: 'CONTAGEM')
+    end
+
+    it 'keeps a single leg up to the CE when calculated again' do
+      described_class.call(ce, client:)
+
+      expect { described_class.call(ce, client:) }.not_to change(EmptyLeg, :count)
+    end
+
+    it 'removes the leg up to the CE when the CE is canceled' do
+      described_class.call(ce, client:)
+      ce.update!(canceled_at: Time.current)
+
+      expect { expect(described_class.call(ce, client:)).to be_nil }.to change(EmptyLeg, :count).by(-1)
+      expect(described_class.call(next_trip, client:)).to have_attributes(previous_manifest_code: 41_100, previous_transport_document_code: nil)
+    end
+  end
+
+  context 'when the CE between the trips is only billed to the border' do
+    let!(:ce) do
+      create(:atua_transport_document, tenant:, code: 94_634, document_kind: 'ce', plate: 'RHJ4E07', issued_at: Time.zone.local(2026, 10, 2, 10),
+                                       origin_city: 'SETE LAGOAS', origin_state: 'MG', destination_city: 'FOZ DO IGUACU', destination_state: 'PR',
+                                       taker_name: 'ARCELORMITTAL BRASIL S.A.')
+    end
+
+    it 'keeps measuring from the previous trip and has no leg for the CE' do
+      expect(described_class.call(ce, client:)).to be_nil
+      expect(described_class.call(next_trip, client:)).to have_attributes(previous_manifest_code: 41_100, previous_transport_document_code: nil)
+    end
+  end
+
   context 'when the next trip is canceled after its leg was calculated' do
     before { described_class.call(next_trip, client:) }
 
