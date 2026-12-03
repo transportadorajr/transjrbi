@@ -395,8 +395,15 @@ describe 'Revenue projection history' do
 
           expect(page).to have_css('#history_cut', text: 'Grupo de clientes: ALAMEDA')
           expect(all('#history_cards .counter-card').map { it.text.squish }.third).to eq('Faturado até agora R$ 21.346,56')
-          expect(html_table_to_rows(table: find_by_id('history_weeks')).second.values_at(0, 3)).to eq(['01/12 a 05/12', 'R$ 21.346,56 inclui hoje (parcial)'])
-          expect(html_table_to_rows(table: find_by_id('history_days')).second.values_at(0, 2, 4)).to eq(['01/12 ter Hoje (parcial)', 'R$ 21.346,56', '1'])
+          expect(Atua::TransportDocument.count).to eq(2)
+          expect(html_table_to_rows(table: find_by_id('history_weeks'))).to eq(
+            [['Semana', 'AberturaProjeção na abertura', 'Soma das previsões diárias', 'Faturado', 'Diferença', 'Situação'],
+             ['01/12 a 05/12', 'R$ 0,00', 'R$ 0,00', 'R$ 21.346,56 inclui hoje (parcial)', '-', 'Em andamento']],
+          )
+          expect(html_table_to_rows(table: find_by_id('history_days'))).to eq(
+            [['Dia', 'Previsto', 'Faturado', 'Diferença', 'CT-es', 'Projeção do mês na manhã', 'Ações'],
+             ['01/12 ter Hoje (parcial)', '-', 'R$ 21.346,56', '-', '1', 'R$ 0,00', 'Opções Visualizar CT-es de 01/12/2026 Anotar o dia 01/12/2026']],
+          )
         end
       end
     end

@@ -375,10 +375,14 @@ describe 'Goals panel' do
         )
         expect(page).to have_css('#goal_week_partial_note', text: 'Meta parcial: dezembro de 2026 não tem meta cadastrada')
         expect(page).to have_no_css('#goal_week_gauge')
-        expect(html_table_to_rows(table: find_by_id('goal_customer_groups_table'))[1]).to eq(
-          ['USIMINAS', 'Sem meta', 'R$ 2.000,00', 'Sem meta', 'R$ 2.000,00 Meta parcial', 'R$ 5.000,00', 'Meta incompleta', 'Sem meta', ''],
+        expect(html_table_to_rows(table: find_by_id('goal_customer_groups_table'))).to eq(
+          [
+            ['Grupo de clientes', 'Meta', 'Faturado', 'Atingimento', 'Meta da semana', 'Faturado na semana', 'Atingimento na semana', 'Situação', 'Projeções'],
+            ['USIMINAS', 'Sem meta', 'R$ 2.000,00', 'Sem meta', 'R$ 2.000,00 Meta parcial', 'R$ 5.000,00', 'Meta incompleta', 'Sem meta', ''],
+          ],
         )
         expect(RevenueGoal.where(tenant:).count).to eq(2)
+        expect(CustomerGroup.where(tenant:).count).to eq(1)
       end
     end
 
@@ -506,15 +510,20 @@ describe 'Goals panel' do
       expect(page.evaluate_script('document.documentElement.scrollWidth <= window.innerWidth')).to be(true)
     end
 
-    scenario 'stacks the cards of a week with a partial goal without scrolling sideways' do
-      create(:revenue_goal, tenant:, month:, amount_cents: 10_000_000)
-      travel_to(Time.zone.local(2026, 12, 1, 18))
-      visit goals_path
-      use_mobile_screen(width: 360)
+    context 'with a week that crosses into a month without a goal' do
+      before do
+        create(:revenue_goal, tenant:, month:, amount_cents: 10_000_000)
+        travel_to(Time.zone.local(2026, 12, 1, 18))
+      end
 
-      expect(page).to have_css('#goal_week_partial_note', visible: :visible)
-      expect(page).to have_css('#goal_week_cards .counter-card', text: 'Meta incompleta', visible: :visible)
-      expect(page.evaluate_script('document.documentElement.scrollWidth <= window.innerWidth')).to be(true)
+      scenario 'stacks the cards of a week with a partial goal without scrolling sideways' do
+        visit goals_path
+        use_mobile_screen(width: 360)
+
+        expect(page).to have_css('#goal_week_partial_note', visible: :visible)
+        expect(page).to have_css('#goal_week_cards .counter-card', text: 'Meta incompleta', visible: :visible)
+        expect(page.evaluate_script('document.documentElement.scrollWidth <= window.innerWidth')).to be(true)
+      end
     end
 
     scenario 'keeps only the month and the goal of the truck groups on a phone' do
