@@ -39,7 +39,8 @@ describe 'Vehicles' do
     context 'when there are vehicles' do
       let!(:truck) do
         create(:atua_vehicle, tenant:, plate: 'EXU0F72', brand: 'VOLVO', model: 'FH 540', manufacture_year: 2021, model_year: 2022,
-                              category: 'Caminhão / Cavalo', ownership: 'Próprio', driver_code: 760, driver_name: 'JOSE DA SILVA')
+                              category: 'Caminhão / Cavalo', ownership: 'Próprio', driver_code: 760, driver_name: 'JOSE DA SILVA',
+                              odometer_km: 462_345, odometer_updated_at: Time.zone.local(2026, 11, 2, 5, 30))
       end
       let!(:trailer) do
         create(:atua_vehicle, tenant:, plate: 'BEV4G50', brand: nil, model: nil, manufacture_year: nil, model_year: nil,
@@ -71,9 +72,9 @@ describe 'Vehicles' do
         expect(page).to have_text('Veículos da Atua com CT-e emitido em 2026.')
         expect(html_table_to_rows).to eq(
           [
-            ['Placa', 'Categoria', 'Ano fabricação/modelo', 'Propriedade', 'Motorista', 'Ações'],
-            ['BEV4G50 -', 'Carreta', '-', 'Terceiro', '-', ''],
-            ['EXU0F72 VOLVO FH 540', 'Caminhão / Cavalo', '2021/2022', 'Próprio', 'JOSE DA SILVA', ''],
+            ['Placa', 'Categoria', 'Ano fabricação/modelo', 'Propriedade', 'Motorista', 'Km no Atua', 'Ações'],
+            ['BEV4G50 -', 'Carreta', '-', 'Terceiro', '-', '-', ''],
+            ['EXU0F72 VOLVO FH 540', 'Caminhão / Cavalo', '2021/2022', 'Próprio', 'JOSE DA SILVA', '462.345 km', ''],
           ],
         )
         expect(page).to have_text('2 registros')
@@ -82,6 +83,20 @@ describe 'Vehicles' do
         expect(page).to have_no_text('ZIZ7D35')
         expect(page).to have_no_text('QQI0395')
         expect(page).to have_no_text('RHJ4E07')
+      end
+
+      scenario 'sorts the vehicles by the Atua odometer from the highest' do
+        trailer.update!(odometer_km: 10)
+
+        visit vehicles_path
+        within('thead') { click_on 'Km no Atua' }
+
+        expect(page).to have_current_path(vehicles_path(sort: 'odometer_km', direction: 'desc'))
+        expect(html_table_to_rows.drop(1).map(&:first)).to eq(['EXU0F72 VOLVO FH 540', 'BEV4G50 -'])
+
+        within('thead') { click_on 'Km no Atua' }
+
+        expect(html_table_to_rows.drop(1).map(&:first)).to eq(['BEV4G50 -', 'EXU0F72 VOLVO FH 540'])
       end
 
       scenario 'offers only the categories and ownerships of the vehicles listed in the current year' do
@@ -98,8 +113,8 @@ describe 'Vehicles' do
 
         expect(html_table_to_rows).to eq(
           [
-            ['Placa', 'Categoria', 'Ano fabricação/modelo', 'Propriedade', 'Motorista', 'Ações'],
-            ['EXU0F72 VOLVO FH 540', 'Caminhão / Cavalo', '2021/2022', 'Próprio', 'JOSE DA SILVA', ''],
+            ['Placa', 'Categoria', 'Ano fabricação/modelo', 'Propriedade', 'Motorista', 'Km no Atua', 'Ações'],
+            ['EXU0F72 VOLVO FH 540', 'Caminhão / Cavalo', '2021/2022', 'Próprio', 'JOSE DA SILVA', '462.345 km', ''],
           ],
         )
       end
@@ -112,8 +127,8 @@ describe 'Vehicles' do
 
         expect(html_table_to_rows).to eq(
           [
-            ['Placa', 'Categoria', 'Ano fabricação/modelo', 'Propriedade', 'Motorista', 'Ações'],
-            ['BEV4G50 -', 'Carreta', '-', 'Terceiro', '-', ''],
+            ['Placa', 'Categoria', 'Ano fabricação/modelo', 'Propriedade', 'Motorista', 'Km no Atua', 'Ações'],
+            ['BEV4G50 -', 'Carreta', '-', 'Terceiro', '-', '-', ''],
           ],
         )
       end
@@ -160,7 +175,8 @@ describe 'Vehicles' do
               'CPF/CNPJ do proprietário', 'ANTT', 'Código do motorista', 'Motorista', 'CPF do motorista', 'CNH', 'Gerenciamento de risco',
               'Validade do cadastro', 'Atualizado na Atua em', 'Situação na Atua', 'Código da cidade', 'Cidade', 'Código da UF', 'UF',
               'Mês de cadastro', 'Mês de atualização', 'WhatsApp do proprietário confirmado em', 'WhatsApp do motorista confirmado em',
-              'Alto desempenho desde', 'Importado em', 'Removido da Atua em', 'Criado em', 'Atualizado em'
+              'Alto desempenho desde', 'Importado em', 'Removido da Atua em', 'Criado em', 'Atualizado em', 'Km no Atua',
+              'Km atualizado em'
             ],
           )
           expect(downloaded_xlsx_records.pluck('Placa')).to eq(%w[BEV4G50 EXU0F72])
@@ -168,7 +184,8 @@ describe 'Vehicles' do
             'Código' => truck.code, 'Placa' => 'EXU0F72', 'Categoria' => 'Caminhão / Cavalo', 'Marca' => 'VOLVO', 'Modelo' => 'FH 540',
             'Ano de fabricação' => 2021, 'Ano do modelo' => 2022, 'Propriedade' => 'Próprio', 'Código do motorista' => 760,
             'Motorista' => 'JOSE DA SILVA', 'Situação na Atua' => 'Normal', 'Importado em' => DateTime.new(2026, 10, 1, 8, 30),
-            'Criado em' => DateTime.new(2026, 10, 1, 8, 30), 'Atualizado em' => DateTime.new(2026, 10, 2, 17, 45)
+            'Criado em' => DateTime.new(2026, 10, 1, 8, 30), 'Atualizado em' => DateTime.new(2026, 10, 2, 17, 45),
+            'Km no Atua' => 462_345, 'Km atualizado em' => DateTime.new(2026, 11, 2, 5, 30)
           )
         end
 
@@ -199,6 +216,35 @@ describe 'Vehicles' do
       end
     end
 
+    context 'when the listing is opened on a phone', :js do
+      let!(:truck) do
+        create(:atua_vehicle, tenant:, plate: 'EXU0F72', category: 'Caminhão / Cavalo', odometer_km: 462_345,
+                              odometer_updated_at: Time.zone.local(2026, 11, 2, 5, 30))
+      end
+
+      before { create(:atua_transport_document, tenant:, vehicle_code: truck.code, issued_at: Time.current) }
+
+      scenario 'hides the odometer column and sorts by it from the sort menu' do
+        visit vehicles_path
+        use_mobile_screen
+
+        expect(page).to have_no_css('th', text: 'KM NO ATUA')
+        click_on 'Ordenar por'
+        within('.dropdown-menu') { click_on 'Km no Atua' }
+
+        expect(page).to have_current_path(vehicles_path(sort: 'odometer_km', direction: 'desc'))
+        expect(page.evaluate_script('document.documentElement.scrollWidth <= window.innerWidth')).to be(true)
+      end
+
+      scenario 'shows the odometer on the vehicle screen' do
+        visit vehicle_path(truck)
+        use_mobile_screen
+
+        expect(dl_to_hash('#vehicle_data').transform_keys(&:downcase)['km no atua']).to eq('462.345 km Atualizado em 02/11/2026')
+        expect(page.evaluate_script('document.documentElement.scrollWidth <= window.innerWidth')).to be(true)
+      end
+    end
+
     context 'when a vehicle has every detail' do
       let!(:drivers_resource) { create(:resource, name: 'Motoristas', slug: 'drivers', writable: false) }
       let!(:expenses_resource) { create(:resource, name: 'Despesas', slug: 'expenses', writable: false) }
@@ -210,7 +256,8 @@ describe 'Vehicles' do
                               city: 'IPATINGA', state: 'MG', status: 'Normal', risk_status: 'Liberado',
                               data_expires_on: Date.new(2027, 3, 31), ownership: 'Agregado', owner_name: 'JR TRANSPORTES LTDA',
                               owner_document: '12.345.678/0001-90', driver_code: 760, driver_name: 'JOSE DA SILVA',
-                              driver_document: '808.542.250-64', driver_license: '604269044')
+                              driver_document: '808.542.250-64', driver_license: '604269044', odometer_km: 1_250_000,
+                              odometer_updated_at: Time.zone.local(2026, 12, 3, 5, 30))
       end
       let!(:trip) { create(:atua_transport_document, tenant:, vehicle_code: vehicle.code, issued_at: Time.current) }
 
@@ -238,6 +285,7 @@ describe 'Vehicles' do
           'Situação na Atua' => 'Normal',
           'Gerenciamento de risco' => 'Liberado',
           'Validade do cadastro' => '31/03/2027',
+          'Km no Atua' => '1.250.000 km Atualizado em 03/12/2026',
         )
         expect(dl_to_hash('#ownership_data')).to eq(
           'Propriedade' => 'Agregado',

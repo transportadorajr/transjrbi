@@ -7,13 +7,17 @@ module ComponentChangeAlertsHelper
   end
 
   def component_change_alert_badge(row)
-    label = row.overdue? ? t('component_change_alerts.index.overdue') : t(row.band, scope: 'component_change_alerts.bands')
+    label = row.overdue? ? t('component_change_alerts.show.overdue') : t(row.band, scope: 'component_change_alerts.bands')
 
     status_badge(label, kind: Dashboard::ComponentChangeAlerts::BAND_KINDS.fetch(row.band))
   end
 
-  def component_change_alert_component(row)
-    VehicleComponentChange.human_enum_name(:component_type, row.component_type)
+  def component_change_alert_title(component_type)
+    t(component_type, scope: 'component_change_alerts.show.titles')
+  end
+
+  def component_change_alert_subtitle(component_type)
+    t(component_type, scope: 'component_change_alerts.show.subtitles')
   end
 
   def component_change_alert_last_change(row)
@@ -26,7 +30,8 @@ module ComponentChangeAlertsHelper
     return tax_value(nil) if row.odometer.nil?
 
     safe_join([component_change_km(row.current_km),
-               tag.span(t('component_change_alerts.table.read_on', date: l(row.odometer.read_on)), class: 'text-muted text-small d-block')], ' ')
+               tag.span(t(row.odometer.source, scope: 'component_change_alerts.table.sources', date: l(row.odometer.read_on)),
+                        class: 'text-muted text-small d-block')], ' ')
   end
 
   def component_change_alert_next_change(row)
@@ -49,8 +54,8 @@ module ComponentChangeAlertsHelper
     options_for_select(VehicleComponentChange.enum_options_for_select(:component_type), params[:component_type])
   end
 
-  def component_change_alerts_xlsx_sheet(rows)
-    Export::Sheet.new(name: t('component_change_alerts.index.title'), columns: component_change_alert_columns, rows:)
+  def component_change_alerts_xlsx_sheet(rows, component_type)
+    Export::Sheet.new(name: component_change_alert_title(component_type), columns: component_change_alert_columns, rows:)
   end
 
   private
@@ -61,7 +66,6 @@ module ComponentChangeAlertsHelper
 
   def component_change_alert_columns
     [component_change_alert_field(:plate, &:plate),
-     component_change_alert_field(:component) { |row| component_change_alert_component(row) },
      component_change_alert_field(:changed_on, :date) { |row| row.change&.changed_on },
      component_change_alert_field(:odometer_km, :integer) { |row| row.change&.odometer_km },
      component_change_alert_field(:current_km, :integer, &:current_km),

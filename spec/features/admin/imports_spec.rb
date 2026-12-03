@@ -82,9 +82,11 @@ describe 'Admin Atua imports', :admin do
           'Manifestos' => 'Nunca', 'Vale-pedágio' => 'Nunca',
           'Despesas' => 'Nunca',
           'Clientes' => 'Nunca',
-          'Veículos' => '11 de outubro, 12:00'
+          'Veículos' => '11 de outubro, 12:00',
+          'Frota própria (km dos cavalos)' => 'Nunca'
         )
-        expect(all('dt.report-freshness-late').map(&:text)).to eq(%w[Manifestos Despesas Vale-pedágio Clientes Veículos])
+        expect(all('dt.report-freshness-late').map(&:text))
+          .to eq(['Manifestos', 'Despesas', 'Vale-pedágio', 'Clientes', 'Veículos', 'Frota própria (km dos cavalos)'])
       end
       within("#atua_status_tenant_#{other_tenant.id}") do
         expect(page).to have_text('Importação desligada')

@@ -234,12 +234,18 @@ shared:
       url: /maintenance_services
       controllers:
         - maintenance_services
-    - name: component_change_alerts
+    - name: oil_change_alerts
       resource: component_change_alerts
-      icon: exclamation-triangle
-      url: /component_change_alerts
-      controllers:
-        - component_change_alerts
+      icon: droplet
+      url: /component_change_alerts/oil
+    - name: battery_change_alerts
+      resource: component_change_alerts
+      icon: battery-charging
+      url: /component_change_alerts/battery
+    - name: arla_filter_change_alerts
+      resource: component_change_alerts
+      icon: funnel
+      url: /component_change_alerts/arla_filter
     - name: vehicle_component_changes
       resource: vehicle_component_changes
       icon: droplet-half

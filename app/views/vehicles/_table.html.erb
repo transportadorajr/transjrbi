@@ -7,6 +7,7 @@
         <th class="d-none d-lg-table-cell"><%= Atua::Vehicle.human_attribute_name(:years) %></th>
         <th class="d-none d-md-table-cell"><%= Atua::Vehicle.human_attribute_name(:ownership) %></th>
         <%= sortable_header(Atua::Vehicle.human_attribute_name(:driver_name), :driver_name, class: 'd-none d-lg-table-cell') %>
+        <%= sortable_header(Atua::Vehicle.human_attribute_name(:odometer_km), :odometer_km, first_direction: :desc, class: 'd-none d-md-table-cell text-end') %>
         <th class="text-end"><%= t('shared.actions') %></th>
       </tr>
     </thead>

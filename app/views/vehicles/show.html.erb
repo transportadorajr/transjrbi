@@ -73,6 +73,9 @@
 
             <dt class="col-12 col-md-5"><%= Atua::Vehicle.human_attribute_name(:data_expires_on) %></dt>
             <dd class="col-12 col-md-7"><%= tax_date(@vehicle.data_expires_on) %></dd>
+
+            <dt class="col-12 col-md-5"><%= Atua::Vehicle.human_attribute_name(:odometer_km) %></dt>
+            <dd class="col-12 col-md-7"><%= vehicle_odometer_detail(@vehicle) %></dd>
           </dl>
         </div>
       </div>

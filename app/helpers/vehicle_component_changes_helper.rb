@@ -14,7 +14,7 @@ module VehicleComponentChangesHelper
   def vehicle_component_change_alerts_button
     return unless can?(:read, :component_change_alerts)
 
-    link_to component_change_alerts_path, class: 'btn btn-outline-secondary btn-round' do
+    link_to component_change_alert_path(VehicleComponentChange::COMPONENTS.first), class: 'btn btn-outline-secondary btn-round' do
       safe_join([icon(:'exclamation-triangle', class: 'me-2'), t('vehicle_component_changes.index.alerts')])
     end
   end
