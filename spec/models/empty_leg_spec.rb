@@ -23,6 +23,29 @@ RSpec.describe EmptyLeg do
       expect(build(:empty_leg, tenant: other_tenant, next_manifest_code: 41_300)).to be_valid
     end
 
+    it 'accepts a leg that ends or starts at a CE instead of a manifest' do
+      to_ce = build(:empty_leg, tenant:, next_manifest_code: nil, next_transport_document_code: 94_633)
+      from_ce = build(:empty_leg, tenant:, previous_manifest_code: nil, previous_transport_document_code: 94_633)
+
+      expect(to_ce).to be_valid
+      expect(from_ce).to be_valid
+    end
+
+    it 'requires a previous and a next trip' do
+      leg = build(:empty_leg, tenant:, previous_manifest_code: nil, next_manifest_code: nil)
+
+      expect(leg).not_to be_valid
+      expect(leg.errors[:previous_manifest_code]).to be_present
+      expect(leg.errors[:next_manifest_code]).to be_present
+    end
+
+    it 'keeps a single leg per next CE of the tenant' do
+      create(:empty_leg, tenant:, next_manifest_code: nil, next_transport_document_code: 94_633)
+
+      expect(build(:empty_leg, tenant:, next_manifest_code: nil, next_transport_document_code: 94_633)).not_to be_valid
+      expect(build(:empty_leg, tenant: other_tenant, next_manifest_code: nil, next_transport_document_code: 94_633)).to be_valid
+    end
+
     it 'rejects an unknown status' do
       expect(build(:empty_leg, tenant:, status_type: 'pending')).not_to be_valid
     end
@@ -42,6 +65,25 @@ RSpec.describe EmptyLeg do
       expect(leg.previous_manifest).to eq(previous_manifest)
       expect(leg.next_manifest).to eq(next_manifest)
       expect(next_manifest.empty_leg).to eq(leg)
+    end
+  end
+
+  describe 'a leg up to a CE' do
+    let!(:ce) { create(:atua_transport_document, tenant:, code: 94_633, number: '4633', document_kind: 'ce', issued_at: Time.zone.local(2026, 11, 25, 23, 28)) }
+    let!(:leg) { create(:empty_leg, tenant:, next_manifest_code: nil, next_transport_document_code: 94_633) }
+
+    before { create(:atua_transport_document, tenant: other_tenant, code: 94_633, document_kind: 'ce') }
+
+    it 'reaches the CE inside the tenant and takes its issue date as the trip date' do
+      expect(leg.next_transport_document).to eq(ce)
+      expect(ce.ce_empty_leg).to eq(leg)
+      expect(leg.trip_on).to eq(Date.new(2026, 11, 25))
+      expect(leg.next_trip_label).to eq('CE 4633')
+    end
+
+    it 'is filtered by the local issue date of the CE' do
+      expect(described_class.by_trip_start('2026-11-25').by_trip_end('2026-11-25')).to contain_exactly(leg)
+      expect(described_class.by_trip_start('2026-11-26')).to be_empty
     end
   end
 

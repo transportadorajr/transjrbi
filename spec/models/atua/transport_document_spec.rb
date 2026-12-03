@@ -296,6 +296,34 @@ RSpec.describe Atua::TransportDocument do
     end
   end
 
+  describe '.ce_trips' do
+    context 'with CEs carried by own trucks, billing CEs and CT-es' do
+      let!(:subcontracted) { create(:atua_transport_document, tenant:, document_kind: 'ce', plate: 'BEJ4G50', service_kind: 'Subcontratação') }
+      let!(:normal_service) { create(:atua_transport_document, tenant:, document_kind: 'ce', plate: 'SEP0J56', service_kind: 'Normal') }
+      let!(:international) { create(:atua_transport_document, tenant:, document_kind: 'ce', plate: 'INT6R00') }
+      let!(:billed_to_border) do
+        create(:atua_transport_document, tenant:, document_kind: 'ce', plate: 'BEJ4G50', destination_city: 'FOZ DO IGUACU', destination_state: 'PR',
+                                         taker_name: 'ARCELORMITTAL BRASIL S.A.')
+      end
+      let!(:without_plate) { create(:atua_transport_document, tenant:, document_kind: 'ce', plate: nil) }
+      let!(:vehicle_sale) { create(:atua_transport_document, tenant:, document_kind: 'ce', plate: 'BEJ4G50', vehicle_sale: true) }
+      let!(:canceled) { create(:atua_transport_document, tenant:, document_kind: 'ce', plate: 'BEJ4G50', canceled_at: Time.current) }
+      let!(:removed) { create(:atua_transport_document, tenant:, document_kind: 'ce', plate: 'BEJ4G50', removed_from_atua_at: Time.current) }
+      let!(:in_manifest) { create(:atua_transport_document, tenant:, document_kind: 'ce', plate: 'BEJ4G50') }
+      let!(:cte) { create(:atua_transport_document, tenant:, plate: 'BEJ4G50') }
+
+      before do
+        create(:atua_manifest_document, tenant:, manifest_code: 41_883, transport_document_number: in_manifest.number,
+                                        transport_document_series: in_manifest.series, branch_name: in_manifest.branch_name)
+      end
+
+      it 'keeps the active CEs of a national plate that are not billing only and travel without an MDF-e' do
+        expect(described_class.count).to eq(10)
+        expect(described_class.ce_trips).to contain_exactly(subcontracted, normal_service)
+      end
+    end
+  end
+
   describe '.by_product_group' do
     let(:tenant) { create(:tenant) }
     let!(:steel) { create(:product_group, tenant:) }

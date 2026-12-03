@@ -62,6 +62,39 @@ describe 'Fleet productivity' do
       end
     end
 
+    context 'when a truck carried a CE without an MDF-e between two trips' do
+      let(:november) { { start_date: '2026-11-01', end_date: '2026-11-30' } }
+      let!(:cuiaba) { create(:location, lookup_key: '|CUIABA|MT', city: 'CUIABA', state: 'MT') }
+      let!(:campo_verde) { create(:location, lookup_key: '|CAMPO VERDE|MT', city: 'CAMPO VERDE', state: 'MT') }
+      let!(:guaruja) { create(:location, lookup_key: '|GUARUJA|SP', city: 'GUARUJA', state: 'SP') }
+      let!(:santa_gertrudes) { create(:location, lookup_key: '|SANTA GERTRUDES|SP', city: 'SANTA GERTRUDES', state: 'SP') }
+
+      before do
+        create(:atua_manifest, tenant:, code: 41_660, plate: 'BEJ4G50', trip_started_at: Time.zone.local(2026, 11, 18, 10))
+        create(:atua_manifest, tenant:, code: 41_883, plate: 'BEJ4G50', trip_started_at: Time.zone.local(2026, 11, 29, 8))
+        create(:atua_transport_document, tenant:, code: 94_633, document_kind: 'ce', plate: 'BEJ4G50', issued_at: Time.zone.local(2026, 11, 25, 11, 28))
+        create(:empty_leg, tenant:, plate: 'BEJ4G50', previous_manifest_code: 41_660, next_manifest_code: nil, next_transport_document_code: 94_633,
+                           origin: cuiaba, destination: campo_verde, distance_km: BigDecimal('131.2'))
+        create(:empty_leg, tenant:, plate: 'BEJ4G50', previous_manifest_code: nil, previous_transport_document_code: 94_633, next_manifest_code: 41_883,
+                           origin: guaruja, destination: santa_gertrudes, distance_km: BigDecimal('246.8'))
+      end
+
+      scenario 'ranks the empty runs before and after the CE instead of one run across it' do
+        visit fleet_productivity_path(november)
+
+        expect(EmptyLeg.count).to eq(2)
+        expect(first('.counter-card').text.squish).to eq('Trechos vazios 2')
+        expect(html_table_to_rows(table: find('#fleet_productivity_routes table'))).to eq(
+          [
+            ['Trecho', 'Trechos', 'KM médio', 'KM vazio'],
+            ['GUARUJA/SP → SANTA GERTRUDES/SP', '1', '247 km', '247 km'],
+            ['CUIABA/MT → CAMPO VERDE/MT', '1', '131 km', '131 km'],
+          ],
+        )
+        expect(page).to have_no_text('CUIABA/MT → SANTA GERTRUDES/SP')
+      end
+    end
+
     context 'when the trucks ran empty between located places' do
       let!(:vale_do_aco) { create(:macro_region, tenant:) }
       let!(:coamo) { create(:customer_group, tenant:, name: 'COAMO') }

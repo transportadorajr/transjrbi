@@ -554,7 +554,7 @@ pt-BR:
         activated_at: Ativado em
       empty_leg:
         previous_manifest: Viagem anterior
-        next_manifest: Manifesto
+        next_manifest: Próxima viagem
         plate: Placa
         loading_macro_region: Região da carga
         trip_on: Dt. Viagem
@@ -2667,6 +2667,7 @@ pt-BR:
         complement_transfer: Complemento repassado
   empty_legs:
     distance: '%{distance} km'
+    ce: CE %{number}
     index:
       title: Deslocamento vazio
       subtitle: Viagens que mais rodaram vazias até o ponto de carga e as regiões onde isso mais acontece.

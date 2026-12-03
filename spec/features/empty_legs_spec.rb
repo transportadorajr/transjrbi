@@ -183,7 +183,7 @@ describe 'Empty legs' do
         expect(page).to have_current_path(empty_leg_path(loaded_in_vale, return_to: empty_legs_path(plate: 'EXU0F72')))
         expect(page).to have_css('h1', text: 'Deslocamento vazio EXU0F72')
         expect(dl_to_hash('#empty_leg_trip')).to eq(
-          'Dt. Viagem' => '03/10/2026', 'Placa' => loaded_in_vale.plate, 'Manifesto' => '50200', 'Viagem anterior' => '50100',
+          'Dt. Viagem' => '03/10/2026', 'Placa' => loaded_in_vale.plate, 'Próxima viagem' => '50200', 'Viagem anterior' => '50100',
           'Região da carga' => 'VALE DO AÇO/MG'
         )
         expect(dl_to_hash('#empty_leg_data')).to eq(
@@ -216,6 +216,47 @@ describe 'Empty legs' do
             ['15/10/2026', 'QWE1A23', 'OESTE PARANA', '612,50 km', ''],
           ],
         )
+      end
+    end
+
+    context 'when a truck ran empty up to a CE carried without an MDF-e' do
+      let!(:transport_documents_resource) { create(:resource, name: 'CT-es', slug: 'transport_documents', writable: false) }
+      let!(:cuiaba) { create(:location, lookup_key: '|CUIABA|MT', city: 'CUIABA', state: 'MT') }
+      let!(:campo_verde) { create(:location, lookup_key: '|CAMPO VERDE|MT', city: 'CAMPO VERDE', state: 'MT') }
+      let!(:ce) do
+        create(:atua_transport_document, tenant:, code: 94_633, number: '4633', document_kind: 'ce', plate: 'BEJ4G50',
+                                         issued_at: Time.zone.local(2026, 11, 25, 11, 28))
+      end
+      let!(:to_ce) do
+        create(:empty_leg, tenant:, plate: 'BEJ4G50', previous_manifest_code: 41_660, next_manifest_code: nil, next_transport_document_code: 94_633,
+                           origin: cuiaba, destination: campo_verde, distance_km: BigDecimal('131.2'), precision_type: 'city')
+      end
+
+      before do
+        create(:atua_manifest, tenant:, code: 41_660, number: '41660', plate: 'BEJ4G50', trip_started_at: Time.zone.local(2026, 11, 18, 10))
+        create(:empty_leg_transport_document, empty_leg: to_ce, transport_document_code: 94_633)
+      end
+
+      scenario 'lists the leg on the issue date of the CE and names the CE as the next trip' do
+        visit empty_legs_path(start_date: '2026-11-01', end_date: '2026-11-30')
+
+        expect(EmptyLeg.count).to eq(1)
+        expect(html_table_to_rows(table: find_by_id('empty_legs'))).to eq(
+          [
+            ['Dt. Viagem', 'Placa', 'Região da carga', 'KM vazio', 'Ações'],
+            ['25/11/2026', 'BEJ4G50', 'Outras', '131,20 km', ''],
+          ],
+        )
+
+        within("#empty_leg_#{to_ce.id}") { click_on 'Visualizar', match: :first }
+
+        expect(dl_to_hash('#empty_leg_trip')).to eq(
+          'Dt. Viagem' => '25/11/2026', 'Placa' => 'BEJ4G50', 'Próxima viagem' => 'CE 4633', 'Viagem anterior' => '41660',
+          'Região da carga' => 'Outras'
+        )
+        click_on 'CE 4633'
+
+        expect(page).to have_current_path(transport_document_path(ce))
       end
     end
 
@@ -274,7 +315,7 @@ describe 'Empty legs' do
           [
             {
               'Placa' => 'EXU0F72', 'De' => 'BETIM/MG', 'Para' => 'IPATINGA/MG', 'KM vazio' => 217.44, 'Precisão' => 'Centro da cidade',
-              'Dt. Viagem' => Date.new(2026, 10, 3), 'Manifesto' => '50200', 'Região da carga' => 'VALE DO AÇO/MG'
+              'Dt. Viagem' => Date.new(2026, 10, 3), 'Próxima viagem' => '50200', 'Região da carga' => 'VALE DO AÇO/MG'
             },
           ],
         )

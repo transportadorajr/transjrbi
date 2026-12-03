@@ -24,26 +24,37 @@ class EmptyLeg < ApplicationRecord
     belongs_to :previous_manifest, foreign_key: %i[tenant_id previous_manifest_code], inverse_of: false
     belongs_to :next_manifest, foreign_key: %i[tenant_id next_manifest_code], inverse_of: :empty_leg
   end
+  with_options class_name: 'Atua::TransportDocument', primary_key: %i[tenant_id code], optional: true do
+    belongs_to :previous_transport_document, foreign_key: %i[tenant_id previous_transport_document_code], inverse_of: false
+    belongs_to :next_transport_document, foreign_key: %i[tenant_id next_transport_document_code], inverse_of: :ce_empty_leg
+  end
 
   enum :status_type, STATUSES.index_with(&:to_s), validate: true
   enum :precision_type, Location::PRECISIONS.index_with(&:to_s), prefix: :precision, validate: { allow_nil: true }
 
-  export_field(:trip_on, :date) { |empty_leg| empty_leg.next_manifest&.trip_on }
-  export_field(:next_manifest) { |empty_leg| empty_leg.next_manifest&.number }
+  export_field(:trip_on, :date, &:trip_on)
+  export_field(:next_manifest, &:next_trip_label)
   export_field(:origin) { |empty_leg| empty_leg.origin && [empty_leg.origin.city, empty_leg.origin.state].join('/') }
   export_field(:destination) { |empty_leg| empty_leg.destination && [empty_leg.destination.city, empty_leg.destination.state].join('/') }
   export_field(:loading_macro_region) { |empty_leg| empty_leg[:loading_macro_region_name] }
 
   sortable :plate
   sortable :distance_km, -> { arel_table[:distance_km] }
-  sortable :trip_on, -> { Atua::Manifest.trip_at }
+  sortable :trip_on, -> { EmptyLeg.trip_at }
 
-  validates :plate, :previous_manifest_code, :next_manifest_code, :calculated_at, presence: true
-  validates :next_manifest_code, uniqueness: { scope: :tenant_id }
+  validates :plate, :calculated_at, presence: true
+  validates :previous_manifest_code, presence: true, unless: :previous_transport_document_code?
+  validates :next_manifest_code, presence: true, unless: :next_transport_document_code?
+  validates :next_manifest_code, uniqueness: { scope: :tenant_id }, allow_nil: true
+  validates :next_transport_document_code, uniqueness: { scope: :tenant_id }, allow_nil: true
   validates :distance_km, presence: true, numericality: { greater_than_or_equal_to: 0 }, if: :calculated?
 
-  scope :by_trip_start, ->(date) { joins(:next_manifest).where(trip_on.gteq(date.to_date)) }
-  scope :by_trip_end, ->(date) { joins(:next_manifest).where(trip_on.lteq(date.to_date)) }
+  scope :with_next_trip, -> {
+    left_joins(:next_manifest, :next_transport_document)
+      .where(Atua::Manifest.arel_table[:id].not_eq(nil).or(Atua::TransportDocument.arel_table[:id].not_eq(nil)))
+  }
+  scope :by_trip_start, ->(date) { with_next_trip.where(trip_on.gteq(date.to_date)) }
+  scope :by_trip_end, ->(date) { with_next_trip.where(trip_on.lteq(date.to_date)) }
   scope :by_plate, ->(plate) { where(plate: Atua::Manifest.normalize_plate(plate)) }
   scope :by_min_distance, ->(distance_km) { where(distance_km: distance_km.to_d..) }
   scope :by_loading_macro_region, ->(macro_region_id) {
@@ -59,7 +70,11 @@ class EmptyLeg < ApplicationRecord
 
   class << self
     def trip_on
-      Arel.sql(Atua::Manifest.trip_on_sql)
+      Arel::Nodes::NamedFunction.new('COALESCE', [Arel.sql(Atua::Manifest.trip_on_sql), Arel.sql(Atua::TransportDocument.issued_on_sql)])
+    end
+
+    def trip_at
+      Arel::Nodes::NamedFunction.new('COALESCE', [Atua::Manifest.trip_at, Atua::TransportDocument.arel_table[:issued_at]])
     end
 
     def loading_macro_region_id
@@ -69,6 +84,14 @@ class EmptyLeg < ApplicationRecord
     def loading_macro_region_name
       Arel.sql("(SELECT macro_regions.name #{LOADING_DOCUMENT_FROM})")
     end
+  end
+
+  def trip_on
+    next_manifest&.trip_on || next_transport_document&.issued_at&.to_date
+  end
+
+  def next_trip_label
+    next_manifest&.number || (next_transport_document && I18n.t('empty_legs.ce', number: next_transport_document.number))
   end
 end
 
