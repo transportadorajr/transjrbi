@@ -44,7 +44,7 @@ describe 'Intelligence Excel exports', :xlsx_service do
         expect(Atua::TransportDocument.count).to eq(3)
         expect(downloaded_xlsx_sheet_names).to eq(['Detalhamento por Veículo'])
         expect(downloaded_xlsx_rows.first).to eq(
-          ['Veículo', 'Viagens', 'KM rodado', 'KM vazio', 'Rodou vazio', 'Situação do KM vazio', 'Frete bruto', 'Despesas de frete', 'Despesas', 'Pedágio pago pela JR',
+          ['Veículo', 'Viagens', 'KM rodado', 'KM vazio', 'Vazio no percurso', 'Situação do KM vazio', 'Frete bruto', 'Despesas de frete', 'Despesas', 'Pedágio pago pela JR',
            'Pedágio pago ou recobrado do cliente', 'Frete líquido', 'Bruto/km', 'Líquido/km', 'Participação'],
         )
         expect(downloaded_xlsx_records.map { |record| record.slice('Veículo', 'Viagens', 'KM rodado', 'Frete bruto', 'Frete líquido', 'Bruto/km', 'Participação') })
@@ -197,11 +197,11 @@ describe 'Intelligence Excel exports', :xlsx_service do
          { 'Data' => Date.new(2026, 11, 4), 'Projeção do mês' => 11_500, 'Reconstruída' => 'Sim' }],
       )
       expect(downloaded_xlsx_records('Dia a dia').map { it.slice('Dia', 'Previsto', 'Faturado') }.last).to eq(
-        'Dia' => Date.new(2026, 11, 3), 'Previsto' => 500, 'Faturado' => 500,
+        'Dia' => Date.new(2026, 11, 4), 'Previsto' => 500, 'Faturado' => 0,
       )
-      expect(downloaded_xlsx_records('Projeção por veículo').map { it.slice('Veículo', 'Faturado', 'Projeção', 'A faturar', 'Participação') }).to eq(
-        [{ 'Veículo' => 'BBB2B22', 'Faturado' => 1_000, 'Projeção' => 11_500, 'A faturar' => 10_500, 'Participação' => 1 },
-         { 'Veículo' => 'Total', 'Faturado' => 1_000, 'Projeção' => 11_500, 'A faturar' => 10_500, 'Participação' => 1 }],
+      expect(downloaded_xlsx_records('Rateio da projeção por veículo').map { it.slice('Veículo', 'Faturado', 'Projeção rateada', 'A faturar', 'Participação') }).to eq(
+        [{ 'Veículo' => 'BBB2B22', 'Faturado' => 1_000, 'Projeção rateada' => 11_500, 'A faturar' => 10_500, 'Participação' => 1 },
+         { 'Veículo' => 'Total', 'Faturado' => 1_000, 'Projeção rateada' => 11_500, 'A faturar' => 10_500, 'Participação' => 1 }],
       )
     end
 
@@ -259,6 +259,8 @@ describe 'Intelligence Excel exports', :xlsx_service do
          { 'Dia' => Date.new(2026, 11, 2), 'Tipo do dia' => 'Feriado em dia útil', 'Previsto' => 300, 'Faturado' => 400, 'Diferença' => 100, 'CT-es' => 2,
            'Anotação' => 'Greve no porto', 'Autor da anotação' => 'Bruna Dona' },
          { 'Dia' => Date.new(2026, 11, 3), 'Tipo do dia' => 'Dia normal', 'Previsto' => nil, 'Faturado' => 0, 'Diferença' => nil, 'CT-es' => 0,
+           'Anotação' => nil, 'Autor da anotação' => nil },
+         { 'Dia' => Date.new(2026, 11, 4), 'Tipo do dia' => 'Dia normal', 'Previsto' => nil, 'Faturado' => 0, 'Diferença' => nil, 'CT-es' => 0,
            'Anotação' => nil, 'Autor da anotação' => nil }],
       )
     end
@@ -276,7 +278,7 @@ describe 'Intelligence Excel exports', :xlsx_service do
       )
       expect(downloaded_xlsx_records('Dia a dia').map { it.slice('Dia', 'Projeção da semana na manhã') }).to eq(
         [{ 'Dia' => Date.new(2026, 11, 1), 'Projeção da semana na manhã' => 23_000 }, { 'Dia' => Date.new(2026, 11, 2), 'Projeção da semana na manhã' => nil },
-         { 'Dia' => Date.new(2026, 11, 3), 'Projeção da semana na manhã' => nil }],
+         { 'Dia' => Date.new(2026, 11, 3), 'Projeção da semana na manhã' => nil }, { 'Dia' => Date.new(2026, 11, 4), 'Projeção da semana na manhã' => nil }],
       )
     end
 

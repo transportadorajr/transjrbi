@@ -598,9 +598,9 @@ describe 'Manifests' do
 
         expect(html_table_to_rows(table: find_by_id('manifest_documents'))).to eq(
           [
-            ['CT-e', 'Cliente', 'KM rodado', 'Bruto/km'],
-            ['74763', '-', '500,00 km', 'R$ 3,96'],
-            ['74764', '-', '500,00 km', 'R$ 16,04'],
+            ['CT-e', 'Cliente', 'KM rodado', 'KM rateado', 'Bruto/km'],
+            ['74763', '-', '500,00 km', '99,04 km', 'R$ 20,00'],
+            ['74764', '-', '500,00 km', '400,96 km', 'R$ 20,00'],
           ],
         )
       end
@@ -618,12 +618,43 @@ describe 'Manifests' do
           expect(dl_to_hash('#manifest_net_freight')).to include('Frete bruto' => 'R$ 10.000,00', '(=) Frete líquido' => 'R$ 10.000,00')
           expect(html_table_to_rows(table: find_by_id('manifest_documents'))).to eq(
             [
-              ['CT-e', 'Cliente', 'KM rodado', 'Bruto/km', 'Líquido/km'],
-              ['74763', '-', '500,00 km', 'R$ 3,96', 'R$ 3,96'],
-              ['74764', '-', '500,00 km', 'R$ 16,04', 'R$ 16,04'],
+              ['CT-e', 'Cliente', 'KM rodado', 'KM rateado', 'Bruto/km', 'Líquido/km'],
+              ['74763', '-', '500,00 km', '99,04 km', 'R$ 20,00', 'R$ 20,00'],
+              ['74764', '-', '500,00 km', '400,96 km', 'R$ 20,00', 'R$ 20,00'],
             ],
           )
         end
+      end
+    end
+
+    context 'when two transport documents of the same customer share a trip' do
+      let!(:manifest) { create(:atua_manifest, tenant:, code: 42_393, number: '41883', branch_name: 'JR TRANSPORTES', plate: 'BEJ4G50') }
+
+      before do
+        create(:atua_transport_document, tenant:, number: '75978', series: 1, branch_name: 'JR TRANSPORTES', freight_cents: 346_703, taker_name: 'MOVISTAR')
+        create(:atua_transport_document, tenant:, number: '75979', series: 1, branch_name: 'JR TRANSPORTES', freight_cents: 713_576, taker_name: 'MOVISTAR')
+        create(:atua_manifest_document, tenant:, manifest_code: 42_393, transport_document_number: '75978', transport_document_series: 1,
+                                        branch_name: 'JR TRANSPORTES', calculated_distance_km: BigDecimal('930.01'), document_distance_km: BigDecimal('867'))
+        create(:atua_manifest_document, tenant:, manifest_code: 42_393, transport_document_number: '75979', transport_document_series: 1,
+                                        branch_name: 'JR TRANSPORTES', calculated_distance_km: BigDecimal('930.01'), document_distance_km: BigDecimal('867'))
+      end
+
+      scenario 'shows each transport document with the gross freight per km of the trip instead of its freight over the whole trip' do
+        visit manifest_path(manifest)
+
+        expect(manifest.documents.count).to eq(2)
+        expect(dl_to_hash).to eq(
+          'MDF-e' => '41883', 'Placa' => 'BEJ4G50', 'Motorista' => '-', 'Origem' => '-', 'Destino' => '-', 'Peso (kg)' => '-',
+          'KM rodado' => '930,01 km', 'Total dos CT-es' => 'R$ 10.602,79', 'Bruto/km' => 'R$ 11,40', 'Início da viagem' => '-',
+          'Encerrado em' => '-', 'Duração' => '-'
+        )
+        expect(html_table_to_rows(table: find_by_id('manifest_documents'))).to eq(
+          [
+            ['CT-e', 'Cliente', 'KM rodado', 'KM rateado', 'Bruto/km'],
+            ['75978', 'MOVISTAR', '930,01 km', '304,11 km', 'R$ 11,40'],
+            ['75979', 'MOVISTAR', '930,01 km', '625,90 km', 'R$ 11,40'],
+          ],
+        )
       end
     end
 
@@ -674,9 +705,9 @@ describe 'Manifests' do
         expect(manifest.documents.count).to eq(2)
         expect(html_table_to_rows(table: find_by_id('manifest_documents'))).to eq(
           [
-            ['CT-e', 'Cliente', 'KM rodado', 'Bruto/km'],
-            ['74130', 'USIMINAS', '200,00 km', 'R$ 2,78'],
-            ['74199', '-', '-', '-'],
+            ['CT-e', 'Cliente', 'KM rodado', 'KM rateado', 'Bruto/km'],
+            ['74130', 'USIMINAS', '200,00 km', '200,00 km', 'R$ 2,78'],
+            ['74199', '-', '-', '-', '-'],
           ],
         )
         expect(page).to have_no_link('74199')
@@ -740,16 +771,16 @@ describe 'Manifests' do
           )
         end
 
-        scenario 'shows the gross and the net freight per loaded km of each transport document' do
+        scenario 'shows the gross and the net freight per km of each transport document over the km shared by its freight' do
           visit manifest_path(manifest)
 
           expect(manifest.documents.count).to eq(3)
           expect(html_table_to_rows(table: find_by_id('manifest_documents'))).to eq(
             [
-              ['CT-e', 'Cliente', 'KM rodado', 'Bruto/km', 'Líquido/km'],
-              ['74130', 'USIMINAS', '200,00 km', 'R$ 2,78', 'R$ 2,21'],
-              ['74131', '-', '-', '-', '-'],
-              ['74199', '-', '-', '-', '-'],
+              ['CT-e', 'Cliente', 'KM rodado', 'KM rateado', 'Bruto/km', 'Líquido/km'],
+              ['74130', 'USIMINAS', '200,00 km', '31,23 km', 'R$ 17,78', 'R$ 14,15'],
+              ['74131', '-', '-', '168,77 km', 'R$ 17,78', 'R$ 12,04'],
+              ['74199', '-', '-', '-', '-', '-'],
             ],
           )
         end
@@ -1108,6 +1139,7 @@ describe 'Manifests' do
 
         expect(page).to have_css('#manifest_documents td', text: 'R$ 10,00')
         expect(page).to have_no_css('#manifest_documents th', text: 'Cliente')
+        expect(page).to have_no_css('#manifest_documents th', text: 'KM rateado')
         expect(page.evaluate_script('document.documentElement.scrollWidth <= window.innerWidth')).to be(true)
       end
     end

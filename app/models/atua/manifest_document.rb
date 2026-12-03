@@ -37,9 +37,21 @@ module Atua
       transport_document ? net_cents_by_transport_document[transport_document.id] : freight_cents
     end
 
-    def per_km(cents)
-      distance = loaded_km
-      Money.from_cents((cents / distance).round(0, BigDecimal::ROUND_HALF_UP)) if cents && distance
+    def allocated_km(trip_km, trip_gross_cents)
+      cents = gross_cents
+      return if cents.nil? || ce? || !trip_km.to_d.positive? || !trip_gross_cents.to_i.positive?
+
+      trip_km.to_d * cents / trip_gross_cents
+    end
+
+    def per_km(cents, distance = loaded_km)
+      Money.from_cents((cents / distance).round(0, BigDecimal::ROUND_HALF_UP)) if cents && distance&.positive?
+    end
+
+    private
+
+    def ce?
+      transport_document&.document_kind == MapTransportDocumentsCommand::DOCUMENT_KINDS['CE']
     end
   end
 end

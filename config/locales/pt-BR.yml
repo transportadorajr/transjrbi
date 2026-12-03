@@ -720,6 +720,7 @@ pt-BR:
         transport_document_number: CT-e
         customer_name: Cliente
         loaded_km: KM rodado
+        allocated_km: KM rateado
         gross_per_km: Bruto/km
         net_per_km: Líquido/km
       atua/customer:
@@ -3381,9 +3382,11 @@ pt-BR:
       days_title: Dia a dia
       days_subtitle: >-
         A previsão feita na manhã de cada dia comparada com o que foi faturado nele. Cada previsão é o valor típico daquele
-        dia da semana nas últimas 12 semanas, multiplicado pelos ajustes de feriado, fim de mês e dia da semana.
+        dia da semana nas últimas 12 semanas, multiplicado pelos ajustes de feriado, fim de mês e dia da semana. O dia de
+        hoje aparece com o faturado parcial, sem diferença, até o dia fechar.
       date: Dia
       day: '%{date} %{weekday}'
+      partial_day: Hoje (parcial)
       forecast: Previsto
       billed: Faturado
       difference: Diferença
@@ -3400,17 +3403,20 @@ pt-BR:
         vehicle: Veículo
         customer_group: Clientes
       breakdown_title:
-        vehicle: Projeção por veículo
-        customer_group: Projeção por cliente
+        vehicle: Rateio da projeção por veículo
+        customer_group: Rateio da projeção por cliente
       breakdown_subtitle:
         open: >-
-          A projeção atual do período repartida pelo que cada um já faturou nele: quem faturou mais fica com a maior parte
-          da projeção.
+          Não é uma previsão de cada um: é a projeção atual do período repartida pelo que cada um já faturou nele. Quem
+          faturou mais fica com a maior parte da projeção.
+        early: >-
+          O rateio da projeção aparece depois de %{count} dias fechados no período; antes disso, poucos CT-es distorcem a
+          participação de cada um.
         closed: O período já terminou; a projeção de cada um é o próprio faturado.
       breakdown_columns:
         vehicle: Veículo
         customer_group: Grupo de clientes
-      breakdown_projected: Projeção
+      breakdown_projected: Projeção rateada
       breakdown_remaining: A faturar
       breakdown_share: Participação
       missing: '-'
@@ -4972,7 +4978,7 @@ pt-BR:
       share: Participação
       empty_share_status: Situação do KM vazio
       empty_km: KM vazio
-      empty_share: Rodou vazio
+      empty_share: Vazio no percurso
       previous_gross:
         week: Bruto semana passada
         month: Bruto mês passado
@@ -5005,7 +5011,7 @@ pt-BR:
           O R$/km considera %{gross} de frete bruto e %{net} de frete líquido em %{distance}. Ficam de fora %{count} CT-es sem viagem
           com km rodado (%{excluded_gross} bruto e %{excluded_net} líquido).
       empty_km: KM vazio
-      empty_share: Rodou vazio
+      empty_share: Vazio no percurso
       ranking_title: Frete por %{dimension}
       ranking_subtitle: Os 15 maiores pelo frete bruto, pela data de emissão do CT-e
       comparison_ranking_title:

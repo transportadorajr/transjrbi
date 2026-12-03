@@ -99,10 +99,18 @@ module ManifestsHelper
     safe_join(names.map { |name| content_tag(:span, name, class: 'd-block') }, ' ')
   end
 
-  def manifest_documents_table(documents, net_cents_by_document)
+  def manifest_documents_table(manifest, documents, net_cents_by_document)
     return render('shared/no_content') if documents.none?
 
-    render 'manifests/documents/table', documents:, net_cents_by_document:
+    render 'manifests/documents/table', manifest:, documents:, net_cents_by_document:
+  end
+
+  def manifest_document_allocated_km(document, manifest)
+    document.allocated_km(manifest[:loaded_km], manifest[:gross_cents])
+  end
+
+  def manifest_document_gross_per_km(document, manifest)
+    tax_money(document.per_km(document.gross_cents, manifest_document_allocated_km(document, manifest)))
   end
 
   def manifest_document_net_per_km_header(net_cents_by_document)
@@ -111,10 +119,11 @@ module ManifestsHelper
     content_tag(:th, Atua::ManifestDocument.human_attribute_name(:net_per_km), class: 'text-nowrap')
   end
 
-  def manifest_document_net_per_km_cell(document, net_cents_by_document)
+  def manifest_document_net_per_km_cell(document, manifest, net_cents_by_document)
     return unless net_cents_by_document
 
-    content_tag(:td, tax_money(document.per_km(document.net_cents(net_cents_by_document))), class: 'text-nowrap')
+    net_per_km = document.per_km(document.net_cents(net_cents_by_document), manifest_document_allocated_km(document, manifest))
+    content_tag(:td, tax_money(net_per_km), class: 'text-nowrap')
   end
 
   def manifest_document_number(document)

@@ -35,6 +35,8 @@ module RevenueProjectionHistoriesHelper
   end
 
   def revenue_projection_history_breakdown_subtitle(breakdown)
+    return t('revenue_projection_histories.show.breakdown_subtitle.early', count: Dashboard::RevenueProjectionBreakdown::MIN_ELAPSED_DAYS) if breakdown.early?
+
     t(breakdown.projected? ? 'open' : 'closed', scope: 'revenue_projection_histories.show.breakdown_subtitle')
   end
 
@@ -151,7 +153,10 @@ module RevenueProjectionHistoriesHelper
   end
 
   def revenue_projection_history_day_label(row)
-    t('revenue_projection_histories.show.day', date: l(row.date, format: :chart_week), weekday: t('date.abbr_day_names')[row.date.wday])
+    label = t('revenue_projection_histories.show.day', date: l(row.date, format: :chart_week), weekday: t('date.abbr_day_names')[row.date.wday])
+    return label unless row.partial
+
+    safe_join([label, tag.span(t('revenue_projection_histories.show.partial_day'), class: 'd-block small text-muted')], ' ')
   end
 
   def revenue_projection_history_day_type(row)

@@ -32,11 +32,23 @@ RSpec.describe Dashboard::RevenueProjectionBreakdown do
       expect(breakdown.sorted_rows('plate', 'asc')).to eq(breakdown.rows)
     end
 
+    context 'when fewer than three days of the period are closed' do
+      subject(:breakdown) { described_class.new(freight, projected_cents:, elapsed_days: 2) }
+
+      it 'does not share the projection yet, since a few freights would distort the share of each vehicle' do
+        expect(breakdown).to be_early
+        expect(breakdown.rows.map { [it.label, it.billed_cents, it.projected_cents, it.remaining_cents] }).to eq([['BBB2B22', 300_000, nil, nil], ['AAA1A11', 100_000, nil, nil]])
+        expect(breakdown.total).to have_attributes(billed_cents: 400_000, projected_cents: nil)
+        expect(breakdown.sorted_rows('projected', 'desc').size).to eq(2)
+      end
+    end
+
     context 'when the period is closed' do
       let(:projected_cents) { nil }
 
       it 'keeps the billed as the projection of each vehicle' do
         expect(breakdown).not_to be_projected
+        expect(breakdown).not_to be_early
         expect(breakdown.rows.map { [it.label, it.projected_cents, it.remaining_cents] }).to eq([['BBB2B22', 300_000, 0], ['AAA1A11', 100_000, 0]])
       end
     end
