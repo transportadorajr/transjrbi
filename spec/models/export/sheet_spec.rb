@@ -15,16 +15,16 @@ RSpec.describe Export::Sheet do
 
       expect(Atua::Vehicle.count).to eq(3)
       expect(sheet[:name]).to eq('Veículos')
-      expect(sheet[:columns].size).to eq(41)
+      expect(sheet[:columns].size).to eq(43)
       expect(sheet[:columns]).to all(include(:header, :type))
       expect(sheet[:rows].map { |row| [row[plate], row[year]] }).to eq([['BEV4G50', nil], ['EXU0F72', 2021]])
-      expect(sheet[:rows]).to all(have_attributes(size: 41))
+      expect(sheet[:rows]).to all(have_attributes(size: 43))
     end
 
     it 'keeps the header row when the relation is empty' do
       sheet = described_class.for(tenant.atua_vehicles.none, name: 'Veículos').to_h
 
-      expect(sheet[:columns].size).to eq(41)
+      expect(sheet[:columns].size).to eq(43)
       expect(sheet[:rows]).to eq([])
     end
 

@@ -23,6 +23,7 @@ module Atua
 
     sortable :plate
     sortable :driver_name
+    sortable :odometer_km, -> { arel_table[:odometer_km] }
 
     with_options primary_key: %i[tenant_id plate] do
       has_many :trailer_transport_documents, class_name: 'Atua::TransportDocument', foreign_key: %i[tenant_id trailer_plate],
@@ -49,6 +50,7 @@ module Atua
         .where(ownership).arel.exists)
     }
     scope :own_tractors, -> { own_fleet.where(category: TRACTOR_CATEGORY) }
+    scope :with_component_changes, -> { where(component_changes.arel.exists) }
     scope :own_fleet, -> { where(ownership: OWN_OWNERSHIP, category: FLEET_KINDS.values).where.not(plate: [nil, '']) }
     scope :in_maintenance, -> { where(pending_maintenance_orders.arel.exists) }
     scope :available, -> { where.not(pending_maintenance_orders.arel.exists) }
@@ -65,6 +67,12 @@ module Atua
         orders = MaintenanceOrder.arel_table
 
         MaintenanceOrder.pending.where(orders[:tenant_id].eq(arel_table[:tenant_id])).where(orders[:plate].eq(arel_table[:plate]))
+      end
+
+      def component_changes
+        changes = VehicleComponentChange.arel_table
+
+        VehicleComponentChange.where(changes[:tenant_id].eq(arel_table[:tenant_id])).where(changes[:plate].eq(arel_table[:plate]))
       end
 
       def in_maintenance_first
@@ -117,6 +125,8 @@ end
 #  manufacture_year       :integer
 #  model                  :string
 #  model_year             :integer
+#  odometer_km            :integer
+#  odometer_updated_at    :datetime
 #  owner_code             :bigint
 #  owner_document         :string
 #  owner_document_digits  :string

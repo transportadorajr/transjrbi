@@ -19,6 +19,19 @@ module VehiclesHelper
     tax_value([vehicle.manufacture_year, vehicle.model_year].compact.join('/'))
   end
 
+  def vehicle_odometer(vehicle)
+    return tax_value(nil) if vehicle.odometer_km.nil?
+
+    t('vehicles.odometer', distance: number_with_delimiter(vehicle.odometer_km))
+  end
+
+  def vehicle_odometer_detail(vehicle)
+    return vehicle_odometer(vehicle) if vehicle.odometer_updated_at.nil?
+
+    safe_join([vehicle_odometer(vehicle),
+               tag.span(t('vehicles.odometer_updated_on', date: l(vehicle.odometer_updated_at.to_date)), class: 'text-muted text-small d-block')], ' ')
+  end
+
   def vehicle_driver(vehicle)
     return tax_value(vehicle.driver_name) unless vehicle.driver_code && can?(:read, :drivers)
 
@@ -93,10 +106,11 @@ module VehiclesHelper
       subtitle: t('vehicles.index.subtitle', year:),
       columns: [pdf_column(Atua::Vehicle.human_attribute_name(:plate)), pdf_column(Atua::Vehicle.human_attribute_name(:description), '2fr'),
                 pdf_column(Atua::Vehicle.human_attribute_name(:category), '1.5fr'), pdf_column(Atua::Vehicle.human_attribute_name(:years)),
-                pdf_column(Atua::Vehicle.human_attribute_name(:ownership), '1.5fr'), pdf_column(Atua::Vehicle.human_attribute_name(:driver_name), '2fr')],
+                pdf_column(Atua::Vehicle.human_attribute_name(:ownership), '1.5fr'), pdf_column(Atua::Vehicle.human_attribute_name(:driver_name), '2fr'),
+                pdf_column(Atua::Vehicle.human_attribute_name(:odometer_km))],
       rows: vehicles.map do |vehicle|
         [tax_value(vehicle.plate), vehicle_description(vehicle), tax_value(vehicle.category), vehicle_years(vehicle), tax_value(vehicle.ownership),
-         tax_value(vehicle.driver_name)]
+         tax_value(vehicle.driver_name), vehicle_odometer(vehicle)]
       end,
     )
   end

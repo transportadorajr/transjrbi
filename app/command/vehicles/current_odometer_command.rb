@@ -1,6 +1,8 @@
 module Vehicles
   class CurrentOdometerCommand
-    Odometer = Data.define(:reading_km, :read_on, :driven_km) do
+    SOURCES = %i[atua calculated].freeze
+
+    Odometer = Data.define(:reading_km, :read_on, :driven_km, :source) do
       def current_km
         reading_km + driven_km
       end
@@ -18,16 +20,22 @@ module Vehicles
     end
 
     def call
-      return {} if readings.empty?
-
-      readings.to_h do |plate, (read_on, reading_km)|
-        [plate, Odometer.new(reading_km:, read_on:, driven_km: driven_km(plate, read_on))]
-      end
+      plates.filter_map do |plate|
+        odometer = atua_odometers[plate] || calculated_odometer(plate)
+        [plate, odometer] if odometer
+      end.to_h
     end
 
     private
 
     attr_reader :tenant, :plates
+
+    def calculated_odometer(plate)
+      read_on, reading_km = readings[plate]
+      return if read_on.nil?
+
+      Odometer.new(reading_km:, read_on:, driven_km: driven_km(plate, read_on), source: :calculated)
+    end
 
     def readings
       @readings ||= (change_readings + order_readings).group_by(&:first)
@@ -42,6 +50,15 @@ module Vehicles
     def order_readings
       tenant.maintenance_orders.where(plate: plates).where.not(odometer_km: nil).where.not(status_type: :cancelled)
         .pluck(:plate, :opened_at, :odometer_km).map { |plate, opened_at, km| [plate, opened_at.to_date, km] }
+    end
+
+    def atua_odometers
+      @atua_odometers ||= tenant.atua_vehicles.active.where(plate: plates).where(Atua::Vehicle.arel_table[:odometer_km].gt(0))
+        .pluck(:plate, :odometer_updated_at, :odometer_km).group_by(&:first)
+        .transform_values do |rows|
+          _plate, updated_at, km = rows.max_by(&:last)
+          Odometer.new(reading_km: km, read_on: updated_at.to_date, driven_km: 0, source: :atua)
+        end
     end
 
     def driven_km(plate, read_on)

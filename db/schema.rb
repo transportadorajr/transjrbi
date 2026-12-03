@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_02_190841) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_03_124909) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -20,7 +20,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_190841) do
   create_enum "atua_customer_country_type", ["argentina", "paraguay", "uruguay", "chile", "bolivia", "other", "united_states", "italy"]
   create_enum "atua_device_registration_status_type", ["code_sent", "confirmed", "failed"]
   create_enum "atua_import_error_type", ["configuration", "authentication", "device_verification", "session", "download", "spreadsheet", "layout", "conversion", "unexpected"]
-  create_enum "atua_import_report_type", ["transport_documents", "manifests", "expenses", "customers", "vehicles", "toll_vouchers"]
+  create_enum "atua_import_report_type", ["transport_documents", "manifests", "expenses", "customers", "vehicles", "fleet_vehicles", "toll_vouchers"]
   create_enum "atua_import_source_type", ["mock", "production", "upload"]
   create_enum "atua_import_status_type", ["pending", "running", "succeeded", "failed"]
   create_enum "atua_transport_document_cargo_destination_type", ["national", "export", "import"]
@@ -608,6 +608,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_190841) do
     t.datetime "removed_from_atua_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "odometer_km"
+    t.datetime "odometer_updated_at"
     t.index ["atua_import_id"], name: "index_atua_vehicles_on_atua_import_id"
     t.index ["tenant_id", "code"], name: "index_atua_vehicles_on_tenant_id_and_code", unique: true
     t.index ["tenant_id", "owner_code"], name: "index_atua_vehicles_on_tenant_id_and_owner_code"

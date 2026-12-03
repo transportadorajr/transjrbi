@@ -23,7 +23,7 @@ RSpec.describe Vehicles::CurrentOdometerCommand do
     it 'adds the loaded and empty kilometers of the trips after the reading' do
       odometer = described_class.call(tenant, %w[RHJ4E07]).fetch('RHJ4E07')
 
-      expect(odometer).to have_attributes(reading_km: 460_000, read_on: Date.new(2026, 11, 10), driven_km: 2_500, current_km: 462_500)
+      expect(odometer).to have_attributes(reading_km: 460_000, read_on: Date.new(2026, 11, 10), driven_km: 2_500, current_km: 462_500, source: :calculated)
     end
   end
 
@@ -40,7 +40,51 @@ RSpec.describe Vehicles::CurrentOdometerCommand do
     it 'starts from the odometer of the order' do
       odometer = described_class.call(tenant, %w[RHJ4E07]).fetch('RHJ4E07')
 
-      expect(odometer).to have_attributes(reading_km: 456_000, read_on: Date.new(2026, 11, 15), driven_km: 700, current_km: 456_700)
+      expect(odometer).to have_attributes(reading_km: 456_000, read_on: Date.new(2026, 11, 15), driven_km: 700, current_km: 456_700, source: :calculated)
+    end
+  end
+
+  context 'when the Atua has the odometer of the plate' do
+    before do
+      create(:vehicle_component_change, tenant:, plate: 'RHJ4E07', changed_on: Date.new(2026, 11, 10), odometer_km: 460_000)
+      create_trip(on: Date.new(2026, 11, 12), km: 3_000)
+      create(:atua_vehicle, tenant:, plate: 'RHJ4E07', odometer_km: 461_500, odometer_updated_at: Time.zone.local(2026, 12, 3, 5, 30))
+    end
+
+    it 'uses the Atua odometer instead of the trips' do
+      odometer = described_class.call(tenant, %w[RHJ4E07]).fetch('RHJ4E07')
+
+      expect(odometer).to have_attributes(reading_km: 461_500, read_on: Date.new(2026, 12, 3), driven_km: 0, current_km: 461_500, source: :atua)
+    end
+  end
+
+  context 'when the Atua odometer is behind the last registered reading' do
+    before do
+      create(:vehicle_component_change, tenant:, plate: 'RHJ4E07', changed_on: Date.new(2026, 11, 10), odometer_km: 460_000)
+      create_trip(on: Date.new(2026, 11, 12), km: 1_000)
+      create(:atua_vehicle, tenant:, plate: 'RHJ4E07', odometer_km: 430_000, odometer_updated_at: Time.zone.local(2026, 12, 3, 5, 30))
+    end
+
+    it 'still uses the Atua odometer' do
+      odometer = described_class.call(tenant, %w[RHJ4E07]).fetch('RHJ4E07')
+
+      expect(odometer).to have_attributes(reading_km: 430_000, read_on: Date.new(2026, 12, 3), driven_km: 0, current_km: 430_000, source: :atua)
+    end
+  end
+
+  context 'when the plate has only the Atua odometer' do
+    before do
+      create(:atua_vehicle, tenant:, plate: 'RHJ4E07', odometer_km: 465_000, odometer_updated_at: Time.zone.local(2026, 12, 3, 5, 30))
+      create(:atua_vehicle, tenant:, plate: 'QPB3A90', odometer_km: 0, odometer_updated_at: Time.zone.local(2026, 12, 3, 5, 30))
+      create(:atua_vehicle, tenant:, plate: 'BCN1A44', odometer_km: 300_000, odometer_updated_at: Time.zone.local(2026, 12, 3, 5, 30),
+                            removed_from_atua_at: Time.zone.local(2026, 12, 3, 5, 30))
+    end
+
+    it 'uses it and ignores the zero and the removed vehicles' do
+      odometers = described_class.call(tenant, %w[RHJ4E07 QPB3A90 BCN1A44])
+
+      expect(odometers.keys).to eq(%w[RHJ4E07])
+      expect(odometers['RHJ4E07']).to have_attributes(reading_km: 465_000, read_on: Date.new(2026, 12, 3), current_km: 465_000, source: :atua)
     end
   end
 

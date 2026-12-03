@@ -2,7 +2,7 @@
   <td>
     <div class="table-identity">
       <span class="fw-semibold text-nowrap"><%= item.plate %></span>
-      <span class="text-muted text-small d-block"><%= component_change_alert_component(item) %></span>
+      <span class="text-muted text-small d-block text-break"><%= vehicle_description(item.vehicle) %></span>
     </div>
   </td>
   <td class="d-none d-md-table-cell text-nowrap"><%= component_change_alert_last_change(item) %></td>

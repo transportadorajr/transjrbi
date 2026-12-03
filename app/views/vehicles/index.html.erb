@@ -15,7 +15,8 @@
         <p class="table-card-title"><%= t('.title') %></p>
         <p class="table-card-subtitle"><%= t('shared.total_records', count: @vehicles.total_count) %></p>
       </div>
-      <%= sort_menu([[Atua::Vehicle.human_attribute_name(:plate), :plate], [Atua::Vehicle.human_attribute_name(:driver_name), :driver_name]]) %>
+      <%= sort_menu([[Atua::Vehicle.human_attribute_name(:plate), :plate], [Atua::Vehicle.human_attribute_name(:driver_name), :driver_name],
+                     [Atua::Vehicle.human_attribute_name(:odometer_km), :odometer_km, :desc]]) %>
     </div>
     <div class="table-card-body">
       <% if @vehicles.any? %>

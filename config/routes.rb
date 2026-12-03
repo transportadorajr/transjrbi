@@ -74,7 +74,7 @@ Rails.application.routes.draw do
     resources :maintenance_services, except: %i[show destroy], concerns: :activatable
     resources :maintenance_part_movements, only: %i[index new create]
     resources :vehicle_component_changes, except: %i[show destroy]
-    resources :component_change_alerts, only: :index
+    resources :component_change_alerts, only: %i[index show], param: :component_type, constraints: { component_type: /oil|battery|arla_filter/ }
   end
 
   constraints subdomain: Transjrbi::MAINTENANCE_SUBDOMAIN do

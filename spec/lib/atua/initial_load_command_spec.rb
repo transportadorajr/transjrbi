@@ -20,6 +20,7 @@ RSpec.describe Atua::InitialLoadCommand do
       [
         [tenant.id, 'customers', nil, nil, nil],
         [tenant.id, 'vehicles', nil, nil, nil],
+        [tenant.id, 'fleet_vehicles', nil, nil, nil],
         [tenant.id, 'transport_documents', Date.new(2026, 8, 15), Date.new(2026, 8, 31), now + 10.minutes],
         [tenant.id, 'manifests', Date.new(2026, 8, 15), Date.new(2026, 8, 31), now + 10.minutes],
         [tenant.id, 'expenses', Date.new(2026, 8, 15), Date.new(2026, 8, 31), now + 10.minutes],
@@ -43,6 +44,7 @@ RSpec.describe Atua::InitialLoadCommand do
       [
         ['customers', nil, nil],
         ['vehicles', nil, nil],
+        ['fleet_vehicles', nil, nil],
         ['transport_documents', Date.new(2026, 8, 1), Date.new(2026, 8, 31)],
         ['manifests', Date.new(2026, 8, 1), Date.new(2026, 8, 31)],
         ['expenses', Date.new(2026, 8, 1), Date.new(2026, 8, 31)],
@@ -71,6 +73,7 @@ RSpec.describe Atua::InitialLoadCommand do
         [
           ['customers', nil, nil],
           ['vehicles', nil, nil],
+          ['fleet_vehicles', nil, nil],
           ['transport_documents', Date.new(2026, 9, 1), Date.new(2026, 9, 30)],
           ['expenses', Date.new(2026, 9, 1), Date.new(2026, 9, 30)],
           ['toll_vouchers', Date.new(2026, 9, 1), Date.new(2026, 9, 30)],

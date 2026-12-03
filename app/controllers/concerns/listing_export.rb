@@ -17,7 +17,7 @@ module ListingExport
   end
 
   def send_listing_xlsx(xlsx)
-    title = t('.title')
+    title = listing_title
     workbook = Exports::XlsxCommand.call(listing_sheets(xlsx, title))
 
     send_data workbook, type: :xlsx, disposition: 'attachment',
@@ -25,6 +25,10 @@ module ListingExport
   rescue XlsxExport::Error => e
     Rails.error.report(e)
     redirect_to url_for(request.query_parameters.symbolize_keys.merge(format: nil)), alert: t('xlsx_export.errors.failed')
+  end
+
+  def listing_title
+    t('.title')
   end
 
   def listing_sheets(xlsx, title)

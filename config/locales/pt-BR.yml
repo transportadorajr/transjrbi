@@ -773,6 +773,8 @@ pt-BR:
         status: Situação na Atua
         risk_status: Gerenciamento de risco
         data_expires_on: Validade do cadastro
+        odometer_km: Km no Atua
+        odometer_updated_at: Km atualizado em
         ownership: Propriedade
         owner: Proprietário
         driver_code: Código do motorista
@@ -1977,6 +1979,7 @@ pt-BR:
         toll_vouchers: Vale-pedágio
         customers: Clientes
         vehicles: Veículos
+        fleet_vehicles: Frota própria (km dos cavalos)
       status_type:
         pending: Pendente
         running: Em andamento
@@ -4346,12 +4349,17 @@ pt-BR:
       attention: Entre 1.000 e 5.000 km
       critical: Abaixo de 1.000 km
       unregistered: Sem registro
-    index:
-      title: Alertas de troca
-      subtitle: KM que falta para a próxima troca de óleo, bateria e filtro de Arla de cada cavalo da frota própria.
-      note: O KM atual é estimado a partir da última leitura (troca ou OS) somada ao KM dos manifestos e ao KM vazio desde então.
-      rows: Trocas por cavalo
-      changes: Trocas na estrada
+    show:
+      titles:
+        oil: Troca de óleo
+        battery: Troca de bateria
+        arla_filter: Troca do filtro de Arla
+      subtitles:
+        oil: KM que falta para a próxima troca de óleo de cada cavalo da frota própria.
+        battery: KM que falta para a próxima troca de bateria de cada cavalo da frota própria.
+        arla_filter: KM que falta para a próxima troca do filtro de Arla de cada cavalo Mercedes-Benz da frota própria.
+      note: O KM atual é o último KM do Atua. Quando o Atua não tem o KM do cavalo, ele é estimado pela última troca ou OS registrada somada ao KM dos manifestos e ao KM vazio desde então.
+      rows: Cavalos
       overdue: Vencida
     filters:
       plate: Placa
@@ -4359,16 +4367,17 @@ pt-BR:
       band: Faixa
     table:
       last_change: Última troca
-      current_km: KM atual (estimado)
+      current_km: KM atual
       next_change: Próxima troca
       remaining_km: Falta (km)
-      read_on: 'Leitura em %{date}'
+      sources:
+        atua: 'Atua em %{date}'
+        calculated: 'Estimado desde a leitura de %{date}'
     xlsx:
       plate: Placa
-      component: Item
       changed_on: Data da troca
       odometer_km: KM na troca
-      current_km: KM atual (estimado)
+      current_km: KM atual
       next_change_km: Próxima troca (km)
       remaining_km: Falta (km)
       band: Faixa
@@ -5379,6 +5388,8 @@ pt-BR:
       tractor: Cavalo
       trailer: Carreta
   vehicles:
+    odometer: '%{distance} km'
+    odometer_updated_on: Atualizado em %{date}
     index:
       title: Veículos
       pdf:
@@ -5520,7 +5531,9 @@ pt-BR:
   menus:
     hr_module: RH
     maintenance_module: Manutenção
-    component_change_alerts: Alertas de troca
+    oil_change_alerts: Troca de óleo
+    battery_change_alerts: Troca de bateria
+    arla_filter_change_alerts: Troca do filtro de Arla
     vehicle_component_changes: Trocas na estrada
     register_change: Registrar troca
     hr_pendencies: Pendências

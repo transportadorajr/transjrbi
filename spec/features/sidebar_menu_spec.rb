@@ -103,6 +103,7 @@ describe 'Sidebar menu', flipper: %i[trips_dashboard maintenance] do
 
       expect(page).to have_current_path(root_path)
       expect(page).to have_no_css('#sidebarOffcanvas.show')
+      expect(page).to have_no_css('html[aria-busy]')
 
       first('[data-bs-target="#sidebarOffcanvas"]').click
       expect(page).to have_css('#sidebarOffcanvas.show')

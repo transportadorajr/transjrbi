@@ -38,11 +38,12 @@ RSpec.describe Atua::ImportOverview do
         toll_vouchers: [nil, true],
         customers: [now - 1.day, false],
         vehicles: [now - 3.days, true],
+        fleet_vehicles: [nil, true],
       )
       expect(disabled).to have_attributes(tenant: disabled_tenant, enabled?: false)
       expect(report_statuses(disabled)).to eq(
         transport_documents: [nil, false], manifests: [nil, false], expenses: [nil, false], toll_vouchers: [nil, false], customers: [now - 10.days, false],
-        vehicles: [nil, false]
+        vehicles: [nil, false], fleet_vehicles: [nil, false]
       )
     end
   end

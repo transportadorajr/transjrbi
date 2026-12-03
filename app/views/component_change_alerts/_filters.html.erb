@@ -1,18 +1,12 @@
 <%= render layout: 'components/new_modal',
            locals: { id: 'filtersModal', title: t('shared.filters'), title_icon: :filter,
                      dialog_class: 'modal-fullscreen-sm-down', show_footer: false } do %>
-  <%= form_with url: component_change_alerts_path, method: :get do |f| %>
+  <%= form_with url: component_change_alert_path(@component_type), method: :get do |f| %>
     <div class="row g-3">
       <div class="col-12">
         <%= f.label :plate, t('component_change_alerts.filters.plate'), class: 'form-label fw-medium' %>
         <%= f.text_field :plate, value: params[:plate], class: 'form-control bg-light text-uppercase', autocomplete: :off,
                                  placeholder: t('component_change_alerts.filters.plate') %>
-      </div>
-
-      <div class="col-12">
-        <%= f.label :component_type, t('component_change_alerts.filters.component_type'), class: 'form-label fw-medium' %>
-        <%= f.select :component_type, component_change_alert_component_options, { include_blank: t('shared.all') },
-                     { class: 'form-select bg-light' } %>
       </div>
 
       <div class="col-12">
@@ -23,7 +17,7 @@
 
     <div class="d-flex flex-column gap-2 mt-4">
       <%= f.button t('shared.apply_filters'), class: 'btn btn-primary w-100 btn-round' %>
-      <%= link_to t('shared.clear_filters'), component_change_alerts_path, class: 'btn btn-light w-100 btn-round' %>
+      <%= link_to t('shared.clear_filters'), component_change_alert_path(@component_type), class: 'btn btn-light w-100 btn-round' %>
     </div>
   <% end %>
 <% end %>

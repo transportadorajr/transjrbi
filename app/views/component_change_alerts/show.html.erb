@@ -1,7 +1,7 @@
-<% content_for :title, t('.title') %>
+<% content_for :title, component_change_alert_title(@component_type) %>
 
 <div class="page-shell">
-  <%= page_header_tag t('.title'), subtitle: t('.subtitle'), note: t('.note') do %>
+  <%= page_header_tag component_change_alert_title(@component_type), subtitle: component_change_alert_subtitle(@component_type), note: t('.note') do %>
     <%= link_to_filters('#filtersModal', class: 'btn btn-outline-secondary btn-round') %>
     <%= xlsx_export_button %>
   <% end %>

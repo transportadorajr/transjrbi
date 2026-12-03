@@ -448,12 +448,15 @@ describe 'Users' do
 
         fill_in 'Senha', with: 'NovaSenha1!'
         fill_in 'Confirme a senha', with: 'Outra123!'
+        expect(page).to have_field('Confirme a senha', with: 'Outra123!')
         click_on 'Confirmar usuário'
 
         expect(page).to have_text('Confirme a senha não é igual a Senha')
 
         fill_in 'Senha', with: 'NovaSenha1!'
         fill_in 'Confirme a senha', with: 'NovaSenha1!'
+        expect(page).to have_field('Senha', with: 'NovaSenha1!')
+        expect(page).to have_field('Confirme a senha', with: 'NovaSenha1!')
         click_on 'Confirmar usuário'
       end
 
