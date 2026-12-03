@@ -2,6 +2,7 @@
   <td><%= manifest_document_number(document) %></td>
   <td class="d-none d-md-table-cell text-break"><%= tax_value(document.transport_document&.taker_name) %></td>
   <td class="d-none d-md-table-cell text-nowrap"><%= manifest_km(document.loaded_km) %></td>
-  <td class="text-nowrap"><%= tax_money(document.per_km(document.gross_cents)) %></td>
-  <%= manifest_document_net_per_km_cell(document, net_cents_by_document) %>
+  <td class="d-none d-md-table-cell text-nowrap"><%= manifest_km(manifest_document_allocated_km(document, manifest)) %></td>
+  <td class="text-nowrap"><%= manifest_document_gross_per_km(document, manifest) %></td>
+  <%= manifest_document_net_per_km_cell(document, manifest, net_cents_by_document) %>
 </tr>

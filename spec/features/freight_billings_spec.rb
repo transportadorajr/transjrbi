@@ -99,7 +99,7 @@ describe 'Freight billing' do
         expect(page).to have_no_table
         expect(all('.counter-card').map { |card| card.text.squish }).to eq(
           ['Frete bruto R$ 0,00', 'Frete líquido R$ 0,00',
-           'Viagens 0', 'Frete bruto por km -', 'Frete líquido por km -', 'KM rodado 0 km', 'KM vazio -', 'Rodou vazio -'],
+           'Viagens 0', 'Frete bruto por km -', 'Frete líquido por km -', 'KM rodado 0 km', 'KM vazio -', 'Vazio no percurso -'],
         )
       end
     end
@@ -116,11 +116,11 @@ describe 'Freight billing' do
         expect(Atua::TransportDocument.count).to eq(1)
         expect(all('.counter-card').map { |card| card.text.squish }).to eq(
           ['Frete bruto R$ 15.360,00', 'Frete líquido R$ 15.360,00',
-           'Viagens 0', 'Frete bruto por km -', 'Frete líquido por km -', 'KM rodado 0 km', 'KM vazio -', 'Rodou vazio -'],
+           'Viagens 0', 'Frete bruto por km -', 'Frete líquido por km -', 'KM rodado 0 km', 'KM vazio -', 'Vazio no percurso -'],
         )
         expect(html_table_to_rows(table: find('.freight-billing-table'))).to eq(
           [
-            ['Veículo', 'Frete bruto', 'Frete líquido', 'KM vazio', 'Rodou vazio', 'Pedágio', 'Participação', 'Ações'],
+            ['Veículo', 'Frete bruto', 'Frete líquido', 'KM vazio', 'Vazio no percurso', 'Pedágio', 'Participação', 'Ações'],
             ['BEJ4G50', 'R$ 15.360,00', 'R$ 15.360,00', '-', '-', 'R$ 0,00', '100,0%', ''],
             ['Total', 'R$ 15.360,00', 'R$ 15.360,00', '-', '-', 'R$ 0,00', '100,0%', ''],
           ],
@@ -145,14 +145,14 @@ describe 'Freight billing' do
         visit freight_billing_path(october_by_truck.merge(format: :xlsx))
 
         expect(Atua::TransportDocument.count).to eq(4)
-        expect(downloaded_xlsx_records.map { |row| row.slice('Veículo', 'Viagens', 'KM rodado', 'KM vazio', 'Rodou vazio', 'Situação do KM vazio') })
+        expect(downloaded_xlsx_records.map { |row| row.slice('Veículo', 'Viagens', 'KM rodado', 'KM vazio', 'Vazio no percurso', 'Situação do KM vazio') })
           .to eq(
             [
-              { 'Veículo' => 'RVR3A11', 'Viagens' => 2, 'KM rodado' => 1000, 'KM vazio' => 100, 'Rodou vazio' => 0.25, 'Situação do KM vazio' => nil },
-              { 'Veículo' => 'RVR5A33', 'Viagens' => 0, 'KM rodado' => 0, 'KM vazio' => nil, 'Rodou vazio' => nil,
+              { 'Veículo' => 'RVR3A11', 'Viagens' => 2, 'KM rodado' => 1000, 'KM vazio' => 100, 'Vazio no percurso' => 0.2, 'Situação do KM vazio' => nil },
+              { 'Veículo' => 'RVR5A33', 'Viagens' => 0, 'KM rodado' => 0, 'KM vazio' => nil, 'Vazio no percurso' => nil,
                 'Situação do KM vazio' => 'Aguardando MDF-e' },
-              { 'Veículo' => 'INT6R00', 'Viagens' => 0, 'KM rodado' => 0, 'KM vazio' => nil, 'Rodou vazio' => nil, 'Situação do KM vazio' => nil },
-              { 'Veículo' => 'Total', 'Viagens' => 2, 'KM rodado' => 1000, 'KM vazio' => 100, 'Rodou vazio' => 0.25, 'Situação do KM vazio' => nil },
+              { 'Veículo' => 'INT6R00', 'Viagens' => 0, 'KM rodado' => 0, 'KM vazio' => nil, 'Vazio no percurso' => nil, 'Situação do KM vazio' => nil },
+              { 'Veículo' => 'Total', 'Viagens' => 2, 'KM rodado' => 1000, 'KM vazio' => 100, 'Vazio no percurso' => 0.2, 'Situação do KM vazio' => nil },
             ],
           )
       end
@@ -296,17 +296,17 @@ describe 'Freight billing' do
         expect(Atua::TransportDocument.count).to eq(5)
         expect(all('.counter-card').map { |card| card.text.squish }).to eq(
           ['Frete bruto R$ 20.000,00', 'Frete líquido R$ 19.100,00', 'Viagens 2', 'Frete bruto por km R$ 26,39', 'Frete líquido por km R$ 25,14',
-           'KM rodado 720 km', 'KM vazio 80 km', 'Rodou vazio 15,4%'],
+           'KM rodado 720 km', 'KM vazio 80 km', 'Vazio no percurso 13,3%'],
         )
         expect(page).to have_text('Frete por Veículo')
         expect(page).to have_text('Evolução Mensal')
         expect(page).to have_text('Frete bruto e líquido por mês de emissão do CT-e, de Mai/2026 a Out/2026')
         expect(html_table_to_rows).to eq(
           [
-            ['Veículo', 'Frete bruto', 'Frete líquido', 'KM vazio', 'Rodou vazio', 'Pedágio', 'Participação', 'Ações'],
-            ['RVR2C34', 'R$ 15.000,00', 'R$ 14.100,00', '80 km', '15,4%', 'R$ 250,00', '75,0%', ''],
+            ['Veículo', 'Frete bruto', 'Frete líquido', 'KM vazio', 'Vazio no percurso', 'Pedágio', 'Participação', 'Ações'],
+            ['RVR2C34', 'R$ 15.000,00', 'R$ 14.100,00', '80 km', '13,3%', 'R$ 250,00', '75,0%', ''],
             ['RVR8J90', 'R$ 5.000,00', 'R$ 5.000,00', '-', '-', 'R$ 0,00', '25,0%', ''],
-            ['Total', 'R$ 20.000,00', 'R$ 19.100,00', '80 km', '15,4%', 'R$ 250,00', '100,0%', ''],
+            ['Total', 'R$ 20.000,00', 'R$ 19.100,00', '80 km', '13,3%', 'R$ 250,00', '100,0%', ''],
           ],
         )
         expect(page).to have_no_text('OUT1A11')
@@ -321,10 +321,10 @@ describe 'Freight billing' do
           expect(Atua::TollVoucher.count).to eq(1)
           expect(html_table_to_rows).to eq(
             [
-              ['Veículo', 'Frete bruto', 'Frete líquido', 'KM vazio', 'Rodou vazio', 'Pedágio', 'Participação', 'Ações'],
-              ['RVR2C34', 'R$ 15.000,00', 'R$ 14.350,00', '80 km', '15,4%', 'R$ 250,00', '75,0%', ''],
+              ['Veículo', 'Frete bruto', 'Frete líquido', 'KM vazio', 'Vazio no percurso', 'Pedágio', 'Participação', 'Ações'],
+              ['RVR2C34', 'R$ 15.000,00', 'R$ 14.350,00', '80 km', '13,3%', 'R$ 250,00', '75,0%', ''],
               ['RVR8J90', 'R$ 5.000,00', 'R$ 5.000,00', '-', '-', 'R$ 0,00', '25,0%', ''],
-              ['Total', 'R$ 20.000,00', 'R$ 19.350,00', '80 km', '15,4%', 'R$ 250,00', '100,0%', ''],
+              ['Total', 'R$ 20.000,00', 'R$ 19.350,00', '80 km', '13,3%', 'R$ 250,00', '100,0%', ''],
             ],
           )
           within('.freight-billing-table tr', text: 'RVR2C34') do
@@ -1355,7 +1355,7 @@ describe 'Freight billing' do
           expect(Atua::TransportDocument.where(tenant:).count).to eq(7)
           expect(all('.counter-card').map { |card| card.text.squish }).to eq(
             ['Frete bruto R$ 20.000,00', 'Frete líquido R$ 19.100,00', 'Viagens 2', 'Frete bruto por km R$ 26,39', 'Frete líquido por km R$ 25,14',
-             'KM rodado 720 km', 'KM vazio 80 km', 'Rodou vazio 15,4%'],
+             'KM rodado 720 km', 'KM vazio 80 km', 'Vazio no percurso 13,3%'],
           )
           expect(html_table_to_rows.map { |row| row.values_at(0, 1, 2) }).to eq(
             [
@@ -1714,7 +1714,7 @@ describe 'Freight billing' do
           visit freight_billing_path(october)
 
           expect(EmptyLeg.count).to eq(2)
-          expect(all('.counter-card').last(3).map { |card| card.text.squish }).to eq(['KM rodado 720 km', 'KM vazio 80 km', 'Rodou vazio 15,4%'])
+          expect(all('.counter-card').last(3).map { |card| card.text.squish }).to eq(['KM rodado 720 km', 'KM vazio 80 km', 'Vazio no percurso 13,3%'])
         end
       end
 
@@ -1742,10 +1742,10 @@ describe 'Freight billing' do
           expect(Atua::TransportDocument.count).to eq(7)
           expect(html_table_to_rows(table: find('.freight-billing-table')).map { |row| row.values_at(0, 3, 4) }).to eq(
             [
-              ['Veículo', 'KM vazio', 'Rodou vazio'],
-              ['RVR2C34', '240 km', '38,7%'],
-              ['RVR8J90', '150 km', '75,0%'],
-              ['Total', '390 km', '47,6%'],
+              ['Veículo', 'KM vazio', 'Vazio no percurso'],
+              ['RVR2C34', '240 km', '27,9%'],
+              ['RVR8J90', '150 km', '42,9%'],
+              ['Total', '390 km', '32,2%'],
             ],
           )
         end
@@ -1754,7 +1754,7 @@ describe 'Freight billing' do
           visit freight_billing_path(october_by_truck.merge(format: :pdf))
 
           text = PDF::Inspector::Text.analyze(page.body).strings.join
-          expect(text).to include('KM vazio', 'Rodou vazio', '240 km', '38,7%')
+          expect(text).to include('KM vazio', 'Vazio no percurso', '240 km', '27,9%')
         end
       end
 
@@ -2049,7 +2049,7 @@ describe 'Freight billing' do
       end
       expect(html_table_to_rows).to eq(
         [
-          ['Grupo de clientes', 'Frete bruto', 'Bruto mês passado', 'Variação', 'Frete líquido', 'KM vazio', 'Rodou vazio', 'Pedágio', 'Participação', 'Ações'],
+          ['Grupo de clientes', 'Frete bruto', 'Bruto mês passado', 'Variação', 'Frete líquido', 'KM vazio', 'Vazio no percurso', 'Pedágio', 'Participação', 'Ações'],
           ['ARCELOR', 'R$ 32.370,80', 'R$ 25.100,00', '+29,0%', 'R$ 32.370,80', '-', '-', 'R$ 0,00', '76,3%', ''],
           ['PANORAMA', 'R$ 10.044,90', 'R$ 15.800,00', '-36,4%', 'R$ 10.044,90', '-', '-', 'R$ 0,00', '23,7%', ''],
           ['PERDIDA', 'R$ 0,00', 'R$ 3.000,00', '-100,0%', 'R$ 0,00', '-', '-', 'R$ 0,00', '0,0%', ''],
@@ -2071,7 +2071,7 @@ describe 'Freight billing' do
       end
       expect(html_table_to_rows).to eq(
         [
-          ['Grupo de clientes', 'Frete bruto', 'Bruto semana passada', 'Variação', 'Frete líquido', 'KM vazio', 'Rodou vazio', 'Pedágio', 'Participação', 'Ações'],
+          ['Grupo de clientes', 'Frete bruto', 'Bruto semana passada', 'Variação', 'Frete líquido', 'KM vazio', 'Vazio no percurso', 'Pedágio', 'Participação', 'Ações'],
           ['ARCELOR', 'R$ 32.370,80', 'R$ 25.100,00', '+29,0%', 'R$ 32.370,80', '-', '-', 'R$ 0,00', '100,0%', ''],
           ['Total', 'R$ 32.370,80', 'R$ 25.100,00', '+29,0%', 'R$ 32.370,80', '-', '-', 'R$ 0,00', '100,0%', ''],
         ],
@@ -2088,7 +2088,7 @@ describe 'Freight billing' do
       expect(Atua::TransportDocument.count).to eq(5)
       expect(html_table_to_rows).to eq(
         [
-          ['Grupo de clientes', 'Frete bruto', 'Bruto período anterior', 'Variação', 'Frete líquido', 'KM vazio', 'Rodou vazio', 'Pedágio', 'Participação', 'Ações'],
+          ['Grupo de clientes', 'Frete bruto', 'Bruto período anterior', 'Variação', 'Frete líquido', 'KM vazio', 'Vazio no percurso', 'Pedágio', 'Participação', 'Ações'],
           ['ARCELOR', 'R$ 32.370,80', 'R$ 25.100,00', '+29,0%', 'R$ 32.370,80', '-', '-', 'R$ 0,00', '76,3%', ''],
           ['PANORAMA', 'R$ 10.044,90', 'R$ 0,00', '-', 'R$ 10.044,90', '-', '-', 'R$ 0,00', '23,7%', ''],
           ['PERDIDA', 'R$ 0,00', 'R$ 3.000,00', '-100,0%', 'R$ 0,00', '-', '-', 'R$ 0,00', '0,0%', ''],

@@ -81,7 +81,8 @@ describe 'Revenue projection history' do
           [['Dia', 'Previsto', 'Faturado', 'Diferença', 'CT-es', 'Projeção do mês na manhã', 'Ações'],
            ['01/11 dom', 'R$ 0,00', 'R$ 0,00', '+R$ 0,00', '0', 'R$ 23.000,00', 'Opções Ver o cálculo da previsão de 01/11/2026 Anotar o dia 01/11/2026'],
            ['02/11 seg Feriado em dia útil', 'R$ 300,00', 'R$ 400,00 +33,3%', '+R$ 100,00 (+33,3%)', '2', 'R$ 23.100,00', 'Opções Visualizar CT-es de 02/11/2026 Ver o cálculo da previsão de 02/11/2026 Anotar o dia 02/11/2026'],
-           ['03/11 ter', 'R$ 1.000,00', 'R$ 1.200,00 +20,0%', '+R$ 200,00 (+20,0%)', '5', '-', 'Opções Visualizar CT-es de 03/11/2026 Ver o cálculo da previsão de 03/11/2026 Anotar o dia 03/11/2026']],
+           ['03/11 ter', 'R$ 1.000,00', 'R$ 1.200,00 +20,0%', '+R$ 200,00 (+20,0%)', '5', '-', 'Opções Visualizar CT-es de 03/11/2026 Ver o cálculo da previsão de 03/11/2026 Anotar o dia 03/11/2026'],
+           ['04/11 qua Hoje (parcial)', '-', 'R$ 0,00', '-', '0', 'R$ 23.300,00', '']],
         )
         expect(RevenueProjection::Snapshot.where(tenant:).month.count).to eq(4)
       end
@@ -191,7 +192,8 @@ describe 'Revenue projection history' do
           [['Dia', 'Previsto', 'Faturado', 'Diferença', 'CT-es', 'Projeção da semana na manhã', 'Ações'],
            ['01/11 dom', 'R$ 0,00', 'R$ 0,00', '+R$ 0,00', '0', 'R$ 0,00', 'Opções Ver o cálculo da previsão de 01/11/2026 Anotar o dia 01/11/2026'],
            ['02/11 seg Feriado em dia útil', 'R$ 300,00', 'R$ 400,00 +33,3%', '+R$ 100,00 (+33,3%)', '2', '-', 'Opções Visualizar CT-es de 02/11/2026 Ver o cálculo da previsão de 02/11/2026 Anotar o dia 02/11/2026'],
-           ['03/11 ter', 'R$ 1.000,00', 'R$ 1.200,00 +20,0%', '+R$ 200,00 (+20,0%)', '5', '-', 'Opções Visualizar CT-es de 03/11/2026 Ver o cálculo da previsão de 03/11/2026 Anotar o dia 03/11/2026']],
+           ['03/11 ter', 'R$ 1.000,00', 'R$ 1.200,00 +20,0%', '+R$ 200,00 (+20,0%)', '5', '-', 'Opções Visualizar CT-es de 03/11/2026 Ver o cálculo da previsão de 03/11/2026 Anotar o dia 03/11/2026'],
+           ['04/11 qua Hoje (parcial)', '-', 'R$ 0,00', '-', '0', '-', '']],
         )
         expect(RevenueProjection::Snapshot.where(tenant:).week.count).to eq(1)
 
@@ -350,6 +352,31 @@ describe 'Revenue projection history' do
       end
     end
 
+    context 'on the first day of the month with freights issued only today' do
+      before do
+        travel_to(Time.zone.local(2026, 12, 1, 10))
+        snapshot(tenant, Date.new(2026, 12, 1), 6_000_000)
+        create(:atua_transport_document, tenant:, plate: 'RHQ5D12', freight_cents: 4_000_000, issued_at: Time.zone.local(2026, 12, 1, 8))
+        create(:atua_transport_document, tenant:, plate: 'BEJ4G50', freight_cents: 2_134_656, issued_at: Time.zone.local(2026, 12, 1, 9))
+      end
+
+      scenario 'shows the billing of today in the week, in a partial row of the days and does not share the projection by vehicle yet' do
+        visit revenue_projection_history_path
+
+        expect(Atua::TransportDocument.count).to eq(2)
+        expect(all('#history_cards .counter-card').map { it.text.squish }.third).to eq('Faturado até agora R$ 61.346,56')
+        expect(html_table_to_rows(table: find_by_id('history_weeks')).drop(1).map { it.values_at(0, 3, 5) }).to eq([['01/12 a 05/12', 'R$ 61.346,56', 'Em andamento']])
+        expect(html_table_to_rows(table: find_by_id('history_days')).drop(1).map { it.values_at(0, 2, 4) }).to eq([['01/12 ter Hoje (parcial)', 'R$ 61.346,56', '2']])
+        expect(page).to have_css('#history_breakdown', text: 'O rateio da projeção aparece depois de 3 dias fechados no período')
+        expect(html_table_to_rows(table: find_by_id('history_breakdown_table'))).to eq(
+          [['Veículo', 'Faturado', 'Projeção rateada', 'A faturar', 'Participação'],
+           ['RHQ5D12', 'R$ 40.000,00', '-', '-', '65,2%'],
+           ['BEJ4G50', 'R$ 21.346,56', '-', '-', '34,8%'],
+           ['Total', 'R$ 61.346,56', '-', '-', '100,0%']],
+        )
+      end
+    end
+
     context 'with the documents of two trucks of two customer groups' do
       before do
         create(:atua_customer, tenant:, code: 7100, customer_group: create(:customer_group, tenant:, name: 'USIMINAS'))
@@ -386,7 +413,8 @@ describe 'Revenue projection history' do
            'Variação da projeção desde a abertura +R$ 0,00 (+0,0%)'],
         )
         expect(html_table_to_rows(table: find_by_id('history_days')).drop(1).map { it.values_at(0, 1, 2) }).to eq(
-          [['01/11 dom', 'R$ 0,00', 'R$ 0,00'], ['02/11 seg', 'R$ 500,00', 'R$ 500,00 +0,0%'], ['03/11 ter', 'R$ 500,00', 'R$ 500,00 +0,0%']],
+          [['01/11 dom', 'R$ 0,00', 'R$ 0,00'], ['02/11 seg', 'R$ 500,00', 'R$ 500,00 +0,0%'], ['03/11 ter', 'R$ 500,00', 'R$ 500,00 +0,0%'],
+           ['04/11 qua Hoje (parcial)', 'R$ 500,00', 'R$ 0,00']],
         )
         expect(RevenueProjection::Snapshot.where(tenant:).count).to eq(70)
 
@@ -400,9 +428,9 @@ describe 'Revenue projection history' do
         visit revenue_projection_history_path
 
         expect(page).to have_css('.dashboard-segmented .btn-primary', text: 'Veículo')
-        expect(page).to have_css('#history_breakdown', text: 'Projeção por veículo')
+        expect(page).to have_css('#history_breakdown', text: 'Rateio da projeção por veículo')
         expect(html_table_to_rows(table: find_by_id('history_breakdown_table'))).to eq(
-          [['Veículo', 'Faturado', 'Projeção', 'A faturar', 'Participação'],
+          [['Veículo', 'Faturado', 'Projeção rateada', 'A faturar', 'Participação'],
            ['AAA1A11', 'R$ 2.000,00', 'R$ 23.000,00', 'R$ 21.000,00', '66,7%'],
            ['BBB2B22', 'R$ 1.000,00', 'R$ 11.500,00', 'R$ 10.500,00', '33,3%'],
            ['Total', 'R$ 3.000,00', 'R$ 34.500,00', 'R$ 31.500,00', '100,0%']],
@@ -411,9 +439,9 @@ describe 'Revenue projection history' do
         click_on 'Clientes'
 
         expect(page).to have_current_path(/dimension=customer_group/)
-        expect(page).to have_css('#history_breakdown', text: 'Projeção por cliente')
+        expect(page).to have_css('#history_breakdown', text: 'Rateio da projeção por cliente')
         expect(html_table_to_rows(table: find_by_id('history_breakdown_table'))).to eq(
-          [['Grupo de clientes', 'Faturado', 'Projeção', 'A faturar', 'Participação'],
+          [['Grupo de clientes', 'Faturado', 'Projeção rateada', 'A faturar', 'Participação'],
            ['GERDAU', 'R$ 2.000,00', 'R$ 23.000,00', 'R$ 21.000,00', '66,7%'],
            ['USIMINAS', 'R$ 1.000,00', 'R$ 11.500,00', 'R$ 10.500,00', '33,3%'],
            ['Total', 'R$ 3.000,00', 'R$ 34.500,00', 'R$ 31.500,00', '100,0%']],
@@ -432,7 +460,7 @@ describe 'Revenue projection history' do
         expect(page).to have_current_path(/dimension=customer_group/)
         expect(page).to have_text('O período já terminou; a projeção de cada um é o próprio faturado.')
         expect(html_table_to_rows(table: find_by_id('history_breakdown_table'))).to eq(
-          [['Grupo de clientes', 'Faturado', 'Projeção', 'A faturar', 'Participação'],
+          [['Grupo de clientes', 'Faturado', 'Projeção rateada', 'A faturar', 'Participação'],
            ['GERDAU', 'R$ 24.500,00', 'R$ 24.500,00', 'R$ 0,00', '100,0%'],
            ['Total', 'R$ 24.500,00', 'R$ 24.500,00', 'R$ 0,00', '100,0%']],
         )

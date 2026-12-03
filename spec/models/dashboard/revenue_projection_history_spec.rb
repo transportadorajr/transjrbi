@@ -59,7 +59,7 @@ RSpec.describe Dashboard::RevenueProjectionHistory do
       expect(week.period).to eq(Date.new(2026, 11, 1)..Date.new(2026, 11, 7))
       expect(week.opening.projected_cents).to eq(0)
       expect(week.billed_cents).to eq(160_000)
-      expect(week.day_rows.map { [it.date.day, it.projected_cents] }).to eq([[1, 0], [2, nil], [3, nil]])
+      expect(week.day_rows.map { [it.date.day, it.projected_cents, it.partial] }).to eq([[1, 0, false], [2, nil, false], [3, nil, false], [4, nil, true]])
       expect(week.week_rows).to eq([])
       expect(week.chart_data.first[:name]).to eq('Projeção da semana')
     end
@@ -94,11 +94,17 @@ RSpec.describe Dashboard::RevenueProjectionHistory do
       expect(history.reconstructed_period).to eq(Date.new(2026, 11, 1)..Date.new(2026, 11, 2))
     end
 
-    it 'compares the forecast of each closed day with its billing' do
-      expect(history.day_rows.map { [it.date.day, it.day_type, it.forecast_cents, it.billed_cents, it.documents_count, it.projected_cents] })
-        .to eq([[1, 'regular', 0, 0, 0, 2_300_000], [2, 'weekday_holiday', 30_000, 40_000, 2, 2_310_000], [3, 'regular', 100_000, 120_000, 5, nil]])
-      expect(history.day_rows.map(&:difference_cents)).to eq([0, 10_000, 20_000])
-      expect(history.day_rows.map { it.difference_ratio&.round(3) }).to eq([nil, 0.333, 0.2])
+    it 'compares the forecast of each closed day with its billing and ends with today still open' do
+      expect(history.day_rows.map { [it.date.day, it.day_type, it.forecast_cents, it.billed_cents, it.documents_count, it.projected_cents, it.partial] })
+        .to eq([[1, 'regular', 0, 0, 0, 2_300_000, false], [2, 'weekday_holiday', 30_000, 40_000, 2, 2_310_000, false],
+                [3, 'regular', 100_000, 120_000, 5, nil, false], [4, 'regular', 100_000, 0, 0, 2_330_000, true]])
+      expect(history.day_rows.map(&:difference_cents)).to eq([0, 10_000, 20_000, nil])
+      expect(history.day_rows.map { it.difference_ratio&.round(3) }).to eq([nil, 0.333, 0.2, nil])
+    end
+
+    it 'counts the closed days of the period' do
+      expect(history.elapsed_days).to eq(3)
+      expect(described_class.new(tenant, 'month', Date.new(2026, 11, 1).all_month, today: Date.new(2026, 11, 1)).elapsed_days).to eq(0)
     end
 
     it 'compares the opening projection of the started weeks with their billing' do
@@ -124,6 +130,12 @@ RSpec.describe Dashboard::RevenueProjectionHistory do
         realized = history.chart_data.find { it[:name] == 'Faturado acumulado' }
 
         expect(realized[:data]).to eq('01/11' => 0.0, '02/11' => 400.0, '04/11' => 2_800.0)
+      end
+
+      it 'adds the freights issued today to the open week and to a partial row of today, as the billed card does' do
+        expect(history.current_billed_cents).to eq(280_000)
+        expect(history.week_rows.map { [it.billed_cents, it.closed] }).to eq([[280_000, false]])
+        expect(history.day_rows.last).to have_attributes(date: today, billed_cents: 120_000, documents_count: 2, partial: true, difference_cents: nil)
       end
     end
   end

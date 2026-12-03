@@ -184,7 +184,7 @@ RSpec.describe Dashboard::Freight do
         trips_count: 3,
         loaded_km: BigDecimal('820'),
         empty_km: BigDecimal('80'),
-        empty_share: BigDecimal('15.4'),
+        empty_share: BigDecimal('13.3'),
         gross: Money.from_cents(4_490_000),
         freight_expenses: Money.from_cents(50_000),
         expenses: Money.from_cents(15_000),
@@ -252,7 +252,7 @@ RSpec.describe Dashboard::Freight do
       expect(dashboard.rows.values_at(1, 3).map(&:to_h)).to eq(
         [
           { key: 'RVR2C34', label: 'RVR2C34', trips_count: 1, loaded_km: BigDecimal('520'), empty_km: BigDecimal('80'),
-            empty_share: BigDecimal('15.4'), gross: Money.from_cents(1_500_000),
+            empty_share: BigDecimal('13.3'), gross: Money.from_cents(1_500_000),
             freight_expenses: Money.from_cents(50_000), expenses: Money.from_cents(15_000), toll: Money.from_cents(0), undiscounted_toll: Money.from_cents(0),
             net: Money.from_cents(1_435_000), gross_per_km: Money.from_cents(2_885), net_per_km: Money.from_cents(2_760),
             share: BigDecimal('33.4'), previous_gross: nil, awaiting_manifest: false },
@@ -496,9 +496,9 @@ RSpec.describe Dashboard::Freight do
     it 'leaves the trips without a measured empty km out of the empty share instead of counting them as zero' do
       expect(Atua::TransportDocument.count).to eq(5)
       expect(dashboard.row_for('RVR3A11')).to have_attributes(trips_count: 2, loaded_km: BigDecimal('1000'), empty_km: BigDecimal('100'),
-                                                              empty_share: BigDecimal('25'))
+                                                              empty_share: BigDecimal('20'))
       expect(dashboard.total).to have_attributes(trips_count: 3, loaded_km: BigDecimal('1300'), empty_km: BigDecimal('100'),
-                                                 empty_share: BigDecimal('14.3'))
+                                                 empty_share: BigDecimal('12.5'))
     end
 
     it 'keeps a zero empty share for a trip loaded where the previous one unloaded' do

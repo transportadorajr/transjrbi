@@ -4,7 +4,7 @@ module Dashboard
     LABEL_FORMAT = :chart_week
     SNAPSHOT_PERIOD_TYPES = %w[month week].freeze
 
-    DayRow = Data.define(:date, :day_type, :forecast_cents, :billed_cents, :documents_count, :projected_cents, :note) do
+    DayRow = Data.define(:date, :day_type, :forecast_cents, :billed_cents, :documents_count, :projected_cents, :note, :partial) do
       extend ActiveModel::Naming
 
       def confirmation_name
@@ -12,11 +12,11 @@ module Dashboard
       end
 
       def difference_cents
-        billed_cents - forecast_cents if forecast_cents
+        billed_cents - forecast_cents if forecast_cents && !partial
       end
 
       def difference_ratio
-        difference_cents.to_f / forecast_cents if forecast_cents&.positive?
+        difference_cents.to_f / forecast_cents if difference_cents && forecast_cents.positive?
       end
     end
 
@@ -73,6 +73,10 @@ module Dashboard
 
     def last_closed_date
       [period.last, today.yesterday].min
+    end
+
+    def elapsed_days
+      [(last_closed_date - period.first).to_i + 1, 0].max
     end
 
     def snapshots
@@ -147,14 +151,16 @@ module Dashboard
     end
 
     def day_rows
-      closed_days.map do |date|
+      rows = closed_days.map do |date|
         total = totals[date]
         forecast = forecasts[date]
 
         DayRow.new(date:, day_type: (total || forecast)&.day_type || 'regular', forecast_cents: forecast&.forecast_cents,
                    billed_cents: total&.billed_cents.to_i, documents_count: total&.documents_count.to_i,
-                   projected_cents: snapshots_by_date[date]&.projected_cents, note: notes[date])
+                   projected_cents: snapshots_by_date[date]&.projected_cents, note: notes[date], partial: false)
       end
+
+      live_today? ? rows << today_row : rows
     end
 
     def week_rows
@@ -165,7 +171,7 @@ module Dashboard
         billed_dates = dates.select { it <= last_closed_date }
 
         WeekRow.new(period: range, opening_cents: week_opening_cents(range), forecast_cents: forecasts.values_at(*billed_dates).compact.sum(&:forecast_cents),
-                    billed_cents: billed_dates.sum { totals[it]&.billed_cents.to_i }, closed: range.last <= last_closed_date)
+                    billed_cents: billed_dates.sum { totals[it]&.billed_cents.to_i } + live_today_cents(range), closed: range.last <= last_closed_date)
       end
     end
 
@@ -188,6 +194,25 @@ module Dashboard
 
     def live?
       !closed? && latest&.taken_on == today
+    end
+
+    def live_today?
+      snapshot_period? && live_billing?
+    end
+
+    def live_today_cents(range)
+      live_today? && range.cover?(today) ? today_billed_cents : 0
+    end
+
+    def today_row
+      forecast = forecasts[today]
+
+      DayRow.new(date: today, day_type: forecast&.day_type || 'regular', forecast_cents: forecast&.forecast_cents, billed_cents: today_billed_cents,
+                 documents_count: today_documents.count, projected_cents: snapshots_by_date[today]&.projected_cents, note: notes[today], partial: true)
+    end
+
+    def today_documents
+      documents.active.not_canceled.where(issued_at: today.all_day)
     end
 
     def closed_days
@@ -238,7 +263,7 @@ module Dashboard
     end
 
     def today_billed_cents
-      @today_billed_cents ||= documents.active.not_canceled.where(issued_at: today.all_day).sum(:freight_cents)
+      @today_billed_cents ||= today_documents.sum(:freight_cents)
     end
 
     def range_chart_data

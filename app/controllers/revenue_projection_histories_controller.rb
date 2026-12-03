@@ -66,7 +66,8 @@ class RevenueProjectionHistoriesController < BaseController
 
     freight = Dashboard::Freight.new(cut_freights, manifests: current_tenant.atua_manifests, dimension: @filter_form.dimension, period: @history.period,
                                                    own_fleet: current_tenant.own_fleet)
-    Dashboard::RevenueProjectionBreakdown.new(freight, projected_cents: (@history.current_projected_cents unless @history.closed?)).then { it if it.any? }
+    projected_cents = @history.current_projected_cents unless @history.closed?
+    Dashboard::RevenueProjectionBreakdown.new(freight, projected_cents:, elapsed_days: @history.elapsed_days).then { it if it.any? }
   end
 
   def cut_freights

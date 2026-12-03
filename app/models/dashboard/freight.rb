@@ -601,7 +601,7 @@ module Dashboard
     end
 
     def empty_share_of(empty_km, loaded_km)
-      (empty_km * 100 / loaded_km).round(1) if empty_km && loaded_km.positive?
+      (empty_km * 100 / (loaded_km + empty_km)).round(1) if empty_km && (loaded_km + empty_km).positive?
     end
 
     def share_of(cents)
