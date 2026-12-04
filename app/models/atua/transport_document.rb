@@ -4,6 +4,7 @@ module Atua
     include Sortable
     include Exportable
     include AdvanceIcms
+    include EmptyLegDisregardable
 
     INACTIVITY_PERIOD = 12.months
     VALUE_COMPLEMENT = 'Complemento de Valores'.freeze
@@ -147,6 +148,7 @@ module Atua
 
     scope :with_freight_totals, -> { select(arel_table[Arel.star], net_freight.as('net_cents')) }
     scope :ce_trips, -> { active.not_canceled.freights.where(ce_trip_condition) }
+    scope :empty_leg_ce_trips, -> { ce_trips.not_empty_leg_disregarded }
     scope :billing_only, -> {
       where(document_kind: MapTransportDocumentsCommand::DOCUMENT_KINDS['CE'])
         .where(arel_table[:plate].eq(MapTransportDocumentsCommand::INTERNATIONAL_PLATE).or(billed_to_border))
@@ -203,7 +205,7 @@ module Atua
         before = issued_at.lt(time)
         before = before.or(issued_at.eq(time).and(arel_table[:code].lt(code))) if code
 
-        ce_trips.where(tenant_id:, plate:).where(before).order(issued_at: :desc, code: :desc).first
+        empty_leg_ce_trips.where(tenant_id:, plate:).where(before).order(issued_at: :desc, code: :desc).first
       end
 
       def billed_to_border
@@ -388,6 +390,10 @@ module Atua
       issued_at
     end
 
+    def empty_leg_recalculation_on
+      issued_at&.to_date
+    end
+
     def leg_documents
       [self]
     end
@@ -448,6 +454,7 @@ end
 #  driver_freight_cents               :bigint
 #  driver_name                        :string
 #  due_dates                          :date             default([]), not null, is an Array
+#  empty_leg_disregarded_at           :datetime
 #  federal_tax_cents                  :bigint
 #  freight_cents                      :bigint
 #  goods_invoice_keys                 :string           default([]), not null, is an Array
@@ -514,6 +521,7 @@ end
 #  updated_at                         :datetime         not null
 #  atua_import_id                     :bigint
 #  complemented_transport_document_id :bigint
+#  empty_leg_disregarded_by_id        :bigint
 #  origin_macro_region_id             :bigint
 #  product_group_id                   :bigint
 #  route_distance_id                  :bigint
@@ -524,6 +532,7 @@ end
 #  idx_on_complemented_transport_document_id_6691e9e8ef            (complemented_transport_document_id)
 #  idx_on_tenant_id_number_series_branch_name_82ba4806a5           (tenant_id,number,series,branch_name)
 #  index_atua_transport_documents_on_atua_import_id                (atua_import_id)
+#  index_atua_transport_documents_on_empty_leg_disregarded_by_id   (empty_leg_disregarded_by_id)
 #  index_atua_transport_documents_on_manifest_numbers              (manifest_numbers) USING gin
 #  index_atua_transport_documents_on_origin_macro_region_id        (origin_macro_region_id)
 #  index_atua_transport_documents_on_product_group_id              (product_group_id)
@@ -547,6 +556,7 @@ end
 #
 #  fk_rails_...  (atua_import_id => atua_imports.id) ON DELETE => nullify
 #  fk_rails_...  (complemented_transport_document_id => atua_transport_documents.id) ON DELETE => nullify
+#  fk_rails_...  (empty_leg_disregarded_by_id => users.id)
 #  fk_rails_...  (origin_macro_region_id => macro_regions.id) ON DELETE => nullify
 #  fk_rails_...  (product_group_id => product_groups.id)
 #  fk_rails_...  (route_distance_id => route_distances.id) ON DELETE => nullify

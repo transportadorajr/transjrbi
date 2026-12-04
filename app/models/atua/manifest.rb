@@ -3,6 +3,7 @@ module Atua
     include Importable
     include Sortable
     include Exportable
+    include EmptyLegDisregardable
 
     CANCELED_STATUS = 'Cancelado'.freeze
     OPEN_STATUS = 'Normal'.freeze
@@ -63,6 +64,7 @@ module Atua
         .where(documents[:manifest_code].eq(arel_table[:code])).arel.exists)
     }
     scope :trips, -> { active.not_canceled.with_transport_documents.where.not(plate: [nil, '']) }
+    scope :empty_leg_trips, -> { trips.not_empty_leg_disregarded }
     scope :by_transport_documents, ->(transport_documents) {
       documents = ManifestDocument.arel_table
 
@@ -187,7 +189,7 @@ module Atua
         before = trip_at.lt(time)
         before = before.or(trip_at.eq(time).and(arel_table[:code].lt(code))) if code
 
-        trips.where(tenant_id:, plate:).where(before).select(arel_table[Arel.star], trip_at.as('trip_time'))
+        empty_leg_trips.where(tenant_id:, plate:).where(before).select(arel_table[Arel.star], trip_at.as('trip_time'))
           .order(trip_at.desc, code: :desc).first
       end
 
@@ -232,6 +234,14 @@ module Atua
 
     def trip?
       active? && !canceled? && plate.present?
+    end
+
+    def empty_leg_trip?
+      trip? && !empty_leg_disregarded?
+    end
+
+    def empty_leg_recalculation_on
+      issued_on
     end
 
     def duration
@@ -319,34 +329,37 @@ end
 #
 # Table name: atua_manifests
 #
-#  id                   :bigint           not null, primary key
-#  access_key           :string
-#  branch_name          :string
-#  closed_at            :datetime
-#  code                 :bigint           not null
-#  company_city         :string
-#  company_state        :string
-#  departure_on         :date
-#  goods_value_cents    :bigint
-#  imported_at          :datetime         not null
-#  issued_on            :date
-#  model                :integer
-#  notes                :text
-#  number               :string           not null
-#  plate                :string
-#  raw_data             :jsonb            not null
-#  removed_from_atua_at :datetime
-#  series               :integer
-#  status               :string
-#  trip_started_at      :datetime
-#  created_at           :datetime         not null
-#  updated_at           :datetime         not null
-#  atua_import_id       :bigint
-#  tenant_id            :bigint           not null
+#  id                          :bigint           not null, primary key
+#  access_key                  :string
+#  branch_name                 :string
+#  closed_at                   :datetime
+#  code                        :bigint           not null
+#  company_city                :string
+#  company_state               :string
+#  departure_on                :date
+#  empty_leg_disregarded_at    :datetime
+#  goods_value_cents           :bigint
+#  imported_at                 :datetime         not null
+#  issued_on                   :date
+#  model                       :integer
+#  notes                       :text
+#  number                      :string           not null
+#  plate                       :string
+#  raw_data                    :jsonb            not null
+#  removed_from_atua_at        :datetime
+#  series                      :integer
+#  status                      :string
+#  trip_started_at             :datetime
+#  created_at                  :datetime         not null
+#  updated_at                  :datetime         not null
+#  atua_import_id              :bigint
+#  empty_leg_disregarded_by_id :bigint
+#  tenant_id                   :bigint           not null
 #
 # Indexes
 #
 #  index_atua_manifests_on_atua_import_id                        (atua_import_id)
+#  index_atua_manifests_on_empty_leg_disregarded_by_id           (empty_leg_disregarded_by_id)
 #  index_atua_manifests_on_tenant_id_and_code                    (tenant_id,code) UNIQUE
 #  index_atua_manifests_on_tenant_id_and_departure_on            (tenant_id,departure_on)
 #  index_atua_manifests_on_tenant_id_and_issued_on               (tenant_id,issued_on)
@@ -357,5 +370,6 @@ end
 # Foreign Keys
 #
 #  fk_rails_...  (atua_import_id => atua_imports.id) ON DELETE => nullify
+#  fk_rails_...  (empty_leg_disregarded_by_id => users.id)
 #  fk_rails_...  (tenant_id => tenants.id)
 #

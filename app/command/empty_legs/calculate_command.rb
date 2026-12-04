@@ -28,7 +28,7 @@ module EmptyLegs
     attr_reader :trip, :client
 
     def trip_valid?
-      manifest?(trip) ? trip.trip? : Atua::TransportDocument.ce_trips.exists?(id: trip.id)
+      manifest?(trip) ? trip.empty_leg_trip? : Atua::TransportDocument.empty_leg_ce_trips.exists?(id: trip.id)
     end
 
     def manifest?(record)

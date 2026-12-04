@@ -133,10 +133,17 @@ module ManifestsHelper
     link_to document.transport_document_number, transport_document_path(transport_document), class: 'fw-semibold text-decoration-none'
   end
 
-  def manifest_empty_leg_details(empty_leg)
-    return content_tag(:p, t('manifests.show.no_empty_leg'), class: 'text-body-secondary mb-0') unless empty_leg
+  def manifest_empty_leg_details(manifest)
+    return empty_leg_disregarded_notice(manifest) if manifest.empty_leg_disregarded?
+    return content_tag(:p, t('manifests.show.no_empty_leg'), class: 'text-body-secondary mb-0') unless manifest.empty_leg
 
-    render 'manifests/empty_leg', empty_leg:
+    render 'manifests/empty_leg', empty_leg: manifest.empty_leg
+  end
+
+  def manifest_empty_leg_button(manifest)
+    return unless manifest.trip?
+
+    empty_leg_toggle_button(manifest, disregard: disregard_empty_leg_manifest_path(manifest), regard: regard_empty_leg_manifest_path(manifest))
   end
 
   def manifest_expenses(trip_expenses)

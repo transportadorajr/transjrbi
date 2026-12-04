@@ -27,6 +27,13 @@ module TransportDocumentsHelper
     end
   end
 
+  def transport_document_empty_leg_button(transport_document, ce_trip)
+    return unless ce_trip
+
+    empty_leg_toggle_button(transport_document, disregard: disregard_empty_leg_transport_document_path(transport_document),
+                                                regard: regard_empty_leg_transport_document_path(transport_document))
+  end
+
   def transport_document_resync_button(transport_document)
     return unless can?(:update, :transport_documents) && Atua.enabled?(current_user.tenant) && transport_document.issued_at
 
@@ -98,7 +105,8 @@ module TransportDocumentsHelper
     status_badge(t(placement, scope: 'transport_documents.toll_placements'), kind: TOLL_BADGE_KINDS.fetch(placement))
   end
 
-  def transport_document_empty_legs(empty_legs)
+  def transport_document_empty_legs(transport_document, empty_legs)
+    return empty_leg_disregarded_notice(transport_document) if transport_document.empty_leg_disregarded?
     return content_tag(:p, t('transport_documents.show.no_empty_leg'), class: 'text-body-secondary mb-0') if empty_legs.none?
 
     content_tag(:div, render(partial: 'transport_documents/empty_leg', collection: empty_legs), class: 'd-flex flex-column gap-4')

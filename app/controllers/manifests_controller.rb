@@ -43,13 +43,36 @@ class ManifestsController < BaseController
     authorize!(:read, :manifests)
 
     @manifest = Atua::Manifest.with_trip_totals(current_tenant.atua_manifests.active.with_transport_documents)
-      .preload(route_documents: :transport_document, empty_leg: %i[origin destination previous_manifest previous_transport_document]).find(params.expect(:id))
+      .preload(:empty_leg_disregarded_by, route_documents: :transport_document,
+                                          empty_leg: %i[origin destination previous_manifest previous_transport_document]).find(params.expect(:id))
     @documents = @manifest.documents.active.without_internal_taker.preload(:transport_document).order(:transport_document_number)
     load_trip_expenses
     load_net_freight
   end
 
+  def disregard_empty_leg
+    authorize!(:update, :empty_legs)
+
+    manifest = current_tenant.atua_manifests.trips.find(params.expect(:id))
+    redirect_after_empty_leg_change(manifest, manifest.validate_disregard_empty_leg(current_user))
+  end
+
+  def regard_empty_leg
+    authorize!(:update, :empty_legs)
+
+    manifest = current_tenant.atua_manifests.trips.find(params.expect(:id))
+    redirect_after_empty_leg_change(manifest, manifest.validate_regard_empty_leg)
+  end
+
   private
+
+  def redirect_after_empty_leg_change(manifest, changed)
+    if changed
+      redirect_to manifest_path(manifest), notice: t('.success')
+    else
+      redirect_to manifest_path(manifest), alert: manifest.errors.full_messages.to_sentence
+    end
+  end
 
   def manifest_sort_exceptions
     can?(:read, :freight_expenses) ? [] : %w[net_per_km net_per_hour]

@@ -48,4 +48,22 @@ RSpec.describe Atua::SaveManifestsCommand do
       expect(document.reload.removed_from_atua_at).to be_present
     end
   end
+
+  context 'with a manifest disregarded for the empty leg' do
+    let!(:user) { create(:user, tenant:) }
+    let(:first_record) { Atua::MapManifestsCommand.call(tenant, spreadsheet).first }
+
+    before do
+      described_class.call(import, spreadsheet)
+      tenant.atua_manifests.find_by!(code: first_record[:code]).update!(empty_leg_disregarded: true, empty_leg_disregarded_by: user)
+    end
+
+    it 'keeps the manifest disregarded when it is imported again' do
+      described_class.call(import, spreadsheet)
+
+      manifest = tenant.atua_manifests.find_by!(code: first_record[:code])
+      expect(manifest.empty_leg_disregarded?).to be(true)
+      expect(manifest.empty_leg_disregarded_by).to eq(user)
+    end
+  end
 end

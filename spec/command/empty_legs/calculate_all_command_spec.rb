@@ -77,4 +77,34 @@ RSpec.describe EmptyLegs::CalculateAllCommand do
       expect(EmptyLeg.exists?(other_tenant_leg.id)).to be(true)
     end
   end
+
+  context 'when a trip with a leg is disregarded for the empty leg' do
+    let!(:stale_leg) { create(:empty_leg, tenant:, previous_manifest_code: 41_100, next_manifest_code: 41_200) }
+
+    before { first_october_trip.update!(empty_leg_disregarded: true) }
+
+    it 'removes its leg and links the next trip to the previous trip' do
+      described_class.call(tenant, start_date: '2026-10-01', client:)
+
+      expect(EmptyLeg.exists?(stale_leg.id)).to be(false)
+      expect(EmptyLeg.where(tenant:).pluck(:previous_manifest_code, :next_manifest_code)).to eq([[41_100, 41_300]])
+      expect(EmptyLeg.exists?(other_tenant_leg.id)).to be(true)
+    end
+  end
+
+  context 'when a CE between two trips is disregarded for the empty leg' do
+    let!(:ce) do
+      create(:atua_transport_document, tenant:, code: 94_633, document_kind: 'ce', plate: first_october_trip.plate, issued_at: Time.zone.local(2026, 10, 4),
+                                       empty_leg_disregarded_at: Time.current)
+    end
+    let!(:stale_leg) { create(:empty_leg, tenant:, previous_manifest_code: 41_200, next_manifest_code: nil, next_transport_document_code: 94_633) }
+
+    it 'removes the leg up to the CE and links the trips around it' do
+      described_class.call(tenant, start_date: '2026-10-01', client:)
+
+      expect(EmptyLeg.exists?(stale_leg.id)).to be(false)
+      expect(EmptyLeg.where(tenant:).order(:next_manifest_code).pluck(:previous_manifest_code, :next_manifest_code))
+        .to eq([[41_100, 41_200], [41_200, 41_300]])
+    end
+  end
 end
