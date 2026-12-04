@@ -120,7 +120,8 @@ describe 'Job positions', :hr do
         expect(page).to have_select('Folga fixa', selected: 'Sábado')
 
         select 'Sem folga fixa', from: 'Folga fixa'
-        click_on 'Salvar Alterações'
+
+        expect { click_on 'Salvar Alterações' }.not_to change(JobPosition, :count)
 
         expect(page).to have_text('Cargo atualizado com sucesso.')
         expect(assistant.reload.fixed_day_off_type).to be_nil

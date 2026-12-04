@@ -127,7 +127,12 @@ describe 'Employees', :hr do
         scenario 'shows the fixed day off of the job position' do
           visit employee_path(ana)
 
-          expect(dl_to_hash('#employee_data')).to include('Cargo' => 'AUXILIAR', 'Folga fixa' => 'Sábado (do cargo)')
+          expect(dl_to_hash('#employee_data')).to eq(
+            'Nome' => 'ANA PAULA', 'Apelido' => '-', 'CPF' => '111.444.777-35', 'Sexo' => 'Feminino', 'Data de nascimento' => '-',
+            'Empresa' => 'MME', 'Matrícula' => '-', 'Data de admissão' => '-', 'Cargo' => 'AUXILIAR', 'Centro de custo' => '-',
+            'Escala' => 'Fora da escala', 'Folga fixa' => 'Sábado (do cargo)', 'Motorista no Atua' => 'Não vinculado',
+            'Funcionário da oficina' => 'Não vinculado', 'Situação' => 'Inativo'
+          )
           expect(ana.fixed_day_off_type).to be_nil
         end
       end
@@ -141,7 +146,13 @@ describe 'Employees', :hr do
         scenario 'shows the fixed day off of the employee' do
           visit employee_path(ana)
 
-          expect(dl_to_hash('#employee_data')).to include('Cargo' => 'AUXILIAR', 'Folga fixa' => 'Quarta-feira')
+          expect(dl_to_hash('#employee_data')).to eq(
+            'Nome' => 'ANA PAULA', 'Apelido' => '-', 'CPF' => '111.444.777-35', 'Sexo' => 'Feminino', 'Data de nascimento' => '-',
+            'Empresa' => 'MME', 'Matrícula' => '-', 'Data de admissão' => '-', 'Cargo' => 'AUXILIAR', 'Centro de custo' => '-',
+            'Escala' => 'Fora da escala', 'Folga fixa' => 'Quarta-feira', 'Motorista no Atua' => 'Não vinculado',
+            'Funcionário da oficina' => 'Não vinculado', 'Situação' => 'Inativo'
+          )
+          expect(ana.reload.fixed_day_off_type).to eq('wednesday')
         end
 
         scenario 'goes back to the fixed day off of the job position' do
@@ -150,11 +161,17 @@ describe 'Employees', :hr do
           expect(page).to have_select('Folga fixa', selected: 'Quarta-feira')
 
           select 'Usar a do cargo', from: 'Folga fixa'
-          click_on 'Salvar Alterações'
+
+          expect { click_on 'Salvar Alterações' }.not_to change(Employee, :count)
 
           expect(page).to have_text('Funcionário atualizado com sucesso.')
           expect(ana.reload.fixed_day_off_type).to be_nil
-          expect(dl_to_hash('#employee_data')).to include('Folga fixa' => 'Sábado (do cargo)')
+          expect(dl_to_hash('#employee_data')).to eq(
+            'Nome' => 'ANA PAULA', 'Apelido' => '-', 'CPF' => '111.444.777-35', 'Sexo' => 'Feminino', 'Data de nascimento' => '-',
+            'Empresa' => 'MME', 'Matrícula' => '-', 'Data de admissão' => '-', 'Cargo' => 'AUXILIAR', 'Centro de custo' => '-',
+            'Escala' => 'Fora da escala', 'Folga fixa' => 'Sábado (do cargo)', 'Motorista no Atua' => 'Não vinculado',
+            'Funcionário da oficina' => 'Não vinculado', 'Situação' => 'Inativo'
+          )
         end
       end
 
