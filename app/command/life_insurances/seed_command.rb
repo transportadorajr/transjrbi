@@ -42,10 +42,11 @@ module LifeInsurances
 
     def seed_life_insurance(attributes, policies)
       employee = tenant.employees.find_by(attributes.slice('company_type', 'registration'))
-      return if employee.nil? || employee.life_insurances.exists?
+      policy = employee && policies[employee.company_type]
+      return if policy.nil? || employee.life_insurances.exists?
 
       employee.life_insurances.create!(
-        tenant:, life_insurance_policy: policies.fetch(employee.company_type),
+        tenant:, life_insurance_policy: policy,
         capital_cents: attributes['capital'] && cents(attributes['capital'])
       )
     end
