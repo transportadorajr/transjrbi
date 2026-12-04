@@ -5063,8 +5063,6 @@ pt-BR:
       route: Trecho
       region: Região da descarga
       legs_count: Trechos
-      from: Descarregou em
-      to: Carregou em
       average_km: KM médio
       total_km: KM vazio
     show:

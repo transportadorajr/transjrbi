@@ -183,7 +183,7 @@ describe 'Fleet productivity' do
             expect(page).to have_text('Viagens iniciadas de 01/10/2026 a 31/10/2026')
             expect(html_table_to_rows).to eq(
               [
-                ['PLACA', 'DESCARREGOU EM', 'CARREGOU EM', 'KM VAZIO'],
+                ['PLACA', 'SAÍDA (ÚLTIMA ENTREGA)', 'CHEGADA (COLETA)', 'KM VAZIO'],
                 ['RVR2C34 20/10/2026', 'IPATINGA/MG 30003', 'BELO HORIZONTE/MG 31003', '160 km'],
                 ['RVR8J90 10/10/2026', 'IPATINGA/MG 30002', 'BELO HORIZONTE/MG 31002', '150 km'],
                 ['2 viagens vazias', '', '', '310 km'],
@@ -205,6 +205,7 @@ describe 'Fleet productivity' do
               [['RVR8J90 10/10/2026', 'IPATINGA/MG 30002', 'BELO HORIZONTE/MG 31002', '150 km'], ['1 viagem vazia', '', '', '150 km']],
             )
           end
+          expect(EmptyLeg.where(tenant:).count).to eq(5)
         end
 
         context 'when the route has more trips than fit on a page' do
@@ -238,6 +239,7 @@ describe 'Fleet productivity' do
           click_route('IPATINGA/MG → BELO HORIZONTE/MG')
 
           expect(page).to have_css('#fleet_productivity_route_legs_modal.show td', text: 'RVR2C34')
+          expect(EmptyLeg.where(tenant:).count).to eq(5)
           expect(page.evaluate_script('document.documentElement.scrollWidth <= window.innerWidth')).to be(true)
         end
       end

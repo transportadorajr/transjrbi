@@ -6,9 +6,9 @@
       <thead>
         <tr>
           <th><%= EmptyLeg.human_attribute_name(:plate) %></th>
-          <th><%= t('fleet_productivities.columns.from') %></th>
-          <th><%= t('fleet_productivities.columns.to') %></th>
-          <th class="text-end"><%= t('fleet_productivities.columns.total_km') %></th>
+          <th><%= EmptyLeg.human_attribute_name(:departure_point) %></th>
+          <th><%= EmptyLeg.human_attribute_name(:arrival_point) %></th>
+          <th class="text-end"><%= EmptyLeg.human_attribute_name(:distance_km) %></th>
         </tr>
       </thead>
       <tbody>
