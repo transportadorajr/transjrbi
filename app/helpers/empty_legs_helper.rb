@@ -42,7 +42,7 @@ module EmptyLegsHelper
     return code.to_s unless manifest
     return manifest.number unless manifest.active? && can?(:read, :manifests)
 
-    link_to manifest.number, manifest_path(manifest), class: 'fw-semibold text-decoration-none'
+    link_to manifest.number, manifest_path(manifest), class: 'fw-semibold text-decoration-none', data: { turbo_frame: '_top' }
   end
 
   def empty_leg_previous_trip_link(empty_leg)
@@ -63,7 +63,7 @@ module EmptyLegsHelper
     label = t('empty_legs.ce', number: transport_document.number)
     return label unless transport_document.active? && can?(:read, :transport_documents)
 
-    link_to label, transport_document_path(transport_document), class: 'fw-semibold text-decoration-none'
+    link_to label, transport_document_path(transport_document), class: 'fw-semibold text-decoration-none', data: { turbo_frame: '_top' }
   end
 
   def empty_leg_location(location)
