@@ -6,6 +6,18 @@ describe 'Fleet productivity' do
   let!(:resource) { create(:resource, name: 'Produtividade de frota', slug: 'fleet_productivity', writable: false) }
   let(:october) { { start_date: '2026-10-01', end_date: '2026-10-31' } }
 
+  def click_route(label)
+    expect(page).to have_css('#fleet_productivity_routes_chart [data-controller="ranking-chart"] canvas')
+
+    page.execute_script(<<~JS, label)
+      const [label] = arguments;
+      const chart = Object.values(Chartkick.charts)[0].getChartObject();
+      const rect = chart.canvas.getBoundingClientRect();
+      const y = chart.scales.y.getPixelForValue(chart.data.labels.indexOf(label));
+      chart.canvas.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: rect.left + chart.chartArea.left + 10, clientY: rect.top + y }));
+    JS
+  end
+
   context 'without a signed in user' do
     scenario 'redirects to the login screen' do
       visit fleet_productivity_path
@@ -93,6 +105,26 @@ describe 'Fleet productivity' do
         )
         expect(page).to have_no_text('CUIABA/MT → SANTA GERTRUDES/SP')
       end
+
+      context 'with access to the CT-es', :js do
+        let!(:transport_document) { Atua::TransportDocument.find_by!(tenant:, code: 94_633) }
+
+        before do
+          create(:resource, name: 'CT-es', slug: 'transport_documents', writable: false)
+          transport_document.update!(number: 5_120)
+        end
+
+        scenario 'opens the CE of a trip of the route out of the modal' do
+          visit fleet_productivity_path(november)
+          click_route('CUIABA/MT → CAMPO VERDE/MT')
+
+          expect(page).to have_css('#fleet_productivity_route_legs_modal.show td', text: 'BEJ4G50')
+          within('#fleet_productivity_route_legs_modal') { click_on 'CE 5120' }
+
+          expect(page).to have_current_path(transport_document_path(transport_document))
+          expect(page).to have_no_text('Content missing')
+        end
+      end
     end
 
     context 'when the trucks ran empty between located places' do
@@ -154,18 +186,6 @@ describe 'Fleet productivity' do
       end
 
       context 'when clicking on a bar of the empty km chart', :js do
-        def click_route(label)
-          expect(page).to have_css('#fleet_productivity_routes_chart [data-controller="ranking-chart"] canvas')
-
-          page.execute_script(<<~JS, label)
-            const [label] = arguments;
-            const chart = Object.values(Chartkick.charts)[0].getChartObject();
-            const rect = chart.canvas.getBoundingClientRect();
-            const y = chart.scales.y.getPixelForValue(chart.data.labels.indexOf(label));
-            chart.canvas.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: rect.left + chart.chartArea.left + 10, clientY: rect.top + y }));
-          JS
-        end
-
         before do
           create(:atua_manifest, tenant:, code: 40_002, number: 30_002, plate: 'RVR8J90', trip_started_at: Time.zone.local(2026, 10, 8, 7))
           create(:atua_manifest, tenant:, code: 40_003, number: 30_003, plate: 'RVR2C34', trip_started_at: Time.zone.local(2026, 10, 18, 7))
