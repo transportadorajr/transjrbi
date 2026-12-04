@@ -171,10 +171,6 @@ module FreightBillingsHelper
     t('freight_billings.awaiting_manifest')
   end
 
-  def freight_billing_empty_share_status(row)
-    t('freight_billings.awaiting_manifest') if row.awaiting_manifest?
-  end
-
   def freight_billing_per_km_base(dashboard)
     base = dashboard.per_km_base
     return unless base.excluded?
@@ -348,9 +344,8 @@ module FreightBillingsHelper
     columns = [xlsx_field(freight_billing_dimension_label(dashboard.dimension), &:label),
                xlsx_field(t('freight_billings.columns.trips'), :decimal, &:trips_count),
                xlsx_field(t('freight_billings.columns.loaded_km'), :decimal, &:loaded_km),
-               xlsx_field(t('freight_billings.show.empty_km'), :decimal, &:empty_km),
-               xlsx_field(t('freight_billings.show.empty_share'), :percentage, &:empty_share),
-               xlsx_field(t('freight_billings.columns.empty_share_status')) { |row| freight_billing_empty_share_status(row) },
+               xlsx_field(t('freight_billings.show.empty_km'), :decimal) { |row| row.empty_km || 0 },
+               xlsx_field(t('freight_billings.show.empty_share'), :percentage) { |row| row.empty_share || 0 },
                *%i[gross freight_expenses expenses toll undiscounted_toll net gross_per_km net_per_km].map do |column|
                  xlsx_field(t(column, scope: 'freight_billings.columns'), :money, &column)
                end,
