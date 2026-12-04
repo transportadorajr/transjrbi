@@ -196,6 +196,23 @@ describe 'Fleet productivity' do
           expect(page).to have_current_path(fleet_productivity_path(october))
         end
 
+        context 'with access to the MDF-es' do
+          let!(:manifest) { Atua::Manifest.find_by!(tenant:, code: 40_003) }
+
+          before { create(:resource, name: 'Manifestos', slug: 'manifests', writable: false) }
+
+          scenario 'opens the MDF-e of a trip of the route out of the modal' do
+            visit fleet_productivity_path(october)
+            click_route('IPATINGA/MG → BELO HORIZONTE/MG')
+
+            expect(page).to have_css('#fleet_productivity_route_legs_modal.show td', text: 'RVR2C34')
+            within('#fleet_productivity_route_legs_modal') { click_on '30003' }
+
+            expect(page).to have_current_path(manifest_path(manifest))
+            expect(page).to have_no_text('Content missing')
+          end
+        end
+
         scenario 'keeps the filters of the screen in the trips of the route' do
           visit fleet_productivity_path(october.merge(plate: 'RVR8J90'))
           click_route('IPATINGA/MG → BELO HORIZONTE/MG')
