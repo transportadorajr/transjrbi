@@ -119,6 +119,29 @@ describe 'Goals panel' do
         expect(RevenueGoal.where(tenant:).count).to eq(5)
       end
 
+      scenario 'shows the days of the month that hit the goal of the day' do
+        visit goals_path
+
+        expect(page).to have_css('#goal_days .table-card-title', text: 'Meta do dia')
+        expect(find_by_id('goal_days_summary').text).to eq('Meta batida em 2 de 7 dias úteis encerrados. Meta do dia: R$ 4.000,00.')
+        expect(html_table_to_rows(table: find_by_id('goal_days_table'))).to eq(
+          [
+            ['Dia', 'Meta do dia', 'Faturado', 'Diferença', 'Situação'],
+            ['10/11 (ter)', 'R$ 4.000,00', 'R$ 0,00', '-R$ 4.000,00', 'Em andamento'],
+            ['09/11 (seg)', 'R$ 4.000,00', 'R$ 4.000,00', '+R$ 0,00', 'Batida'],
+            ['08/11 (dom)', 'Sem meta', 'R$ 0,00', 'Sem meta', 'Sem meta'],
+            ['07/11 (sáb)', 'R$ 4.000,00', 'R$ 0,00', '-R$ 4.000,00', 'Não batida'],
+            ['06/11 (sex)', 'R$ 4.000,00', 'R$ 0,00', '-R$ 4.000,00', 'Não batida'],
+            ['05/11 (qui)', 'R$ 4.000,00', 'R$ 11.500,00', '+R$ 7.500,00', 'Batida'],
+            ['04/11 (qua)', 'R$ 4.000,00', 'R$ 0,00', '-R$ 4.000,00', 'Não batida'],
+            ['03/11 (ter)', 'R$ 4.000,00', 'R$ 0,00', '-R$ 4.000,00', 'Não batida'],
+            ['02/11 (seg)', 'R$ 4.000,00', 'R$ 0,00', '-R$ 4.000,00', 'Não batida'],
+            ['01/11 (dom)', 'Sem meta', 'R$ 0,00', 'Sem meta', 'Sem meta'],
+          ],
+        )
+        expect(RevenueGoal.where(tenant:).count).to eq(5)
+      end
+
       context 'with the billing past the goal of the month' do
         before { freight(tenant, 'AJR4391', 9_000_000, issued_at: Time.zone.local(2026, 11, 9, 9)) }
 
@@ -140,7 +163,7 @@ describe 'Goals panel' do
         expect(page).to have_css('#goal_dimension_bar .btn-primary', text: 'Veículo')
         expect(page).to have_css('#goal_vehicles .table-card-title', text: 'Ranking dos veículos')
         expect(page).to have_no_css('#goal_customer_groups_table')
-        expect(html_table_to_rows).to eq(
+        expect(html_table_to_rows(table: find_by_id('goal_vehicles_table'))).to eq(
           [
             ['#', 'Placa', 'Meta', 'Faturado', 'Falta', 'Atingimento', 'Projeção', 'Situação', 'Projeções'],
             ['1', 'AJR4391', 'R$ 10.000,00', 'R$ 9.000,00', 'R$ 1.000,00', '90,0%', 'R$ 28.125,00', 'No ritmo', ''],
@@ -158,7 +181,7 @@ describe 'Goals panel' do
 
         expect(page).to have_current_path(goals_path(dimension: 'macro_region'))
         expect(page).to have_css('#goal_regions .table-card-title', text: 'Metas por macro região')
-        expect(html_table_to_rows).to eq(
+        expect(html_table_to_rows(table: find_by_id('goal_regions_table'))).to eq(
           [
             ['Macro região', 'Meta', 'Faturado', 'Atingimento', 'Meta da semana', 'Faturado na semana', 'Atingimento na semana', 'Situação', 'Projeções'],
             ['VALE DO AÇO/MG', 'R$ 50.000,00', 'R$ 9.000,00', '18,0%', 'R$ 12.000,00', 'R$ 0,00', '0,0%', 'Abaixo da meta', ''],
@@ -169,7 +192,7 @@ describe 'Goals panel' do
         click_on 'Mês anterior'
 
         expect(page).to have_current_path(goals_path(dimension: 'macro_region', month: '2026-10'))
-        expect(html_table_to_rows.drop(1)).to eq([['Sem macro região', 'Sem meta', 'R$ 9.999,99', 'Sem meta', '-', '-', '-', 'Sem meta', '']])
+        expect(html_table_to_rows(table: find_by_id('goal_regions_table')).drop(1)).to eq([['Sem macro região', 'Sem meta', 'R$ 9.999,99', 'Sem meta', '-', '-', '-', 'Sem meta', '']])
       end
 
       scenario 'does not offer the drivers as a grouping' do
@@ -194,15 +217,15 @@ describe 'Goals panel' do
         visit goals_path(dimension: 'vehicle')
         within('#goal_vehicles_table thead') { click_on 'Placa' }
 
-        expect(html_table_to_rows.drop(1).map { it[1] }).to eq(%w[AJR4391 QWE1A23 RHJ5A50 Terceiro])
+        expect(html_table_to_rows(table: find_by_id('goal_vehicles_table')).drop(1).map { it[1] }).to eq(%w[AJR4391 QWE1A23 RHJ5A50 Terceiro])
 
         within('#goal_vehicles_table thead') { click_on 'Atingimento' }
 
-        expect(html_table_to_rows.drop(1).map { it[1] }).to eq(%w[AJR4391 RHJ5A50 QWE1A23 Terceiro])
+        expect(html_table_to_rows(table: find_by_id('goal_vehicles_table')).drop(1).map { it[1] }).to eq(%w[AJR4391 RHJ5A50 QWE1A23 Terceiro])
 
         within('#goal_vehicles_table thead') { click_on 'Atingimento' }
 
-        expect(html_table_to_rows.drop(1).map { it[1] }).to eq(%w[QWE1A23 RHJ5A50 AJR4391 Terceiro])
+        expect(html_table_to_rows(table: find_by_id('goal_vehicles_table')).drop(1).map { it[1] }).to eq(%w[QWE1A23 RHJ5A50 AJR4391 Terceiro])
       end
 
       context 'with a vehicle close to its goal' do
@@ -216,13 +239,13 @@ describe 'Goals panel' do
           within('#goal_vehicles_table thead') { click_on 'Situação' }
 
           expect(page).to have_current_path(goals_path(dimension: 'vehicle', sort: 'status', direction: 'desc'))
-          expect(html_table_to_rows.drop(1).map { [it[1], it[7]] }).to eq(
+          expect(html_table_to_rows(table: find_by_id('goal_vehicles_table')).drop(1).map { [it[1], it[7]] }).to eq(
             [['AJR4391', 'No ritmo'], ['QWE1A23', 'Atenção'], ['RHJ5A50', 'Abaixo da meta'], ['Terceiro', 'Sem meta']],
           )
 
           within('#goal_vehicles_table thead') { click_on 'Situação' }
 
-          expect(html_table_to_rows.drop(1).map { [it[1], it[7]] }).to eq(
+          expect(html_table_to_rows(table: find_by_id('goal_vehicles_table')).drop(1).map { [it[1], it[7]] }).to eq(
             [['RHJ5A50', 'Abaixo da meta'], ['QWE1A23', 'Atenção'], ['AJR4391', 'No ritmo'], ['Terceiro', 'Sem meta']],
           )
           expect(RevenueGoal.where(tenant:, target_type: 'vehicle').count).to eq(3)
@@ -247,7 +270,7 @@ describe 'Goals panel' do
           expect(page).to have_no_css('#goal_vehicle_type_nav')
           expect(page).to have_no_css('#goal_trailers')
           expect(page).to have_css('#goal_vehicles .table-card-title', text: 'Ranking dos veículos')
-          expect(html_table_to_rows.drop(1).map { it[1] }).to eq(%w[AJR4391 RHJ5A50 QWE1A23 Terceiro])
+          expect(html_table_to_rows(table: find_by_id('goal_vehicles_table')).drop(1).map { it[1] }).to eq(%w[AJR4391 RHJ5A50 QWE1A23 Terceiro])
           expect(RevenueGoal.where(tenant:, target_type: 'trailer').count).to eq(1)
         end
       end
@@ -352,6 +375,7 @@ describe 'Goals panel' do
         expect(page).to have_css('#goal_missing_note')
         expect(page).to have_no_css('#goal_gauges')
         expect(page).to have_no_css('#goal_customer_groups_gauges')
+        expect(page).to have_no_css('#goal_days')
         expect(RevenueGoal.where(tenant:).count).to eq(0)
       end
     end
@@ -383,6 +407,32 @@ describe 'Goals panel' do
         )
         expect(RevenueGoal.where(tenant:).count).to eq(2)
         expect(CustomerGroup.where(tenant:).count).to eq(1)
+      end
+    end
+
+    context 'with more days in the month than a page' do
+      before do
+        create(:revenue_goal, tenant:, month:, amount_cents: 10_000_000)
+        freight(tenant, 'AJR4391', 500_000, issued_at: Time.zone.local(2026, 11, 3, 10))
+        travel_to(Time.zone.local(2026, 11, 25, 10))
+      end
+
+      scenario 'pages the days and keeps the month and the grouping' do
+        visit goals_path(month: '2026-11', dimension: 'vehicle')
+
+        expect(html_table_to_rows(table: find_by_id('goal_days_table')).drop(1).map(&:first)).to eq(
+          (16..25).to_a.reverse.map { format('%02d/11', it) }.zip(%w[qua ter seg dom sáb sex qui qua ter seg]).map { "#{it[0]} (#{it[1]})" },
+        )
+
+        within('#goal_days') { click_on '3' }
+
+        expect(page).to have_current_path(goals_path(month: '2026-11', dimension: 'vehicle', days_page: 3))
+        expect(html_table_to_rows(table: find_by_id('goal_days_table')).drop(1).map(&:first)).to eq(
+          ['05/11 (qui)', '04/11 (qua)', '03/11 (ter)', '02/11 (seg)', '01/11 (dom)'],
+        )
+        expect(html_table_to_rows(table: find_by_id('goal_days_table'))[3]).to eq(['03/11 (ter)', 'R$ 4.000,00', 'R$ 5.000,00', '+R$ 1.000,00', 'Batida'])
+        expect(page).to have_css('#goal_dimension_bar .btn-primary', text: 'Veículo')
+        expect(RevenueGoal.where(tenant:).count).to eq(1)
       end
     end
 
@@ -485,6 +535,7 @@ describe 'Goals panel' do
 
     before do
       create(:own_fleet, tenant:, plates: %w[AJR4391])
+      create(:revenue_goal, tenant:, month:, amount_cents: 10_000_000)
       create(:revenue_goal, :vehicle, tenant:, month:, plate: 'AJR4391', amount_cents: 1_000_000)
       usiminas = create(:customer_group, tenant:, name: 'USIMINAS')
       create(:revenue_goal, :customer_group, tenant:, month:, customer_group: usiminas, amount_cents: 3_000_000)
@@ -500,6 +551,8 @@ describe 'Goals panel' do
       expect(page).to have_no_css('#goal_customer_groups_table th', text: 'META DA SEMANA', visible: :visible)
       expect(page).to have_no_css('#goal_customer_groups .dropdown-toggle', text: 'Ordenar por')
       expect(page).to have_css('#goal_customer_groups_gauges canvas', visible: :visible)
+      expect(page).to have_css('#goal_days_table td', text: 'Em andamento', visible: :visible)
+      expect(page).to have_no_css('#goal_days_table th', text: 'META DO DIA', visible: :visible)
       expect(page.evaluate_script('document.documentElement.scrollWidth <= window.innerWidth')).to be(true)
 
       within('#goal_dimension_bar') { click_on 'Veículo' }
@@ -511,10 +564,7 @@ describe 'Goals panel' do
     end
 
     context 'with a week that crosses into a month without a goal' do
-      before do
-        create(:revenue_goal, tenant:, month:, amount_cents: 10_000_000)
-        travel_to(Time.zone.local(2026, 12, 1, 18))
-      end
+      before { travel_to(Time.zone.local(2026, 12, 1, 18)) }
 
       scenario 'stacks the cards of a week with a partial goal without scrolling sideways' do
         visit goals_path

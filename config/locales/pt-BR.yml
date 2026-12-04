@@ -4640,6 +4640,24 @@ pt-BR:
       iof_percentage_hint: 'Incide só sobre o seguro internacional. Ex.: 7,38.'
   goals:
     no_goal: Sem meta
+    days:
+      title: Meta do dia
+      subtitle: >-
+        Faturamento bruto de cada dia do mês comparado com a meta do dia, que é a meta mensal distribuída pelos dias úteis.
+        Domingos e feriados não têm meta.
+      summary: 'Meta batida em %{hit} de %{total} dias úteis encerrados. Meta do dia: %{goal}.'
+      day: '%{date} (%{weekday})'
+      columns:
+        date: Dia
+        goal: Meta do dia
+        realized: Faturado
+        difference: Diferença
+        status: Situação
+      statuses:
+        hit: Batida
+        missed: Não batida
+        in_progress: Em andamento
+        no_goal: Sem meta
     truck_groups:
       title: Média por caminhão dos grupos
       subtitle: >-

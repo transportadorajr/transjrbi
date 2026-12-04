@@ -23,6 +23,8 @@
 
   <%= goal_week(@dashboard) %>
 
+  <%= goal_days(@dashboard, @day_rows) %>
+
   <div class="mb-4" id="goal_chart">
     <%= render 'freight_billings/chart_card', title: t('.chart_title'), subtitle: t('.chart_subtitle'), chart: goal_chart(@dashboard) %>
   </div>

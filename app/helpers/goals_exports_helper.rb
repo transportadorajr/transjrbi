@@ -1,8 +1,9 @@
 module GoalsExportsHelper
-  def goals_xlsx_sheets(dashboard, section, rows)
+  def goals_xlsx_sheets(dashboard, section, rows, day_rows)
     [Export::Sheet.new(name: t('goals.xlsx.summary'), columns: goals_xlsx_summary_columns(dashboard), rows: [dashboard.company]),
      Export::Sheet.new(name: t(section, scope: 'goals.show.dimension_titles'), columns: goals_xlsx_row_columns(dashboard, section),
-                       rows: goals_xlsx_rows(dashboard, section, rows))]
+                       rows: goals_xlsx_rows(dashboard, section, rows)),
+     (Export::Sheet.new(name: t('goals.days.title'), columns: goals_xlsx_day_columns, rows: day_rows) if day_rows.any?)].compact
   end
 
   private
@@ -28,6 +29,14 @@ module GoalsExportsHelper
     extra_row = Dashboard::Goals.vehicle_section?(section) ? dashboard.third_party_row(section) : dashboard.breakdown_extra_row(section)
 
     [*rows, extra_row].compact
+  end
+
+  def goals_xlsx_day_columns
+    [xlsx_field(t('goals.days.columns.date'), :date, &:date),
+     xlsx_field(t('goals.days.columns.goal'), :money, &:goal_cents),
+     xlsx_field(t('goals.days.columns.realized'), :money, &:realized_cents),
+     xlsx_field(t('goals.days.columns.difference'), :money, &:difference_cents),
+     xlsx_field(t('goals.days.columns.status')) { |row| t(row.status, scope: 'goals.days.statuses') }]
   end
 
   def goals_xlsx_month_columns
