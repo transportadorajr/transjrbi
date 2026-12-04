@@ -53,6 +53,11 @@
                                            input_html: { class: 'form-select' } %>
         </div>
         <div class="col-12 col-lg-6">
+          <%= f.input :fixed_day_off_type, collection: EmployeeForm.enum_options_for_select(:fixed_day_off_type),
+                                           include_blank: t('employees.form.job_position_fixed_day_off'),
+                                           hint: t('employees.form.fixed_day_off_hint'), input_html: { class: 'form-select' } %>
+        </div>
+        <div class="col-12 col-lg-6">
           <%= f.input :workshop_employee_id, collection: employee_workshop_employee_options(employee_form),
                                              include_blank: t('employees.form.no_workshop_employee'),
                                              hint: t('employees.form.workshop_employee_hint'),

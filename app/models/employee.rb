@@ -31,6 +31,7 @@ class Employee < ApplicationRecord
   enum :company_type, COMPANIES.index_with(&:to_s), validate: true
   enum :gender_type, GENDERS.index_with(&:to_s), validate: true
   enum :work_schedule_type, WORK_SCHEDULES.index_with(&:to_s), validate: true
+  enum :fixed_day_off_type, JobPosition::FIXED_DAYS_OFF.index_with(&:to_s), prefix: :fixed_day_off, validate: { allow_nil: true }
 
   validates :name, presence: true
   validates :legal_id, uniqueness: { scope: :tenant_id }, allow_nil: true
@@ -43,6 +44,9 @@ class Employee < ApplicationRecord
   scope :by_company_type, ->(company_type) { where(company_type:) }
   scope :by_area_type, ->(area_type) { where(job_position: JobPosition.by_area_type(area_type)) }
   scope :with_fixed_sunday_off, -> { where(job_position: JobPosition.by_area_type(JobPosition::FIXED_SUNDAY_OFF_AREAS)) }
+  scope :with_fixed_day_off, -> {
+    where.not(fixed_day_off_type: nil).or(where(job_position_id: JobPosition.where.not(fixed_day_off_type: nil).select(:id)))
+  }
   scope :by_work_schedule_type, ->(work_schedule_type) { where(work_schedule_type:) }
   scope :without_life_insurance, ->(date = Date.current) {
     activated.where.not(id: LifeInsurance.covered_on(date).select(:employee_id))
@@ -79,6 +83,15 @@ class Employee < ApplicationRecord
 
   def job_position_name
     job_position&.name
+  end
+
+  def effective_fixed_day_off_type
+    fixed_day_off_type || job_position&.fixed_day_off_type
+  end
+
+  def fixed_day_off_on(sunday)
+    day = effective_fixed_day_off_type
+    day && sunday.next_occurring(day.to_sym)
   end
 
   def sunday_off_interval
@@ -133,6 +146,7 @@ end
 #  cost_center           :string
 #  dismissed_on          :date
 #  first_experience_days :integer          default(45), not null
+#  fixed_day_off_type    :enum
 #  gender_type           :enum             not null
 #  name                  :string           not null
 #  nickname              :string

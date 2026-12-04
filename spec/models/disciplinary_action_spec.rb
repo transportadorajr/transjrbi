@@ -28,6 +28,18 @@ RSpec.describe DisciplinaryAction do
     end
   end
 
+  describe '#suspension_dates' do
+    it 'lists every day of the suspension' do
+      disciplinary_action = build(:disciplinary_action, :suspension, suspension_days: 3, suspension_start_on: Date.new(2026, 11, 30))
+
+      expect(disciplinary_action.suspension_dates.to_a).to eq([Date.new(2026, 11, 30), Date.new(2026, 12, 1), Date.new(2026, 12, 2)])
+    end
+
+    it 'is empty for a warning' do
+      expect(build(:disciplinary_action, kind_type: 'written_warning').suspension_dates).to eq([])
+    end
+  end
+
   describe 'scopes' do
     let(:tenant) { create(:tenant) }
     let!(:jose) { create(:employee, tenant:, name: 'JOSE SILVA', company_type: 'transjr') }
@@ -47,6 +59,14 @@ RSpec.describe DisciplinaryAction do
     it 'filters by the period of the occurrence' do
       expect(described_class.by_period_start(Date.new(2026, 11, 10))).to contain_exactly(ana_suspension)
       expect(described_class.by_period_end(Date.new(2026, 11, 9))).to contain_exactly(jose_warning)
+    end
+
+    it 'filters the suspensions that reach the period' do
+      week = Date.new(2026, 11, 13)..Date.new(2026, 11, 19)
+      create(:disciplinary_action, :suspension, employee: jose, suspension_start_on: Date.new(2026, 11, 20))
+
+      expect(described_class.suspensions_overlapping(week)).to contain_exactly(ana_suspension)
+      expect(described_class.suspensions_overlapping(Date.new(2026, 12, 15)..Date.new(2026, 12, 21))).to be_empty
     end
 
     it 'counts the records of each kind' do

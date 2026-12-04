@@ -53,6 +53,9 @@
         <dt class="col-12 col-md-3"><%= Employee.human_attribute_name(:work_schedule_type) %></dt>
         <dd class="col-12 col-md-9"><%= @employee.work_schedule_type_name %></dd>
 
+        <dt class="col-12 col-md-3"><%= Employee.human_attribute_name(:fixed_day_off_type) %></dt>
+        <dd class="col-12 col-md-9"><%= employee_fixed_day_off(@employee) %></dd>
+
         <dt class="col-12 col-md-3"><%= Employee.human_attribute_name(:driver) %></dt>
         <dd class="col-12 col-md-9"><%= employee_driver_code(@employee) %></dd>
 

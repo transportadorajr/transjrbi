@@ -43,7 +43,7 @@ describe 'Job positions', :hr do
 
     context 'when there are job positions' do
       let!(:truck_driver) { create(:job_position, tenant:, name: 'MOTORISTA', area_type: 'driver') }
-      let!(:assistant) { create(:job_position, tenant:, name: 'AUXILIAR', activated: false) }
+      let!(:assistant) { create(:job_position, tenant:, name: 'AUXILIAR', fixed_day_off_type: 'saturday', activated: false) }
       let!(:stranger) { create(:job_position, tenant: other_tenant, name: 'CARGO DE OUTRA') }
 
       before do
@@ -59,9 +59,9 @@ describe 'Job positions', :hr do
         expect(JobPosition.count).to eq(3)
         expect(html_table_to_rows).to eq(
           [
-            ['Nome', 'Função', 'Funcionários', 'Situação', 'Ações'],
-            ['AUXILIAR', 'Administrativo', '0', 'Inativo', 'Opções Alterar Ativar'],
-            ['MOTORISTA', 'Motoristas', '2', 'Ativo', 'Opções Alterar Inativar'],
+            ['Nome', 'Função', 'Folga fixa', 'Funcionários', 'Situação', 'Ações'],
+            ['AUXILIAR', 'Administrativo', 'Sábado', '0', 'Inativo', 'Opções Alterar Ativar'],
+            ['MOTORISTA', 'Motoristas', 'Sem folga fixa', '2', 'Ativo', 'Opções Alterar Inativar'],
           ],
         )
         expect(page).to have_link('Novo Cargo', href: new_job_position_path)
@@ -77,8 +77,8 @@ describe 'Job positions', :hr do
         expect(JobPosition.count).to eq(3)
         expect(html_table_to_rows).to eq(
           [
-            ['Nome', 'Função', 'Funcionários', 'Situação', 'Ações'],
-            ['MOTORISTA', 'Motoristas', '2', 'Ativo', 'Opções Alterar Inativar'],
+            ['Nome', 'Função', 'Folga fixa', 'Funcionários', 'Situação', 'Ações'],
+            ['MOTORISTA', 'Motoristas', 'Sem folga fixa', '2', 'Ativo', 'Opções Alterar Inativar'],
           ],
         )
       end
@@ -91,8 +91,8 @@ describe 'Job positions', :hr do
         expect(JobPosition.count).to eq(3)
         expect(html_table_to_rows).to eq(
           [
-            ['Nome', 'Função', 'Funcionários', 'Situação', 'Ações'],
-            ['AUXILIAR', 'Administrativo', '0', 'Inativo', 'Opções Alterar Ativar'],
+            ['Nome', 'Função', 'Folga fixa', 'Funcionários', 'Situação', 'Ações'],
+            ['AUXILIAR', 'Administrativo', 'Sábado', '0', 'Inativo', 'Opções Alterar Ativar'],
           ],
         )
       end
@@ -102,16 +102,28 @@ describe 'Job positions', :hr do
         within("#job_position_#{truck_driver.id} .inline-actions") { click_on 'Alterar' }
 
         expect(page).to have_select('Função', selected: 'Motoristas')
-
         fill_in 'Nome', with: 'motorista carreteiro'
         select 'Mecânicos', from: 'Função'
+        select 'Quarta-feira', from: 'Folga fixa'
 
         expect { click_on 'Salvar Alterações' }.not_to change(JobPosition, :count)
 
         expect(page).to have_current_path(job_positions_path)
         expect(page).to have_text('Cargo atualizado com sucesso.')
-        expect(truck_driver.reload).to have_attributes(name: 'MOTORISTA CARRETEIRO', area_type: 'mechanic')
+        expect(truck_driver.reload).to have_attributes(name: 'MOTORISTA CARRETEIRO', area_type: 'mechanic', fixed_day_off_type: 'wednesday')
         expect(truck_driver).to be_activated
+      end
+
+      scenario 'removes the fixed day off of a job position' do
+        visit edit_job_position_path(assistant)
+
+        expect(page).to have_select('Folga fixa', selected: 'Sábado')
+
+        select 'Sem folga fixa', from: 'Folga fixa'
+        click_on 'Salvar Alterações'
+
+        expect(page).to have_text('Cargo atualizado com sucesso.')
+        expect(assistant.reload.fixed_day_off_type).to be_nil
       end
 
       scenario 'shows the error of a name already registered' do
@@ -150,12 +162,14 @@ describe 'Job positions', :hr do
 
       select 'Mecânicos', from: 'Função'
 
+      select 'Sábado', from: 'Folga fixa'
+
       expect { click_on 'Cadastrar Cargo' }.to change(JobPosition, :count).by(1)
 
       job_position = JobPosition.last
       expect(page).to have_current_path(job_positions_path)
       expect(page).to have_text('Cargo cadastrado com sucesso.')
-      expect(job_position).to have_attributes(tenant:, name: 'MECÂNICO', area_type: 'mechanic')
+      expect(job_position).to have_attributes(tenant:, name: 'MECÂNICO', area_type: 'mechanic', fixed_day_off_type: 'saturday')
       expect(job_position).to be_activated
     end
   end
@@ -175,6 +189,7 @@ describe 'Job positions', :hr do
       expect(page).to have_css('td', text: 'MOTORISTA')
       expect(page).to have_no_css('th', text: 'Funcionários')
       expect(page).to have_no_css('th', text: 'Função')
+      expect(page).to have_no_css('th', text: 'Folga fixa')
     end
   end
 

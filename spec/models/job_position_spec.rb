@@ -24,6 +24,12 @@ RSpec.describe JobPosition do
       expect(build(:job_position, name: 'MOTORISTA')).to be_valid
     end
 
+    it 'accepts a fixed day off from Monday to Saturday only' do
+      expect(build(:job_position, tenant:, fixed_day_off_type: 'saturday')).to be_valid
+      expect(build(:job_position, tenant:, fixed_day_off_type: nil)).to be_valid
+      expect(build(:job_position, tenant:, fixed_day_off_type: 'sunday')).not_to be_valid
+    end
+
     it 'is administrative by default' do
       expect(build(:job_position, tenant:)).to have_attributes(area_type: 'administrative')
     end

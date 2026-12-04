@@ -34,6 +34,16 @@ module EmployeesHelper
     employee.driver_code || t('employees.show.no_driver')
   end
 
+  def employee_fixed_day_off(employee)
+    if employee.fixed_day_off_type
+      employee.fixed_day_off_type_name
+    elsif employee.effective_fixed_day_off_type
+      t('employees.show.fixed_day_off_from_job_position', day: job_position_fixed_day_off(employee.job_position))
+    else
+      t('employees.show.no_fixed_day_off')
+    end
+  end
+
   def employee_workshop_employee_name(employee)
     employee.workshop_employee&.name || t('employees.show.no_workshop_employee')
   end

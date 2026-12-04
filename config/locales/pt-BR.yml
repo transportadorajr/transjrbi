@@ -310,6 +310,7 @@ pt-BR:
         severance_paid_on: Data do pagamento da rescisão
         severance_status: Situação da rescisão
         work_schedule_type: Escala
+        fixed_day_off_type: Folga fixa
         driver: Motorista no Atua
         driver_id: Motorista no Atua
         workshop_employee: Funcionário da oficina
@@ -318,6 +319,7 @@ pt-BR:
       job_position:
         name: Nome
         area_type: Função
+        fixed_day_off_type: Folga fixa
         employees_count: Funcionários
         activated_at: Situação
       workshop_employee:
@@ -1254,6 +1256,7 @@ pt-BR:
         admitted_on: Data de admissão
         first_experience_days: 1º período de experiência (dias)
         work_schedule_type: Escala
+        fixed_day_off_type: Folga fixa
         workshop_employee_id: Funcionário da oficina
         active: Ativo
       employee_dismissal_form:
@@ -1262,6 +1265,7 @@ pt-BR:
       job_position_form:
         name: Nome
         area_type: Função
+        fixed_day_off_type: Folga fixa
         active: Ativo
       workshop_employee_form:
         name: Nome
@@ -1811,11 +1815,25 @@ pt-BR:
       work_schedule_type:
         five_two: Escala 5x2
         not_scheduled: Fora da escala
+      fixed_day_off_type:
+        monday: Segunda-feira
+        tuesday: Terça-feira
+        wednesday: Quarta-feira
+        thursday: Quinta-feira
+        friday: Sexta-feira
+        saturday: Sábado
     job_position:
       area_type:
         driver: Motoristas
         mechanic: Mecânicos
         administrative: Administrativo
+      fixed_day_off_type:
+        monday: Segunda-feira
+        tuesday: Terça-feira
+        wednesday: Quarta-feira
+        thursday: Quinta-feira
+        friday: Sexta-feira
+        saturday: Sábado
     workshop_employee:
       role_type:
         mechanic: Mecânico
@@ -4025,6 +4043,8 @@ pt-BR:
       no_workshop_employee: Não vinculado
       no_job_position: Sem cargo
       no_legal_id: Não informado
+      no_fixed_day_off: Sem folga fixa
+      fixed_day_off_from_job_position: "%{day} (do cargo)"
       dismiss: Registrar demissão
       edit_dismissal: Alterar demissão
     admission:
@@ -4077,6 +4097,8 @@ pt-BR:
       active_hint: Funcionários inativos saem da escala de folgas.
       driver_hint: O motorista do Atua é vinculado automaticamente pelo CPF informado nos CT-es.
       no_job_position: Sem cargo
+      job_position_fixed_day_off: Usar a do cargo
+      fixed_day_off_hint: Dia da semana, além do domingo, em que a folga é lançada toda semana na escala. Prevalece sobre a folga fixa do cargo.
       second_experience_hint:
         one: 'O 2º período é calculado: %{count} dia, completando %{total} dias de experiência.'
         other: 'O 2º período é calculado: %{count} dias, completando %{total} dias de experiência.'
@@ -4103,6 +4125,8 @@ pt-BR:
       job_position_data: Dados do Cargo
       job_position_data_text: O nome do cargo aparece no cadastro e na listagem dos funcionários.
       area_type_hint: Separa os funcionários do cargo nos filtros das pendências e da escala de folgas.
+      no_fixed_day_off: Sem folga fixa
+      fixed_day_off_hint: Dia da semana, além do domingo, em que a folga dos funcionários do cargo é lançada toda semana na escala.
       active_hint: Cargos inativos deixam de aparecer para escolha no cadastro dos funcionários.
   workshop_employees:
     status:

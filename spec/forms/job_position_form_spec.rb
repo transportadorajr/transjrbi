@@ -19,6 +19,25 @@ RSpec.describe JobPositionForm do
       expect(JobPosition.last).to have_attributes(name: 'MECÂNICO', area_type: 'mechanic')
     end
 
+    it 'saves the fixed day off of the job position' do
+      expect(described_class.new(tenant:, name: 'Mecânico', fixed_day_off_type: 'saturday').save).to be(true)
+
+      expect(JobPosition.last).to have_attributes(name: 'MECÂNICO', fixed_day_off_type: 'saturday')
+    end
+
+    it 'saves a blank fixed day off as none' do
+      expect(described_class.new(tenant:, name: 'Mecânico', fixed_day_off_type: '').save).to be(true)
+
+      expect(JobPosition.last.fixed_day_off_type).to be_nil
+    end
+
+    it 'rejects Sunday as the fixed day off' do
+      form = described_class.new(tenant:, name: 'Mecânico', fixed_day_off_type: 'sunday')
+
+      expect { expect(form.save).to be_falsey }.not_to change(JobPosition, :count)
+      expect(form.errors.full_messages).to eq(['Folga fixa não está incluído na lista'])
+    end
+
     it 'rejects a job position without an area' do
       form = described_class.new(tenant:, name: 'Mecânico', area_type: '')
 

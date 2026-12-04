@@ -13,12 +13,14 @@ class EmployeeForm < BaseForm
   attribute :admitted_on, :date
   attribute :first_experience_days, :integer, default: Employee::DEFAULT_FIRST_EXPERIENCE_DAYS
   attribute :work_schedule_type, :string, default: 'five_two'
+  attribute :fixed_day_off_type, :string
   attribute :workshop_employee_id, :integer
   attribute :active, :boolean, default: true
 
   enum :company_type, Employee::COMPANIES
   enum :gender_type, Employee::GENDERS
   enum :work_schedule_type, Employee::WORK_SCHEDULES
+  enum :fixed_day_off_type, JobPosition::FIXED_DAYS_OFF
 
   before_validation :normalize_fields
 
@@ -29,6 +31,7 @@ class EmployeeForm < BaseForm
   validates :company_type, inclusion: { in: Employee::COMPANIES.map(&:to_s) }, allow_blank: true
   validates :gender_type, inclusion: { in: Employee::GENDERS.map(&:to_s) }, allow_blank: true
   validates :work_schedule_type, inclusion: { in: Employee::WORK_SCHEDULES.map(&:to_s) }, allow_blank: true
+  validates :fixed_day_off_type, inclusion: { in: JobPosition::FIXED_DAYS_OFF.map(&:to_s) }, allow_blank: true
   validate :legal_id_must_be_a_valid_cpf
   validate :legal_id_must_be_available
   validate :admitted_on_must_follow_born_on
@@ -47,7 +50,8 @@ class EmployeeForm < BaseForm
         registration: employee.registration, job_position_id: employee.job_position_id, cost_center: employee.cost_center,
         gender_type: employee.gender_type, born_on: employee.born_on, admitted_on: employee.admitted_on,
         first_experience_days: employee.first_experience_days,
-        work_schedule_type: employee.work_schedule_type, workshop_employee_id: employee.workshop_employee_id,
+        work_schedule_type: employee.work_schedule_type, fixed_day_off_type: employee.fixed_day_off_type,
+        workshop_employee_id: employee.workshop_employee_id,
         active: employee.activated?, tenant: employee.tenant
       )
       form.employee = employee
@@ -77,7 +81,7 @@ class EmployeeForm < BaseForm
     transaction do
       employee.update!(
         name:, nickname:, legal_id:, company_type:, registration:, job_position_id:, cost_center:, gender_type:, born_on:,
-        admitted_on:, first_experience_days:, work_schedule_type:, workshop_employee_id:, activated: active
+        admitted_on:, first_experience_days:, work_schedule_type:, fixed_day_off_type:, workshop_employee_id:, activated: active
       )
       Employees::LinkDriverCommand.call(employee) unless activation_only?
     end
@@ -91,6 +95,7 @@ class EmployeeForm < BaseForm
     self.legal_id = legal_id.to_s.gsub(/\D/, '')
     self.registration = registration.to_s.squish.presence
     self.cost_center = cost_center.to_s.squish.upcase.presence
+    self.fixed_day_off_type = fixed_day_off_type.presence
   end
 
   def legal_id_must_be_a_valid_cpf

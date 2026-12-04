@@ -32,6 +32,10 @@ module JobPositionsHelper
     JobPosition.human_enum_name(:area_type, job_position.area_type)
   end
 
+  def job_position_fixed_day_off(job_position)
+    job_position.fixed_day_off_type ? job_position.fixed_day_off_type_name : t('job_positions.form.no_fixed_day_off')
+  end
+
   def job_position_form_url(job_position_form)
     job_position_form.persisted? ? job_position_path(job_position_form.job_position) : job_positions_path
   end

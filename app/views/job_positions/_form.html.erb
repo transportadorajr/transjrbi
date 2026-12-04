@@ -13,6 +13,11 @@
           <%= f.input :area_type, collection: JobPositionForm.enum_options_for_select(:area_type), required: true,
                                   hint: t('job_positions.form.area_type_hint') %>
         </div>
+        <div class="col-12 col-lg-4">
+          <%= f.input :fixed_day_off_type, collection: JobPositionForm.enum_options_for_select(:fixed_day_off_type),
+                                           include_blank: t('job_positions.form.no_fixed_day_off'),
+                                           hint: t('job_positions.form.fixed_day_off_hint'), input_html: { class: 'form-select' } %>
+        </div>
         <div class="col-12">
           <%= f.input :active, as: :boolean, hint: t('job_positions.form.active_hint'),
                                input_html: { class: 'form-check-input me-2' } %>

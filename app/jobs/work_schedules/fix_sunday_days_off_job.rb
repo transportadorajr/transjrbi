@@ -7,7 +7,10 @@ module WorkSchedules
       sunday = sunday.present? ? Date.iso8601(sunday.to_s) : Date.current.next_occurring(:sunday)
 
       Tenant.find_each do |tenant|
-        FixSundayDaysOffCommand.call(tenant, sunday) if Flipper.enabled?(Hr::FEATURE, tenant)
+        next unless Flipper.enabled?(Hr::FEATURE, tenant)
+
+        FixSundayDaysOffCommand.call(tenant, sunday)
+        FixWeekdayDaysOffCommand.call(tenant, sunday)
       end
     end
   end

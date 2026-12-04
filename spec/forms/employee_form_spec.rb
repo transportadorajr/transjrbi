@@ -26,6 +26,25 @@ RSpec.describe EmployeeForm do
       expect(Employee.last).to be_activated
     end
 
+    it 'saves the fixed day off of the employee' do
+      expect(described_class.new(**attributes, fixed_day_off_type: 'friday').save).to be(true)
+
+      expect(Employee.last.fixed_day_off_type).to eq('friday')
+    end
+
+    it 'saves a blank fixed day off to use the one of the job position' do
+      expect(described_class.new(**attributes, fixed_day_off_type: '').save).to be(true)
+
+      expect(Employee.last.fixed_day_off_type).to be_nil
+    end
+
+    it 'rejects Sunday as the fixed day off' do
+      form = described_class.new(**attributes, fixed_day_off_type: 'sunday')
+
+      expect { expect(form.save).to be_falsey }.not_to change(Employee, :count)
+      expect(form.errors.full_messages).to eq(['Folga fixa não está incluído na lista'])
+    end
+
     it 'saves another split of the experience period' do
       form = described_class.new(**attributes, first_experience_days: '30')
 

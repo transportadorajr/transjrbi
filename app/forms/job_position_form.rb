@@ -1,14 +1,17 @@
 class JobPositionForm < BaseForm
   attribute :name, :string
   attribute :area_type, :string, default: 'administrative'
+  attribute :fixed_day_off_type, :string
   attribute :active, :boolean, default: true
 
   before_validation :normalize_fields
 
   enum :area_type, JobPosition::AREA_TYPES
+  enum :fixed_day_off_type, JobPosition::FIXED_DAYS_OFF
 
   validates :name, :area_type, presence: true
   validates :area_type, inclusion: { in: JobPosition::AREA_TYPES.map(&:to_s) }, allow_blank: true
+  validates :fixed_day_off_type, inclusion: { in: JobPosition::FIXED_DAYS_OFF.map(&:to_s) }, allow_blank: true
   validate :name_must_be_available
 
   attr_accessor :tenant
@@ -18,7 +21,10 @@ class JobPositionForm < BaseForm
 
   class << self
     def for_job_position(job_position)
-      form = new(name: job_position.name, area_type: job_position.area_type, active: job_position.activated?, tenant: job_position.tenant)
+      form = new(
+        name: job_position.name, area_type: job_position.area_type, fixed_day_off_type: job_position.fixed_day_off_type,
+        active: job_position.activated?, tenant: job_position.tenant
+      )
       form.job_position = job_position
       form
     end
@@ -29,13 +35,14 @@ class JobPositionForm < BaseForm
   end
 
   def submit
-    job_position.update!(name:, area_type:, activated: active)
+    job_position.update!(name:, area_type:, fixed_day_off_type:, activated: active)
   end
 
   private
 
   def normalize_fields
     self.name = name.to_s.squish.upcase
+    self.fixed_day_off_type = fixed_day_off_type.presence
   end
 
   def name_must_be_available

@@ -78,7 +78,7 @@ class EmployeesController < BaseController
   def employee_params
     params.expect(
       employee: %i[name nickname legal_id company_type registration job_position_id cost_center gender_type born_on admitted_on
-                   first_experience_days work_schedule_type workshop_employee_id active],
+                   first_experience_days work_schedule_type fixed_day_off_type workshop_employee_id active],
     )
   end
 end

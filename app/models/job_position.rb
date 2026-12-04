@@ -12,6 +12,7 @@ class JobPosition < ApplicationRecord
     'ENCARREGADO DE OFICINA' => :mechanic,
   }.freeze
   FIXED_SUNDAY_OFF_AREAS = %i[mechanic administrative].freeze
+  FIXED_DAYS_OFF = %i[monday tuesday wednesday thursday friday saturday].freeze
 
   sortable :name
 
@@ -20,6 +21,7 @@ class JobPosition < ApplicationRecord
   has_many :employees, dependent: :restrict_with_exception
 
   enum :area_type, AREA_TYPES.index_with(&:to_s), validate: true
+  enum :fixed_day_off_type, FIXED_DAYS_OFF.index_with(&:to_s), prefix: :fixed_day_off, validate: { allow_nil: true }
 
   validates :name, presence: true, uniqueness: { scope: :tenant_id }
 
@@ -44,13 +46,14 @@ end
 #
 # Table name: job_positions
 #
-#  id           :bigint           not null, primary key
-#  activated_at :datetime
-#  area_type    :enum             default("administrative"), not null
-#  name         :string           not null
-#  created_at   :datetime         not null
-#  updated_at   :datetime         not null
-#  tenant_id    :bigint           not null
+#  id                 :bigint           not null, primary key
+#  activated_at       :datetime
+#  area_type          :enum             default("administrative"), not null
+#  fixed_day_off_type :enum
+#  name               :string           not null
+#  created_at         :datetime         not null
+#  updated_at         :datetime         not null
+#  tenant_id          :bigint           not null
 #
 # Indexes
 #

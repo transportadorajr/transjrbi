@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_03_124909) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_04_142148) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -56,6 +56,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_124909) do
   create_enum "time_card_day_status_type", ["worked", "absence", "day_off", "holiday", "medical_certificate", "unrecorded"]
   create_enum "user_type", ["owner", "admin", "operator"]
   create_enum "vehicle_component_change_component_type", ["oil", "battery", "arla_filter"]
+  create_enum "weekday_type", ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday"]
   create_enum "work_schedule_day_kind_type", ["day_off", "leave"]
   create_enum "work_schedule_day_leave_reason_type", ["medical_appointment", "medical_certificate"]
   create_enum "workshop_employee_role_type", ["mechanic", "supervisor"]
@@ -734,6 +735,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_124909) do
     t.integer "first_experience_days", default: 45, null: false
     t.date "dismissed_on"
     t.date "severance_paid_on"
+    t.enum "fixed_day_off_type", enum_type: "weekday_type"
     t.index ["driver_id"], name: "index_employees_on_driver_id", unique: true
     t.index ["job_position_id"], name: "index_employees_on_job_position_id"
     t.index ["tenant_id", "legal_id"], name: "index_employees_on_tenant_id_and_legal_id", unique: true
@@ -1019,6 +1021,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_124909) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.enum "area_type", default: "administrative", null: false, enum_type: "job_position_area_type"
+    t.enum "fixed_day_off_type", enum_type: "weekday_type"
     t.index ["tenant_id", "area_type"], name: "index_job_positions_on_tenant_id_and_area_type"
     t.index ["tenant_id", "name"], name: "index_job_positions_on_tenant_id_and_name", unique: true
     t.index ["tenant_id"], name: "index_job_positions_on_tenant_id"

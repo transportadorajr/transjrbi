@@ -13,7 +13,7 @@ shared:
   work_schedules_fixed_sunday_days_off:
     cron: '0 5 * * 1 America/Sao_Paulo'
     class: 'WorkSchedules::FixSundayDaysOffJob'
-    description: 'Enters the fixed Sunday day off of the mechanics and the administrative staff for the coming Sunday of every tenant with the HR module'
+    description: 'Enters the fixed Sunday day off of the mechanics and the administrative staff for the coming Sunday, and the fixed weekday day off of the employees and job positions for the week starting on it, of every tenant with the HR module'
   tonnage_rates_monthly_copy:
     cron: '5 0 1 * * America/Sao_Paulo'
     class: 'TonnageRates::ReplicateMonthJob'
