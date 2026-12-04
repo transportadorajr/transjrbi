@@ -23,14 +23,6 @@ RSpec.describe FreightBillingsHelper do
     end
   end
 
-  describe '#freight_billing_empty_share_status' do
-    it 'tells only the rows awaiting their MDF-e' do
-      expect(helper.freight_billing_empty_share_status(freight_row(empty_share: nil, awaiting_manifest: true))).to eq('Aguardando MDF-e')
-      expect(helper.freight_billing_empty_share_status(freight_row(empty_share: BigDecimal('0'), awaiting_manifest: true))).to be_nil
-      expect(helper.freight_billing_empty_share_status(freight_row(empty_share: nil, awaiting_manifest: false))).to be_nil
-    end
-  end
-
   describe '#freight_billing_km' do
     it 'shows a dash for a distance that was not measured' do
       expect(helper.freight_billing_km(nil)).to eq('-')

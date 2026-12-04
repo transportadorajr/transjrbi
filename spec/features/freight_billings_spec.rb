@@ -141,18 +141,18 @@ describe 'Freight billing' do
         create(:empty_leg, tenant:, plate: 'RVR3A11', next_manifest_code: 43_001, distance_km: 100)
       end
 
-      scenario 'exports the empty share of the measured trips only and marks the rows awaiting their MDF-e' do
+      scenario 'exports the empty km as zero for the rows without a measured empty km and no empty km status column' do
         visit freight_billing_path(october_by_truck.merge(format: :xlsx))
 
         expect(Atua::TransportDocument.count).to eq(4)
-        expect(downloaded_xlsx_records.map { |row| row.slice('Veículo', 'Viagens', 'KM rodado', 'KM vazio', 'Vazio no percurso', 'Situação do KM vazio') })
+        expect(downloaded_xlsx_rows.first).not_to include('Situação do KM vazio')
+        expect(downloaded_xlsx_records.map { |row| row.slice('Veículo', 'Viagens', 'KM rodado', 'KM vazio', 'Vazio no percurso') })
           .to eq(
             [
-              { 'Veículo' => 'RVR3A11', 'Viagens' => 2, 'KM rodado' => 1000, 'KM vazio' => 100, 'Vazio no percurso' => 0.2, 'Situação do KM vazio' => nil },
-              { 'Veículo' => 'RVR5A33', 'Viagens' => 0, 'KM rodado' => 0, 'KM vazio' => nil, 'Vazio no percurso' => nil,
-                'Situação do KM vazio' => 'Aguardando MDF-e' },
-              { 'Veículo' => 'INT6R00', 'Viagens' => 0, 'KM rodado' => 0, 'KM vazio' => nil, 'Vazio no percurso' => nil, 'Situação do KM vazio' => nil },
-              { 'Veículo' => 'Total', 'Viagens' => 2, 'KM rodado' => 1000, 'KM vazio' => 100, 'Vazio no percurso' => 0.2, 'Situação do KM vazio' => nil },
+              { 'Veículo' => 'RVR3A11', 'Viagens' => 2, 'KM rodado' => 1000, 'KM vazio' => 100, 'Vazio no percurso' => 0.2 },
+              { 'Veículo' => 'RVR5A33', 'Viagens' => 0, 'KM rodado' => 0, 'KM vazio' => 0, 'Vazio no percurso' => 0 },
+              { 'Veículo' => 'INT6R00', 'Viagens' => 0, 'KM rodado' => 0, 'KM vazio' => 0, 'Vazio no percurso' => 0 },
+              { 'Veículo' => 'Total', 'Viagens' => 2, 'KM rodado' => 1000, 'KM vazio' => 100, 'Vazio no percurso' => 0.2 },
             ],
           )
       end

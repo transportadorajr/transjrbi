@@ -5061,7 +5061,6 @@ pt-BR:
       gross_per_km: Bruto/km
       net_per_km: Líquido/km
       share: Participação
-      empty_share_status: Situação do KM vazio
       empty_km: KM vazio
       empty_share: Vazio no percurso
       previous_gross:
