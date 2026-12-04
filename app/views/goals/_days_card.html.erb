@@ -1,0 +1,14 @@
+<%# locals: (dashboard:, rows:) %>
+
+<div class="card table-card mb-4" id="goal_days">
+  <div class="table-card-header">
+    <div class="table-card-heading">
+      <p class="table-card-title"><%= t('goals.days.title') %></p>
+      <p class="table-card-subtitle"><%= t('goals.days.subtitle') %></p>
+      <p class="table-card-subtitle fw-semibold" id="goal_days_summary"><%= goal_days_summary(dashboard) %></p>
+    </div>
+  </div>
+  <div class="table-card-body">
+    <%= render 'goals/days_table', rows: %>
+  </div>
+</div>

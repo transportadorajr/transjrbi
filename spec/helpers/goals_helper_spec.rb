@@ -16,6 +16,23 @@ RSpec.describe GoalsHelper do
     end
   end
 
+  describe '#goal_day_status_badge and #goal_day_difference' do
+    def day(goal_cents:, realized_cents:, in_progress: false)
+      Dashboard::Goals::DayRow.new(date: Date.new(2026, 11, 10), goal_cents:, realized_cents:, in_progress:)
+    end
+
+    it 'shows whether the billing of the day hit the goal of the day' do
+      expect(helper.goal_day_status_badge(day(goal_cents: 400, realized_cents: 400))).to include('Batida', 'bg-success-subtle')
+      expect(helper.goal_day_status_badge(day(goal_cents: 400, realized_cents: 300))).to include('Não batida', 'bg-danger-subtle')
+      expect(helper.goal_day_status_badge(day(goal_cents: 400, realized_cents: 300, in_progress: true))).to include('Em andamento', 'bg-warning-subtle')
+      expect(helper.goal_day_status_badge(day(goal_cents: nil, realized_cents: 300))).to include('Sem meta', 'bg-secondary-subtle')
+      expect(helper.goal_day_difference(day(goal_cents: 40_000, realized_cents: 50_000))).to eq('+R$ 100,00')
+      expect(helper.goal_day_difference(day(goal_cents: 40_000, realized_cents: 30_000))).to eq('-R$ 100,00')
+      expect(helper.goal_day_difference(day(goal_cents: nil, realized_cents: 30_000))).to eq('Sem meta')
+      expect(helper.goal_day_difference_class(day(goal_cents: 40_000, realized_cents: 30_000))).to eq('text-danger')
+    end
+  end
+
   describe '#goal_money and #goal_ratio' do
     it 'shows a missing goal as no goal' do
       expect(helper.goal_money(nil)).to eq('Sem meta')

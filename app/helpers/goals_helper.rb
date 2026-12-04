@@ -2,6 +2,7 @@ module GoalsHelper
   GOAL_CARD_COLUMNS = 'col-6 col-xl-4'.freeze
   GOAL_WEEK_CARD_COLUMNS = 'col-6 col-xl-3'.freeze
   GOAL_STATUS_KINDS = { on_track: :success, attention: :warning, behind: :danger }.freeze
+  GOAL_DAY_STATUS_KINDS = { hit: :success, missed: :danger, in_progress: :warning, no_goal: :secondary }.freeze
   GOAL_REALIZED_STYLE = { color: ChartsHelper::BRAND_BLUE, dataset: { borderColor: ChartsHelper::BRAND_BLUE, backgroundColor: ChartsHelper::BRAND_BLUE } }.freeze
   GOAL_EXPECTED_STYLE = { color: RevenueProjectionHistoriesHelper::HISTORY_PROJECTED_ORANGE,
                           dataset: { borderColor: RevenueProjectionHistoriesHelper::HISTORY_PROJECTED_ORANGE,
@@ -144,6 +145,36 @@ module GoalsHelper
                 counter_card(:warning, t('goals.show.missing'), goal_week_missing(row), col_class: GOAL_WEEK_CARD_COLUMNS),
                 counter_card(:dark, t('goals.show.ratio'), goal_week_ratio(row), col_class: GOAL_WEEK_CARD_COLUMNS),
               ])
+  end
+
+  def goal_days(dashboard, rows)
+    return if rows.total_count.zero?
+
+    render 'goals/days_card', dashboard:, rows:
+  end
+
+  def goal_days_summary(dashboard)
+    t('goals.days.summary', hit: dashboard.days_hit_count, total: dashboard.days_closed_count, goal: goal_money(dashboard.daily_goal_cents))
+  end
+
+  def goal_day_label(row)
+    t('goals.days.day', date: l(row.date, format: :chart_week), weekday: t('date.abbr_day_names')[row.date.wday])
+  end
+
+  def goal_day_difference(row)
+    return t('goals.no_goal') unless row.goal?
+
+    "#{'+' unless row.difference_cents.negative?}#{goal_money(row.difference_cents)}"
+  end
+
+  def goal_day_difference_class(row)
+    return 'text-muted' unless row.goal?
+
+    row.difference_cents.negative? ? 'text-danger' : 'text-success'
+  end
+
+  def goal_day_status_badge(row)
+    status_badge(t(row.status, scope: 'goals.days.statuses'), kind: GOAL_DAY_STATUS_KINDS.fetch(row.status))
   end
 
   def goal_week_goal_label(row)

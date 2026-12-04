@@ -11,10 +11,11 @@ class GoalsController < BaseController
     @dashboard = Dashboard::Goals.new(current_tenant.billable_freights, targets:, pace:, week:, own_fleet: current_tenant.own_fleet)
     @rows = listing_page(dimension_rows)
     @gauge_rows = listing_page(gauge_rows, param_name: :gauges_page)
+    @day_rows = listing_page(@dashboard.day_rows, param_name: :days_page)
     @truck_group_averages = Dashboard::TruckGroupAverages.new(current_tenant, month)
     @truck_group_rows = listing_page(@truck_group_averages.rows, param_name: :truck_groups_page)
 
-    respond_with_listing(pdf: false, xlsx: -> { helpers.goals_xlsx_sheets(@dashboard, @filter_form.section, @rows) })
+    respond_with_listing(pdf: false, xlsx: -> { helpers.goals_xlsx_sheets(@dashboard, @filter_form.section, @rows, @day_rows) })
   end
 
   private

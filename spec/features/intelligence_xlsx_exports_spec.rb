@@ -340,7 +340,7 @@ describe 'Intelligence Excel exports', :xlsx_service do
       click_on 'Exportar Excel'
 
       expect(page.response_headers['Content-Disposition']).to include("filename=\"metas-#{Date.current.iso8601}.xlsx\"")
-      expect(downloaded_xlsx_sheet_names).to eq(['Resumo', 'Ranking dos veículos'])
+      expect(downloaded_xlsx_sheet_names).to eq(['Resumo', 'Ranking dos veículos', 'Meta do dia'])
       expect(downloaded_xlsx_records('Resumo')).to eq(
         [{ 'Mês' => 'Novembro de 2026', 'Meta' => 100_000, 'Faturado' => 11_500, 'Falta' => 88_500, 'Atingimento' => 0.115,
            'Projeção de fechamento' => 35_937.5, 'Ritmo necessário por dia útil' => 5_205.89, 'Situação' => 'Abaixo da meta',
@@ -353,6 +353,20 @@ describe 'Intelligence Excel exports', :xlsx_service do
          { 'Placa' => 'Terceiro', 'Meta' => nil, 'Faturado' => 2_500, 'Falta' => nil, 'Atingimento' => nil, 'Projeção' => 7_812.5,
            'Situação' => 'Sem meta' }],
       )
+    end
+
+    scenario 'exports every day of the month with the goal of the day' do
+      visit goals_path(format: :xlsx)
+
+      records = downloaded_xlsx_records('Meta do dia')
+      expect(records.size).to eq(10)
+      expect(records.first).to eq(
+        { 'Dia' => Date.new(2026, 11, 10), 'Meta do dia' => 4_000, 'Faturado' => 0, 'Diferença' => -4_000, 'Situação' => 'Em andamento' },
+      )
+      expect(records[5]).to eq(
+        { 'Dia' => Date.new(2026, 11, 5), 'Meta do dia' => 4_000, 'Faturado' => 11_500, 'Diferença' => 7_500, 'Situação' => 'Batida' },
+      )
+      expect(records.last).to eq({ 'Dia' => Date.new(2026, 11, 1), 'Meta do dia' => nil, 'Faturado' => 0, 'Diferença' => nil, 'Situação' => 'Sem meta' })
     end
 
     scenario 'exports the customer groups with the columns of the week' do

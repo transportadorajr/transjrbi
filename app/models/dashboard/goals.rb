@@ -76,6 +76,27 @@ module Dashboard
       end
     end
 
+    DayRow = Data.define(:date, :goal_cents, :realized_cents, :in_progress) do
+      def goal?
+        !goal_cents.nil?
+      end
+
+      def difference_cents
+        realized_cents - goal_cents if goal?
+      end
+
+      def hit?
+        goal? && realized_cents >= goal_cents
+      end
+
+      def status
+        return :no_goal unless goal?
+        return :hit if hit?
+
+        in_progress ? :in_progress : :missed
+      end
+    end
+
     SORT_VALUES = {
       'label' => ->(row) { row.label },
       'realized' => ->(row) { row.realized_cents },
@@ -166,6 +187,29 @@ module Dashboard
       targets.goal_amounts(:vehicles).values.sum
     end
 
+    def daily_goal_cents
+      return unless company.goal? && pace.business_days.any?
+
+      (company.goal_cents.to_d / pace.business_days.size).round
+    end
+
+    def day_rows
+      return [] unless company.goal?
+
+      @day_rows ||= chart_days.reverse.map do |date|
+        DayRow.new(date:, goal_cents: (daily_goal_cents if pace.business_days.include?(date)), realized_cents: daily_realized.fetch(date, 0),
+                   in_progress: date == pace.reference_date)
+      end
+    end
+
+    def days_hit_count
+      day_rows.count(&:hit?)
+    end
+
+    def days_closed_count
+      day_rows.count { |row| %i[hit missed].include?(row.status) }
+    end
+
     def required_daily_cents
       return unless company.goal? && !pace.closed?
       return company.missing_cents if pace.remaining_business_days.zero?
@@ -226,11 +270,14 @@ module Dashboard
       pace.period.select { |date| date <= pace.reference_date }
     end
 
+    def daily_realized
+      @daily_realized ||= issued(pace.period).group_by_day(:issued_at, range: pace.period).sum(:freight_cents)
+    end
+
     def realized_by_day
-      daily = issued(pace.period).group_by_day(:issued_at, range: pace.period).sum(:freight_cents)
       total = 0
 
-      chart_days.to_h { |date| [I18n.l(date, format: :chart_week), Money.from_cents(total += daily.fetch(date, 0)).to_f] }
+      chart_days.to_h { |date| [I18n.l(date, format: :chart_week), Money.from_cents(total += daily_realized.fetch(date, 0)).to_f] }
     end
 
     def expected_by_day

@@ -195,6 +195,60 @@ RSpec.describe Dashboard::Goals do
     expect(expected[:data]['30/11']).to eq(100_000.0)
   end
 
+  it 'compares the billing of each day of the month with the goal of the day' do
+    rows = dashboard.day_rows
+
+    expect(dashboard.daily_goal_cents).to eq(400_000)
+    expect(rows.map { [it.date.day, it.goal_cents, it.realized_cents, it.difference_cents, it.status] }).to eq(
+      [
+        [10, 400_000, 0, -400_000, :in_progress],
+        [9, 400_000, 300_000, -100_000, :missed],
+        [8, nil, 0, nil, :no_goal],
+        [7, 400_000, 0, -400_000, :missed],
+        [6, 400_000, 0, -400_000, :missed],
+        [5, 400_000, 1_250_000, 850_000, :hit],
+        [4, 400_000, 0, -400_000, :missed],
+        [3, 400_000, 0, -400_000, :missed],
+        [2, 400_000, 0, -400_000, :missed],
+        [1, nil, 0, nil, :no_goal],
+      ],
+    )
+    expect(dashboard.days_hit_count).to eq(1)
+    expect(dashboard.days_closed_count).to eq(7)
+  end
+
+  it 'counts the goal of today as hit once the billing of the day reaches it' do
+    freight('AJR4391', 400_000, issued_at: Time.zone.local(2026, 11, 10, 9))
+
+    expect(dashboard.day_rows.first.status).to eq(:hit)
+    expect(dashboard.days_hit_count).to eq(2)
+    expect(dashboard.days_closed_count).to eq(8)
+  end
+
+  it 'leaves a holiday without a goal of the day' do
+    holiday = create(:holiday, tenant:, date: Date.new(2026, 11, 2))
+    pace = RevenueGoal::Pace.new(month, reference_date: Date.new(2026, 11, 10), holidays: { holiday.date => holiday })
+    goals = described_class.new(tenant.billable_freights, targets: RevenueGoal::Targets.new(tenant, month), pace:, own_fleet:)
+
+    expect(goals.daily_goal_cents).to eq(416_667)
+    expect(goals.day_rows.find { it.date.day == 2 }.status).to eq(:no_goal)
+  end
+
+  it 'has no days without the goal of the company' do
+    tenant.revenue_goals.delete_all
+
+    expect(dashboard.daily_goal_cents).to be_nil
+    expect(dashboard.day_rows).to be_empty
+  end
+
+  it 'has no day in progress in a closed month' do
+    pace = RevenueGoal::Pace.new(month, reference_date: Date.new(2026, 12, 2), holidays: {})
+    goals = described_class.new(tenant.billable_freights, targets: RevenueGoal::Targets.new(tenant, month), pace:, own_fleet:)
+
+    expect(goals.day_rows.size).to eq(30)
+    expect(goals.day_rows.map(&:status)).not_to include(:in_progress)
+  end
+
   it 'has no third party row without an own fleet' do
     tenant.revenue_goals.delete_all
     goals = described_class.new(tenant.billable_freights, targets: RevenueGoal::Targets.new(tenant, month), pace:, own_fleet: nil)
