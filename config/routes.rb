@@ -185,7 +185,9 @@ Rails.application.routes.draw do
     resource :export_summary, only: :show do
       get :documents
     end
-    resource :fleet_productivity, only: :show
+    resource :fleet_productivity, only: :show do
+      get :legs
+    end
     resources :freight_expenses, only: %i[index] do
       post :recalculate, on: :collection
     end

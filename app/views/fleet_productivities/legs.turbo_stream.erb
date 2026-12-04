@@ -1,0 +1,2 @@
+<%= turbo_stream.update 'remote-container', partial: 'fleet_productivities/legs_modal',
+                                            locals: { route: @route, legs: @legs, period_label: fleet_productivity_period_label(@filter_form) } %>

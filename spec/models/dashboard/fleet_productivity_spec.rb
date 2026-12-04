@@ -54,6 +54,20 @@ RSpec.describe Dashboard::FleetProductivity do
       expect(dashboard).not_to be_empty
     end
 
+    it 'finds a route by its key' do
+      expect(dashboard.route_for('IPATINGA|MG|BETIM|MG').to_h).to eq(
+        { key: 'IPATINGA|MG|BETIM|MG', label: 'IPATINGA/MG → BETIM/MG', legs_count: 2, total_km: BigDecimal('437.44') },
+      )
+      expect(dashboard.route_for('IPATINGA|MG|CASCAVEL|PR')).to be_nil
+    end
+
+    it 'lists the measured legs of a route from the longest to the shortest' do
+      expect(dashboard.legs_for('IPATINGA|MG|BETIM|MG').map { |leg| [leg.next_manifest_code, leg.distance_km] }).to eq(
+        [[41_200, BigDecimal('220')], [41_100, BigDecimal('217.44')]],
+      )
+      expect(dashboard.legs_for('IPATINGA|MG|CASCAVEL|PR')).to eq([])
+    end
+
     it 'plots the empty km of the routes' do
       expect(dashboard.routes_chart_data).to eq(
         [{ name: 'KM vazio', data: { 'CASCAVEL/PR → CONTAGEM/MG' => 1300.0, 'IPATINGA/MG → BETIM/MG' => 437.44, 'BETIM/MG → CONTAGEM/MG' => 25.0 } }],

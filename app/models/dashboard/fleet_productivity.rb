@@ -1,6 +1,7 @@
 module Dashboard
   class FleetProductivity
     RANKING_LIMIT = 15
+    TRIP_ASSOCIATIONS = %i[previous_manifest next_manifest previous_transport_document next_transport_document].freeze
 
     Ranking = Data.define(:key, :label, :legs_count, :total_km) do
       def average_km
@@ -41,8 +42,22 @@ module Dashboard
       end
     end
 
+    def route_for(key)
+      routes.find { |route| route.key == key }
+    end
+
+    def legs_for(key)
+      legs = measured.select { |leg| ranking_key(route_key(leg)) == key }.sort_by { |leg| [-leg.distance_km, leg.id] }
+      ActiveRecord::Associations::Preloader.new(records: legs, associations: TRIP_ASSOCIATIONS).call
+      legs
+    end
+
+    def chart_routes
+      routes.first(RANKING_LIMIT)
+    end
+
     def routes_chart_data
-      [{ name: I18n.t('dashboards.fleet_productivity.empty_km'), data: routes.first(RANKING_LIMIT).to_h { |route| [route.label, route.total_km.to_f] } }]
+      [{ name: I18n.t('dashboards.fleet_productivity.empty_km'), data: chart_routes.to_h { |route| [route.label, route.total_km.to_f] } }]
     end
 
     private

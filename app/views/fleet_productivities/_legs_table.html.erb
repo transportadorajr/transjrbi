@@ -1,0 +1,31 @@
+<%# locals: (route:, legs:) %>
+
+<%= turbo_frame_tag FleetProductivitiesController::LEGS_FRAME_ID do %>
+  <div class="table-responsive">
+    <table class="table app-table align-middle mb-0">
+      <thead>
+        <tr>
+          <th><%= EmptyLeg.human_attribute_name(:plate) %></th>
+          <th><%= t('fleet_productivities.columns.from') %></th>
+          <th><%= t('fleet_productivities.columns.to') %></th>
+          <th class="text-end"><%= t('fleet_productivities.columns.total_km') %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <%= render partial: 'fleet_productivities/leg_row', collection: legs, as: :leg %>
+      </tbody>
+      <tfoot>
+        <tr class="fw-bold">
+          <td><%= t('fleet_productivities.legs.total', count: route.legs_count) %></td>
+          <td></td>
+          <td></td>
+          <td class="text-end text-nowrap"><%= fleet_productivity_km(route.total_km) %></td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+
+  <div class="table-pagination">
+    <%= paginate legs, param_name: :legs_page %>
+  </div>
+<% end %>

@@ -1,0 +1,10 @@
+<%# locals: (route:, legs:, period_label:) %>
+
+<%= tag.div data: { turbo_temporary: true }, class: 'fleet-productivity-route-legs' do %>
+  <%= render layout: 'components/new_modal',
+             locals: { id: FleetProductivitiesHelper::LEGS_MODAL_ID, title: route.label, auto_show: true, show_footer: false,
+                       dialog_class: 'modal-xl modal-dialog-scrollable modal-fullscreen-sm-down' } do %>
+    <p class="text-muted text-small"><%= period_label %></p>
+    <%= render 'fleet_productivities/legs_table', route:, legs: %>
+  <% end %>
+<% end %>

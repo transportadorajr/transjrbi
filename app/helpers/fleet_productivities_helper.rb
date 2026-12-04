@@ -1,6 +1,8 @@
 module FleetProductivitiesHelper
   include ChartsHelper
 
+  LEGS_MODAL_ID = 'fleet_productivity_route_legs_modal'.freeze
+
   def fleet_productivity_period_label(filter_form)
     t('fleet_productivities.show.period', from: l(filter_form.start_date), to: l(filter_form.end_date))
   end
@@ -39,8 +41,17 @@ module FleetProductivitiesHelper
 
     tag.div(class: 'mb-4', id: 'fleet_productivity_routes_chart') do
       render('freight_billings/chart_card', title: t('fleet_productivities.show.chart_title'), subtitle: t('fleet_productivities.show.chart_subtitle'),
-                                            chart: fleet_productivity_routes_chart(dashboard.routes_chart_data))
+                                            chart: fleet_productivity_routes_chart(dashboard))
     end
+  end
+
+  def fleet_productivity_legs_path(route)
+    legs_fleet_productivity_path(**request.query_parameters.symbolize_keys.slice(:start_date, :end_date, :plate, :customer_group_id), key: route.key)
+  end
+
+  def fleet_productivity_leg_place(location, trip_link)
+    safe_join([tag.span(empty_leg_location(location), class: 'd-block text-break'),
+               tag.span(trip_link, class: 'd-block text-muted text-small')])
   end
 
   def fleet_productivity_xlsx_sheets(dashboard)
@@ -59,7 +70,18 @@ module FleetProductivitiesHelper
     Export::Sheet.new(name:, columns:, rows: rankings)
   end
 
-  def fleet_productivity_routes_chart(data)
+  def fleet_productivity_routes_chart(dashboard)
+    tag.div(data: fleet_productivity_routes_chart_data(dashboard)) do
+      fleet_productivity_routes_bar_chart(dashboard.routes_chart_data)
+    end
+  end
+
+  def fleet_productivity_routes_chart_data(dashboard)
+    { controller: 'ranking-chart', ranking_chart_urls_value: dashboard.chart_routes.map { |route| fleet_productivity_legs_path(route) },
+      action: 'click->ranking-chart#open mousemove->ranking-chart#hover' }
+  end
+
+  def fleet_productivity_routes_bar_chart(data)
     bar_chart(data.map { |serie| serie.merge(color: BRAND_BLUE, dataset: { backgroundColor: BRAND_BLUE, borderWidth: 0, borderRadius: 4, maxBarThickness: 28 }) },
               height: "#{[data.first[:data].size * RANKING_BAR_HEIGHT, RANKING_MIN_HEIGHT].max}px",
               legend: false,
