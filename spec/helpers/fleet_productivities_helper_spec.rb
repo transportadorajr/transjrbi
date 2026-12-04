@@ -23,4 +23,16 @@ RSpec.describe FleetProductivitiesHelper do
       end
     end
   end
+
+  describe '#fleet_productivity_legs_path' do
+    let(:route) { Dashboard::FleetProductivity::Ranking.new(key: 'IPATINGA|MG|BETIM|MG', label: 'IPATINGA/MG → BETIM/MG', legs_count: 1, total_km: 10) }
+
+    it 'opens the trips of the route keeping only the filters of the screen' do
+      controller.request.query_parameters.merge!(start_date: '2026-10-01', end_date: '2026-10-31', plate: 'RVR2C34', empty_routes_page: '2')
+
+      expect(helper.fleet_productivity_legs_path(route)).to eq(
+        '/fleet_productivity/legs?end_date=2026-10-31&key=IPATINGA%7CMG%7CBETIM%7CMG&plate=RVR2C34&start_date=2026-10-01',
+      )
+    end
+  end
 end

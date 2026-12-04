@@ -153,6 +153,104 @@ describe 'Fleet productivity' do
         expect(page).to have_no_text('777 km')
       end
 
+      context 'when clicking on a bar of the empty km chart', :js do
+        def click_route(label)
+          expect(page).to have_css('#fleet_productivity_routes_chart [data-controller="ranking-chart"] canvas')
+
+          page.execute_script(<<~JS, label)
+            const [label] = arguments;
+            const chart = Object.values(Chartkick.charts)[0].getChartObject();
+            const rect = chart.canvas.getBoundingClientRect();
+            const y = chart.scales.y.getPixelForValue(chart.data.labels.indexOf(label));
+            chart.canvas.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: rect.left + chart.chartArea.left + 10, clientY: rect.top + y }));
+          JS
+        end
+
+        before do
+          create(:atua_manifest, tenant:, code: 40_002, number: 30_002, plate: 'RVR8J90', trip_started_at: Time.zone.local(2026, 10, 8, 7))
+          create(:atua_manifest, tenant:, code: 40_003, number: 30_003, plate: 'RVR2C34', trip_started_at: Time.zone.local(2026, 10, 18, 7))
+          Atua::Manifest.where(tenant:, code: [41_002, 41_003]).find_each { |manifest| manifest.update!(number: manifest.code - 10_000) }
+          coamo_leg.update!(previous_manifest_code: 40_002)
+          EmptyLeg.find_by!(tenant:, next_manifest_code: 41_003).update!(previous_manifest_code: 40_003)
+        end
+
+        scenario 'lists the empty trips of the route from the longest to the shortest' do
+          visit fleet_productivity_path(october)
+          click_route('IPATINGA/MG → BELO HORIZONTE/MG')
+
+          expect(page).to have_css('#fleet_productivity_route_legs_modal.show .modal-title', text: 'IPATINGA/MG → BELO HORIZONTE/MG')
+          within('#fleet_productivity_route_legs_modal') do
+            expect(page).to have_text('Viagens iniciadas de 01/10/2026 a 31/10/2026')
+            expect(html_table_to_rows).to eq(
+              [
+                ['PLACA', 'SAÍDA (ÚLTIMA ENTREGA)', 'CHEGADA (COLETA)', 'KM VAZIO'],
+                ['RVR2C34 20/10/2026', 'IPATINGA/MG 30003', 'BELO HORIZONTE/MG 31003', '160 km'],
+                ['RVR8J90 10/10/2026', 'IPATINGA/MG 30002', 'BELO HORIZONTE/MG 31002', '150 km'],
+                ['2 viagens vazias', '', '', '310 km'],
+              ],
+            )
+            expect(page).to have_no_text('999 km')
+            expect(page).to have_no_text('777 km')
+          end
+          expect(EmptyLeg.where(tenant:).count).to eq(5)
+          expect(page).to have_current_path(fleet_productivity_path(october))
+        end
+
+        scenario 'keeps the filters of the screen in the trips of the route' do
+          visit fleet_productivity_path(october.merge(plate: 'RVR8J90'))
+          click_route('IPATINGA/MG → BELO HORIZONTE/MG')
+
+          within('#fleet_productivity_route_legs_modal') do
+            expect(html_table_to_rows.drop(1)).to eq(
+              [['RVR8J90 10/10/2026', 'IPATINGA/MG 30002', 'BELO HORIZONTE/MG 31002', '150 km'], ['1 viagem vazia', '', '', '150 km']],
+            )
+          end
+          expect(EmptyLeg.where(tenant:).count).to eq(5)
+        end
+
+        context 'when the route has more trips than fit on a page' do
+          before do
+            25.times do |index|
+              create(:atua_manifest, tenant:, code: 60_000 + index, plate: 'RVR9A00', trip_started_at: Time.zone.local(2026, 10, 22, 6) + index.minutes)
+              create(:empty_leg, tenant:, plate: 'RVR9A00', next_manifest_code: 60_000 + index, origin: ipatinga, destination: belo_horizonte,
+                                 distance_km: 100 + index)
+            end
+          end
+
+          scenario 'pages the trips inside the modal keeping the totals of the route' do
+            visit fleet_productivity_path(october)
+            click_route('IPATINGA/MG → BELO HORIZONTE/MG')
+            within('#fleet_productivity_route_legs_modal .table-pagination') { click_on '2' }
+
+            within('#fleet_productivity_route_legs_modal') do
+              expect(page).to have_css('td', text: '116 km')
+              rows = html_table_to_rows.drop(1)
+              expect(rows[0..-2].map(&:last)).to eq((107..116).reverse_each.map { |distance| "#{distance} km" })
+              expect(rows.last).to eq(['27 viagens vazias', '', '', '3.110 km'])
+            end
+            expect(EmptyLeg.where(tenant:).count).to eq(30)
+            expect(page).to have_current_path(fleet_productivity_path(october))
+          end
+        end
+
+        scenario 'fits the trips of the route on a phone screen' do
+          use_mobile_screen(width: 360)
+          visit fleet_productivity_path(october)
+          click_route('IPATINGA/MG → BELO HORIZONTE/MG')
+
+          expect(page).to have_css('#fleet_productivity_route_legs_modal.show td', text: 'RVR2C34')
+          expect(EmptyLeg.where(tenant:).count).to eq(5)
+          expect(page.evaluate_script('document.documentElement.scrollWidth <= window.innerWidth')).to be(true)
+        end
+      end
+
+      scenario 'sends back to the screen when the route of the trips no longer exists' do
+        visit legs_fleet_productivity_path(october.merge(key: 'CASCAVEL|PR|IPATINGA|MG'))
+
+        expect(page).to have_current_path(fleet_productivity_path(october))
+        expect(page).to have_text('Este trecho não está mais disponível. Confira os dados atualizados.')
+      end
+
       scenario 'filters the empty legs by the plate' do
         visit fleet_productivity_path(october.merge(plate: 'rvr8j90'))
 

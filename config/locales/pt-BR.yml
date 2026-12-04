@@ -5074,11 +5074,16 @@ pt-BR:
       average_km: KM vazio médio
       unmeasured_count: Trechos não medidos
       chart_title: KM vazio por trecho
-      chart_subtitle: Os 15 trechos com mais KM vazio, da última descarga até o próximo carregamento da mesma placa
+      chart_subtitle: Os 15 trechos com mais KM vazio, da última descarga até o próximo carregamento da mesma placa. Clique em uma barra para ver as viagens vazias.
       routes_title: Trechos rodados vazios
       routes_subtitle: Da cidade da última descarga até a cidade do próximo carregamento
       regions_title: Regiões da descarga
       regions_subtitle: Onde o caminhão descarregou e precisou rodar vazio até a próxima carga
+    legs:
+      route_not_found: Este trecho não está mais disponível. Confira os dados atualizados.
+      total:
+        one: 1 viagem vazia
+        other: '%{count} viagens vazias'
   export_summaries:
     tons: '%{value} t'
     shortcut_not_found: Este atalho não existe mais.

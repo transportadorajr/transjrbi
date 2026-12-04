@@ -1,0 +1,13 @@
+<%# locals: (leg:) %>
+
+<tr id="<%= dom_id(leg) %>">
+  <td>
+    <div class="table-identity">
+      <span class="fw-semibold text-nowrap"><%= leg.plate %></span>
+      <span class="text-muted text-small d-block text-nowrap"><%= tax_date(leg.trip_on) %></span>
+    </div>
+  </td>
+  <td><%= fleet_productivity_leg_place(leg.origin, empty_leg_previous_trip_link(leg)) %></td>
+  <td><%= fleet_productivity_leg_place(leg.destination, empty_leg_next_trip_link(leg)) %></td>
+  <td class="text-end text-nowrap fw-semibold"><%= fleet_productivity_km(leg.distance_km) %></td>
+</tr>
