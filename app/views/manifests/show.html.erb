@@ -8,7 +8,9 @@
         <li class="breadcrumb-item active" aria-current="page"><%= @manifest.number %></li>
       </ol>
     </nav>
-    <%= page_header_tag t('.title', number: @manifest.number), back_path: manifests_path, back_title: t('.back'), wrapper_class: 'mb-0' %>
+    <%= page_header_tag t('.title', number: @manifest.number), back_path: manifests_path, back_title: t('.back'), wrapper_class: 'mb-0' do %>
+      <%= manifest_empty_leg_button(@manifest) %>
+    <% end %>
   </div>
 
   <div class="card detail-card mb-4">
@@ -65,7 +67,7 @@
       <p class="detail-card-title"><%= t('.empty_leg') %></p>
     </div>
     <div class="detail-card-body">
-      <%= manifest_empty_leg_details(@manifest.empty_leg) %>
+      <%= manifest_empty_leg_details(@manifest) %>
     </div>
   </div>
 

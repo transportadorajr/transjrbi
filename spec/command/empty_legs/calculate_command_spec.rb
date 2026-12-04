@@ -198,4 +198,41 @@ RSpec.describe EmptyLegs::CalculateCommand do
       expect { described_class.call(next_trip, client:) }.to change(EmptyLeg, :count).by(-1).and change(EmptyLegTransportDocument, :count).by(-1)
     end
   end
+
+  context 'when the trip is disregarded for the empty leg' do
+    before { described_class.call(next_trip, client:) }
+
+    it 'removes its empty leg' do
+      next_trip.update!(empty_leg_disregarded: true)
+
+      expect { expect(described_class.call(next_trip, client:)).to be_nil }.to change(EmptyLeg, :count).by(-1)
+    end
+  end
+
+  context 'when a trip between the previous and the next one is disregarded for the empty leg' do
+    let!(:middle_trip) { trip(41_150, Time.zone.local(2026, 10, 2, 8), empty_leg_disregarded_at: Time.current) }
+
+    before do
+      transport_document(middle_trip, '74010', issued_at: Time.zone.local(2026, 10, 2, 7), origin_city: 'SETE LAGOAS', origin_state: 'MG',
+                                               destination_city: 'SANTA LUZIA', destination_state: 'MG')
+    end
+
+    it 'measures the next trip from the trip before the disregarded one' do
+      expect(described_class.call(next_trip, client:)).to have_attributes(previous_manifest_code: 41_100, previous_transport_document_code: nil)
+      expect(described_class.call(middle_trip, client:)).to be_nil
+    end
+  end
+
+  context 'when the CE between the trips is disregarded for the empty leg' do
+    let!(:ce) do
+      create(:atua_transport_document, tenant:, code: 94_635, document_kind: 'ce', plate: 'RHJ4E07', issued_at: Time.zone.local(2026, 10, 2, 10),
+                                       origin_city: 'SETE LAGOAS', origin_state: 'MG', destination_city: 'SANTA LUZIA', destination_state: 'MG',
+                                       empty_leg_disregarded_at: Time.current)
+    end
+
+    it 'has no leg for the CE and measures the next trip from the previous one' do
+      expect(described_class.call(ce, client:)).to be_nil
+      expect(described_class.call(next_trip, client:)).to have_attributes(previous_manifest_code: 41_100, previous_transport_document_code: nil)
+    end
+  end
 end

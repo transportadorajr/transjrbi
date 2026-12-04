@@ -438,6 +438,59 @@ RSpec.describe Atua::Manifest do
     end
   end
 
+  describe '.empty_leg_trips' do
+    let!(:regarded) { create(:atua_manifest, :with_transport_document, tenant:) }
+    let!(:disregarded) { create(:atua_manifest, :with_transport_document, tenant:, empty_leg_disregarded_at: Time.current) }
+
+    it 'keeps the trips that are not disregarded for the empty leg' do
+      expect(described_class.trips).to contain_exactly(regarded, disregarded)
+      expect(described_class.empty_leg_trips).to contain_exactly(regarded)
+      expect(disregarded.empty_leg_trip?).to be(false)
+      expect(regarded.empty_leg_trip?).to be(true)
+    end
+  end
+
+  describe '#previous_trip with a trip disregarded for the empty leg' do
+    let!(:first_trip) { create(:atua_manifest, :with_transport_document, tenant:, plate: 'RHJ4E07', trip_started_at: Time.zone.local(2026, 10, 1, 8)) }
+    let!(:third_trip) { create(:atua_manifest, :with_transport_document, tenant:, plate: 'RHJ4E07', trip_started_at: Time.zone.local(2026, 10, 5, 8)) }
+
+    before do
+      create(:atua_manifest, :with_transport_document, tenant:, plate: 'RHJ4E07', trip_started_at: Time.zone.local(2026, 10, 3, 8),
+                                                       empty_leg_disregarded_at: Time.current)
+      create(:atua_transport_document, tenant:, document_kind: 'ce', plate: 'RHJ4E07', issued_at: Time.zone.local(2026, 10, 4, 8),
+                                       empty_leg_disregarded_at: Time.current)
+    end
+
+    it 'skips the disregarded MDF-e and CE' do
+      expect(third_trip.previous_trip).to eq(first_trip)
+    end
+  end
+
+  describe '#validate_disregard_empty_leg and #validate_regard_empty_leg' do
+    let!(:user) { create(:user, tenant:) }
+    let!(:manifest) { create(:atua_manifest, :with_transport_document, tenant:) }
+
+    it 'disregards the manifest and considers it again' do
+      expect(manifest.validate_disregard_empty_leg(user)).to be_truthy
+      expect(manifest.reload).to have_attributes(empty_leg_disregarded?: true, empty_leg_disregarded_by: user)
+
+      expect(manifest.validate_regard_empty_leg).to be_truthy
+      expect(manifest.reload.empty_leg_disregarded?).to be(false)
+    end
+
+    it 'tells that the manifest is already disregarded' do
+      manifest.update!(empty_leg_disregarded: true)
+
+      expect(manifest.validate_disregard_empty_leg(user)).to be_nil
+      expect(manifest.errors.full_messages).to eq(['Este manifesto já está desconsiderado no KM vazio.'])
+    end
+
+    it 'tells that the manifest is already considered' do
+      expect(manifest.validate_regard_empty_leg).to be_nil
+      expect(manifest.errors.full_messages).to eq(['Este manifesto já é considerado no KM vazio.'])
+    end
+  end
+
   describe '#trip_on' do
     it 'uses the trip start, then the departure and then the issue date' do
       expect(build(:atua_manifest, trip_started_at: Time.zone.local(2026, 10, 3, 23), departure_on: Date.new(2026, 10, 2)).trip_on)

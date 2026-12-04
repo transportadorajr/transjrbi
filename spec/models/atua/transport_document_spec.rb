@@ -324,6 +324,41 @@ RSpec.describe Atua::TransportDocument do
     end
   end
 
+  describe '.empty_leg_ce_trips' do
+    let!(:regarded) { create(:atua_transport_document, tenant:, document_kind: 'ce', plate: 'BEJ4G50') }
+    let!(:disregarded) { create(:atua_transport_document, tenant:, document_kind: 'ce', plate: 'BEJ4G50', empty_leg_disregarded_at: Time.current) }
+
+    it 'keeps the CE trips that are not disregarded for the empty leg' do
+      expect(described_class.ce_trips).to contain_exactly(regarded, disregarded)
+      expect(described_class.empty_leg_ce_trips).to contain_exactly(regarded)
+    end
+  end
+
+  describe '#validate_disregard_empty_leg and #validate_regard_empty_leg' do
+    let!(:user) { create(:user, tenant:) }
+    let!(:ce) { create(:atua_transport_document, tenant:, document_kind: 'ce', plate: 'BEJ4G50') }
+
+    it 'disregards the CE and considers it again' do
+      expect(ce.validate_disregard_empty_leg(user)).to be_truthy
+      expect(ce.reload).to have_attributes(empty_leg_disregarded?: true, empty_leg_disregarded_by: user)
+
+      expect(ce.validate_regard_empty_leg).to be_truthy
+      expect(ce.reload.empty_leg_disregarded?).to be(false)
+    end
+
+    it 'tells that the CE is already disregarded' do
+      ce.update!(empty_leg_disregarded: true)
+
+      expect(ce.validate_disregard_empty_leg(user)).to be_nil
+      expect(ce.errors.full_messages).to eq(['Este CE já está desconsiderado no KM vazio.'])
+    end
+
+    it 'tells that the CE is already considered' do
+      expect(ce.validate_regard_empty_leg).to be_nil
+      expect(ce.errors.full_messages).to eq(['Este CE já é considerado no KM vazio.'])
+    end
+  end
+
   describe '.by_product_group' do
     let(:tenant) { create(:tenant) }
     let!(:steel) { create(:product_group, tenant:) }

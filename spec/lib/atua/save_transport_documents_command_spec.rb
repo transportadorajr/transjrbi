@@ -163,4 +163,22 @@ RSpec.describe Atua::SaveTransportDocumentsCommand do
       expect(document.distance_edited_at).to be_present
     end
   end
+
+  context 'with a document disregarded for the empty leg' do
+    let!(:user) { create(:user, tenant:) }
+    let(:first_record) { Atua::MapTransportDocumentsCommand.call(tenant, spreadsheet).first }
+
+    before do
+      described_class.call(import, spreadsheet)
+      tenant.atua_transport_documents.find_by!(code: first_record[:code]).update!(empty_leg_disregarded: true, empty_leg_disregarded_by: user)
+    end
+
+    it 'keeps the document disregarded when it is imported again' do
+      described_class.call(import, spreadsheet)
+
+      document = tenant.atua_transport_documents.find_by!(code: first_record[:code])
+      expect(document.empty_leg_disregarded?).to be(true)
+      expect(document.empty_leg_disregarded_by).to eq(user)
+    end
+  end
 end

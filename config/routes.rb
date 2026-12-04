@@ -122,12 +122,20 @@ Rails.application.routes.draw do
     end
     resources :transport_documents, only: %i[index show] do
       get :customer_options, on: :collection
-      post :resync, on: :member
+      member do
+        post :resync
+        patch :disregard_empty_leg
+        patch :regard_empty_leg
+      end
       resource :distance, only: %i[edit update], controller: 'transport_document_distances'
     end
     resources :manifests, only: %i[index show] do
       get :customer_options, on: :collection
       get :product_options, on: :collection
+      member do
+        patch :disregard_empty_leg
+        patch :regard_empty_leg
+      end
     end
     resources :customers, only: %i[index show] do
       resource :country, only: %i[edit update], controller: 'customer_countries'

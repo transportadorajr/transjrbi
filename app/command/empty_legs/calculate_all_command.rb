@@ -13,9 +13,9 @@ module EmptyLegs
     end
 
     def call
-      tenant.empty_legs.where.not(next_manifest_code: nil).where.not(next_manifest_code: tenant.atua_manifests.trips.select(:code)).delete_all
+      tenant.empty_legs.where.not(next_manifest_code: nil).where.not(next_manifest_code: tenant.atua_manifests.empty_leg_trips.select(:code)).delete_all
       tenant.empty_legs.where.not(next_transport_document_code: nil)
-        .where.not(next_transport_document_code: tenant.atua_transport_documents.ce_trips.select(:code)).delete_all
+        .where.not(next_transport_document_code: tenant.atua_transport_documents.empty_leg_ce_trips.select(:code)).delete_all
 
       (trips.find_each.to_a + ce_trips.find_each.to_a).filter_map { |trip| CalculateCommand.call(trip, client:) }
     end
@@ -25,11 +25,11 @@ module EmptyLegs
     attr_reader :tenant, :start_date, :client
 
     def trips
-      start_date ? tenant.atua_manifests.trips.by_period_start(start_date) : tenant.atua_manifests.trips
+      start_date ? tenant.atua_manifests.empty_leg_trips.by_period_start(start_date) : tenant.atua_manifests.empty_leg_trips
     end
 
     def ce_trips
-      start_date ? tenant.atua_transport_documents.ce_trips.where(issued_at: start_date.to_date.in_time_zone..) : tenant.atua_transport_documents.ce_trips
+      start_date ? tenant.atua_transport_documents.empty_leg_ce_trips.where(issued_at: start_date.to_date.in_time_zone..) : tenant.atua_transport_documents.empty_leg_ce_trips
     end
   end
 end

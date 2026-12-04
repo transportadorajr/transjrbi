@@ -1,10 +1,41 @@
 module EmptyLegsHelper
+  EMPTY_LEG_TOGGLE_BUTTONS = {
+    disregard: { icon: :'slash-circle', class: 'btn btn-outline-danger btn-round' },
+    regard: { icon: :'arrow-counterclockwise', class: 'btn btn-outline-success btn-round' },
+  }.freeze
+
   def empty_legs_menu(empty_leg)
     menus = []
 
     menus << empty_leg_show_menu(empty_leg) if can?(:read, :empty_legs)
 
     menus
+  end
+
+  def empty_leg_toggle_button(trip, disregard:, regard:)
+    return unless can?(:update, :empty_legs)
+
+    action = trip.empty_leg_disregarded? ? :regard : :disregard
+    options = EMPTY_LEG_TOGGLE_BUTTONS.fetch(action)
+    path = action == :regard ? regard : disregard
+
+    button_to path, method: :patch, class: options[:class], form_class: 'd-inline-block',
+                    data: { turbo_confirm: t("empty_legs.toggle.confirm_#{action}") } do
+      concat icon(options[:icon], class: 'me-2')
+      concat t("empty_legs.toggle.#{action}")
+    end
+  end
+
+  def empty_leg_disregarded_notice(trip)
+    return unless trip.empty_leg_disregarded?
+
+    detail = t('empty_legs.disregarded.detail', user: trip.empty_leg_disregarded_by&.name || t('tax.blank'),
+                                                time: l(trip.empty_leg_disregarded_at, format: :date_time))
+
+    content_tag(:div, class: 'd-flex flex-column flex-md-row align-items-md-center gap-2', id: 'empty_leg_disregarded') do
+      concat status_badge(t('empty_legs.disregarded.badge'), kind: :warning)
+      concat content_tag(:span, detail, class: 'text-body-secondary')
+    end
   end
 
   def empty_leg_manifest_link(manifest, code)

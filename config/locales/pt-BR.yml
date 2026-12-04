@@ -569,6 +569,7 @@ pt-BR:
         status_type: Situação
         calculated_at: Calculado em
       atua/transport_document:
+        empty_leg_disregarded_at: KM vazio desconsiderado em
         advance_icms_guide: Guia de ICMS
         advance_icms_difference: Diferença
         advance_icms_status: Situação da guia
@@ -684,6 +685,7 @@ pt-BR:
         origin_macro_region: Macrorregião de origem
         product_group: Produto
       atua/manifest:
+        empty_leg_disregarded_at: KM vazio desconsiderado em
         total_freight: Valor total do frete
         number: Número
         situation: Situação
@@ -958,6 +960,16 @@ pt-BR:
           attributes:
             base:
               transition_not_allowed: A OS não pode mudar de situação porque está %{status}.
+        atua/manifest:
+          attributes:
+            base:
+              empty_leg_already_disregarded: Este manifesto já está desconsiderado no KM vazio.
+              empty_leg_already_regarded: Este manifesto já é considerado no KM vazio.
+        atua/transport_document:
+          attributes:
+            base:
+              empty_leg_already_disregarded: Este CE já está desconsiderado no KM vazio.
+              empty_leg_already_regarded: Este CE já é considerado no KM vazio.
         atua/import:
           attributes:
             end_date:
@@ -2617,6 +2629,10 @@ pt-BR:
     resync:
       success: Sincronização dos CT-es emitidos em %{date} enfileirada. Ela roda em segundo plano.
       unavailable: Não é possível sincronizar este CT-e com a Atua.
+    disregard_empty_leg:
+      success: CE desconsiderado no KM vazio. O KM vazio das próximas viagens da placa será recalculado em segundo plano.
+    regard_empty_leg:
+      success: CE considerado novamente no KM vazio. O KM vazio será recalculado em segundo plano.
   transport_document_distances:
     edit:
       title: Alterar KM do %{kind} %{number}
@@ -2683,9 +2699,21 @@ pt-BR:
         toll: Pedágio
         complement_credit: Crédito de complemento
         complement_transfer: Complemento repassado
+    disregard_empty_leg:
+      success: Manifesto desconsiderado no KM vazio. O KM vazio das próximas viagens da placa será recalculado em segundo plano.
+    regard_empty_leg:
+      success: Manifesto considerado novamente no KM vazio. O KM vazio será recalculado em segundo plano.
   empty_legs:
     distance: '%{distance} km'
     ce: CE %{number}
+    toggle:
+      disregard: Desconsiderar no KM vazio
+      regard: Considerar no KM vazio
+      confirm_disregard: Desconsiderar esta viagem no KM vazio? Ela deixa de ter KM vazio e a próxima viagem da placa passa a medir o KM vazio a partir da viagem anterior a esta.
+      confirm_regard: Considerar esta viagem novamente no KM vazio? O KM vazio dela e o da próxima viagem da placa serão recalculados.
+    disregarded:
+      badge: Desconsiderado no KM vazio
+      detail: Desconsiderado por %{user} em %{time}. A próxima viagem da placa mede o KM vazio a partir da viagem anterior a esta.
     index:
       title: Deslocamento vazio
       subtitle: Viagens que mais rodaram vazias até o ponto de carga e as regiões onde isso mais acontece.

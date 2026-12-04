@@ -11,6 +11,7 @@
     <%= page_header_tag transport_document_title('.title', @transport_document),
                         back_path: transport_documents_path, back_title: t('.back'), wrapper_class: 'mb-0' do %>
       <%= transport_document_edit_distance_button(@transport_document) %>
+      <%= transport_document_empty_leg_button(@transport_document, @ce_trip) %>
       <%= transport_document_resync_button(@transport_document) %>
     <% end %>
   </div>
@@ -182,7 +183,7 @@
       <p class="detail-card-title"><%= t('.empty_legs') %></p>
     </div>
     <div class="detail-card-body">
-      <%= transport_document_empty_legs(@empty_legs) %>
+      <%= transport_document_empty_legs(@transport_document, @empty_legs) %>
     </div>
   </div>
 

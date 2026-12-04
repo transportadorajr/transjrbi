@@ -32,7 +32,8 @@ class TransportDocumentsController < BaseController
   def show
     authorize!(:read, :transport_documents)
 
-    @transport_document = current_tenant.atua_transport_documents.active.find(params.expect(:id))
+    @transport_document = current_tenant.atua_transport_documents.active.preload(:empty_leg_disregarded_by).find(params.expect(:id))
+    @ce_trip = current_tenant.atua_transport_documents.ce_trips.exists?(id: @transport_document.id)
     @manifests = @transport_document.linked_manifests.active.order(:issued_on, :number)
     @empty_legs = @transport_document.empty_legs.preload(:origin, :destination).order(:next_manifest_code)
     load_expenses if can?(:read, :expenses)
@@ -53,7 +54,29 @@ class TransportDocumentsController < BaseController
     end
   end
 
+  def disregard_empty_leg
+    authorize!(:update, :empty_legs)
+
+    transport_document = current_tenant.atua_transport_documents.ce_trips.find(params.expect(:id))
+    redirect_after_empty_leg_change(transport_document, transport_document.validate_disregard_empty_leg(current_user))
+  end
+
+  def regard_empty_leg
+    authorize!(:update, :empty_legs)
+
+    transport_document = current_tenant.atua_transport_documents.ce_trips.find(params.expect(:id))
+    redirect_after_empty_leg_change(transport_document, transport_document.validate_regard_empty_leg)
+  end
+
   private
+
+  def redirect_after_empty_leg_change(transport_document, changed)
+    if changed
+      redirect_to transport_document_path(transport_document), notice: t('.success')
+    else
+      redirect_to transport_document_path(transport_document), alert: transport_document.errors.full_messages.to_sentence
+    end
+  end
 
   def sorted_transport_documents(transport_documents)
     apply_sort(transport_documents.with_freight_totals,
