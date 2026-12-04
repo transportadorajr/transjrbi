@@ -332,6 +332,42 @@ describe 'Work schedules', :hr do
     end
   end
 
+  context 'when the employees have a fixed weekday off', flipper: :hr do
+    let!(:owner) { create(:user, tenant:, user_type: :owner) }
+    let!(:base_city) { create(:city, tenant:, name: 'Ipatinga', state: 'MG', base: true) }
+
+    before do
+      workshop = create(:job_position, tenant:, name: 'MECÂNICO', area_type: 'mechanic', fixed_day_off_type: 'saturday')
+      office = create(:job_position, tenant:, name: 'ASSISTENTE ADMINISTRATIVO', area_type: 'administrative')
+      create(:employee, tenant:, name: 'ANA PAULA', legal_id: '11144477735', job_position: office, fixed_day_off_type: 'wednesday')
+      create(:employee, tenant:, name: 'PEDRO ALVES', legal_id: '39053344705', job_position: workshop)
+      WorkSchedules::FixSundayDaysOffCommand.call(tenant, Date.new(2026, 12, 6))
+      WorkSchedules::FixWeekdayDaysOffCommand.call(tenant, Date.new(2026, 12, 6))
+      login_as(owner, scope: :user)
+    end
+
+    scenario 'shows the Sunday and the fixed weekday off on the schedule of the week' do
+      visit work_schedules_path(week: '2026-12-06')
+
+      expect(Employee.count).to eq(2)
+      expect(WorkScheduleDay.order(:date, :id).map { |day| [day.employee.name, day.date, day.kind_type] }).to eq(
+        [
+          ['ANA PAULA', Date.new(2026, 12, 6), 'day_off'],
+          ['PEDRO ALVES', Date.new(2026, 12, 6), 'day_off'],
+          ['ANA PAULA', Date.new(2026, 12, 9), 'day_off'],
+          ['PEDRO ALVES', Date.new(2026, 12, 12), 'day_off'],
+        ],
+      )
+      expect(html_table_to_rows).to eq(
+        [
+          ['Nome', 'Folgas na semana', 'Domingo de folga', 'Avisos', 'Ações'],
+          ['ANA PAULA', '2 de 2 folgas', 'Folga neste domingo', '', 'Opções Visualizar Lançar folga ou afastamento'],
+          ['PEDRO ALVES', '2 de 2 folgas', 'Folga neste domingo', '', 'Opções Visualizar Lançar folga ou afastamento'],
+        ],
+      )
+    end
+  end
+
   context 'when the employees have schedule alerts', flipper: :hr do
     let!(:owner) { create(:user, tenant:, user_type: :owner) }
     let!(:city) { create(:city, tenant:) }

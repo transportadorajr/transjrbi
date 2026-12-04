@@ -25,6 +25,9 @@ class DisciplinaryAction < ApplicationRecord
   scope :by_kind_type, ->(kind_type) { where(kind_type:) }
   scope :by_period_start, ->(date) { where(occurred_on: date..) }
   scope :by_period_end, ->(date) { where(occurred_on: ..date) }
+  scope :suspensions_overlapping, ->(dates) {
+    suspension.where(suspension_start_on: ..dates.last).where('disciplinary_actions.suspension_start_on + disciplinary_actions.suspension_days > ?', dates.first)
+  }
 
   class << self
     def counts_by_kind
@@ -36,6 +39,11 @@ class DisciplinaryAction < ApplicationRecord
     return unless suspension? && suspension_start_on && suspension_days
 
     suspension_start_on + suspension_days - 1
+  end
+
+  def suspension_dates
+    end_on = suspension_end_on
+    end_on ? (suspension_start_on..end_on) : []
   end
 end
 

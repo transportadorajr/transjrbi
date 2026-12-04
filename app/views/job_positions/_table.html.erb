@@ -4,6 +4,7 @@
       <tr>
         <%= sortable_header(JobPosition.human_attribute_name(:name), :name) %>
         <th class="d-none d-md-table-cell"><%= JobPosition.human_attribute_name(:area_type) %></th>
+        <th class="d-none d-lg-table-cell"><%= JobPosition.human_attribute_name(:fixed_day_off_type) %></th>
         <th class="d-none d-md-table-cell text-end"><%= JobPosition.human_attribute_name(:employees_count) %></th>
         <th><%= JobPosition.human_attribute_name(:activated_at) %></th>
         <th class="text-end"><%= t('shared.actions') %></th>

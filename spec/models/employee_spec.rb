@@ -123,6 +123,36 @@ RSpec.describe Employee do
     end
   end
 
+  describe 'fixed day off' do
+    let(:workshop) { create(:job_position, tenant:, name: 'MECÂNICO', fixed_day_off_type: 'saturday') }
+    let(:office) { create(:job_position, tenant:, name: 'AUXILIAR') }
+    let!(:own) { create(:employee, tenant:, legal_id: '52998224725', job_position: office, fixed_day_off_type: 'wednesday') }
+    let!(:inherited) { create(:employee, tenant:, legal_id: '11144477735', job_position: workshop) }
+    let!(:overridden) { create(:employee, tenant:, legal_id: '39053344705', job_position: workshop, fixed_day_off_type: 'monday') }
+    let!(:without) { create(:employee, tenant:, legal_id: '86288366757', job_position: office) }
+
+    before { create(:employee, tenant:, legal_id: '71428793860') }
+
+    it 'rejects Sunday as the fixed day off' do
+      expect(build(:employee, tenant:, legal_id: nil, fixed_day_off_type: 'sunday')).not_to be_valid
+    end
+
+    it 'takes the fixed day off of the employee before the one of the job position' do
+      expect([own, inherited, overridden, without].map(&:effective_fixed_day_off_type)).to eq(['wednesday', 'saturday', 'monday', nil])
+    end
+
+    it 'finds the fixed day off in the week starting on the Sunday' do
+      sunday = Date.new(2026, 12, 6)
+
+      expect([own, inherited, overridden, without].map { |employee| employee.fixed_day_off_on(sunday) })
+        .to eq([Date.new(2026, 12, 9), Date.new(2026, 12, 12), Date.new(2026, 12, 7), nil])
+    end
+
+    it 'lists the employees with a fixed day off of their own or of the job position' do
+      expect(described_class.with_fixed_day_off).to contain_exactly(own, inherited, overridden)
+    end
+  end
+
   describe '#sunday_off_interval' do
     it 'gives a Sunday off every 15 days to women and every 28 days to men' do
       expect(build(:employee, gender_type: 'female').sunday_off_interval).to eq(15.days)

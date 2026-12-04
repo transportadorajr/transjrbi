@@ -115,8 +115,62 @@ describe 'Employees', :hr do
           expect(dl_to_hash('#employee_data')).to eq(
             'Nome' => 'ANA PAULA', 'Apelido' => 'NINA', 'CPF' => '111.444.777-35', 'Sexo' => 'Feminino',
             'Data de nascimento' => '12/04/1990', 'Empresa' => 'MME', 'Matrícula' => '0042', 'Data de admissão' => '03/02/2020',
-            'Cargo' => 'AUXILIAR', 'Centro de custo' => 'OFICINA', 'Escala' => 'Fora da escala',
+            'Cargo' => 'AUXILIAR', 'Centro de custo' => 'OFICINA', 'Escala' => 'Fora da escala', 'Folga fixa' => 'Sem folga fixa',
             'Motorista no Atua' => 'Não vinculado', 'Funcionário da oficina' => 'ANA MECÂNICA', 'Situação' => 'Inativo'
+          )
+        end
+      end
+
+      context 'when the employee has no fixed day off and the job position has one' do
+        before { assistant.update!(fixed_day_off_type: 'saturday') }
+
+        scenario 'shows the fixed day off of the job position' do
+          visit employee_path(ana)
+
+          expect(dl_to_hash('#employee_data')).to eq(
+            'Nome' => 'ANA PAULA', 'Apelido' => '-', 'CPF' => '111.444.777-35', 'Sexo' => 'Feminino', 'Data de nascimento' => '-',
+            'Empresa' => 'MME', 'Matrícula' => '-', 'Data de admissão' => '-', 'Cargo' => 'AUXILIAR', 'Centro de custo' => '-',
+            'Escala' => 'Fora da escala', 'Folga fixa' => 'Sábado (do cargo)', 'Motorista no Atua' => 'Não vinculado',
+            'Funcionário da oficina' => 'Não vinculado', 'Situação' => 'Inativo'
+          )
+          expect(ana.fixed_day_off_type).to be_nil
+        end
+      end
+
+      context 'when the employee and the job position have fixed days off' do
+        before do
+          assistant.update!(fixed_day_off_type: 'saturday')
+          ana.update!(fixed_day_off_type: 'wednesday')
+        end
+
+        scenario 'shows the fixed day off of the employee' do
+          visit employee_path(ana)
+
+          expect(dl_to_hash('#employee_data')).to eq(
+            'Nome' => 'ANA PAULA', 'Apelido' => '-', 'CPF' => '111.444.777-35', 'Sexo' => 'Feminino', 'Data de nascimento' => '-',
+            'Empresa' => 'MME', 'Matrícula' => '-', 'Data de admissão' => '-', 'Cargo' => 'AUXILIAR', 'Centro de custo' => '-',
+            'Escala' => 'Fora da escala', 'Folga fixa' => 'Quarta-feira', 'Motorista no Atua' => 'Não vinculado',
+            'Funcionário da oficina' => 'Não vinculado', 'Situação' => 'Inativo'
+          )
+          expect(ana.reload.fixed_day_off_type).to eq('wednesday')
+        end
+
+        scenario 'goes back to the fixed day off of the job position' do
+          visit edit_employee_path(ana)
+
+          expect(page).to have_select('Folga fixa', selected: 'Quarta-feira')
+
+          select 'Usar a do cargo', from: 'Folga fixa'
+
+          expect { click_on 'Salvar Alterações' }.not_to change(Employee, :count)
+
+          expect(page).to have_text('Funcionário atualizado com sucesso.')
+          expect(ana.reload.fixed_day_off_type).to be_nil
+          expect(dl_to_hash('#employee_data')).to eq(
+            'Nome' => 'ANA PAULA', 'Apelido' => '-', 'CPF' => '111.444.777-35', 'Sexo' => 'Feminino', 'Data de nascimento' => '-',
+            'Empresa' => 'MME', 'Matrícula' => '-', 'Data de admissão' => '-', 'Cargo' => 'AUXILIAR', 'Centro de custo' => '-',
+            'Escala' => 'Fora da escala', 'Folga fixa' => 'Sábado (do cargo)', 'Motorista no Atua' => 'Não vinculado',
+            'Funcionário da oficina' => 'Não vinculado', 'Situação' => 'Inativo'
           )
         end
       end
@@ -197,12 +251,14 @@ describe 'Employees', :hr do
         select 'Fora da escala', from: 'Escala'
         select 'AUXILIAR', from: 'Cargo'
 
+        select 'Sexta-feira', from: 'Folga fixa'
+
         expect { click_on 'Salvar Alterações' }.not_to change(Employee, :count)
 
         expect(page).to have_current_path(employee_path(jose))
         expect(page).to have_text('Funcionário atualizado com sucesso.')
         expect(jose.reload).to have_attributes(nickname: 'ZÉ', work_schedule_type: 'not_scheduled', driver_code: nil,
-                                               job_position: assistant)
+                                               job_position: assistant, fixed_day_off_type: 'friday')
       end
 
       context 'when a job position is inactive' do
@@ -397,7 +453,7 @@ describe 'Employees', :hr do
         expect(employee).to have_attributes(
           tenant:, name: 'CARLOS PEREIRA', legal_id: '52998224725', gender_type: 'male', company_type: 'mm_espinola',
           admitted_on: Date.new(2021, 6, 1), first_experience_days: 45, work_schedule_type: 'five_two', workshop_employee: mechanic,
-          driver_code: 777, job_position: truck_driver
+          driver_code: 777, job_position: truck_driver, fixed_day_off_type: nil
         )
         expect(employee).to be_activated
       end

@@ -65,6 +65,6 @@ class JobPositionsController < BaseController
   end
 
   def job_position_params
-    params.expect(job_position: %i[name area_type active])
+    params.expect(job_position: %i[name area_type fixed_day_off_type active])
   end
 end
