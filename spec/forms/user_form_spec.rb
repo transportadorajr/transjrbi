@@ -200,6 +200,15 @@ RSpec.describe UserForm do
       expect(owner.reload.user_type).to eq('owner')
     end
 
+    it 'keeps the type when a TV user edits its own account' do
+      tv = create(:user, tenant:, user_type: :tv)
+      form = described_class.for_user(tv, editor: tv)
+      form.assign_attributes(user_type: 'admin')
+
+      expect(form.save).to be(true)
+      expect(tv.reload.user_type).to eq('tv')
+    end
+
     it 'keeps the type when an operator edits its own account' do
       form = described_class.for_user(user, editor: user)
       form.assign_attributes(user_type: 'admin')
@@ -212,6 +221,25 @@ RSpec.describe UserForm do
   describe 'accesses' do
     let!(:freights) { create(:resource, name: 'Fretes', slug: 'freights', writable: true) }
     let!(:reports) { create(:resource, name: 'Relatórios', slug: 'reports', writable: false) }
+
+    context 'when creating a TV user' do
+      let(:form) do
+        described_class.new(
+          editor:, name: 'TV Logística', email: 'tv@transjrbi.com.br', user_type: 'tv',
+          access_attributes: { '0' => { 'resource_id' => freights.id.to_s, 'reads' => '1', 'creates' => '1' } }
+        )
+      end
+
+      it 'saves only read accesses' do
+        expect { form.save }.to change(User, :count).by(1).and change(Access, :count).by(1)
+
+        user = User.last
+        access = user.accesses.find_by(resource: freights)
+        expect(user.user_type).to eq('tv')
+        expect(access.reads).to be(true)
+        expect(access.creates).to be(false)
+      end
+    end
 
     context 'when creating a user' do
       let(:form) do
@@ -297,7 +325,7 @@ RSpec.describe UserForm do
 
   describe '.enum_options_for_select' do
     it 'translates the user types with the user enum translations' do
-      expect(described_class.enum_options_for_select(:user_type)).to eq([%w[Administrador admin], %w[Operador operator]])
+      expect(described_class.enum_options_for_select(:user_type)).to eq([%w[Administrador admin], %w[Operador operator], %w[TV tv]])
     end
   end
 end

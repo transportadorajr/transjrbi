@@ -10,7 +10,7 @@ class UserForm < BaseForm
   attribute :password_change_required, :boolean, default: true
   attribute :access_attributes, default: -> { [] }
 
-  enum :user_type, %i[admin operator]
+  enum :user_type, %i[admin operator tv]
 
   attr_accessor :user, :editor
 
@@ -42,11 +42,11 @@ class UserForm < BaseForm
   end
 
   def user_type_locked?
-    owner? || (persisted? && editor&.operator?)
+    owner? || (persisted? && !editor&.manages_users?)
   end
 
   def accesses_locked?
-    owner? || editor.nil? || editor.operator?
+    owner? || editor.nil? || !editor.manages_users?
   end
 
   def password_settable?
@@ -130,7 +130,7 @@ class UserForm < BaseForm
   end
 
   def build_access(resource, attrs)
-    creates = resource.writable? && boolean(attrs[:creates])
+    creates = resource.writable? && !user_type_tv? && boolean(attrs[:creates])
 
     Access.new(resource:, reads: boolean(attrs[:reads]) || creates, creates:)
   end

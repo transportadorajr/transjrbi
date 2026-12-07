@@ -16,7 +16,7 @@ class User < ApplicationRecord
   time_based_flag :activated
   time_based_flag :password_change_required
 
-  enum :user_type, %i[owner admin operator].index_with(&:to_s), validate: true
+  enum :user_type, %i[owner admin operator tv].index_with(&:to_s), validate: true
 
   validates :name, presence: true
 
@@ -30,6 +30,10 @@ class User < ApplicationRecord
         I18n.t('users.index.deactivated') => :deactivated,
       }
     end
+  end
+
+  def manages_users?
+    owner? || admin?
   end
 
   def active_for_authentication?

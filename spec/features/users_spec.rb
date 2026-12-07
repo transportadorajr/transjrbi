@@ -168,7 +168,7 @@ describe 'Users' do
         visit users_path
         click_on 'Novo Usuário'
 
-        expect(page).to have_select('Perfil', options: %w[Selecione Administrador Operador])
+        expect(page).to have_select('Perfil', options: %w[Selecione Administrador Operador TV])
 
         fill_in 'Nome', with: 'Eduardo Motorista'
         fill_in 'E-mail', with: 'Eduardo@TransJRBI.com.br'
