@@ -49,12 +49,6 @@ module DriverAvailabilitiesHelper
     manifest_duration(row.trip)
   end
 
-  def driver_availability_status_options
-    options = Dashboard::DriverAvailability::STATUSES.map { |status| [driver_availability_status_name(status), status] }
-
-    options_for_select(options, params[:status])
-  end
-
   def driver_availability_xlsx_sheet(availability, rows)
     columns = [xlsx_field(Employee.human_attribute_name(:name)) { |row| row.employee.name },
                xlsx_field(Employee.human_attribute_name(:company_type)) { |row| row.employee.company_type_name },

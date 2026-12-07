@@ -114,6 +114,7 @@ describe 'Driver availability' do
     scenario 'filters the drivers by company type' do
       visit logistics_driver_availabilities_path(company_type: 'mme')
 
+      expect(Employee.count).to eq(7)
       expect(html_table_to_rows.map(&:first)).to eq(['Nome', 'EVA LIVRE'])
     end
 
@@ -123,6 +124,7 @@ describe 'Driver availability' do
       click_on 'Aplicar Filtros'
 
       expect(page).to have_css('.page-header', text: 'Situação dos motoristas ativos em 19/11/2026')
+      expect(Employee.count).to eq(7)
       expect(html_table_to_rows.map { |row| row.first(2) }).to eq(
         [['Nome', 'Situação'], ['ANA VIAGEM', 'Disponível'], ['BRUNO FOLGA', 'Disponível'], ['CARLA AFASTADA', 'Disponível'],
          ['DANIEL FERIAS', 'Disponível'], ['EVA LIVRE', 'Em viagem']],
@@ -191,6 +193,7 @@ describe 'Driver availability' do
     scenario 'sees the drivers without the link to the MDF-e' do
       visit logistics_driver_availabilities_path
 
+      expect(Employee.count).to eq(1)
       expect(html_table_to_rows.drop(1).map(&:first)).to eq(['ANA VIAGEM'])
       expect(page).to have_no_link('Ver MDF-e')
     end

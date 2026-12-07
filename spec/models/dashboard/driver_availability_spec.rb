@@ -102,6 +102,12 @@ RSpec.describe Dashboard::DriverAvailability do
     end
   end
 
+  it 'maps the translated name of each situation to its key' do
+    expect(described_class.statuses).to eq(
+      'Disponível' => :available, 'Em viagem' => :trip, 'Folga' => :day_off, 'Afastamento' => :leave, 'Férias' => :vacation,
+    )
+  end
+
   it 'falls back to today with an invalid date' do
     expect(described_class.new(tenant:, date: 'invalid').date).to eq(Date.new(2026, 11, 25))
   end

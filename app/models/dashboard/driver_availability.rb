@@ -10,6 +10,12 @@ module Dashboard
 
     attr_reader :date
 
+    class << self
+      def statuses
+        STATUSES.index_by { |status| I18n.t(status, scope: 'driver_availabilities.statuses') }
+      end
+    end
+
     def initialize(tenant:, date: nil)
       @tenant = tenant
       @date = parse_date(date)

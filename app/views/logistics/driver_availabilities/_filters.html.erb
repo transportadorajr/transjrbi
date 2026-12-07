@@ -15,7 +15,8 @@
       </div>
       <div class="col-12">
         <%= f.label :status, t('driver_availabilities.table.status'), class: 'form-label fw-medium' %>
-        <%= f.select :status, driver_availability_status_options, { include_blank: t('shared.all') }, class: 'form-select bg-light' %>
+        <%= f.select :status, Dashboard::DriverAvailability.statuses, { include_blank: t('shared.all'), selected: params[:status] },
+                     class: 'form-select bg-light' %>
       </div>
       <div class="col-12">
         <%= f.label :company_type, Employee.human_attribute_name(:company_type), class: 'form-label fw-medium' %>
