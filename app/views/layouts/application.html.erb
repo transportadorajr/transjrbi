@@ -4,7 +4,7 @@
     <%= render 'layouts/head' %>
   </head>
 
-  <body class="d-flex flex-column flex-md-row" data-controller="sidebar">
+  <%= tag.body class: 'd-flex flex-column flex-md-row', data: layout_body_data do %>
     <%= render 'layouts/aside' %>
 
     <div class="flex-grow-1 d-flex flex-column min-vh-100 main-content-wrapper">
@@ -17,5 +17,5 @@
     </div>
 
     <div id="remote-container"><%= content_for :remote_container %></div>
-  </body>
+  <% end %>
 </html>

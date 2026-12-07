@@ -26,7 +26,7 @@ class Ability
 
     access_privileges(user)
 
-    return if user.operator?
+    return unless user.manages_users?
 
     can %i[read create update], User, tenant_id: user.tenant_id
     can :deactivate, User, tenant_id: user.tenant_id
@@ -42,8 +42,15 @@ class Ability
 
   def access_privileges(user)
     user.accesses.where(resource: Resource.activated).preload(:resource).find_each do |access|
-      can(access.abilities, access.resource_symbol) if access.abilities.any? && resource_allowed?(access.resource_symbol)
+      abilities = granted_abilities(user, access)
+      can(abilities, access.resource_symbol) if abilities.any? && resource_allowed?(access.resource_symbol)
     end
+  end
+
+  def granted_abilities(user, access)
+    return access.abilities & Access::READ_ABILITIES if user.tv?
+
+    access.abilities
   end
 
   def resource_privileges

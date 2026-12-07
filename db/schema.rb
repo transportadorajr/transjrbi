@@ -54,7 +54,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_195045) do
   create_enum "risk_assessment_provider_type", ["apisul", "opentech"]
   create_enum "risk_assessment_status_type", ["recommended", "not_recommended", "in_progress"]
   create_enum "time_card_day_status_type", ["worked", "absence", "day_off", "holiday", "medical_certificate", "unrecorded"]
-  create_enum "user_type", ["owner", "admin", "operator"]
+  create_enum "user_type", ["owner", "admin", "operator", "tv"]
   create_enum "vehicle_component_change_component_type", ["oil", "battery", "arla_filter"]
   create_enum "weekday_type", ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday"]
   create_enum "work_schedule_day_kind_type", ["day_off", "leave"]

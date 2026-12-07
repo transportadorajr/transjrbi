@@ -135,6 +135,33 @@ RSpec.describe Ability do
     end
   end
 
+  context 'when the user is a TV' do
+    let(:user) { create(:user, tenant:, user_type: :tv) }
+    let!(:freights) { create(:resource, slug: 'freights') }
+    let!(:reports) { create(:resource, slug: 'reports') }
+
+    before do
+      create(:access, user:, resource: freights, reads: true, creates: true)
+    end
+
+    it 'only reads the resources it has access to, even with a write access' do
+      expect(ability).to be_able_to(:read, :freights)
+      expect(ability).not_to be_able_to(:create, :freights)
+      expect(ability).not_to be_able_to(:update, :freights)
+      expect(ability).not_to be_able_to(:destroy, :freights)
+      expect(ability).not_to be_able_to(:read, :reports)
+    end
+
+    it 'reads and updates only its own account' do
+      expect(ability).to be_able_to(:read, user)
+      expect(ability).to be_able_to(:update, user)
+      expect(ability).not_to be_able_to(:create, User)
+      expect(ability).not_to be_able_to(:read, teammate)
+      expect(ability).not_to be_able_to(:update, teammate)
+      expect(ability).not_to be_able_to(:deactivate, teammate)
+    end
+  end
+
   context 'when the owner has no accesses' do
     let(:user) { create(:user, tenant:, user_type: :owner) }
     let!(:freights) { create(:resource, slug: 'freights') }

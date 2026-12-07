@@ -4,8 +4,8 @@ import SidebarController from '../../../app/javascript/controllers/sidebar_contr
 
 const tick = () => new Promise(resolve => setTimeout(resolve, 0));
 
-const layoutHtml = `
-  <div data-controller="sidebar">
+const layoutHtml = (attributes = '') => `
+  <div data-controller="sidebar" ${attributes}>
     <button type="button" data-action="sidebar#toggle" data-sidebar-target="toggleBtn"></button>
     <div id="sidebar" data-sidebar-target="desktop"></div>
   </div>
@@ -17,8 +17,8 @@ describe('SidebarController', () => {
   const button = () => document.querySelector('button');
   const sidebar = () => document.querySelector('#sidebar');
 
-  const mount = async () => {
-    document.body.innerHTML = layoutHtml;
+  const mount = async attributes => {
+    document.body.innerHTML = layoutHtml(attributes);
     application = Application.start();
     application.register('sidebar', SidebarController);
     await tick();
@@ -68,5 +68,30 @@ describe('SidebarController', () => {
 
     expect(sidebar().classList.contains('sidebar-collapsed')).toBe(true);
     expect(button().classList.contains('is-active')).toBe(true);
+  });
+
+  it('starts collapsed when the layout asks for it and nothing was saved', async () => {
+    await mount('data-sidebar-collapsed-value="true"');
+
+    expect(sidebar().classList.contains('sidebar-collapsed')).toBe(true);
+    expect(button().classList.contains('is-active')).toBe(true);
+    expect(localStorage.getItem('transjrbi_sidebar_collapsed')).toBeNull();
+  });
+
+  it('keeps the state saved on a previous visit over the collapsed default', async () => {
+    localStorage.setItem('transjrbi_sidebar_collapsed', 'false');
+
+    await mount('data-sidebar-collapsed-value="true"');
+
+    expect(sidebar().classList.contains('sidebar-collapsed')).toBe(false);
+  });
+
+  it('expands a sidebar that started collapsed when clicked', async () => {
+    await mount('data-sidebar-collapsed-value="true"');
+
+    button().click();
+
+    expect(sidebar().classList.contains('sidebar-collapsed')).toBe(false);
+    expect(localStorage.getItem('transjrbi_sidebar_collapsed')).toBe('false');
   });
 });

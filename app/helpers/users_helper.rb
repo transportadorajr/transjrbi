@@ -1,4 +1,6 @@
 module UsersHelper
+  USER_TYPE_BADGE_CLASSES = { 'operator' => 'text-bg-light border', 'tv' => 'text-bg-dark' }.freeze
+
   def users_menu(user)
     menus = []
 
@@ -142,7 +144,7 @@ module UsersHelper
   end
 
   def user_type_badge_class(user)
-    user.operator? ? 'text-bg-light border' : 'text-bg-primary'
+    USER_TYPE_BADGE_CLASSES.fetch(user.user_type, 'text-bg-primary')
   end
 
   def user_show_menu(user)

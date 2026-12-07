@@ -2,6 +2,7 @@ module ApplicationHelper
   COUNTER_ICONS = { dark: 'grid', success: 'check-circle', danger: 'x-circle', warning: 'exclamation-circle', primary: 'bar-chart' }.freeze
   NON_FILTER_PARAMS = %w[page sort direction].freeze
   AUTO_REFRESH_INTERVAL = 5.minutes
+  TV_AUTO_REFRESH_ACTIONS = %w[index show].freeze
 
   def icon(name, options = {})
     tag.i(**options, class: ['bi', "bi-#{name}", options[:class]], aria: { hidden: true })
@@ -105,8 +106,20 @@ module ApplicationHelper
   end
 
   def auto_refresh_data(data = {})
-    data.merge(controller: [data[:controller], 'auto-refresh'].compact.join(' '),
-               auto_refresh_interval_value: AUTO_REFRESH_INTERVAL.in_milliseconds)
+    return data if tv_mode?
+
+    auto_refresh_attributes(data)
+  end
+
+  def tv_mode?
+    user_signed_in? && current_user.tv?
+  end
+
+  def layout_body_data
+    return { controller: 'sidebar' } unless tv_mode?
+
+    data = { controller: 'sidebar', sidebar_collapsed_value: true }
+    TV_AUTO_REFRESH_ACTIONS.include?(action_name) ? auto_refresh_attributes(data) : data
   end
 
   def typst_currency(amount)
@@ -114,6 +127,11 @@ module ApplicationHelper
   end
 
   private
+
+  def auto_refresh_attributes(data)
+    data.merge(controller: [data[:controller], 'auto-refresh'].compact.join(' '),
+               auto_refresh_interval_value: AUTO_REFRESH_INTERVAL.in_milliseconds)
+  end
 
   def clear_filters_button(css_class, applied:)
     title = t('shared.clear_filters')

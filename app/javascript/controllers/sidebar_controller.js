@@ -4,10 +4,13 @@ const STORAGE_KEY = 'transjrbi_sidebar_collapsed';
 
 export default class extends Controller {
   static targets = ['desktop', 'toggleBtn'];
+  static values = { collapsed: Boolean };
 
   connect() {
     const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved === 'true') {
+    const collapsed = saved === null ? this.collapsedValue : saved === 'true';
+
+    if (collapsed) {
       this.applyCollapsed(true, false);
     }
   }
