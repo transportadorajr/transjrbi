@@ -2207,6 +2207,7 @@ pt-BR:
         show: Visualizar
       atua/manifest:
         show: Visualizar
+        show_manifest: Ver MDF-e
       atua/customer:
         show: Visualizar
       customer_group:
@@ -5458,6 +5459,44 @@ pt-BR:
     absences:
       index:
         title: Férias e afastamentos
+    driver_availabilities:
+      index:
+        title: Disponibilidade de motoristas
+        subtitle: Situação dos motoristas ativos em %{date}
+        drivers: Motoristas ativos
+  driver_availabilities:
+    index:
+      sheet: Motoristas em %{date}
+      unlinked_on_trip:
+        one: 1 motorista em viagem não tem cadastro de funcionário e não aparece na lista.
+        other: '%{count} motoristas em viagem não têm cadastro de funcionário e não aparecem na lista.'
+    counters:
+      total: Motoristas
+      available: Disponíveis
+      trip: Em viagem
+      day_off: De folga
+      leave: Afastados
+      vacation: De férias
+    statuses:
+      available: Disponível
+      trip: Em viagem
+      day_off: Folga
+      leave: Afastamento
+      vacation: Férias
+    inconsistent: MDF-e em aberto
+    table:
+      status: Situação
+      detail: Detalhe
+      trip_duration: Tempo de viagem
+    filters:
+      date: Data
+    detail:
+      trip: MDF-e %{number} · %{plate} · %{route}
+      day_off: Folga lançada
+      day_off_in: Folga em %{city}
+      vacation: Retorna em %{date}
+      last_trip: Última viagem encerrada em %{date}
+      no_trip: Sem viagem encerrada
   vehicle_availabilities:
     index:
       title: Disponibilidade da frota
@@ -5662,6 +5701,7 @@ pt-BR:
     logistics: Logística
     logistics_work_schedules: Folgas da semana
     logistics_absences: Férias e afastamentos
+    driver_availability: Disponibilidade de motoristas
     freight_billing: Faturamento
     trips: Viagens
     export_summary: Resumo da exportação
