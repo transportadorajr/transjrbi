@@ -94,16 +94,17 @@ shared:
             - vehicle_availability_orders
     - name: logistics
       icon: calendar-week
-      feature: hr
       menus:
         - name: logistics_work_schedules
           resource: logistics_absences
           url: /logistics/work_schedules
+          feature: hr
           controllers:
             - logistics/work_schedules
         - name: logistics_absences
           resource: logistics_absences
           url: /logistics/absences
+          feature: hr
           controllers:
             - logistics/absences
         - name: driver_availability
