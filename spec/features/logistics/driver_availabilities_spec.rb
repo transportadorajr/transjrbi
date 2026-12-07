@@ -19,7 +19,7 @@ describe 'Driver availability' do
     manifest
   end
 
-  context 'without a signed in user', flipper: :hr do
+  context 'without a signed in user' do
     scenario 'redirects to the login screen' do
       visit logistics_driver_availabilities_path
 
@@ -29,22 +29,26 @@ describe 'Driver availability' do
 
   context 'when the HR flag is off' do
     let!(:owner) { create(:user, tenant:, user_type: :owner) }
+    let!(:driver) { create_driver('ANA LIVRE', 501) }
 
     before { login_as(owner, scope: :user) }
 
-    scenario 'does not open the screen nor show it on the menu' do
+    scenario 'opens the screen from the menu without the HR screens' do
       visit root_path
 
       expect(page).to have_css('.sidebar-desktop')
-      expect(page).to have_no_link('Disponibilidade de motoristas')
+      expect(page).to have_no_link('Folgas da semana')
+      expect(page).to have_no_link('Férias e afastamentos')
 
-      visit logistics_driver_availabilities_path
+      click_on 'Disponibilidade de motoristas', match: :first
 
-      expect(page.status_code).to eq(404)
+      expect(page).to have_current_path(logistics_driver_availabilities_path)
+      expect(Employee.count).to eq(1)
+      expect(html_table_to_rows).to eq([['Nome', 'Situação', 'Detalhe', 'Tempo de viagem', 'Ações'], ['ANA LIVRE', 'Disponível', 'Sem viagem encerrada', '-', '']])
     end
   end
 
-  context 'when the drivers are in every situation', flipper: :hr do
+  context 'when the drivers are in every situation' do
     let!(:owner) { create(:user, tenant:, user_type: :owner) }
     let!(:manifests_resource) { create(:resource, name: 'Manifestos', slug: 'manifests', writable: false) }
     let!(:base_city) { create(:city, tenant:, name: 'Ipatinga', state: 'MG', base: true) }
@@ -145,7 +149,7 @@ describe 'Driver availability' do
     end
   end
 
-  context 'when there are more drivers than one page', flipper: :hr do
+  context 'when there are more drivers than one page' do
     let!(:owner) { create(:user, tenant:, user_type: :owner) }
 
     before do
@@ -163,7 +167,7 @@ describe 'Driver availability' do
     end
   end
 
-  context 'when a logistics user without access to the screen is signed in', flipper: :hr do
+  context 'when a logistics user without access to the screen is signed in' do
     let!(:user) { create(:user, tenant:) }
 
     before { login_as(user, scope: :user) }
@@ -180,7 +184,7 @@ describe 'Driver availability' do
     end
   end
 
-  context 'when a user with read access is signed in', flipper: :hr do
+  context 'when a user with read access is signed in' do
     let!(:user) { create(:user, tenant:) }
 
     before do
@@ -199,7 +203,7 @@ describe 'Driver availability' do
     end
   end
 
-  context 'when the screen is opened on a phone', :js, flipper: :hr do
+  context 'when the screen is opened on a phone', :js do
     let!(:owner) { create(:user, tenant:, user_type: :owner) }
 
     before do
