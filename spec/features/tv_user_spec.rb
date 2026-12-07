@@ -10,20 +10,23 @@ describe 'TV user' do
 
     before { login_as(owner, scope: :user) }
 
-    scenario 'creates the user with the TV profile' do
+    scenario 'creates the user with the TV profile and sends the account confirmation e-mail', :inline_jobs do
       visit new_user_path
 
       fill_in 'Nome', with: 'TV Sala Logística'
       fill_in 'E-mail', with: 'tv.logistica@transjrbi.com.br'
       select 'TV', from: 'Perfil'
 
-      expect { click_on 'Cadastrar Usuário' }.to change(User, :count).by(1)
+      expect { click_on 'Cadastrar Usuário' }
+        .to change(User, :count).by(1)
+        .and change { ActionMailer::Base.deliveries.count }.by(1)
 
       user = User.last
       expect(user.tenant).to eq(tenant)
       expect(user.name).to eq('TV Sala Logística')
       expect(user.email).to eq('tv.logistica@transjrbi.com.br')
       expect(user.user_type).to eq('tv')
+      expect(ActionMailer::Base.deliveries.last.to).to eq(['tv.logistica@transjrbi.com.br'])
 
       visit users_path
 
@@ -59,7 +62,15 @@ describe 'TV user' do
     scenario 'only reads the screens it has access to' do
       visit customer_groups_path
 
-      expect(page).to have_text('TERRAFEC')
+      expect(html_table_to_rows).to eq(
+        [
+          ['Nome', 'Clientes', 'Termos', 'Status', 'Ações'],
+          ['TERRAFEC', '0', 'Sem termos', 'Ativo', ''],
+        ],
+      )
+      expect(CustomerGroup.count).to eq(1)
+      expect(page).to have_link(href: customer_group_path(customer_group))
+      expect(page).to have_no_link(href: edit_customer_group_path(customer_group))
       expect(page).to have_no_link('Novo Grupo')
 
       visit new_customer_group_path
@@ -98,6 +109,13 @@ describe 'TV user' do
       page.execute_script("document.body.dataset.autoRefreshIntervalValue = '100'")
 
       expect(page).to have_text('USIMINAS')
+      expect(html_table_to_rows).to eq(
+        [
+          %w[NOME CLIENTES TERMOS STATUS AÇÕES],
+          ['TERRAFEC', '0', 'Sem termos', 'Ativo', ''],
+          ['USIMINAS', '0', 'Sem termos', 'Ativo', ''],
+        ],
+      )
       expect(page).to have_current_path(customer_groups_path)
       expect(CustomerGroup.count).to eq(2)
     end

@@ -230,8 +230,11 @@ RSpec.describe UserForm do
         )
       end
 
-      it 'saves only read accesses' do
-        expect { form.save }.to change(User, :count).by(1).and change(Access, :count).by(1)
+      it 'saves only read accesses and sends the account confirmation e-mail', :inline_jobs do
+        expect { form.save }
+          .to change(User, :count).by(1)
+          .and change(Access, :count).by(1)
+          .and change { ActionMailer::Base.deliveries.count }.by(1)
 
         user = User.last
         access = user.accesses.find_by(resource: freights)
