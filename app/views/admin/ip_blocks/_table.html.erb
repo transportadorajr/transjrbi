@@ -1,0 +1,25 @@
+<div class="table-responsive">
+  <table class="table app-table align-middle mb-0">
+    <thead>
+      <tr>
+        <th><%= Admin::IpBlock.human_attribute_name(:ip_range) %></th>
+        <th class="d-none d-md-table-cell"><%= Admin::IpBlock.human_attribute_name(:last_ip) %></th>
+        <th class="d-none d-lg-table-cell"><%= Admin::IpBlock.human_attribute_name(:requests_count) %></th>
+        <th class="d-none d-lg-table-cell"><%= Admin::IpBlock.human_attribute_name(:blocks_count) %></th>
+        <th class="d-none d-md-table-cell"><%= Admin::IpBlock.human_attribute_name(:blocked_until) %></th>
+        <th class="d-none d-lg-table-cell"><%= Admin::IpBlock.human_attribute_name(:unblocked_at) %></th>
+        <th><%= Admin::IpBlock.human_attribute_name(:status) %></th>
+        <th class="text-end"><%= t('shared.actions') %></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% collection.each do |item| %>
+        <%= render 'row', item: %>
+      <% end %>
+    </tbody>
+  </table>
+</div>
+
+<div class="table-pagination">
+  <%= paginate collection %>
+</div>

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_04_194631) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_07_145501) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -132,6 +132,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_194631) do
     t.index ["status_code"], name: "index_admin_http_requests_on_status_code"
     t.index ["tenant_id"], name: "index_admin_http_requests_on_tenant_id"
     t.index ["trace_id"], name: "index_admin_http_requests_on_trace_id"
+  end
+
+  create_table "admin_ip_blocks", force: :cascade do |t|
+    t.cidr "ip_range", null: false
+    t.inet "last_ip", null: false
+    t.integer "requests_count", default: 0, null: false
+    t.integer "blocks_count", default: 1, null: false
+    t.datetime "blocked_until", null: false
+    t.datetime "unblocked_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["blocked_until"], name: "index_admin_ip_blocks_on_blocked_until"
+    t.index ["ip_range"], name: "index_admin_ip_blocks_on_ip_range", unique: true
   end
 
   create_table "admin_sessions", force: :cascade do |t|

@@ -22,6 +22,9 @@ pt-BR:
       admin/http_request:
         one: Requisição HTTP
         other: Requisições HTTP
+      admin/ip_block:
+        one: Bloqueio de IP
+        other: Bloqueios de IP
       atua/import:
         one: Importação da Atua
         other: Importações da Atua
@@ -873,6 +876,14 @@ pt-BR:
         expires_at: Expira em
         confirmed_at: Confirmado em
         error_message: Erro
+      admin/ip_block:
+        ip_range: Faixa de IP
+        last_ip: Último IP
+        requests_count: Requisições no segundo
+        blocks_count: Bloqueios
+        blocked_until: Bloqueada até
+        unblocked_at: Desbloqueada em
+        status: Situação
       admin/http_request:
         integration_type: Integração
         tenant: Empresa
@@ -2178,6 +2189,8 @@ pt-BR:
         show: Visualizar
       admin/http_request:
         show: Visualizar
+      admin/ip_block:
+        unblock: Desbloquear
       dashboard/revenue_projection_history/day_row:
         freights: Visualizar CT-es de %{model}
         calculation: Ver o cálculo da previsão de %{model}
@@ -5698,6 +5711,7 @@ pt-BR:
     show_maintenance_order: Ver OS
     admin_imports: Importações da Atua
     admin_http_requests: Requisições HTTP
+    admin_ip_blocks: Bloqueios de IP
     admin_resources: Recursos
     admin_tenants: Empresas
     admin_good_job: Jobs (GoodJob)
@@ -5756,6 +5770,27 @@ pt-BR:
         no_response: A requisição não recebeu resposta.
         binary: 'Arquivo binário (%{content_type}, %{size}). O conteúdo não é exibido.'
         truncated: 'Conteúdo truncado em 1 MB (tamanho original: %{size}).'
+    ip_blocks:
+      statuses:
+        blocked: Bloqueada
+        expired: Expirada
+        unblocked: Desbloqueada
+      errors:
+        not_blocked: Esta faixa de IP não está bloqueada.
+      index:
+        title: Bloqueios de IP
+        subtitle: Faixas de IP bloqueadas automaticamente por passarem de %{limit} requisições por segundo. O bloqueio dura 1 hora.
+        history: Histórico de bloqueios
+        total: Total
+        active: Bloqueadas agora
+        inactive: Liberadas
+        blank: '-'
+        confirm_unblock: Desbloquear a faixa %{ip_range}? Ela volta a acessar o sistema na hora.
+      filters:
+        ip: IP
+        ip_placeholder: 'Ex.: 200.150.10.25'
+      unblock:
+        success: Faixa %{ip_range} desbloqueada.
     atua:
       production_access_banner: A flag atua_production_access está ligada. Todas as importações, manuais e agendadas, buscam os dados na Atua de produção; o mock local fica desativado.
     resources:
@@ -5943,3 +5978,6 @@ pt-BR:
       rate_limited: O TomTom recusou a requisição por excesso de consultas (HTTP 429).
       unexpected_status: O TomTom respondeu HTTP %{status}.
       request_failed: 'A requisição para o TomTom em %{path} falhou: %{reason}.'
+  rack_attack:
+    blocked: Acesso bloqueado temporariamente por excesso de requisições. Tente novamente mais tarde.
+    throttled: Muitas requisições em pouco tempo. Seu acesso foi bloqueado temporariamente.
