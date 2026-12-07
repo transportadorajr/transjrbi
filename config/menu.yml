@@ -363,6 +363,11 @@ shared:
       url: /http_requests
       controllers:
         - admin/http_requests
+    - name: admin_ip_blocks
+      icon: shield-x
+      url: /ip_blocks
+      controllers:
+        - admin/ip_blocks
     - name: admin_resources
       icon: shield-lock
       url: /resources

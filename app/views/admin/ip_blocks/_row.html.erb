@@ -1,0 +1,12 @@
+<tr id="<%= dom_id(item) %>">
+  <td class="fw-semibold font-monospace text-break"><%= item.ip_range_cidr %></td>
+  <td class="d-none d-md-table-cell font-monospace text-muted text-break"><%= item.last_ip %></td>
+  <td class="d-none d-lg-table-cell"><%= item.requests_count %></td>
+  <td class="d-none d-lg-table-cell"><%= item.blocks_count %></td>
+  <td class="d-none d-md-table-cell text-nowrap"><%= l(item.blocked_until, format: :short) %></td>
+  <td class="d-none d-lg-table-cell text-nowrap"><%= admin_ip_block_unblocked_at(item) %></td>
+  <td><%= admin_ip_block_status_badge(item) %></td>
+  <td class="text-end text-nowrap">
+    <%= responsive_actions_menu(admin_ip_block_menu(item)) %>
+  </td>
+</tr>

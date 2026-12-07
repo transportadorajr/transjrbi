@@ -6,6 +6,10 @@ shared:
     cron: '45 3 * * * America/Sao_Paulo'
     class: 'Admin::PurgeHttpRequestsJob'
     description: 'Deletes the recorded HTTP requests older than 30 days'
+  admin_ip_blocks:
+    cron: '50 3 * * * America/Sao_Paulo'
+    class: 'Admin::PurgeIpBlocksJob'
+    description: 'Deletes the IP range blocks that ended more than 30 days ago'
   holidays_national:
     cron: '0 5 1 12 * America/Sao_Paulo'
     class: 'Holidays::SeedNationalJob'

@@ -17,6 +17,9 @@ Rails.application.routes.draw do
       end
       resources :initial_loads, only: %i[new create]
       resources :http_requests, only: %i[index show]
+      resources :ip_blocks, only: :index do
+        patch :unblock, on: :member
+      end
       resources :tenants, only: %i[index new create edit update] do
         resource :device_registration, only: %i[create update]
       end
