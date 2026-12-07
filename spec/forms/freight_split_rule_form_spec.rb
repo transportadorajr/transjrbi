@@ -27,16 +27,19 @@ RSpec.describe FreightSplitRuleForm do
       )
     end
 
-    it 'updates a rule and loads it back into the form' do
-      rule = create(:freight_split_rule, tenant:, customer_group: usiminas)
-      form = described_class.for_freight_split_rule(rule)
+    context 'with a registered rule' do
+      let!(:rule) { create(:freight_split_rule, tenant:, customer_group: usiminas) }
 
-      expect(form).to have_attributes(valid_month: '2026-12', rate: '500,00', recipient_terms: 'FERROSIDER', active: true)
+      it 'updates the rule and loads it back into the form' do
+        form = described_class.for_freight_split_rule(rule)
 
-      form.assign_attributes(rate: '550,00', active: '0')
+        expect(form).to have_attributes(valid_month: '2026-12', rate: '500,00', recipient_terms: 'FERROSIDER', active: true)
 
-      expect(form.save).to be(true)
-      expect(rule.reload).to have_attributes(rate_cents: 55_000, activated?: false)
+        form.assign_attributes(rate: '550,00', active: '0')
+
+        expect(form.save).to be(true)
+        expect(rule.reload).to have_attributes(rate_cents: 55_000, activated?: false)
+      end
     end
   end
 
@@ -50,26 +53,30 @@ RSpec.describe FreightSplitRuleForm do
       expect(form.errors[:valid_month]).to eq(['não é um mês válido'])
     end
 
-    it 'rejects a group of another tenant' do
-      form = described_class.new(tenant:, **attributes, customer_group_id: create(:customer_group).id)
+    context 'with a group of another tenant' do
+      let!(:stranger_group) { create(:customer_group) }
 
-      expect(form).not_to be_valid
-      expect(form.errors[:customer_group_id]).to eq(['não pertence a esta empresa'])
+      it 'rejects the group' do
+        form = described_class.new(tenant:, **attributes, customer_group_id: stranger_group.id)
+
+        expect(form).not_to be_valid
+        expect(form.errors[:customer_group_id]).to eq(['não pertence a esta empresa'])
+      end
     end
 
-    it 'rejects an active rule for the same origin, group and recipient in the same month' do
-      create(:freight_split_rule, tenant:, customer_group: usiminas, valid_month: Date.new(2026, 12, 1))
+    context 'with an active rule for the same origin, group and recipient' do
+      let!(:december_rule) { create(:freight_split_rule, tenant:, customer_group: usiminas, valid_month: Date.new(2026, 12, 1)) }
 
-      form = described_class.new(tenant:, **attributes)
+      it 'rejects another rule in the same month' do
+        form = described_class.new(tenant:, **attributes)
 
-      expect(form).not_to be_valid
-      expect(form.errors[:recipient_terms]).to eq(['já estão em outro rateio ativo desta origem e grupo nesta vigência'])
-    end
+        expect(form).not_to be_valid
+        expect(form.errors[:recipient_terms]).to eq(['já estão em outro rateio ativo desta origem e grupo nesta vigência'])
+      end
 
-    it 'accepts a new rate for the same rule in a later month' do
-      create(:freight_split_rule, tenant:, customer_group: usiminas, valid_month: Date.new(2026, 12, 1))
-
-      expect(described_class.new(tenant:, **attributes, valid_month: '2027-01')).to be_valid
+      it 'accepts a new rate in a later month' do
+        expect(described_class.new(tenant:, **attributes, valid_month: '2027-01')).to be_valid
+      end
     end
   end
 end

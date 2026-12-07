@@ -37,10 +37,14 @@ RSpec.describe FreightSplitRule do
   end
 
   describe '.driver_code_for' do
-    it 'finds the code of the driver by the name on the latest CT-e' do
+    let!(:old_trip) do
       create(:atua_transport_document, tenant:, driver_code: 2, driver_name: 'JECI FERREIRA DE SOUZA JUNIOR', issued_at: Time.zone.local(2026, 1, 1))
+    end
+    let!(:latest_trip) do
       create(:atua_transport_document, tenant:, driver_code: 3, driver_name: 'JECI FERREIRA DE SOUZA JUNIOR', issued_at: Time.zone.local(2026, 11, 1))
+    end
 
+    it 'finds the code of the driver by the name on the latest CT-e' do
       expect(described_class.driver_code_for(tenant, 'JECI FERREIRA DE SOUZA JUNIOR')).to eq(3)
       expect(described_class.driver_code_for(tenant, 'OUTRO')).to be_nil
     end

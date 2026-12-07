@@ -53,24 +53,33 @@ RSpec.describe FreightSplits::CalculateCommand do
         .not_to(change { FreightSplit.order(:id).pluck(:id, :fleet_amount_cents, :updated_at) })
     end
 
-    it 'uses the rate valid in the month of each transport document' do
-      create(:freight_split_rule, tenant:, customer_group: usiminas, rate_cents: 60_000, valid_month: Date.new(2027, 1, 1))
-      january = create(:atua_transport_document, tenant:, number: '75150', freight_cents: 3_300_000, weight_tons: 30,
-                                                 **ferrosider, issued_at: Time.zone.local(2027, 1, 4, 8))
+    context 'with a readjusted rate in a later month' do
+      let!(:readjusted_rule) { create(:freight_split_rule, tenant:, customer_group: usiminas, rate_cents: 60_000, valid_month: Date.new(2027, 1, 1)) }
+      let!(:january) do
+        create(:atua_transport_document, tenant:, number: '75150', freight_cents: 3_300_000, weight_tons: 30,
+                                         **ferrosider, issued_at: Time.zone.local(2027, 1, 4, 8))
+      end
 
-      described_class.call(tenant)
+      it 'uses the rate valid in the month of each transport document' do
+        described_class.call(tenant)
 
-      expect(full_freight.reload.freight_split).to have_attributes(rate_cents: 50_000, fleet_amount_cents: 1_500_000)
-      expect(january.reload.freight_split).to have_attributes(rate_cents: 60_000, fleet_amount_cents: 1_800_000, international_amount_cents: 1_500_000)
+        expect(full_freight.reload.freight_split).to have_attributes(rate_cents: 50_000, fleet_amount_cents: 1_500_000)
+        expect(january.reload.freight_split).to have_attributes(freight_split_rule: readjusted_rule, rate_cents: 60_000, fleet_amount_cents: 1_800_000,
+                                                                international_amount_cents: 1_500_000)
+      end
     end
 
-    it 'applies the oldest rate to transport documents issued before it' do
-      november = create(:atua_transport_document, tenant:, number: '75151', freight_cents: 3_300_000, weight_tons: 30,
-                                                  **ferrosider, issued_at: Time.zone.local(2026, 11, 4, 8))
+    context 'with a transport document issued before the first valid month' do
+      let!(:november) do
+        create(:atua_transport_document, tenant:, number: '75151', freight_cents: 3_300_000, weight_tons: 30,
+                                         **ferrosider, issued_at: Time.zone.local(2026, 11, 4, 8))
+      end
 
-      described_class.call(tenant)
+      it 'applies the oldest rate to it' do
+        described_class.call(tenant)
 
-      expect(november.reload.freight_split).to have_attributes(fleet_amount_cents: 1_500_000, international_amount_cents: 1_800_000)
+        expect(november.reload.freight_split).to have_attributes(fleet_amount_cents: 1_500_000, international_amount_cents: 1_800_000)
+      end
     end
 
     it 'removes the splits when the rule is deactivated' do
@@ -81,15 +90,20 @@ RSpec.describe FreightSplits::CalculateCommand do
       expect(FreightSplit.count).to eq(0)
     end
 
-    it 'does not split transport documents of another tenant' do
-      other_tenant = create(:tenant)
-      other_group = create(:customer_group, tenant: other_tenant, name: 'USIMINAS', terms: ['USIMINAS'])
-      create(:atua_customer, tenant: other_tenant, code: 501, name: 'USIMINAS', customer_group: other_group)
-      create(:atua_transport_document, tenant: other_tenant, number: '75139', freight_cents: 3_300_000, weight_tons: 30, **ferrosider)
+    context 'with the same transport document in another tenant' do
+      let!(:other_tenant) { create(:tenant) }
+      let!(:other_usiminas) { create(:customer_group, tenant: other_tenant, name: 'USIMINAS', terms: ['USIMINAS']) }
+      let!(:other_customer) { create(:atua_customer, tenant: other_tenant, code: 501, name: 'USIMINAS', customer_group: other_usiminas) }
+      let!(:other_document) do
+        create(:atua_transport_document, tenant: other_tenant, number: '75139', freight_cents: 3_300_000, weight_tons: 30, **ferrosider)
+      end
 
-      described_class.call(tenant)
+      it 'does not split the transport documents of the other tenant' do
+        described_class.call(tenant)
 
-      expect(FreightSplit.distinct.pluck(:tenant_id)).to eq([tenant.id])
+        expect(FreightSplit.distinct.pluck(:tenant_id)).to eq([tenant.id])
+        expect(other_document.reload.freight_split).to be_nil
+      end
     end
   end
 
