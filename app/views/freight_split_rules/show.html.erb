@@ -1,0 +1,57 @@
+<% content_for :title, @freight_split_rule.name %>
+
+<div class="page-shell">
+  <div class="mb-3 page-breadcrumb">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><%= link_to t('freight_split_rules.index.title'), freight_split_rules_path %></li>
+        <li class="breadcrumb-item active" aria-current="page"><%= @freight_split_rule.name %></li>
+      </ol>
+    </nav>
+    <%= page_header_tag @freight_split_rule.name, back_path: freight_split_rules_path, back_title: t('.back'), wrapper_class: 'mb-0' do %>
+      <%= freight_split_rule_edit_button(@freight_split_rule) %>
+    <% end %>
+  </div>
+
+  <div class="card detail-card">
+    <div class="detail-card-header">
+      <p class="detail-card-title"><%= t('.freight_split_rule_data') %></p>
+    </div>
+    <div class="detail-card-body">
+      <dl class="row detail-list mb-0" id="freight_split_rule_data">
+        <dt class="col-12 col-md-3"><%= FreightSplitRule.human_attribute_name(:name) %></dt>
+        <dd class="col-12 col-md-9 text-break"><%= @freight_split_rule.name %></dd>
+
+        <dt class="col-12 col-md-3"><%= FreightSplitRule.human_attribute_name(:customer_group) %></dt>
+        <dd class="col-12 col-md-9 text-break"><%= @freight_split_rule.customer_group.name %></dd>
+
+        <dt class="col-12 col-md-3"><%= FreightSplitRule.human_attribute_name(:origin) %></dt>
+        <dd class="col-12 col-md-9"><%= freight_split_rule_origin(@freight_split_rule) %></dd>
+
+        <dt class="col-12 col-md-3"><%= FreightSplitRule.human_attribute_name(:recipient_terms) %></dt>
+        <dd class="col-12 col-md-9 text-break"><%= @freight_split_rule.recipient_terms.join(', ') %></dd>
+
+        <dt class="col-12 col-md-3"><%= FreightSplitRule.human_attribute_name(:valid_month) %></dt>
+        <dd class="col-12 col-md-9"><%= freight_split_rule_valid_month(@freight_split_rule) %></dd>
+
+        <dt class="col-12 col-md-3"><%= FreightSplitRule.human_attribute_name(:rate) %></dt>
+        <dd class="col-12 col-md-9"><%= tax_money(@freight_split_rule.rate) %></dd>
+
+        <dt class="col-12 col-md-3"><%= FreightSplitRule.human_attribute_name(:international_plate) %></dt>
+        <dd class="col-12 col-md-9"><%= freight_split_rule_international(@freight_split_rule) %></dd>
+
+        <dt class="col-12 col-md-3"><%= FreightSplitRule.human_attribute_name(:status) %></dt>
+        <dd class="col-12 col-md-9"><%= freight_split_rule_status_badge(@freight_split_rule) %></dd>
+
+        <dt class="col-12 col-md-3"><%= FreightSplitRule.human_attribute_name(:freight_splits) %></dt>
+        <dd class="col-12 col-md-9"><%= @splits_count %></dd>
+
+        <dt class="col-12 col-md-3"><%= t('.fleet_total') %></dt>
+        <dd class="col-12 col-md-9"><%= tax_money(@fleet_total) %></dd>
+
+        <dt class="col-12 col-md-3"><%= t('.international_total') %></dt>
+        <dd class="col-12 col-md-9"><%= tax_money(@international_total) %></dd>
+      </dl>
+    </div>
+  </div>
+</div>

@@ -222,6 +222,15 @@ RSpec.describe Atua::Manifest do
       expect(manifest.missing_documents_freight).to eq(Money.from_cents(700_000 + 801_915 + 300_000))
     end
 
+    it 'counts only the fleet share of a split export CT-e' do
+      create(:freight_split, tenant:, transport_document: Atua::TransportDocument.find_by!(number: '1'), fleet_amount_cents: 200_000,
+                             international_amount_cents: 400_000)
+      totals = described_class.with_trip_totals(described_class.where(id: manifest.id)).first
+
+      expect(totals.gross_cents).to eq(200_000 + 700_000 + 801_915 + 300_000)
+      expect(totals.net_cents).to eq(200_000 + 700_000 + 801_915 + 300_000)
+    end
+
     it 'keeps the manifest freight of a transport document removed from Atua in the trip totals' do
       totals = described_class.with_trip_totals(described_class.where(id: manifest.id)).first
 

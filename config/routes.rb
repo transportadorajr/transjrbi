@@ -152,6 +152,7 @@ Rails.application.routes.draw do
     resources :expenses, only: %i[index show]
     resources :advance_icms, only: %i[index]
     resources :commission_rules, concerns: :activatable
+    resources :freight_split_rules, concerns: :activatable
     resources :export_plants, concerns: :activatable
     resources :export_shortcuts, concerns: :activatable
     resources :macro_regions, concerns: :activatable

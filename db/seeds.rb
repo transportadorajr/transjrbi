@@ -27,6 +27,7 @@ end
   'customer_groups' => { name: 'Grupos de clientes', writable: true },
   'product_groups' => { name: 'Grupos de produtos', writable: true },
   'commission_rules' => { name: 'Regras de comissão', writable: true },
+  'freight_split_rules' => { name: 'Rateio de exportação', writable: true },
   'export_plants' => { name: 'Plantas de exportação', writable: true },
   'export_shortcuts' => { name: 'Atalhos da exportação', writable: true },
   'freight_expenses' => { name: 'Despesas de frete', writable: false },
@@ -86,6 +87,7 @@ Tenant.find_each { |tenant| EmptyLegs::CalculateAllCommand.call(tenant) } if Tom
 
 Tenant.find_each do |tenant|
   CustomerGroups::BackfillCommand.call(tenant)
+  FreightSplitRules::SeedCommand.call(tenant)
   FreightExpenses::CalculateTarpLiningCommand.call(tenant)
   TruckGroups::BackfillCommand.call(tenant)
   ProductGroups::BackfillCommand.call(tenant)

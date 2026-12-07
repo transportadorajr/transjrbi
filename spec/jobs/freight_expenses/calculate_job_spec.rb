@@ -16,9 +16,10 @@ RSpec.describe FreightExpenses::CalculateJob do
       .and_return(FreightExpenses::CalculateFuelCommand::Result.new(saved: 0, removed: 0))
     allow(FreightExpenses::CalculateAdvanceIcmsCommand).to receive(:call)
       .and_return(FreightExpenses::CalculateAdvanceIcmsCommand::Result.new(saved: 0, removed: 0))
+    allow(FreightSplits::CalculateCommand).to receive(:call).and_return(FreightSplits::CalculateCommand::Result.new(saved: 0, removed: 0))
   end
 
-  it 'calculates the commissions, the tonnage costs, the cargo insurance, the tarp lining, the fuel and the advance ICMS of the tenant' do
+  it 'calculates the commissions, the tonnage costs, the cargo insurance, the tarp lining, the fuel, the advance ICMS and the export splits of the tenant' do
     described_class.perform_now(tenant.id)
 
     expect(FreightExpenses::CalculateCommissionsCommand).to have_received(:call).with(tenant)
@@ -27,6 +28,7 @@ RSpec.describe FreightExpenses::CalculateJob do
     expect(FreightExpenses::CalculateTarpLiningCommand).to have_received(:call).with(tenant)
     expect(FreightExpenses::CalculateFuelCommand).to have_received(:call).with(tenant)
     expect(FreightExpenses::CalculateAdvanceIcmsCommand).to have_received(:call).with(tenant)
+    expect(FreightSplits::CalculateCommand).to have_received(:call).with(tenant)
   end
 
   context 'when the taker of the transport documents is grouped only by the name on them' do

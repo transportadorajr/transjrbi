@@ -122,14 +122,14 @@ module Atua
 
       def gross_freight(documents = trip_documents)
         Arel::Nodes::Addition.new(
-          Arel::Nodes::Grouping.new(documents.select(TransportDocument.sum_or_zero(TransportDocument.arel_table[:freight_cents])).arel),
+          Arel::Nodes::Grouping.new(documents.select(TransportDocument.sum_or_zero(TransportDocument.fleet_freight)).arel),
           missing_documents_freight,
         )
       end
 
       def net_freight(documents = trip_documents)
         Arel::Nodes::Addition.new(
-          Arel::Nodes::Grouping.new(documents.select(TransportDocument.sum_or_zero(TransportDocument.net_freight)).arel),
+          Arel::Nodes::Grouping.new(documents.select(TransportDocument.sum_or_zero(TransportDocument.fleet_net_freight)).arel),
           missing_documents_freight,
         )
       end

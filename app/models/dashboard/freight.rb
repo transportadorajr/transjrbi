@@ -19,11 +19,13 @@ module Dashboard
     NAME_CODE_PREFIX = /\A(\d+[\s-]+)+/
     NAME_PARTICLES = %w[DA DAS DE DO DOS E].freeze
     COMPANY_SUFFIX = %r{\A(LTDA|S/?A|S\.A|EIRELI|ME|EPP|SPE)\.?\z}i
-    CHART_EXCLUDED_LABELS = { 'vehicle' => %w[INT6R00], 'driver' => ['JECI FERREIRA DE SOUZA JUNIOR'] }.freeze
+    CHART_EXCLUDED_LABELS = { 'vehicle' => OwnFleet::INTERNATIONAL_BILLING_PLATES, 'driver' => ['JECI FERREIRA DE SOUZA JUNIOR'] }.freeze
     CHART_RENAMED_DRIVERS = { 'JECI FERREIRA DE SOUZA' => 'dashboards.freight.without_admission' }.freeze
     COLUMNS = %i[id manifest_code issued_at loaded_km empty_km freight_cents freight_expenses_cents expenses_cents
                  toll_cents undiscounted_toll_cents plate driver_code driver_name customer_group_id product_group_id product_subgroup_id origin_city
-                 origin_state origin_macro_region_id export_origin document_kind].freeze
+                 origin_state origin_macro_region_id export_origin document_kind fleet_amount_cents international_plate international_driver_code
+                 international_driver_name].freeze
+    SPLIT_MONEY_COLUMNS = %i[freight_expenses_cents expenses_cents toll_cents undiscounted_toll_cents].freeze
     ENTRY_ATTRIBUTES = %i[document_ids manifest_code weight loaded_km empty_km freight_cents freight_expenses_cents expenses_cents toll_cents
                           undiscounted_toll_cents plate driver_code driver_name customer_group_id product_group_id product_subgroup_id origin_city origin_state
                           origin_macro_region_id export_origin document_kind].freeze
@@ -31,6 +33,10 @@ module Dashboard
     Fact = Data.define(*COLUMNS) do
       def trip?
         manifest_code.present?
+      end
+
+      def split?
+        !fleet_amount_cents.nil?
       end
     end
 
@@ -49,7 +55,7 @@ module Dashboard
 
       def awaiting_manifest?
         !trip? && document_kind == Atua::MapTransportDocumentsCommand::DOCUMENT_KINDS['CTRC'] && plate.present? &&
-          plate != Atua::MapTransportDocumentsCommand::INTERNATIONAL_PLATE
+          OwnFleet::INTERNATIONAL_BILLING_PLATES.exclude?(plate)
       end
 
       def net_cents
@@ -188,7 +194,7 @@ module Dashboard
     end
 
     def freight_lines_for(key, column = nil, direction = nil)
-      freight_lines(freights_for(key), period_facts, column, direction)
+      freight_lines(freights_for(key), period_facts, column, direction, split_amounts_for(key))
     end
 
     def history_freight_lines(range, column = nil, direction = nil)
@@ -351,11 +357,23 @@ module Dashboard
       @period_facts ||= all_facts(period)
     end
 
-    def freight_lines(transport_documents, facts, column, direction)
+    def freight_lines(transport_documents, facts, column, direction, split_amounts = {})
       distances = document_distances(facts)
-      lines = transport_documents.map { |document| FreightLine.new(transport_document: document, loaded_km: distances[document.id]) }
+      lines = transport_documents.map do |document|
+        FreightLine.new(transport_document: document, loaded_km: distances[document.id], **split_amounts.fetch(document.id, {}))
+      end
 
       sort_freight_lines(lines, column, direction)
+    end
+
+    def split_amounts_for(key)
+      period_facts.select { |fact| row_key(key_for(fact)) == key.to_s }.group_by(&:id).filter_map do |id, facts|
+        next unless facts.first.split?
+
+        money = money_of(facts)
+        [id, { freight_cents: money[:freight_cents],
+               net_cents: money[:freight_cents] - money[:freight_expenses_cents] - money[:expenses_cents] - money[:toll_cents] }]
+      end.to_h
     end
 
     def document_distances(facts)
@@ -511,10 +529,24 @@ module Dashboard
 
     def all_facts(range)
       issued_documents(range)
-        .left_joins(:taker, :product_group)
+        .left_joins(:taker, :product_group, :freight_split)
         .joins(first_trip_join)
         .pluck(*fact_columns)
-        .map { |values| Fact.new(*values) }
+        .flat_map { |values| split_fact(Fact.new(*values)) }
+    end
+
+    def split_fact(fact)
+      return [fact] unless fact.split?
+
+      ratio = fact.fleet_amount_cents.to_d / fact.freight_cents
+      fleet = fact.with(freight_cents: fact.fleet_amount_cents,
+                        **SPLIT_MONEY_COLUMNS.index_with { |column| (fact.public_send(column).to_i * ratio).round(0, BigDecimal::ROUND_HALF_UP).to_i })
+      international = fact.with(manifest_code: nil, loaded_km: nil, empty_km: nil, plate: fact.international_plate,
+                                driver_code: fact.international_driver_code, driver_name: fact.international_driver_name,
+                                freight_cents: fact.freight_cents - fleet.freight_cents,
+                                **SPLIT_MONEY_COLUMNS.index_with { |column| fact.public_send(column).to_i - fleet.public_send(column) })
+
+      [fleet, international]
     end
 
     def fact_columns
@@ -540,6 +572,10 @@ module Dashboard
         table[:origin_macro_region_id],
         Atua::TransportDocument.export_origin,
         table[:document_kind],
+        FreightSplit.arel_table[:fleet_amount_cents],
+        FreightSplit.arel_table[:international_plate],
+        FreightSplit.arel_table[:international_driver_code],
+        FreightSplit.arel_table[:international_driver_name],
       ]
     end
 

@@ -788,4 +788,27 @@ RSpec.describe Atua::TransportDocument do
       expect(tenant.atua_transport_documents.by_origin_state(' sp ')).to contain_exactly(from_sao_paulo)
     end
   end
+
+  describe '.split_billing_by' do
+    let(:tenant) { create(:tenant) }
+    let!(:export_document) { create(:atua_transport_document, tenant:, plate: 'TBR4J04', freight_cents: 3_300_000) }
+
+    before do
+      create(:atua_transport_document, tenant:, plate: 'TBR4J04', freight_cents: 500_000)
+      create(:atua_transport_document, tenant:, plate: 'RVR5D44', freight_cents: 700_000)
+      create(:freight_split, tenant:, transport_document: export_document, fleet_amount_cents: 1_500_000, international_amount_cents: 1_800_000)
+    end
+
+    it 'sums the fleet share by plate and the rest under the international plate' do
+      expect(described_class.split_billing_by(tenant.atua_transport_documents, :plate))
+        .to eq('TBR4J04' => 2_000_000, 'RVR5D44' => 700_000, 'INT6R01' => 1_800_000)
+    end
+
+    it 'sums the fleet share by trailer without the international plate' do
+      export_document.update!(trailer_plate: 'TRC1A11')
+
+      expect(described_class.split_billing_by(tenant.atua_transport_documents.where(trailer_plate: 'TRC1A11'), :trailer_plate))
+        .to eq('TRC1A11' => 1_500_000)
+    end
+  end
 end

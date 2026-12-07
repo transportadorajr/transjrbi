@@ -122,7 +122,7 @@ class RevenueGoal
     end
 
     def vehicles_billing(relation)
-      relation.group(:plate).sum(:freight_cents)
+      Atua::TransportDocument.split_billing_by(relation, :plate)
     end
 
     def truck_groups_billing(relation)
@@ -132,7 +132,7 @@ class RevenueGoal
     end
 
     def trailers_billing(relation)
-      relation.group(:trailer_plate).sum(:freight_cents)
+      Atua::TransportDocument.split_billing_by(relation, :trailer_plate)
     end
 
     def customer_groups_billing(relation)

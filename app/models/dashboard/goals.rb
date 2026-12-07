@@ -263,7 +263,7 @@ module Dashboard
     end
 
     def week_realized_by_plate
-      @week_realized_by_plate ||= issued(week.period).group(:plate).sum(:freight_cents)
+      @week_realized_by_plate ||= Atua::TransportDocument.split_billing_by(issued(week.period), :plate)
     end
 
     def chart_days
@@ -295,7 +295,7 @@ module Dashboard
     end
 
     def realized_by_plate
-      @realized_by_plate ||= issued(pace.period).group(:plate).sum(:freight_cents).transform_keys(&:to_s)
+      @realized_by_plate ||= Atua::TransportDocument.split_billing_by(issued(pace.period), :plate).transform_keys(&:to_s)
     end
   end
 end

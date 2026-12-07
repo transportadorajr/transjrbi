@@ -1,0 +1,14 @@
+<tr id="<%= dom_id(item) %>">
+  <td>
+    <%= link_to item.name, freight_split_rule_path(item), class: 'fw-semibold text-decoration-none text-body text-break' %>
+  </td>
+  <td class="d-none d-md-table-cell text-break"><%= item.customer_group.name %></td>
+  <td class="d-none d-lg-table-cell text-nowrap"><%= freight_split_rule_origin(item) %></td>
+  <td class="d-none d-lg-table-cell text-nowrap"><%= freight_split_rule_valid_month(item) %></td>
+  <td class="d-none d-md-table-cell text-nowrap"><%= tax_money(item.rate) %></td>
+  <td class="d-none d-lg-table-cell text-nowrap"><%= item.international_plate %></td>
+  <td><%= freight_split_rule_status_badge(item) %></td>
+  <td class="text-end text-nowrap">
+    <%= responsive_actions_menu(freight_split_rules_menu(item)) %>
+  </td>
+</tr>
