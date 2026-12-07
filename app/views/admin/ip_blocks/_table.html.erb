@@ -2,11 +2,11 @@
   <table class="table app-table align-middle mb-0">
     <thead>
       <tr>
-        <th><%= Admin::IpBlock.human_attribute_name(:ip_range) %></th>
+        <%= sortable_header(Admin::IpBlock.human_attribute_name(:ip_range), :ip_range) %>
         <th class="d-none d-md-table-cell"><%= Admin::IpBlock.human_attribute_name(:last_ip) %></th>
-        <th class="d-none d-lg-table-cell"><%= Admin::IpBlock.human_attribute_name(:requests_count) %></th>
+        <%= sortable_header(Admin::IpBlock.human_attribute_name(:requests_count), :requests_count, first_direction: :desc, class: 'd-none d-lg-table-cell') %>
         <th class="d-none d-lg-table-cell"><%= Admin::IpBlock.human_attribute_name(:blocks_count) %></th>
-        <th class="d-none d-md-table-cell"><%= Admin::IpBlock.human_attribute_name(:blocked_until) %></th>
+        <%= sortable_header(Admin::IpBlock.human_attribute_name(:blocked_until), :blocked_until, first_direction: :desc, class: 'd-none d-md-table-cell') %>
         <th class="d-none d-lg-table-cell"><%= Admin::IpBlock.human_attribute_name(:unblocked_at) %></th>
         <th><%= Admin::IpBlock.human_attribute_name(:status) %></th>
         <th class="text-end"><%= t('shared.actions') %></th>

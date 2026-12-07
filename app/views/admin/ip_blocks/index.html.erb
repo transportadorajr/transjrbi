@@ -9,7 +9,7 @@
 
   <div class="row g-3 mb-4">
     <%= counter_card(:dark, t('.total'), @total_count) %>
-    <%= counter_card(:danger, t('.active'), @active_count) %>
+    <%= counter_card(:warning, t('.active'), @active_count) %>
     <%= counter_card(:success, t('.inactive'), @inactive_count) %>
   </div>
 
@@ -19,6 +19,8 @@
         <p class="table-card-title"><%= t('.history') %></p>
         <p class="table-card-subtitle"><%= t('shared.total_records', count: @ip_blocks.total_count) %></p>
       </div>
+      <%= sort_menu([[Admin::IpBlock.human_attribute_name(:blocked_until), :blocked_until, :desc],
+                     [Admin::IpBlock.human_attribute_name(:requests_count), :requests_count, :desc]]) %>
     </div>
     <div class="table-card-body">
       <% if @ip_blocks.any? %>

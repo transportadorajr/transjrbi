@@ -1,5 +1,7 @@
 module Admin
   class IpBlock < ApplicationRecord
+    include Sortable
+
     REQUESTS_LIMIT = 50
     PERIOD = 1.second
     BLOCK_DURATION = 1.hour
@@ -11,6 +13,10 @@ module Admin
     STATUSES = %w[blocked expired unblocked].freeze
 
     time_based_flag :unblocked, scheduled: false
+
+    sortable :ip_range, -> { arel_table[:ip_range] }
+    sortable :requests_count, -> { arel_table[:requests_count] }
+    sortable :blocked_until, -> { arel_table[:blocked_until] }
 
     validates :ip_range, :last_ip, :blocked_until, presence: true
 

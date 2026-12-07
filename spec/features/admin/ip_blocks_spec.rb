@@ -60,6 +60,30 @@ describe 'Admin IP blocks', :admin do
       expect(page).to have_no_link('Desbloquear', href: unblock_admin_ip_block_path(unblocked))
     end
 
+    scenario 'sorts the blocks by a column' do
+      visit admin_ip_blocks_path
+      within('thead') { click_on 'Requisições no segundo' }
+
+      expect(Admin::IpBlock.count).to eq(3)
+      expect(html_table_to_rows.drop(1).map { |row| row.values_at(0, 2) }).to eq(
+        [['187.20.30.0/24', '70'], ['2804:14c:65:1a2b::/64', '64'], ['200.150.10.0/24', '51']],
+      )
+
+      within('thead') { click_on 'Faixa de IP' }
+
+      expect(html_table_to_rows.drop(1).map(&:first)).to eq(['187.20.30.0/24', '200.150.10.0/24', '2804:14c:65:1a2b::/64'])
+    end
+
+    scenario 'keeps the sort when filtering' do
+      visit admin_ip_blocks_path(sort: 'blocked_until', direction: 'asc')
+      select 'Bloqueada', from: 'Situação'
+      click_on 'Aplicar Filtros'
+
+      expect(page).to have_current_path(admin_ip_blocks_path, ignore_query: true)
+      expect(page.current_url).to include('sort=blocked_until&direction=asc')
+      expect(html_table_to_rows.drop(1).map(&:first)).to eq(['200.150.10.0/24'])
+    end
+
     scenario 'filters the blocks by status' do
       visit admin_ip_blocks_path
       select 'Expirada', from: 'Situação'

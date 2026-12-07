@@ -4,7 +4,7 @@ module Admin
     has_scope :by_status, as: :status
 
     def index
-      @ip_blocks = apply_scopes(IpBlock.all).order(updated_at: :desc, id: :desc).page(params[:page])
+      @ip_blocks = apply_sort(apply_scopes(IpBlock.all), updated_at: :desc, id: :desc).page(params[:page])
       @total_count = IpBlock.count
       @active_count = IpBlock.active.count
       @inactive_count = IpBlock.inactive.count
