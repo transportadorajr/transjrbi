@@ -161,6 +161,7 @@ Rails.application.routes.draw do
     namespace :logistics do
       resources :work_schedules, only: :index
       resources :absences, only: :index
+      resources :driver_availabilities, only: :index
     end
     resource :revenue_goals, only: %i[show edit update] do
       post :replicate

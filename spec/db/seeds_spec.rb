@@ -35,7 +35,7 @@ RSpec.describe 'db/seeds.rb' do
   end
 
   it 'creates every access resource' do
-    expect { run_seeds }.to change(Resource, :count).by(54)
+    expect { run_seeds }.to change(Resource, :count).by(55)
 
     expect(Resource.find_by!(slug: 'users')).to have_attributes(name: 'Usuários', writable: true)
     expect(Resource.find_by!(slug: 'excluded_issuers')).to have_attributes(name: 'Emissores desconsiderados', writable: true)
@@ -62,6 +62,7 @@ RSpec.describe 'db/seeds.rb' do
     expect(Resource.find_by!(slug: 'maintenance')).to have_attributes(name: 'Módulo de manutenção', writable: false)
     expect(Resource.find_by!(slug: 'maintenance_orders')).to have_attributes(name: 'Ordens de serviço', writable: true)
     expect(Resource.find_by!(slug: 'logistics_absences')).to have_attributes(name: 'Folgas e férias (logística)', writable: false)
+    expect(Resource.find_by!(slug: 'driver_availability')).to have_attributes(name: 'Disponibilidade de motoristas', writable: false)
     expect(Resource.find_by!(slug: 'workshop_employees')).to have_attributes(name: 'Funcionários da oficina', writable: true)
     expect(Resource.find_by!(slug: 'suppliers')).to have_attributes(name: 'Fornecedores', writable: true)
     expect(Resource.find_by!(slug: 'maintenance_parts')).to have_attributes(name: 'Peças da manutenção', writable: true)
@@ -104,7 +105,7 @@ RSpec.describe 'db/seeds.rb' do
     let!(:resource) { create(:resource, slug: 'users', name: 'Usuários do sistema', writable: false) }
 
     it 'keeps the registered resource unchanged' do
-      expect { run_seeds }.to change(Resource, :count).by(53)
+      expect { run_seeds }.to change(Resource, :count).by(54)
 
       expect(resource.reload).to have_attributes(name: 'Usuários do sistema', writable: false)
     end

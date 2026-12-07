@@ -1,7 +1,7 @@
 FactoryBot.define do
   factory :atua_manifest, class: 'Atua::Manifest' do
     tenant
-    sequence(:code) { |n| 41_000 + n }
+    sequence(:code) { |n| 900_000 + n }
     sequence(:number) { |n| (40_700 + n).to_s }
     series { 1 }
     model { 58 }

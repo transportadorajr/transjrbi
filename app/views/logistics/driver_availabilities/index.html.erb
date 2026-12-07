@@ -1,0 +1,32 @@
+<% content_for :title, t('.title') %>
+
+<div class="page-shell">
+  <%= page_header_tag t('.title'), subtitle: t('.subtitle', date: l(@availability.date)) do %>
+    <%= link_to_filters('#filtersModal', class: 'btn btn-outline-secondary btn-round') %>
+    <%= xlsx_export_button %>
+  <% end %>
+
+  <%= render 'filters', availability: @availability %>
+
+  <div class="row g-3 mb-4">
+    <%= driver_availability_counter_cards(@counts) %>
+  </div>
+
+  <%= driver_availability_unlinked_note(@unlinked_on_trip_count) %>
+
+  <div class="card table-card">
+    <div class="table-card-header">
+      <div class="table-card-heading">
+        <p class="table-card-title"><%= t('.drivers') %></p>
+        <p class="table-card-subtitle"><%= t('shared.total_records', count: @rows.total_count) %></p>
+      </div>
+    </div>
+    <div class="table-card-body">
+      <% if @rows.any? %>
+        <%= render 'table', rows: @rows %>
+      <% else %>
+        <%= render 'shared/no_content' %>
+      <% end %>
+    </div>
+  </div>
+</div>

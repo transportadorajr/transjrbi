@@ -1,0 +1,9 @@
+<tr id="<%= dom_id(row.employee) %>">
+  <td class="fw-semibold text-break"><%= row.employee.name %></td>
+  <td><%= driver_availability_status_tag(row) %></td>
+  <td class="d-none d-md-table-cell"><%= driver_availability_detail(row) %></td>
+  <td class="d-none d-lg-table-cell text-nowrap"><%= driver_availability_trip_duration(row) %></td>
+  <td class="text-end text-nowrap">
+    <%= responsive_actions_menu(driver_availability_menu(row)) %>
+  </td>
+</tr>
