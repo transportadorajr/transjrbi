@@ -2046,6 +2046,7 @@ pt-BR:
         owner: Proprietário
         admin: Administrador
         operator: Operador
+        tv: TV
   errors:
     messages:
       access_denied: Você não possui acesso a esta funcionalidade.
