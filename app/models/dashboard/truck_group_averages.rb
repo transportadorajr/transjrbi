@@ -56,7 +56,7 @@ module Dashboard
       plates = month_targets(month).truck_group_plates.values.flatten
       return if plates.empty?
 
-      (issued(month).where(plate: plates).sum(:freight_cents).to_d / plates.size).round.to_i
+      (issued(month).where(plate: plates).sum(Atua::TransportDocument.fleet_freight).to_d / plates.size).round.to_i
     end
 
     def issued(month)

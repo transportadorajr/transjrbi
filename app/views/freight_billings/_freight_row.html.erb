@@ -11,7 +11,7 @@
   <td class="d-none d-lg-table-cell"><%= transport_document_route(freight_line.transport_document) %></td>
   <td class="d-none d-md-table-cell text-nowrap"><%= tax_value(freight_line.transport_document.plate) %></td>
   <td class="d-none d-lg-table-cell text-break"><%= tax_value(freight_line.transport_document.driver_name) %></td>
-  <td class="text-end text-nowrap"><%= tax_money(freight_line.transport_document.freight) %></td>
+  <td class="text-end text-nowrap"><%= tax_money(freight_line.freight) %></td>
   <td class="d-none d-md-table-cell text-end text-nowrap"><%= freight_money(freight_line.net_cents) %></td>
   <td class="text-end text-nowrap"><%= tax_money(freight_line.gross_per_km) %></td>
   <td class="d-none d-md-table-cell text-end text-nowrap"><%= tax_money(freight_line.net_per_km) %></td>

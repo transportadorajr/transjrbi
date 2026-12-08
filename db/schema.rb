@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_07_184931) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_07_195045) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -892,6 +892,45 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_184931) do
     t.index ["truck_group_id"], name: "index_freight_expenses_on_truck_group_id"
   end
 
+  create_table "freight_split_rules", force: :cascade do |t|
+    t.bigint "tenant_id", null: false
+    t.bigint "customer_group_id", null: false
+    t.string "name", null: false
+    t.string "origin_city", null: false
+    t.string "origin_state", null: false
+    t.string "recipient_terms", default: [], null: false, array: true
+    t.bigint "rate_cents", null: false
+    t.date "valid_month", null: false
+    t.string "international_plate", null: false
+    t.bigint "international_driver_code"
+    t.string "international_driver_name", null: false
+    t.datetime "activated_at", default: -> { "CURRENT_TIMESTAMP" }
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["customer_group_id"], name: "index_freight_split_rules_on_customer_group_id"
+    t.index ["tenant_id"], name: "index_freight_split_rules_on_tenant_id"
+  end
+
+  create_table "freight_splits", force: :cascade do |t|
+    t.bigint "tenant_id", null: false
+    t.bigint "transport_document_id", null: false
+    t.bigint "freight_split_rule_id", null: false
+    t.decimal "weight_tons", precision: 14, scale: 3, null: false
+    t.bigint "rate_cents", null: false
+    t.bigint "fleet_amount_cents", null: false
+    t.bigint "international_amount_cents", null: false
+    t.string "international_plate", null: false
+    t.bigint "international_driver_code"
+    t.string "international_driver_name", null: false
+    t.datetime "calculated_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["freight_split_rule_id"], name: "index_freight_splits_on_freight_split_rule_id"
+    t.index ["tenant_id", "international_plate"], name: "index_freight_splits_on_tenant_id_and_international_plate"
+    t.index ["tenant_id"], name: "index_freight_splits_on_tenant_id"
+    t.index ["transport_document_id"], name: "index_freight_splits_on_transport_document_id", unique: true
+  end
+
   create_table "good_job_batches", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
@@ -1751,6 +1790,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_184931) do
   add_foreign_key "freight_expenses", "tenants"
   add_foreign_key "freight_expenses", "tonnage_rates"
   add_foreign_key "freight_expenses", "truck_groups"
+  add_foreign_key "freight_split_rules", "customer_groups"
+  add_foreign_key "freight_split_rules", "tenants"
+  add_foreign_key "freight_splits", "atua_transport_documents", column: "transport_document_id"
+  add_foreign_key "freight_splits", "freight_split_rules"
+  add_foreign_key "freight_splits", "tenants"
   add_foreign_key "holidays", "tenants"
   add_foreign_key "insurance_rates", "tenants"
   add_foreign_key "job_positions", "tenants"

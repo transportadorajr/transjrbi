@@ -67,6 +67,9 @@ pt-BR:
       commission_rule:
         one: Regra de comissão
         other: Regras de comissão
+      freight_split_rule:
+        one: Rateio de exportação
+        other: Rateios de exportação
       export_plant:
         one: Planta de exportação
         other: Plantas de exportação
@@ -471,6 +474,21 @@ pt-BR:
         status: Status
         activated_at: Ativada em
         freight_expenses: CT-es com comissão
+      freight_split_rule:
+        name: Nome
+        customer_group: Grupo do pagador
+        origin: Origem
+        origin_city: Cidade de origem
+        origin_state: UF de origem
+        recipient_terms: Destinatários
+        valid_month: Vigência
+        rate: Valor da frota por tonelada
+        international_plate: Placa internacional
+        international_driver_code: Código do motorista internacional
+        international_driver_name: Motorista internacional
+        status: Status
+        activated_at: Ativado em
+        freight_splits: CT-es rateados
       export_plant:
         name: Nome
         customer_group: Grupo de clientes
@@ -1150,6 +1168,17 @@ pt-BR:
         cities: Cidades de destino
         recipient_terms: Clientes de destino
         active: Ativa
+      freight_split_rule_form:
+        customer_group_id: Grupo do pagador
+        name: Nome
+        origin_city: Cidade de origem
+        origin_state: UF de origem
+        recipient_terms: Destinatários
+        valid_month: Vigência
+        rate: Valor da frota por tonelada
+        international_plate: Placa internacional
+        international_driver_name: Motorista internacional
+        active: Ativo
       export_plant_form:
         customer_group_id: Grupo de clientes
         name: Nome
@@ -1473,6 +1502,14 @@ pt-BR:
               taken: '%{cities} já estão em outra regra ativa deste grupo'
             recipient_terms:
               taken: '%{terms} já estão em outra regra ativa deste grupo'
+        freight_split_rule_form:
+          attributes:
+            customer_group_id:
+              invalid: não pertence a esta empresa
+            valid_month:
+              invalid: não é um mês válido
+            recipient_terms:
+              taken: já estão em outro rateio ativo desta origem e grupo nesta vigência
         export_plant_form:
           attributes:
             customer_group_id:
@@ -2079,6 +2116,9 @@ pt-BR:
       commission_rule:
         create: Cadastrar Regra
         update: Salvar Alterações
+      freight_split_rule:
+        create: Cadastrar Rateio
+        update: Salvar Alterações
       export_plant:
         create: Cadastrar Planta
         update: Salvar Alterações
@@ -2237,6 +2277,12 @@ pt-BR:
         deactivate: Inativar
         destroy: Excluir
       commission_rule:
+        show: Visualizar
+        edit: Alterar
+        activate: Ativar
+        deactivate: Inativar
+        destroy: Excluir
+      freight_split_rule:
         show: Visualizar
         edit: Alterar
         activate: Ativar
@@ -2556,6 +2602,7 @@ pt-BR:
     vehicles: Veículos
     expenses: Despesas
     commission_rules: Regras de comissão
+    freight_split_rules: Rateio de exportação
     export_plants: Plantas de exportação
     export_shortcuts: Atalhos da exportação
     tonnage_rates: Custos por tonelada
@@ -2997,6 +3044,55 @@ pt-BR:
         Só para destino no exterior: um termo por linha com o nome do destinatário. Usado quando a cidade do CT-e e a
         do destinatário (ex.: "Exterior") não estão nas cidades das regras.
       active_hint: Desmarque para deixar de calcular a comissão desta regra. Toda alteração recalcula as comissões de todos os CT-es.
+  freight_split_rules:
+    index:
+      title: Rateio de exportação
+      subtitle: Divide o frete dos CT-es de exportação emitidos no valor cheio entre o veículo da frota e a placa internacional.
+      new_freight_split_rule: Novo Rateio
+      total: Total de rateios
+      active_rules: Rateios ativos
+      deactivated_rules: Rateios inativos
+      active: Ativo
+      deactivated: Inativo
+      confirm_destroy: Tem certeza que deseja excluir este rateio?
+    filters:
+      name: Nome do rateio
+      customer_group: Grupo do pagador
+      status: Status
+    show:
+      back: Voltar para o rateio de exportação
+      freight_split_rule_data: Dados do rateio
+      origin: '%{city}/%{state}'
+      international: '%{plate} · %{driver}'
+      fleet_total: Total da frota
+      international_total: Total internacional
+      edit: Alterar
+    new:
+      title: Novo Rateio
+      back: Voltar para o rateio de exportação
+    create:
+      success: Rateio cadastrado com sucesso. Os CT-es serão rateados em segundo plano.
+    edit:
+      title: Alterar Rateio
+      back: Voltar para o rateio de exportação
+    update:
+      success: Rateio atualizado com sucesso. Os CT-es serão rateados novamente em segundo plano.
+    destroy:
+      success: Rateio excluído com sucesso. Os CT-es voltam a contar inteiros para o veículo.
+    form:
+      freight_split_rule_data: Dados do Rateio
+      freight_split_rule_data_text: >-
+        Vale para os CT-es normais com origem na cidade informada, pagador do grupo e destinatário com um dos termos. O
+        veículo e o motorista do CT-e ficam com o valor por tonelada × peso do CT-e, e o saldo vai para a placa e o
+        motorista internacionais. O total do CT-e não muda. CEs, complementos de valores e CT-es sem peso não são rateados.
+      customer_group_hint: Grupo de clientes do pagador do CT-e.
+      recipient_terms_hint: Um termo por linha com o nome do destinatário (acentos, espaços e pontuação são ignorados).
+      valid_month_hint: >-
+        A partir deste mês. Para reajustar, cadastre um novo rateio com a nova vigência; os CT-es anteriores à primeira
+        vigência usam o valor mais antigo.
+      rate_hint: Valor por tonelada que fica com o veículo e o motorista da frota.
+      international_driver_name_hint: Nome como aparece nos CT-es do Atua.
+      active_hint: Desmarque para deixar de ratear. Toda alteração recalcula o rateio de todos os CT-es.
   export_shortcuts:
     index:
       title: Atalhos da exportação
@@ -5739,6 +5835,7 @@ pt-BR:
     vehicles: Veículos
     expenses: Despesas
     commission_rules: Regras de comissão
+    freight_split_rules: Rateio de exportação
     export_plants: Plantas de exportação
     export_shortcuts: Atalhos da exportação
     tonnage_rates: Custos por tonelada

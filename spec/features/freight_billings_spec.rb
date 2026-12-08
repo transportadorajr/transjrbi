@@ -128,6 +128,45 @@ describe 'Freight billing' do
       end
     end
 
+    context 'when a Usiminas export CT-e is split between the fleet truck and the international plate' do
+      let!(:export_document) do
+        create(:atua_transport_document, tenant:, number: '75139', freight_cents: 3_300_000, plate: 'TBR4J04', driver_code: 40,
+                                         driver_name: 'WILIAN LORENO', issued_at: Time.zone.local(2026, 10, 3, 9))
+      end
+
+      before do
+        create(:atua_manifest, tenant:, code: 48_001, plate: 'TBR4J04', trip_started_at: Time.zone.local(2026, 10, 3, 10))
+        create(:atua_manifest_document, tenant:, manifest_code: 48_001, transport_document_number: '75139', calculated_distance_km: 1_500)
+        create(:freight_split, tenant:, transport_document: export_document, fleet_amount_cents: 1_500_000, international_amount_cents: 1_800_000)
+      end
+
+      scenario 'bills the truck the rate per ton and the international plate the rest' do
+        visit freight_billing_path(october_by_truck)
+
+        expect(Atua::TransportDocument.count).to eq(1)
+        expect(html_table_to_rows(table: find('.freight-billing-table')).map { |row| row.first(2) }).to eq(
+          [
+            ['Veículo', 'Frete bruto'],
+            ['INT6R01', 'R$ 18.000,00'],
+            ['TBR4J04', 'R$ 15.000,00'],
+            ['Total', 'R$ 33.000,00'],
+          ],
+        )
+      end
+
+      scenario 'lists the split CT-e with the international share' do
+        visit freights_freight_billing_path(october_by_truck.merge(key: 'INT6R01'))
+
+        expect(html_table_to_rows.map { |row| row.values_at(0, 5) }).to eq(
+          [
+            ['Número', 'Frete bruto'],
+            ['75139 -', 'R$ 18.000,00'],
+            ['Total', 'R$ 18.000,00'],
+          ],
+        )
+      end
+    end
+
     context 'when some CT-es are not in an MDF-e yet and a trip has no measured empty km', :xlsx_service do
       before do
         create(:atua_manifest, tenant:, code: 43_001, plate: 'RVR3A11', trip_started_at: Time.zone.local(2026, 10, 5, 6))

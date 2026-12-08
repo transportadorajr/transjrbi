@@ -1,0 +1,55 @@
+<div class="card form-card">
+  <div class="form-card-header">
+    <p class="form-card-title"><%= t('freight_split_rules.form.freight_split_rule_data') %></p>
+    <p class="form-card-subtitle"><%= t('freight_split_rules.form.freight_split_rule_data_text') %></p>
+  </div>
+  <%= simple_form_for(freight_split_rule_form, url: freight_split_rule_form_url(freight_split_rule_form)) do |f| %>
+    <div class="form-card-body">
+      <div class="row g-3">
+        <div class="col-12 col-lg-6">
+          <%= f.input :name, required: true, input_html: { class: 'form-control', autocomplete: 'off' } %>
+        </div>
+        <div class="col-12 col-lg-6">
+          <%= f.input :customer_group_id, collection: freight_split_rule_form.customer_groups, label_method: :name, value_method: :id,
+                                          required: true, include_blank: t('helpers.select.prompt'),
+                                          hint: t('freight_split_rules.form.customer_group_hint'), input_html: { class: 'form-select' } %>
+        </div>
+        <div class="col-12 col-lg-8">
+          <%= f.input :origin_city, required: true, input_html: { class: 'form-control', autocomplete: 'off' } %>
+        </div>
+        <div class="col-12 col-lg-4">
+          <%= f.input :origin_state, required: true, input_html: { class: 'form-control', autocomplete: 'off', maxlength: 2 } %>
+        </div>
+        <div class="col-12">
+          <%= f.input :recipient_terms, as: :text, required: true, hint: t('freight_split_rules.form.recipient_terms_hint'),
+                                        input_html: { class: 'form-control', rows: 3, autocomplete: 'off', spellcheck: false } %>
+        </div>
+        <div class="col-12 col-lg-6">
+          <%= f.input :valid_month, as: :string, required: true, hint: t('freight_split_rules.form.valid_month_hint'),
+                                    input_html: { class: 'form-control', type: :month } %>
+        </div>
+        <div class="col-12 col-lg-6">
+          <%= f.input :rate, as: :money, required: true, hint: t('freight_split_rules.form.rate_hint'),
+                             input_html: { class: 'form-control' } %>
+        </div>
+        <div class="col-12 col-lg-4">
+          <%= f.input :international_plate, required: true, input_html: { class: 'form-control', autocomplete: 'off' } %>
+        </div>
+        <div class="col-12 col-lg-8">
+          <%= f.input :international_driver_name, required: true, hint: t('freight_split_rules.form.international_driver_name_hint'),
+                                                  input_html: { class: 'form-control', autocomplete: 'off' } %>
+        </div>
+        <div class="col-12">
+          <%= f.input :active, as: :boolean, hint: t('freight_split_rules.form.active_hint'),
+                               input_html: { class: 'form-check-input me-2' } %>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-card-footer">
+      <%= f.button :submit, freight_split_rule_form_submit_label(freight_split_rule_form),
+                   class: 'btn btn-primary btn-primary-action px-4 btn-round' %>
+      <%= link_to t('helpers.links.cancel'), freight_split_rules_path, class: 'btn btn-outline-secondary px-4 btn-round' %>
+    </div>
+  <% end %>
+</div>

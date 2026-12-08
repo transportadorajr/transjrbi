@@ -852,6 +852,63 @@ RSpec.describe Dashboard::Freight do
     end
   end
 
+  context 'with a Usiminas export CT-e split between the fleet truck and the international plate' do
+    let!(:manifest) { create(:atua_manifest, tenant:, code: 48_001, plate: 'TBR4J04', trip_started_at: Time.zone.local(2026, 10, 3, 8)) }
+    let!(:export_document) do
+      create(:atua_transport_document, tenant:, number: '75139', freight_cents: 3_300_000, plate: 'TBR4J04', driver_code: 40,
+                                       driver_name: 'WILIAN LORENO')
+    end
+    let!(:national_document) do
+      create(:atua_transport_document, tenant:, number: '75200', freight_cents: 500_000, plate: 'TBR4J04', driver_code: 40,
+                                       driver_name: 'WILIAN LORENO')
+    end
+
+    before do
+      create(:atua_manifest_document, tenant:, manifest_code: 48_001, transport_document_number: '75139', calculated_distance_km: 1_500)
+      create(:freight_expense, tenant:, transport_document: export_document, amount_cents: 66_000)
+      create(:freight_split, tenant:, transport_document: export_document, fleet_amount_cents: 1_500_000, international_amount_cents: 1_800_000)
+    end
+
+    it 'gives the truck the rate per ton and the international plate the rest, without changing the total' do
+      expect(dashboard.row_for('TBR4J04')).to have_attributes(gross: Money.from_cents(2_000_000), net: Money.from_cents(1_970_000),
+                                                              trips_count: 1, loaded_km: BigDecimal('1500'),
+                                                              gross_per_km: Money.from_cents(1_000))
+      expect(dashboard.row_for('INT6R01')).to have_attributes(gross: Money.from_cents(1_800_000), net: Money.from_cents(1_764_000),
+                                                              trips_count: 0, loaded_km: 0)
+      expect(dashboard.row_for('INT6R01')).not_to be_awaiting_manifest
+      expect(dashboard.total).to have_attributes(gross: Money.from_cents(3_800_000), net: Money.from_cents(3_734_000))
+    end
+
+    it 'leaves the international plate out of the chart' do
+      expect(dashboard.ranking_rows.map(&:key)).to eq(%w[TBR4J04])
+    end
+
+    it 'lists the split CT-e with the share of each row' do
+      expect(dashboard.freight_lines_for('TBR4J04').map { |line| [line.transport_document.number, line.freight_cents, line.net_cents] })
+        .to eq([['75139', 1_500_000, 1_470_000], ['75200', 500_000, 500_000]])
+      expect(dashboard.freight_lines_for('INT6R01').map { |line| [line.transport_document.number, line.freight_cents, line.net_cents] })
+        .to eq([['75139', 1_800_000, 1_764_000]])
+    end
+
+    context 'when grouped by driver' do
+      let(:dimension) { 'driver' }
+
+      it 'gives the truck driver the rate per ton and the international driver the rest' do
+        expect(dashboard.row_for('40')).to have_attributes(gross: Money.from_cents(2_000_000))
+        expect(dashboard.row_for('3')).to have_attributes(label: 'JECI FERREIRA DE SOUZA JUNIOR', gross: Money.from_cents(1_800_000))
+      end
+    end
+
+    context 'when grouped by customer group' do
+      let(:dimension) { 'customer_group' }
+
+      it 'keeps the whole CT-e in its customer group' do
+        expect(dashboard.rows.sum(&:gross)).to eq(Money.from_cents(3_800_000))
+        expect(dashboard.rows.size).to eq(1)
+      end
+    end
+  end
+
   describe 'month comparison' do
     subject(:comparison) do
       described_class.new(tenant.atua_transport_documents, manifests: tenant.atua_manifests, dimension: comparison_dimension, period:,

@@ -1,6 +1,6 @@
 module Dashboard
-  FreightLine = Data.define(:transport_document, :loaded_km) do
-    delegate :freight_cents, :net_cents, :issued_at, to: :transport_document
+  FreightLine = Data.define(:transport_document, :loaded_km, :freight_cents, :net_cents) do
+    delegate :issued_at, to: :transport_document
 
     class << self
       def gross_per_km(lines)
@@ -22,6 +22,14 @@ module Dashboard
 
         per_km(measured.sum(&), measured.sum(BigDecimal('0'), &:loaded_km))
       end
+    end
+
+    def initialize(transport_document:, loaded_km:, freight_cents: transport_document.freight_cents, net_cents: transport_document.net_cents)
+      super
+    end
+
+    def freight
+      Money.from_cents(freight_cents)
     end
 
     def measured?

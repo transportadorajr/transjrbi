@@ -59,6 +59,24 @@ RSpec.describe Dashboard::Goals do
     expect(dashboard.sorted_vehicle_rows('status', 'asc').map(&:key)).to eq(%w[QWE1A23 RHJ5A50 AJR4391])
   end
 
+  context 'with a Usiminas export CT-e split between the fleet truck and the international plate' do
+    before do
+      document = freight('AJR4391', 3_300_000, trailer_plate: 'RHJ5A51')
+      create(:freight_split, tenant:, transport_document: document, fleet_amount_cents: 1_500_000, international_amount_cents: 1_800_000)
+    end
+
+    it 'counts only the rate per ton for the truck and keeps the company total' do
+      expect(dashboard.sorted_vehicle_rows(nil, nil).find { it.key == 'AJR4391' }.realized_cents).to eq(900_000 + 1_500_000)
+      expect(dashboard.third_party_row.realized_cents).to eq(250_000)
+      expect(dashboard.company.realized_cents).to eq(1_550_000 + 3_300_000)
+    end
+
+    it 'counts only the rate per ton for the trailer' do
+      expect(RevenueGoal::Targets.new(tenant, month).billing(:trailers, tenant.billable_freights.where(trailer_plate: 'RHJ5A51')))
+        .to eq('RHJ5A51' => 1_500_000)
+    end
+  end
+
   context 'with trailers in the own fleet' do
     let(:own_fleet) { create(:own_fleet, tenant:, plates: %w[AJR4391 RHJ5A50 QWE1A23 RHJ5A51 QWE1A24]) }
 

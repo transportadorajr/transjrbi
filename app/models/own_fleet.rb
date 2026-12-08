@@ -1,5 +1,5 @@
 class OwnFleet < ApplicationRecord
-  INTERNATIONAL_BILLING_PLATES = %w[INT6R00].freeze
+  INTERNATIONAL_BILLING_PLATES = %w[INT6R00 INT6R01].freeze
 
   belongs_to :tenant
 

@@ -50,6 +50,7 @@ module Atua
     has_one :ce_empty_leg, class_name: 'EmptyLeg', foreign_key: %i[tenant_id next_transport_document_code], primary_key: %i[tenant_id code],
                            inverse_of: :next_transport_document
     has_many :freight_expenses, dependent: :delete_all, inverse_of: :transport_document
+    has_one :freight_split, dependent: :delete, inverse_of: :transport_document
     has_many :toll_vouchers, class_name: 'Atua::TollVoucher', foreign_key: %i[tenant_id transport_document_number branch_code],
                              primary_key: %i[tenant_id number branch_code], inverse_of: :transport_document
 
@@ -214,6 +215,28 @@ module Atua
           .and(arel_table[:taker_name].matches("%#{MapTransportDocumentsCommand::BILLING_ORIGIN_TAKER}%"))
       end
 
+      def fleet_freight
+        Arel::Nodes::NamedFunction.new('COALESCE', [split_fleet_amount, arel_table[:freight_cents]])
+      end
+
+      def fleet_net_freight
+        fleet_amount = split_fleet_amount
+        freight = Arel::Nodes::NamedFunction.new('NULLIF', [arel_table[:freight_cents], Arel::Nodes.build_quoted(0)])
+        share = Arel::Nodes::Division.new(Arel::Nodes::Multiplication.new(Arel::Nodes::Grouping.new(net_freight), fleet_amount), freight)
+
+        Arel::Nodes::Case.new.when(Arel::Nodes::Equality.new(fleet_amount, nil)).then(net_freight)
+          .else(Arel::Nodes::NamedFunction.new('ROUND', [share]))
+      end
+
+      def split_billing_by(relation, column)
+        fleet = relation.group(column).sum(fleet_freight).transform_values(&:to_i)
+        return fleet unless column == :plate
+
+        international = relation.joins(:freight_split).group(FreightSplit.arel_table[:international_plate])
+          .sum(FreightSplit.arel_table[:international_amount_cents])
+        fleet.merge(international) { |_plate, fleet_cents, international_cents| fleet_cents + international_cents }
+      end
+
       def net_freight
         Arel::Nodes::Case.new.when(arel_table[:canceled_at].eq(nil)).then(net_freight_of_document)
       end
@@ -306,6 +329,12 @@ module Atua
       end
 
       private
+
+      def split_fleet_amount
+        Arel::Nodes::Grouping.new(
+          FreightSplit.where(FreightSplit.arel_table[:transport_document_id].eq(arel_table[:id])).select(:fleet_amount_cents).arel,
+        )
+      end
 
       def carrier_toll
         Arel::Nodes::Case.new
