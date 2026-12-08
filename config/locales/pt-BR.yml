@@ -68,8 +68,8 @@ pt-BR:
         one: Regra de comissão
         other: Regras de comissão
       freight_split_rule:
-        one: Rateio de exportação
-        other: Rateios de exportação
+        one: Regra de rateio
+        other: Regras de rateio
       export_plant:
         one: Planta de exportação
         other: Plantas de exportação
@@ -489,6 +489,10 @@ pt-BR:
         status: Status
         activated_at: Ativado em
         freight_splits: CT-es rateados
+      freight_split:
+        weight_tons: Peso
+        fleet_amount: Frota
+        international_amount: Exportação
       export_plant:
         name: Nome
         customer_group: Grupo de clientes
@@ -2602,7 +2606,8 @@ pt-BR:
     vehicles: Veículos
     expenses: Despesas
     commission_rules: Regras de comissão
-    freight_split_rules: Rateio de exportação
+    freight_split_rules: Regras de rateio
+    freight_split_summary: Rateio de exportação
     export_plants: Plantas de exportação
     export_shortcuts: Atalhos da exportação
     tonnage_rates: Custos por tonelada
@@ -3046,7 +3051,7 @@ pt-BR:
       active_hint: Desmarque para deixar de calcular a comissão desta regra. Toda alteração recalcula as comissões de todos os CT-es.
   freight_split_rules:
     index:
-      title: Rateio de exportação
+      title: Regras de rateio
       subtitle: Divide o frete dos CT-es de exportação emitidos no valor cheio entre o veículo da frota e a placa internacional.
       new_freight_split_rule: Novo Rateio
       total: Total de rateios
@@ -3060,7 +3065,7 @@ pt-BR:
       customer_group: Grupo do pagador
       status: Status
     show:
-      back: Voltar para o rateio de exportação
+      back: Voltar para as regras de rateio
       freight_split_rule_data: Dados do rateio
       origin: '%{city}/%{state}'
       international: '%{plate} · %{driver}'
@@ -3069,12 +3074,12 @@ pt-BR:
       edit: Alterar
     new:
       title: Novo Rateio
-      back: Voltar para o rateio de exportação
+      back: Voltar para as regras de rateio
     create:
       success: Rateio cadastrado com sucesso. Os CT-es serão rateados em segundo plano.
     edit:
       title: Alterar Rateio
-      back: Voltar para o rateio de exportação
+      back: Voltar para as regras de rateio
     update:
       success: Rateio atualizado com sucesso. Os CT-es serão rateados novamente em segundo plano.
     destroy:
@@ -3093,6 +3098,29 @@ pt-BR:
       rate_hint: Valor por tonelada que fica com o veículo e o motorista da frota.
       international_driver_name_hint: Nome como aparece nos CT-es do Atua.
       active_hint: Desmarque para deixar de ratear. Toda alteração recalcula o rateio de todos os CT-es.
+  freight_split_summaries:
+    tons: '%{value} t'
+    show:
+      title: Rateio de exportação
+      subtitle: Quanto do frete dos CT-es rateados ficou com a frota e quanto foi para a exportação, mês a mês.
+      documents_count: CT-es rateados
+      weight: Peso
+      fleet: Total da frota
+      international: Total da exportação
+      months_title: Rateio por mês
+      months_subtitle: Mês de emissão do CT-e
+      documents_title: CT-es rateados
+    months:
+      month: Mês
+      documents_count: CT-es
+      weight: Peso
+      freight: Frete
+      fleet: Frota
+      international: Exportação
+      total: Total
+    filters:
+      start_date: Emitidos a partir de
+      end_date: Emitidos até
   export_shortcuts:
     index:
       title: Atalhos da exportação
@@ -5807,6 +5835,7 @@ pt-BR:
     advance_icms: ICMS antecipado
     route_distances: Trechos de km
     intelligence: Inteligência
+    exports: Exportações
     vehicle_availability: Disponibilidade da frota
     logistics: Logística
     logistics_work_schedules: Folgas da semana
@@ -5835,7 +5864,8 @@ pt-BR:
     vehicles: Veículos
     expenses: Despesas
     commission_rules: Regras de comissão
-    freight_split_rules: Rateio de exportação
+    freight_split_rules: Regras de rateio
+    freight_split_summary: Rateio de exportação
     export_plants: Plantas de exportação
     export_shortcuts: Atalhos da exportação
     tonnage_rates: Custos por tonelada

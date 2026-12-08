@@ -3,7 +3,7 @@ require 'rails_helper'
 describe 'Freight split rules' do
   let!(:tenant) { create(:tenant) }
   let!(:other_tenant) { create(:tenant, name: 'Outra Transportadora Ltda', trade_name: 'Outra') }
-  let!(:resource) { create(:resource, name: 'Rateio de exportação', slug: 'freight_split_rules') }
+  let!(:resource) { create(:resource, name: 'Regras de rateio', slug: 'freight_split_rules') }
   let!(:usiminas) { create(:customer_group, tenant:, name: 'USIMINAS', terms: ['USIMINAS']) }
 
   context 'without a signed in user' do
@@ -44,7 +44,7 @@ describe 'Freight split rules' do
         visit root_path
         within('.sidebar-desktop') do
           click_on 'Cadastros'
-          click_on 'Rateio de exportação'
+          click_on 'Regras de rateio'
         end
 
         expect(page).to have_current_path(freight_split_rules_path)

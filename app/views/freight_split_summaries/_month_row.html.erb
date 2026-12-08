@@ -1,0 +1,8 @@
+<tr>
+  <td><%= freight_split_summary_month(row) %></td>
+  <td class="d-none d-md-table-cell text-end"><%= row.documents_count %></td>
+  <td class="d-none d-lg-table-cell text-end"><%= freight_split_summary_tons(row.weight_tons) %></td>
+  <td class="d-none d-lg-table-cell text-end"><%= tax_money(row.freight) %></td>
+  <td class="d-none d-md-table-cell text-end"><%= tax_money(row.fleet) %></td>
+  <td class="text-end"><%= tax_money(row.international) %></td>
+</tr>
