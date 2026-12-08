@@ -36,6 +36,15 @@ describe 'Export billing' do
         expect(page).to have_no_table
         expect(page).to have_text('Nenhum registro encontrado')
       end
+
+      scenario 'shows each counter in its own color' do
+        visit export_billing_path
+
+        expect(page).to have_css('.counter-value.value-primary', text: 'R$ 0,00', count: 1)
+        expect(page).to have_css('.counter-value.value-purple', text: 'R$ 0,00')
+        expect(page).to have_css('.counter-value.value-orange', text: 'R$ 0,00')
+        expect(page).to have_css('.counter-value.value-dark', text: '0')
+      end
     end
 
     context 'with billing CEs and split CT-es' do
