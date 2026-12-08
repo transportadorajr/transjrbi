@@ -25,6 +25,14 @@ shared:
           url: /fleet_productivity
           controllers:
             - fleet_productivities
+    - name: exports
+      icon: globe-americas
+      menus:
+        - name: freight_split_summary
+          resource: freight_split_summary
+          url: /freight_split_summary
+          controllers:
+            - freight_split_summaries
     - name: revenue_projections
       icon: bar-chart-line
       menus:

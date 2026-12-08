@@ -1,0 +1,25 @@
+<div class="table-responsive">
+  <table class="table app-table align-middle mb-0">
+    <thead>
+      <tr>
+        <th><%= Atua::TransportDocument.human_attribute_name(:number) %></th>
+        <th class="d-none d-md-table-cell"><%= Atua::TransportDocument.human_attribute_name(:issued_at) %></th>
+        <th class="d-none d-lg-table-cell"><%= Atua::TransportDocument.human_attribute_name(:plate) %></th>
+        <th class="d-none d-lg-table-cell"><%= Atua::TransportDocument.human_attribute_name(:driver_name) %></th>
+        <th class="d-none d-lg-table-cell text-end"><%= FreightSplit.human_attribute_name(:weight_tons) %></th>
+        <th class="d-none d-md-table-cell text-end"><%= Atua::TransportDocument.human_attribute_name(:freight) %></th>
+        <th class="d-none d-md-table-cell text-end"><%= FreightSplit.human_attribute_name(:fleet_amount) %></th>
+        <th class="text-end"><%= FreightSplit.human_attribute_name(:international_amount) %></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% collection.each do |freight_split| %>
+        <%= render 'document_row', freight_split: %>
+      <% end %>
+    </tbody>
+  </table>
+</div>
+
+<div class="table-pagination">
+  <%= paginate collection, param_name: :documents_page %>
+</div>

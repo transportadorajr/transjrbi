@@ -1,0 +1,33 @@
+<div class="table-responsive">
+  <table class="table app-table align-middle mb-0">
+    <thead>
+      <tr>
+        <th><%= t('freight_split_summaries.months.month') %></th>
+        <th class="d-none d-md-table-cell text-end"><%= t('freight_split_summaries.months.documents_count') %></th>
+        <th class="d-none d-lg-table-cell text-end"><%= t('freight_split_summaries.months.weight') %></th>
+        <th class="d-none d-lg-table-cell text-end"><%= t('freight_split_summaries.months.freight') %></th>
+        <th class="d-none d-md-table-cell text-end"><%= t('freight_split_summaries.months.fleet') %></th>
+        <th class="text-end"><%= t('freight_split_summaries.months.international') %></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% collection.each do |row| %>
+        <%= render 'month_row', row: %>
+      <% end %>
+    </tbody>
+    <tfoot>
+      <tr class="fw-semibold">
+        <td><%= t('freight_split_summaries.months.total') %></td>
+        <td class="d-none d-md-table-cell text-end"><%= totals.documents_count %></td>
+        <td class="d-none d-lg-table-cell text-end"><%= freight_split_summary_tons(totals.weight_tons) %></td>
+        <td class="d-none d-lg-table-cell text-end"><%= tax_money(totals.freight) %></td>
+        <td class="d-none d-md-table-cell text-end"><%= tax_money(totals.fleet) %></td>
+        <td class="text-end"><%= tax_money(totals.international) %></td>
+      </tr>
+    </tfoot>
+  </table>
+</div>
+
+<div class="table-pagination">
+  <%= paginate collection, param_name: :months_page %>
+</div>
