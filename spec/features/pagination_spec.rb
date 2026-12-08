@@ -18,20 +18,26 @@ describe 'Pagination' do
       range.map { |number| format('Região %02d', number) }
     end
 
-    def table_card_top
-      page.evaluate_script("document.querySelector('.table-card').getBoundingClientRect().top")
+    def paginator_top
+      page.evaluate_script("document.querySelector('.table-pagination nav').getBoundingClientRect().top")
     end
 
-    def expect_table_card_in_view
+    def scroll_to_paginator
+      page.execute_script("document.querySelector('.table-pagination nav').scrollIntoView({ block: 'center' })")
+      paginator_top
+    end
+
+    def expect_paginator_kept_at(top)
       page.document.synchronize do
-        raise Capybara::ExpectationNotMet, 'table card is not at the top of the screen' unless table_card_top.between?(0, 120)
+        raise Capybara::ExpectationNotMet, 'paginator moved on the screen' unless (paginator_top - top).abs <= 2
       end
       expect(page.evaluate_script('window.scrollY')).to be > 0
     end
 
-    scenario 'keeps the table in view when going to the next page' do
+    scenario 'keeps the paginator where it was on the screen when going to the next page' do
       visit macro_regions_path(sort: 'name')
       expect(page).to have_link('Região 01')
+      top = scroll_to_paginator
 
       within('.table-pagination') { click_on '2' }
 
@@ -40,13 +46,14 @@ describe 'Pagination' do
         [%w[NOME UF ABRANGÊNCIA STATUS AÇÕES]] + region_names(26..50).map { |name| [name, 'MG', '0 cidades', 'Ativa', ''] },
       )
       expect(MacroRegion.where(tenant:).count).to eq(50)
-      expect_table_card_in_view
+      expect_paginator_kept_at(top)
     end
 
-    scenario 'keeps the table in view when going to the next page on a phone' do
+    scenario 'keeps the paginator where it was on the screen when going to the next page on a phone' do
       use_mobile_screen
       visit macro_regions_path(sort: 'name')
       expect(page).to have_link('Região 01')
+      top = scroll_to_paginator
 
       within('.table-pagination') { click_on '2' }
 
@@ -55,7 +62,7 @@ describe 'Pagination' do
         [%w[NOME UF STATUS AÇÕES]] + region_names(26..50).map { |name| [name, 'MG', 'Ativa', 'Opções'] },
       )
       expect(MacroRegion.where(tenant:).count).to eq(50)
-      expect_table_card_in_view
+      expect_paginator_kept_at(top)
     end
   end
 end
