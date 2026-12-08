@@ -71,6 +71,8 @@ module Atua
     sortable :driver_name
     sortable :gross, -> { arel_table[:freight_cents] }
     sortable :net, -> { Arel.sql('net_cents') }
+    sortable :issued_at, -> { arel_table[:issued_at] }
+    sortable :export_billing, -> { export_billing_amount }
 
     validates :code, presence: true, uniqueness: { scope: :tenant_id }
     validates :number, presence: true
@@ -150,10 +152,12 @@ module Atua
     scope :with_freight_totals, -> { select(arel_table[Arel.star], net_freight.as('net_cents')) }
     scope :ce_trips, -> { active.not_canceled.freights.where(ce_trip_condition) }
     scope :empty_leg_ce_trips, -> { ce_trips.not_empty_leg_disregarded }
-    scope :billing_only, -> {
-      where(document_kind: MapTransportDocumentsCommand::DOCUMENT_KINDS['CE'])
-        .where(arel_table[:plate].eq(MapTransportDocumentsCommand::INTERNATIONAL_PLATE).or(billed_to_border))
+    scope :billing_only, -> { where(billing_only_condition) }
+    scope :export_billings, -> {
+      active.not_canceled.freights.left_joins(:freight_split).where(billing_only_condition.or(FreightSplit.arel_table[:id].not_eq(nil)))
     }
+    scope :by_issued_start, ->(date) { by_period(date, nil) }
+    scope :by_issued_end, ->(date) { by_period(nil, date) }
 
     class << self
       def document_kinds
@@ -178,6 +182,15 @@ module Atua
         vehicle_code = tenant.atua_vehicles.by_plate(MapTransportDocumentsCommand::INTERNATIONAL_PLATE).pick(:code)
 
         vehicle_code ? attributes.merge(vehicle_code:) : attributes
+      end
+
+      def billing_only_condition
+        arel_table[:document_kind].eq(MapTransportDocumentsCommand::DOCUMENT_KINDS['CE'])
+          .and(arel_table[:plate].eq(MapTransportDocumentsCommand::INTERNATIONAL_PLATE).or(billed_to_border))
+      end
+
+      def export_billing_amount
+        Arel::Nodes::NamedFunction.new('COALESCE', [FreightSplit.arel_table[:international_amount_cents], zero_if_null(:freight_cents)])
       end
 
       def ce_trip_condition
@@ -372,6 +385,14 @@ module Atua
 
     def canceled?
       canceled_at.present?
+    end
+
+    def export_billing_plate
+      freight_split&.international_plate || plate
+    end
+
+    def export_billing_amount
+      freight_split&.international_amount || Money.from_cents(freight_cents.to_i)
     end
 
     def complement_credits

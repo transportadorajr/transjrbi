@@ -28,6 +28,11 @@ shared:
     - name: exports
       icon: globe-americas
       menus:
+        - name: export_billing
+          resource: export_billing
+          url: /export_billing
+          controllers:
+            - export_billings
         - name: freight_split_summary
           resource: freight_split_summary
           url: /freight_split_summary

@@ -1,0 +1,31 @@
+<div class="table-responsive">
+  <table class="table app-table align-middle mb-0">
+    <thead>
+      <tr>
+        <th><%= t('export_billings.months.month') %></th>
+        <th class="d-none d-md-table-cell text-end"><%= t('export_billings.months.documents_count') %></th>
+        <th class="d-none d-md-table-cell text-end"><%= t('export_billings.months.billing') %></th>
+        <th class="d-none d-md-table-cell text-end"><%= t('export_billings.months.split') %></th>
+        <th class="text-end"><%= t('export_billings.months.total') %></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% collection.each do |row| %>
+        <%= render 'month_row', row: %>
+      <% end %>
+    </tbody>
+    <tfoot>
+      <tr class="fw-semibold">
+        <td><%= t('export_billings.months.grand_total') %></td>
+        <td class="d-none d-md-table-cell text-end"><%= totals.documents_count %></td>
+        <td class="d-none d-md-table-cell text-end"><%= tax_money(totals.billing) %></td>
+        <td class="d-none d-md-table-cell text-end"><%= tax_money(totals.split) %></td>
+        <td class="text-end"><%= tax_money(totals.total) %></td>
+      </tr>
+    </tfoot>
+  </table>
+</div>
+
+<div class="table-pagination">
+  <%= paginate collection, param_name: :months_page %>
+</div>
