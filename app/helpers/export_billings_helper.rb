@@ -5,6 +5,7 @@ module ExportBillingsHelper
 
   def export_billing_sort_menu
     sort_menu([[Atua::TransportDocument.human_attribute_name(:issued_at), :issued_at, :desc],
+               [Atua::TransportDocument.human_attribute_name(:taker_name), :taker_name],
                [Atua::TransportDocument.human_attribute_name(:freight), :gross, :desc],
                [t('export_billings.documents.amount'), :export_billing, :desc]])
   end

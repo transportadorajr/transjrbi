@@ -69,6 +69,7 @@ module Atua
 
     sortable :customer_name, -> { sort_text(customer_group_name) }
     sortable :driver_name
+    sortable :taker_name
     sortable :gross, -> { arel_table[:freight_cents] }
     sortable :net, -> { Arel.sql('net_cents') }
     sortable :issued_at, -> { arel_table[:issued_at] }

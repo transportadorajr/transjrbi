@@ -6,7 +6,7 @@
         <%= sortable_header(Atua::TransportDocument.human_attribute_name(:issued_at), :issued_at,
                             first_direction: :desc, class: 'd-none d-md-table-cell') %>
         <th><%= Atua::TransportDocument.human_attribute_name(:plate) %></th>
-        <th class="d-none d-lg-table-cell"><%= Atua::TransportDocument.human_attribute_name(:taker_name) %></th>
+        <%= sortable_header(Atua::TransportDocument.human_attribute_name(:taker_name), :taker_name, class: 'd-none d-lg-table-cell') %>
         <%= sortable_header(Atua::TransportDocument.human_attribute_name(:freight), :gross, first_direction: :desc,
                                                                                             class: 'd-none d-lg-table-cell text-end') %>
         <%= sortable_header(t('export_billings.documents.amount'), :export_billing, first_direction: :desc, class: 'text-end') %>

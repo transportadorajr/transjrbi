@@ -95,8 +95,15 @@ describe 'Export billing' do
         expect(page).to have_no_text('75400')
       end
 
-      scenario 'sorts the documents by the export billing amount on the server' do
+      scenario 'sorts the documents by the taker and by the export billing amount on the server' do
         visit export_billing_path
+
+        within('#export_billing_documents table') { click_on 'Tomador' }
+
+        expect(page).to have_current_path(export_billing_path(sort: :taker_name, direction: :asc))
+        expect(documents_rows.drop(1).pluck(0, 3)).to eq(
+          [['9101', 'ARCELORMITTAL BRASIL'], %w[75310 USIMINAS], %w[75200 USIMINAS]],
+        )
 
         within('#export_billing_documents table') { click_on 'Faturamento' }
 
