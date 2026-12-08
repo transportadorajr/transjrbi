@@ -10,6 +10,13 @@ module FreightSplitSummariesHelper
     l(row.month, format: :month_year)
   end
 
+  def freight_split_summary_sort_menu
+    sort_menu([[Atua::TransportDocument.human_attribute_name(:driver_name), :driver_name],
+               [Atua::TransportDocument.human_attribute_name(:freight), :gross, :desc],
+               [FreightSplit.human_attribute_name(:fleet_amount), :fleet, :desc],
+               [FreightSplit.human_attribute_name(:international_amount), :international, :desc]])
+  end
+
   def freight_split_summary_counter_cards(totals)
     col_class = 'col-12 col-md-6 col-xl-3'
 

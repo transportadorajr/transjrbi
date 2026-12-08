@@ -36,7 +36,6 @@ module Dashboard
 
     def documents
       joined_splits.preload(transport_document: :driver)
-        .order(Atua::TransportDocument.arel_table[:issued_at].desc, FreightSplit.arel_table[:id].desc)
     end
 
     private

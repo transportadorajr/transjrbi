@@ -33,6 +33,7 @@
         <p class="table-card-title"><%= t('.documents_title') %></p>
         <p class="table-card-subtitle"><%= t('shared.total_records', count: @freight_splits.total_count) %></p>
       </div>
+      <%= freight_split_summary_sort_menu %>
     </div>
     <div class="table-card-body">
       <% if @freight_splits.any? %>

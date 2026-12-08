@@ -40,8 +40,8 @@ RSpec.describe Dashboard::FreightSplitSummary do
                                                   freight: Money.from_cents(8_800_000))
     end
 
-    it 'lists the split CT-es from the most recently issued' do
-      expect(dashboard.documents).to eq([november, late_october, early_october])
+    it 'lists the split CT-es of the relation' do
+      expect(dashboard.documents).to contain_exactly(november, late_october, early_october)
     end
 
     it 'only sums the splits of the given relation' do

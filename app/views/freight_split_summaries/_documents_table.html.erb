@@ -5,11 +5,14 @@
         <th><%= Atua::TransportDocument.human_attribute_name(:number) %></th>
         <th class="d-none d-md-table-cell"><%= Atua::TransportDocument.human_attribute_name(:issued_at) %></th>
         <th class="d-none d-lg-table-cell"><%= Atua::TransportDocument.human_attribute_name(:plate) %></th>
-        <th class="d-none d-lg-table-cell"><%= Atua::TransportDocument.human_attribute_name(:driver_name) %></th>
+        <%= sortable_header(Atua::TransportDocument.human_attribute_name(:driver_name), :driver_name, class: 'd-none d-lg-table-cell') %>
         <th class="d-none d-lg-table-cell text-end"><%= FreightSplit.human_attribute_name(:weight_tons) %></th>
-        <th class="d-none d-md-table-cell text-end"><%= Atua::TransportDocument.human_attribute_name(:freight) %></th>
-        <th class="d-none d-md-table-cell text-end"><%= FreightSplit.human_attribute_name(:fleet_amount) %></th>
-        <th class="text-end"><%= FreightSplit.human_attribute_name(:international_amount) %></th>
+        <%= sortable_header(Atua::TransportDocument.human_attribute_name(:freight), :gross, first_direction: :desc,
+                                                                                            class: 'd-none d-md-table-cell text-end') %>
+        <%= sortable_header(FreightSplit.human_attribute_name(:fleet_amount), :fleet, first_direction: :desc,
+                                                                                      class: 'd-none d-md-table-cell text-end') %>
+        <%= sortable_header(FreightSplit.human_attribute_name(:international_amount), :international, first_direction: :desc,
+                                                                                                      class: 'text-end') %>
       </tr>
     </thead>
     <tbody>

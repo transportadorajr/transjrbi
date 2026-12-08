@@ -94,6 +94,22 @@ describe 'Freight split summary' do
         expect(page).to have_no_text('99999')
       end
 
+      scenario 'sorts the split CT-es by the export share and by the driver on the server' do
+        visit freight_split_summary_path
+
+        within('#freight_split_summary_documents table') { click_on 'Exportação' }
+
+        expect(page).to have_current_path(freight_split_summary_path(sort: :international, direction: :desc))
+        expect(documents_rows.drop(1).map { |row| [row.first, row.last] }).to eq(
+          [['75139', 'R$ 18.000,00'], ['75200', 'R$ 15.750,00'], ['75310', 'R$ 12.500,00']],
+        )
+
+        within('#freight_split_summary_documents table') { click_on 'Motorista' }
+
+        expect(page).to have_current_path(freight_split_summary_path(sort: :driver_name, direction: :asc))
+        expect(documents_rows.drop(1).pluck(3)).to eq(['JOSE DA SILVA', 'JOSE DA SILVA', 'PEDRO SOUZA'])
+      end
+
       scenario 'filters the totals and the CT-es by the issue period' do
         visit freight_split_summary_path
 
@@ -162,6 +178,17 @@ describe 'Freight split summary' do
       expect(page).to have_no_css('th', text: 'Peso')
       expect(page).to have_no_css('th', text: 'Frota')
       expect(page.evaluate_script('document.documentElement.scrollWidth <= window.innerWidth')).to be(true)
+    end
+
+    scenario 'sorts the split CT-es from the sort menu' do
+      visit freight_split_summary_path
+
+      within('#freight_split_summary_documents .table-card-header') do
+        click_on 'Ordenar por'
+        click_on 'Exportação'
+      end
+
+      expect(page).to have_current_path(freight_split_summary_path(sort: :international, direction: :desc))
     end
   end
 end

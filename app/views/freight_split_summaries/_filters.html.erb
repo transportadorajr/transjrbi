@@ -2,6 +2,7 @@
            locals: { id: 'filtersModal', title: t('shared.filters'), title_icon: :filter,
                      dialog_class: 'modal-fullscreen-sm-down', show_footer: false } do %>
   <%= form_with url: freight_split_summary_path, method: :get do |f| %>
+    <%= sort_fields %>
     <div class="row g-3">
       <div class="col-12 col-lg-6">
         <%= f.label :start_date, t('freight_split_summaries.filters.start_date'), class: 'form-label fw-medium' %>
