@@ -99,7 +99,13 @@ describe 'Insurance rates' do
       scenario 'filters the rates by the start of the validity' do
         visit insurance_rates_path(start_date: '2026-11-01', end_date: '2026-12-31')
 
-        expect(html_table_to_rows.drop(1).map(&:first)).to eq(['01/12/2026'])
+        expect(tenant.insurance_rates.count).to eq(3)
+        expect(html_table_to_rows).to eq(
+          [
+            ['Vigente a partir de', 'Alíquota do seguro', 'Alíquota do seguro internacional', 'Alíquota do IOF', 'Situação', 'Ações'],
+            ['01/12/2026', '0,025%', '0,065%', '7,38%', 'Vigente', 'Opções Visualizar Alterar Excluir'],
+          ],
+        )
       end
 
       scenario 'shows a rate with the insurance calculated with it' do
@@ -240,7 +246,12 @@ describe 'Insurance rates' do
         visit insurance_rates_path
 
         expect(InsuranceRate.count).to eq(1)
-        expect(html_table_to_rows.drop(1)).to eq([['01/10/2026', '0,022%', '0,065%', '7,38%', 'Vigente', '']])
+        expect(html_table_to_rows).to eq(
+          [
+            ['Vigente a partir de', 'Alíquota do seguro', 'Alíquota do seguro internacional', 'Alíquota do IOF', 'Situação', 'Ações'],
+            ['01/10/2026', '0,022%', '0,065%', '7,38%', 'Vigente', ''],
+          ],
+        )
         expect(page).to have_no_link('Nova Alíquota')
 
         visit insurance_rate_path(insurance_rate)
