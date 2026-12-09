@@ -45,6 +45,10 @@ describe 'Manifests' do
         create(:atua_manifest, tenant:, number: '40780', branch_name: 'TRANSJR SABARA', issued_on: Date.new(2026, 10, 6),
                                departure_on: nil, plate: 'EXU0F72', status: 'Cancelado', goods_value_cents: nil)
       end
+      let!(:rejected) do
+        create(:atua_manifest, :with_transport_document, tenant:, number: '40785', branch_name: 'JR TRANSPORTES', issued_on: Date.new(2026, 10, 7),
+                                                         plate: 'RHJ4E07', status: 'Rejeitado')
+      end
       let!(:removed) { create(:atua_manifest, tenant:, number: '40790', removed_from_atua_at: Time.current) }
       let!(:stranger) { create(:atua_manifest, tenant: other_tenant, number: '40791') }
 
@@ -56,8 +60,8 @@ describe 'Manifests' do
         end
 
         expect(page).to have_current_path(manifests_path)
-        expect(Atua::Manifest.count).to eq(4)
-        expect(Atua::TransportDocument.count).to eq(1)
+        expect(Atua::Manifest.count).to eq(5)
+        expect(Atua::TransportDocument.count).to eq(2)
         expect(html_table_to_rows).to eq(
           [
             ['MDF-e', 'Placa', 'Motorista', 'Origem', 'Destino', 'Peso (kg)', 'Grupo de clientes', 'KM rodado', 'Total dos CT-es', 'Bruto/km', 'Duração', 'Ações'],
@@ -68,6 +72,7 @@ describe 'Manifests' do
         expect(page).to have_text('1 registro')
         expect(page).to have_link(href: manifest_path(closed), title: 'Visualizar')
         expect(page).to have_no_text('40780')
+        expect(page).to have_no_text('40785')
         expect(page).to have_no_text('40790')
         expect(page).to have_no_text('40791')
       end

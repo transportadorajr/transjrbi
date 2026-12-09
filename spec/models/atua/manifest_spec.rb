@@ -100,6 +100,16 @@ RSpec.describe Atua::Manifest do
         expect(canceled).to be_canceled
       end
 
+      context 'with a rejected manifest' do
+        let!(:rejected) { create(:atua_manifest, tenant:, issued_on: Date.new(2026, 10, 2), plate: 'RHJ4E07', status: 'Rejeitado') }
+
+        it 'keeps out rejected manifests' do
+          expect(described_class.count).to eq(5)
+          expect(described_class.not_rejected).to contain_exactly(open, closed, removed, canceled)
+          expect(rejected).to be_rejected
+        end
+      end
+
       it 'filters by the start or the end of the emission period' do
         expect(described_class.by_period_start('2026-10-05')).to contain_exactly(closed, removed)
         expect(described_class.by_period_end('2026-10-01')).to contain_exactly(open, canceled)

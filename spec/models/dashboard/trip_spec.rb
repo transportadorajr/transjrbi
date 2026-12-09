@@ -62,6 +62,20 @@ RSpec.describe Dashboard::Trip do
     end
   end
 
+  context 'with a rejected MDF-e still open for the same plate' do
+    before do
+      create_trip(code: 41_001, plate: 'AAA1A11', started_at: Time.zone.local(2026, 10, 2, 8), distance_km: 400,
+                  documents: [['74001', 300_000, 10, 'JOSE SILVA']])
+      create_trip(code: 41_002, plate: 'AAA1A11', started_at: Time.zone.local(2026, 10, 2, 9), distance_km: 900, status: 'Rejeitado',
+                  documents: [['74002', 900_000, 10, 'JOSE SILVA']])
+    end
+
+    it 'counts only the trip that was not rejected' do
+      expect(Atua::Manifest.count).to eq(2)
+      expect(row_values([dashboard.total])).to eq([['Total', 1, 400, 'R$ 3.000,00', 'R$ 3.000,00', 'R$ 3.000,00', 'R$ 3.000,00', 'R$ 7,50', 'R$ 7,50']])
+    end
+  end
+
   context 'with trips of two drivers and two vehicles' do
     let!(:other_tenant) { create(:tenant, name: 'Outra Transportadora Ltda', trade_name: 'Outra') }
 

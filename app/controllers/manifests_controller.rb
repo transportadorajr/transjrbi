@@ -16,7 +16,7 @@ class ManifestsController < BaseController
     authorize!(:read, :manifests)
 
     load_filter_options
-    filtered = by_truck_group(apply_scopes(current_tenant.atua_manifests.active.not_canceled.with_transport_documents))
+    filtered = by_truck_group(apply_scopes(current_tenant.atua_manifests.active.not_canceled.not_rejected.with_transport_documents))
     manifests = Atua::Manifest.with_trip_totals(filtered).preload(route_documents: { transport_document: [:driver, { taker: :customer_group }] })
     @groups = Dashboard::ListingGroups.for_manifests(filtered, dimension: params[:dimension], net: can?(:read, :freight_expenses))
 
