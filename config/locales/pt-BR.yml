@@ -714,6 +714,9 @@ pt-BR:
         distance_edited_at: Distância editada em
         origin_macro_region: Macrorregião de origem
         product_group: Produto
+        export_weight_tons: Peso
+        export_fleet: Frota
+        export_international: Exportação
       atua/manifest:
         empty_leg_disregarded_at: KM vazio desconsiderado em
         total_freight: Valor total do frete

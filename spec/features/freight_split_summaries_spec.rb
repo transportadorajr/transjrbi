@@ -207,13 +207,21 @@ describe 'Freight split summary' do
     scenario 'filters the CEs of Arcelor by the issue period and sorts them by the export share' do
       visit freight_split_summary_path(start_date: '2026-11-01', end_date: '2026-11-30', sort: :international, direction: :desc)
 
+      expect(Atua::TransportDocument.count).to eq(6)
       expect(page).to have_css('.counter-card', text: "Total da exportação\nR$ 38.000,00")
-      expect(documents_rows.drop(1).map { |row| [row.first, row.last] }).to eq([['CE 4521', 'R$ 20.000,00'], ['CT-e 75139', 'R$ 18.000,00']])
+      expect(documents_rows).to eq(
+        [
+          ['Número', 'Emitido em', 'Placa', 'Motorista', 'Peso', 'Frete', 'Frota', 'Exportação'],
+          ['CE 4521', '20/11/2026', 'INT6R00', 'JECI FERREIRA', '32,500 t', 'R$ 20.000,00', 'R$ 0,00', 'R$ 20.000,00'],
+          ['CT-e 75139', '05/11/2026', 'RTB4F49', 'JOSE DA SILVA', '30,000 t', 'R$ 33.000,00', 'R$ 15.000,00', 'R$ 18.000,00'],
+        ],
+      )
     end
 
     scenario 'counts the CEs of Arcelor as exported in the customers of the month' do
       visit freight_split_summary_month_path('2026-11')
 
+      expect(Atua::TransportDocument.count).to eq(6)
       expect(customers_rows).to eq(
         [
           ['Cliente', 'Rateados', 'Sem rateio', 'Frete rateado', 'Frete sem rateio', 'Frete total', 'Rateio'],

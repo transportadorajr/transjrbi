@@ -29,8 +29,8 @@ module FreightSplitSummariesHelper
   def freight_split_summary_sort_menu
     sort_menu([[Atua::TransportDocument.human_attribute_name(:driver_name), :driver_name],
                [Atua::TransportDocument.human_attribute_name(:freight), :gross, :desc],
-               [FreightSplit.human_attribute_name(:fleet_amount), :fleet, :desc],
-               [FreightSplit.human_attribute_name(:international_amount), :international, :desc]])
+               [Atua::TransportDocument.human_attribute_name(:export_fleet), :fleet, :desc],
+               [Atua::TransportDocument.human_attribute_name(:export_international), :international, :desc]])
   end
 
   def freight_split_summary_counter_cards(totals)
