@@ -443,7 +443,7 @@ describe 'Users' do
       visit users_path
       within("##{ActionView::RecordIdentifier.dom_id(pending_user)}") { click_on 'Confirmar' }
 
-      within('#user_confirmation_modal') do
+      within_modal('#user_confirmation_modal') do
         expect(page).to have_checked_field('Exigir troca de senha no primeiro acesso')
 
         fill_in 'Senha', with: 'NovaSenha1!'

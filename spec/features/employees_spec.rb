@@ -340,7 +340,7 @@ describe 'Employees', :hr do
           visit employee_path(jose)
           click_on 'Registrar demissão'
 
-          within('#employee_dismissal_modal') do
+          within_modal('#employee_dismissal_modal') do
             expect(page).to have_field('Data de saída', with: '2026-11-25')
             fill_in 'Data de saída', with: Date.new(2026, 11, 20)
 
@@ -361,7 +361,7 @@ describe 'Employees', :hr do
           visit employee_path(jose)
           click_on 'Registrar demissão'
 
-          within('#employee_dismissal_modal') do
+          within_modal('#employee_dismissal_modal') do
             fill_in 'Data de saída', with: Date.new(2024, 3, 1)
             click_on 'Salvar demissão'
 
@@ -383,7 +383,7 @@ describe 'Employees', :hr do
 
             click_on 'Alterar demissão'
 
-            within('#employee_dismissal_modal') do
+            within_modal('#employee_dismissal_modal') do
               expect(page).to have_field('Data de saída', with: '2026-11-10')
               expect(page).to have_text('Prazo para pagar até 20/11/2026.')
               fill_in 'Data do pagamento da rescisão', with: Date.new(2026, 11, 24)

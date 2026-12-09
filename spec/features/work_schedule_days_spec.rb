@@ -53,7 +53,7 @@ describe 'Work schedule days', :hr do
         visit work_schedules_path
         within("#employee_#{jose.id}") { click_on 'Lançar folga ou afastamento' }
 
-        within('#work_schedule_day_modal') do
+        within_modal('#work_schedule_day_modal') do
           fill_in 'De', with: '2026-11-27'
 
           expect(page).to have_field('Até', with: '2026-11-27')
@@ -92,7 +92,7 @@ describe 'Work schedule days', :hr do
         visit work_schedule_path(jose, week: '2026-11-22')
         click_on 'Lançar folga ou afastamento'
 
-        within('#work_schedule_day_modal') do
+        within_modal('#work_schedule_day_modal') do
           fill_in 'De', with: '2026-11-29'
 
           expect { click_on 'Lançar' }.to change(WorkScheduleDay, :count).by(1)
@@ -113,7 +113,7 @@ describe 'Work schedule days', :hr do
         visit work_schedules_path(name: 'JOSE', week: '2026-11-22')
         within("#employee_#{jose.id}") { click_on 'Lançar folga ou afastamento' }
 
-        within('#work_schedule_day_modal') do
+        within_modal('#work_schedule_day_modal') do
           fill_in 'De', with: '2026-11-30'
 
           expect { click_on 'Lançar' }.to change(WorkScheduleDay, :count).by(1)
@@ -139,7 +139,7 @@ describe 'Work schedule days', :hr do
           visit work_schedule_path(jose, week: '2026-11-22')
           click_on 'Lançar folga ou afastamento'
 
-          within('#work_schedule_day_modal') do
+          within_modal('#work_schedule_day_modal') do
             fill_in 'De', with: '2026-11-29'
 
             expect { click_on 'Lançar' }.not_to change(WorkScheduleDay, :count)
@@ -160,7 +160,7 @@ describe 'Work schedule days', :hr do
         visit work_schedules_path
         within("#employee_#{jose.id}") { click_on 'Lançar folga ou afastamento' }
 
-        within('#work_schedule_day_modal') do
+        within_modal('#work_schedule_day_modal') do
           expect(page).to have_css('#work_schedule_day_city_select_label', text: 'Cidade da folga')
 
           find('#work_schedule_day_city_select .select2-trigger').click
@@ -183,7 +183,7 @@ describe 'Work schedule days', :hr do
         visit work_schedules_path
         within("#employee_#{jose.id}") { click_on 'Lançar folga ou afastamento' }
 
-        within('#work_schedule_day_modal') do
+        within_modal('#work_schedule_day_modal') do
           fill_in 'De', with: '2026-11-26'
           fill_in 'Até', with: '2026-11-26'
 
@@ -198,7 +198,7 @@ describe 'Work schedule days', :hr do
         visit work_schedules_path
         within("#employee_#{jose.id}") { click_on 'Lançar folga ou afastamento' }
 
-        within('#work_schedule_day_modal') do
+        within_modal('#work_schedule_day_modal') do
           fill_in 'De', with: '2026-11-24'
           fill_in 'Até', with: '2026-11-24'
           select_day_off_city('cuba', 'Cubatão/SP')
@@ -213,7 +213,7 @@ describe 'Work schedule days', :hr do
         visit work_schedules_path
         within("#employee_#{jose.id}") { click_on 'Lançar folga ou afastamento' }
 
-        within('#work_schedule_day_modal') do
+        within_modal('#work_schedule_day_modal') do
           select 'Afastamento', from: 'Tipo'
           fill_in 'De', with: '2026-11-23'
           fill_in 'Até', with: '2026-11-24'
@@ -267,7 +267,7 @@ describe 'Work schedule days', :hr do
         click_on 'Lançar folga ou afastamento'
       end
 
-      within('#work_schedule_day_modal') do
+      within_modal('#work_schedule_day_modal') do
         select_day_off_city('ipa', 'Ipatinga/MG (base)')
 
         expect { click_on 'Lançar' }.to change(WorkScheduleDay, :count).by(1)
