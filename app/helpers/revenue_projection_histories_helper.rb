@@ -125,10 +125,16 @@ module RevenueProjectionHistoriesHelper
 
   def revenue_projection_history_chart(history)
     styles = history.snapshot_period? ? HISTORY_SERIES : HISTORY_DAYS_SERIES
+    series = history.chart_data
 
-    line_chart(history.chart_data.zip(styles).map { |serie, style| serie.merge(style) },
-               height: ChartsHelper::CHART_HEIGHT, legend: 'bottom', discrete: true, points: false, **chart_money_options,
+    line_chart(series.zip(styles).map { |serie, style| serie.merge(style) },
+               height: ChartsHelper::CHART_HEIGHT, legend: 'bottom', discrete: true, points: revenue_projection_history_single_day?(series),
+               **chart_money_options,
                library: chart_bar_library(:x).deep_merge(scales: { x: { ticks: { autoSkip: true, maxTicksLimit: HISTORY_DATE_TICKS, maxRotation: 0 } } }))
+  end
+
+  def revenue_projection_history_single_day?(series)
+    series.all? { |serie| serie[:data].size <= 1 }
   end
 
   def revenue_projection_history_header(key)
