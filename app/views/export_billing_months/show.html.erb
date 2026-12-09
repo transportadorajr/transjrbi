@@ -1,0 +1,25 @@
+<% content_for :title, export_billing_month_title(@month) %>
+
+<div class="page-shell">
+  <%= page_header_tag export_billing_month_title(@month), subtitle: t('.subtitle'), back_path: export_billing_back_path, back_title: t('.back') %>
+
+  <div class="row g-3 mb-4" id="export_billing_counters">
+    <%= export_billing_counter_cards(@totals) %>
+  </div>
+
+  <div class="card table-card" id="export_billing_customers">
+    <div class="table-card-header">
+      <div class="table-card-heading">
+        <p class="table-card-title"><%= t('.customers_title') %></p>
+        <p class="table-card-subtitle"><%= t('shared.total_records', count: @customer_rows.total_count) %></p>
+      </div>
+    </div>
+    <div class="table-card-body">
+      <% if @customer_rows.any? %>
+        <%= render 'customers_table', collection: @customer_rows, totals: @totals %>
+      <% else %>
+        <%= render 'shared/no_content' %>
+      <% end %>
+    </div>
+  </div>
+</div>

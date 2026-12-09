@@ -51,8 +51,45 @@ RSpec.describe Dashboard::ExportBilling do
     end
   end
 
+  context 'with documents of customers with and without the split' do
+    before do
+      create(:atua_transport_document, tenant:, document_kind: 'ce', plate: 'INT6R00', taker_name: 'ARCELORMITTAL BRASIL',
+                                       freight_cents: 2_000_000)
+      create(:atua_transport_document, tenant:, document_kind: 'ce', plate: 'INT6R00', taker_name: 'Ágata Metais', freight_cents: 500_000)
+      cte = create(:atua_transport_document, tenant:, taker_name: 'Ágata Metais', freight_cents: 3_000_000)
+      create(:freight_split, tenant:, transport_document: cte, international_amount_cents: 1_000_000)
+      usiminas_cte = create(:atua_transport_document, tenant:, taker_name: 'USIMINAS', freight_cents: 3_300_000)
+      create(:freight_split, tenant:, transport_document: usiminas_cte, international_amount_cents: 1_800_000)
+      create(:atua_transport_document, tenant:, taker_name: 'USIMINAS', freight_cents: 9_900_000)
+    end
+
+    it 'sums each customer, tells where the split applies and sorts from the largest total' do
+      expect(dashboard.customer_rows.map { |row| [row.customer, row.billing_count, row.split_count, row.total_cents, row.split_status] }).to eq(
+        [
+          ['ARCELORMITTAL BRASIL', 1, 0, 2_000_000, :not_applied],
+          ['USIMINAS', 0, 1, 1_800_000, :applied],
+          ['Ágata Metais', 1, 1, 1_500_000, :partial],
+        ],
+      )
+    end
+
+    it 'sorts the customers by name, ignoring accents, in both directions' do
+      expect(dashboard.customer_rows(sort: 'customer', direction: 'asc').map(&:customer)).to eq(['Ágata Metais', 'ARCELORMITTAL BRASIL', 'USIMINAS'])
+      expect(dashboard.customer_rows(sort: 'customer', direction: 'desc').map(&:customer)).to eq(['USIMINAS', 'ARCELORMITTAL BRASIL', 'Ágata Metais'])
+    end
+
+    it 'sorts the customers from the smallest total' do
+      expect(dashboard.customer_rows(sort: 'total', direction: 'asc').map(&:customer)).to eq(['Ágata Metais', 'USIMINAS', 'ARCELORMITTAL BRASIL'])
+    end
+
+    it 'counts the documents of each customer' do
+      expect(dashboard.customer_rows.map(&:documents_count)).to eq([1, 1, 2])
+    end
+  end
+
   context 'without export billing documents' do
     it 'has no month and zeroed totals' do
+      expect(dashboard.customer_rows).to eq([])
       expect(dashboard.month_rows).to eq([])
       expect(dashboard.totals).to have_attributes(documents_count: 0, billing: Money.from_cents(0), split: Money.from_cents(0),
                                                   total: Money.from_cents(0))

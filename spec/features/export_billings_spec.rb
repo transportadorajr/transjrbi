@@ -13,6 +13,10 @@ describe 'Export billing' do
     html_table_to_rows(table: find('#export_billing_documents table'))
   end
 
+  def customers_rows
+    html_table_to_rows(table: find('#export_billing_customers table'))
+  end
+
   context 'without a signed in user' do
     scenario 'redirects to the login screen' do
       visit export_billing_path
@@ -85,10 +89,10 @@ describe 'Export billing' do
         expect(page).to have_css('.counter-card', text: "Documentos\n3")
         expect(months_rows).to eq(
           [
-            ['Mês', 'Documentos', 'CEs de faturamento', 'Rateio de exportação', 'Total'],
-            ['11/2026', '1', 'R$ 0,00', 'R$ 12.500,00', 'R$ 12.500,00'],
-            ['10/2026', '2', 'R$ 20.000,00', 'R$ 18.000,00', 'R$ 38.000,00'],
-            ['Total', '3', 'R$ 20.000,00', 'R$ 30.500,00', 'R$ 50.500,00'],
+            ['Mês', 'Documentos', 'CEs de faturamento', 'Rateio de exportação', 'Total', 'Ações'],
+            ['11/2026', '1', 'R$ 0,00', 'R$ 12.500,00', 'R$ 12.500,00', ''],
+            ['10/2026', '2', 'R$ 20.000,00', 'R$ 18.000,00', 'R$ 38.000,00', ''],
+            ['Total', '3', 'R$ 20.000,00', 'R$ 30.500,00', 'R$ 50.500,00', ''],
           ],
         )
         expect(documents_rows).to eq(
@@ -102,6 +106,70 @@ describe 'Export billing' do
         expect(page).to have_no_text('99999')
         expect(page).to have_no_text('9102')
         expect(page).to have_no_text('75400')
+      end
+
+      scenario 'shows the customers that billed in a month and where the split applies' do
+        visit export_billing_path
+
+        click_link 'Visualizar clientes de 10/2026'
+
+        expect(page).to have_current_path(export_billing_month_path('2026-10'))
+        expect(page).to have_css('.page-title', text: 'Faturamento de 10/2026')
+        expect(Atua::TransportDocument.count).to eq(6)
+        expect(page).to have_css('.counter-card', text: "Total do faturamento\nR$ 38.000,00")
+        expect(page).to have_css('.counter-card', text: "Documentos\n2")
+        expect(customers_rows).to eq(
+          [
+            ['Cliente', 'Documentos', 'CEs de faturamento', 'Rateio de exportação', 'Total', 'Rateio'],
+            ['ARCELORMITTAL BRASIL', '1', 'R$ 20.000,00', 'R$ 0,00', 'R$ 20.000,00', 'Sem rateio'],
+            ['USIMINAS', '1', 'R$ 0,00', 'R$ 18.000,00', 'R$ 18.000,00', 'Com rateio'],
+            ['Total', '2', 'R$ 20.000,00', 'R$ 18.000,00', 'R$ 38.000,00', ''],
+          ],
+        )
+
+        click_on 'Voltar ao faturamento'
+
+        expect(page).to have_current_path(export_billing_path)
+      end
+
+      scenario 'sorts the customers of the month by name on the server' do
+        visit export_billing_month_path('2026-10')
+
+        within('#export_billing_customers table') { click_on 'Cliente' }
+
+        expect(page).to have_current_path(export_billing_month_path('2026-10', sort: :customer, direction: :asc))
+        expect(customers_rows.drop(1).map(&:first)).to eq(['ARCELORMITTAL BRASIL', 'USIMINAS', 'Total'])
+
+        within('#export_billing_customers table') { click_on 'Cliente' }
+
+        expect(customers_rows.drop(1).map(&:first)).to eq(['USIMINAS', 'ARCELORMITTAL BRASIL', 'Total'])
+      end
+
+      scenario 'keeps the issue period filter in the customers of the month and back' do
+        visit export_billing_path(start_date: '2026-10-10', end_date: '2026-10-31')
+
+        click_link 'Visualizar clientes de 10/2026'
+
+        expect(page).to have_current_path(export_billing_month_path('2026-10', start_date: '2026-10-10', end_date: '2026-10-31'))
+        expect(customers_rows).to eq(
+          [
+            ['Cliente', 'Documentos', 'CEs de faturamento', 'Rateio de exportação', 'Total', 'Rateio'],
+            ['USIMINAS', '1', 'R$ 0,00', 'R$ 18.000,00', 'R$ 18.000,00', 'Com rateio'],
+            ['Total', '1', 'R$ 0,00', 'R$ 18.000,00', 'R$ 18.000,00', ''],
+          ],
+        )
+
+        click_on 'Voltar ao faturamento'
+
+        expect(page).to have_current_path(export_billing_path(start_date: '2026-10-10', end_date: '2026-10-31'))
+      end
+
+      scenario 'shows the empty state for a month without billing' do
+        visit export_billing_month_path('2026-09')
+
+        expect(page).to have_css('.page-title', text: 'Faturamento de 09/2026')
+        expect(page).to have_css('.counter-card', text: "Documentos\n0")
+        expect(page).to have_text('Nenhum registro encontrado')
       end
 
       scenario 'sorts the documents by the taker and by the export billing amount on the server' do
@@ -135,9 +203,9 @@ describe 'Export billing' do
         expect(page).to have_css('.counter-card', text: "Total do faturamento\nR$ 38.000,00")
         expect(months_rows).to eq(
           [
-            ['Mês', 'Documentos', 'CEs de faturamento', 'Rateio de exportação', 'Total'],
-            ['10/2026', '2', 'R$ 20.000,00', 'R$ 18.000,00', 'R$ 38.000,00'],
-            ['Total', '2', 'R$ 20.000,00', 'R$ 18.000,00', 'R$ 38.000,00'],
+            ['Mês', 'Documentos', 'CEs de faturamento', 'Rateio de exportação', 'Total', 'Ações'],
+            ['10/2026', '2', 'R$ 20.000,00', 'R$ 18.000,00', 'R$ 38.000,00', ''],
+            ['Total', '2', 'R$ 20.000,00', 'R$ 18.000,00', 'R$ 38.000,00', ''],
           ],
         )
         expect(documents_rows.drop(1).map(&:first)).to eq(%w[75200 9101])
@@ -158,6 +226,13 @@ describe 'Export billing' do
         expect(page).to have_text('Você não possui acesso a esta funcionalidade.')
         expect(page).to have_no_link('Exportações')
       end
+
+      scenario 'cannot open the customers of a month' do
+        visit export_billing_month_path('2026-10')
+
+        expect(page).to have_current_path(root_path)
+        expect(page).to have_text('Você não possui acesso a esta funcionalidade.')
+      end
     end
 
     context 'with read access to the export billing' do
@@ -176,7 +251,8 @@ describe 'Export billing' do
     let!(:owner) { create(:user, tenant:, user_type: :owner) }
 
     before do
-      create(:atua_transport_document, tenant:, number: '9101', document_kind: 'ce', plate: 'INT6R00', issued_at: Time.zone.local(2026, 10, 5, 9))
+      create(:atua_transport_document, tenant:, number: '9101', document_kind: 'ce', plate: 'INT6R00', taker_name: 'ARCELORMITTAL BRASIL',
+                                       issued_at: Time.zone.local(2026, 10, 5, 9))
       login_as(owner, scope: :user)
       use_mobile_screen
     end
@@ -188,6 +264,15 @@ describe 'Export billing' do
       expect(page).to have_css('td', text: '9101')
       expect(page).to have_css('td', text: 'INT6R00')
       expect(page).to have_no_css('th', text: 'Tomador')
+      expect(page).to have_no_css('th', text: 'CEs de faturamento')
+      expect(page.evaluate_script('document.documentElement.scrollWidth <= window.innerWidth')).to be(true)
+    end
+
+    scenario 'keeps the customer, the total and the split status of the month without horizontal scroll' do
+      visit export_billing_month_path('2026-10')
+
+      expect(page).to have_css('td', text: 'Sem rateio')
+      expect(page).to have_css('td', text: 'ARCELORMITTAL BRASIL')
       expect(page).to have_no_css('th', text: 'CEs de faturamento')
       expect(page.evaluate_script('document.documentElement.scrollWidth <= window.innerWidth')).to be(true)
     end

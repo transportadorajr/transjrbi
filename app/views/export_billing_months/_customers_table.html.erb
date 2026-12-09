@@ -1,0 +1,33 @@
+<div class="table-responsive">
+  <table class="table app-table align-middle mb-0">
+    <thead>
+      <tr>
+        <%= sortable_header(t('export_billing_months.customers.customer'), :customer) %>
+        <th class="d-none d-md-table-cell text-end"><%= t('export_billing_months.customers.documents_count') %></th>
+        <th class="d-none d-md-table-cell text-end"><%= t('export_billing_months.customers.billing') %></th>
+        <th class="d-none d-md-table-cell text-end"><%= t('export_billing_months.customers.split') %></th>
+        <%= sortable_header(t('export_billing_months.customers.total'), :total, first_direction: :desc, class: 'text-end') %>
+        <th class="text-end"><%= t('export_billing_months.customers.split_status') %></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% collection.each do |row| %>
+        <%= render 'customer_row', row: %>
+      <% end %>
+    </tbody>
+    <tfoot>
+      <tr class="fw-semibold">
+        <td><%= t('export_billing_months.customers.grand_total') %></td>
+        <td class="d-none d-md-table-cell text-end"><%= totals.documents_count %></td>
+        <td class="d-none d-md-table-cell text-end"><%= tax_money(totals.billing) %></td>
+        <td class="d-none d-md-table-cell text-end"><%= tax_money(totals.split) %></td>
+        <td class="text-end"><%= tax_money(totals.total) %></td>
+        <td></td>
+      </tr>
+    </tfoot>
+  </table>
+</div>
+
+<div class="table-pagination">
+  <%= paginate collection %>
+</div>

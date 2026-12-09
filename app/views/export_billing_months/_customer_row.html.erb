@@ -1,0 +1,8 @@
+<tr>
+  <td class="text-break"><%= export_billing_customer(row) %></td>
+  <td class="d-none d-md-table-cell text-end"><%= row.documents_count %></td>
+  <td class="d-none d-md-table-cell text-end"><%= tax_money(row.billing) %></td>
+  <td class="d-none d-md-table-cell text-end"><%= tax_money(row.split) %></td>
+  <td class="text-end text-nowrap"><%= tax_money(row.total) %></td>
+  <td class="text-end"><%= export_billing_split_badge(row) %></td>
+</tr>

@@ -4,4 +4,5 @@
   <td class="d-none d-md-table-cell text-end"><%= tax_money(row.billing) %></td>
   <td class="d-none d-md-table-cell text-end"><%= tax_money(row.split) %></td>
   <td class="text-end"><%= tax_money(row.total) %></td>
+  <td class="text-end text-nowrap"><%= responsive_actions_menu(export_billing_month_menu(row)) %></td>
 </tr>
