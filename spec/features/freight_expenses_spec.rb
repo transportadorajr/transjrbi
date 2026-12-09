@@ -314,27 +314,31 @@ describe 'Freight expenses' do
       expect(page).to have_no_css('#missing_insurance_rate')
     end
 
-    scenario 'lists the IOF of the national insurance when the rate has one' do
-      insurance_rate.update!(national_iof_percentage: BigDecimal('7.38'))
-      FreightExpenses::CalculateInsuranceCommand.call(tenant)
+    context 'when the rate has an IOF over the national insurance' do
+      before do
+        insurance_rate.update!(national_iof_percentage: BigDecimal('7.38'))
+        FreightExpenses::CalculateInsuranceCommand.call(tenant)
+      end
 
-      visit freight_expenses_path(kind: 'insurance')
+      scenario 'lists the IOF of the national insurance with the insurance of each transport document' do
+        visit freight_expenses_path(kind: 'insurance')
 
-      expect(tenant.freight_expenses.insurance.count).to eq(3)
-      expect(html_table_to_rows).to eq(
-        [
-          ['CT-e', 'Emitido em', 'Tomador', 'Tipo', 'Regra ou custo', 'Base de cálculo', 'Taxa', 'Valor', 'Ações'],
-          ['76001', '05/10/2026 08:00', 'USIMINAS CUBATAO', 'Seguro da carga',
-           'Alíquota de seguro de 01/01/2026 (inclui IOF de 7,38% sobre o seguro: R$ 0,14)', 'R$ 8.389,98', '0,022%', 'R$ 1,99', ''],
-          ['76002', '04/10/2026 08:00', 'USIMINAS CUBATAO', 'Seguro da carga',
-           'Alíquota de seguro de 01/01/2026 (exportação, com IOF de R$ 0,14 sobre o seguro nacional, seguro internacional de R$ 5,45 ' \
-           'e IOF de R$ 0,40)', 'R$ 8.389,98', '0,022%', 'R$ 7,84', ''],
-          ['76003', '03/10/2026 08:00', 'USIMINAS CUBATAO', 'Seguro da carga',
-           'Alíquota de seguro de 01/01/2026 (exportação, com IOF de R$ 0,16 sobre o seguro nacional, seguro internacional de R$ 6,50 ' \
-           'e IOF de R$ 0,48)', 'R$ 10.000,00', '0,022%', 'R$ 9,34', ''],
-        ],
-      )
-      expect(dl_to_hash('#freight_expenses_totals')).to eq('Total das despesas' => 'R$ 19,17')
+        expect(tenant.freight_expenses.insurance.count).to eq(3)
+        expect(html_table_to_rows).to eq(
+          [
+            ['CT-e', 'Emitido em', 'Tomador', 'Tipo', 'Regra ou custo', 'Base de cálculo', 'Taxa', 'Valor', 'Ações'],
+            ['76001', '05/10/2026 08:00', 'USIMINAS CUBATAO', 'Seguro da carga',
+             'Alíquota de seguro de 01/01/2026 (inclui IOF de 7,38% sobre o seguro: R$ 0,14)', 'R$ 8.389,98', '0,022%', 'R$ 1,99', ''],
+            ['76002', '04/10/2026 08:00', 'USIMINAS CUBATAO', 'Seguro da carga',
+             'Alíquota de seguro de 01/01/2026 (exportação, com IOF de R$ 0,14 sobre o seguro nacional, seguro internacional de R$ 5,45 ' \
+             'e IOF de R$ 0,40)', 'R$ 8.389,98', '0,022%', 'R$ 7,84', ''],
+            ['76003', '03/10/2026 08:00', 'USIMINAS CUBATAO', 'Seguro da carga',
+             'Alíquota de seguro de 01/01/2026 (exportação, com IOF de R$ 0,16 sobre o seguro nacional, seguro internacional de R$ 6,50 ' \
+             'e IOF de R$ 0,48)', 'R$ 10.000,00', '0,022%', 'R$ 9,34', ''],
+          ],
+        )
+        expect(dl_to_hash('#freight_expenses_totals')).to eq('Total das despesas' => 'R$ 19,17')
+      end
     end
 
     scenario 'opens the insurance rate of the expense' do
