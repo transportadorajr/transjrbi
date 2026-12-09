@@ -110,7 +110,18 @@ RSpec.describe FreightExpense do
       expense = build(:freight_expense, :insurance, tenant:)
 
       expect(expense).not_to be_export_insurance
+      expect(expense).not_to be_national_iof
       expect(expense.national_insurance).to eq(Money.from_cents(220))
+    end
+
+    it 'keeps the IOF of the national insurance in the national insurance' do
+      expense = build(:freight_expense, :insurance, tenant:, national_iof_percentage: BigDecimal('7.38'), national_iof_cents: 16,
+                                                    international_percentage: BigDecimal('0.065'), international_insurance_cents: 650,
+                                                    iof_percentage: BigDecimal('7.38'), iof_cents: 48, amount_cents: 934)
+
+      expect(expense).to be_national_iof
+      expect(expense.national_insurance).to eq(Money.from_cents(236))
+      expect(expense.international_insurance_with_iof).to eq(Money.from_cents(698))
     end
   end
 end

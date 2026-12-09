@@ -1,6 +1,6 @@
 <tr id="<%= dom_id(freight_expense) %>">
   <td><%= t('transport_documents.freight_expenses.national_insurance') %></td>
-  <td class="d-none d-md-table-cell"><%= freight_expense_insurance_rate(freight_expense.insurance_rate) %></td>
+  <td class="d-none d-md-table-cell"><%= freight_expense_national_insurance_detail(freight_expense) %></td>
   <td class="d-none d-md-table-cell text-end text-nowrap"><%= tax_money(freight_expense.base) %></td>
   <td class="d-none d-lg-table-cell text-end text-nowrap"><%= t('tax.blank') %></td>
   <td class="d-none d-md-table-cell text-end text-nowrap"><%= insurance_percentage(freight_expense.percentage) %></td>

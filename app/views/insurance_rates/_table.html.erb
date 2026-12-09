@@ -4,6 +4,7 @@
       <tr>
         <%= sortable_header(InsuranceRate.human_attribute_name(:valid_from), :valid_from, first_direction: :desc) %>
         <th class="d-none d-md-table-cell text-end"><%= InsuranceRate.human_attribute_name(:insurance_percentage) %></th>
+        <th class="d-none d-lg-table-cell text-end"><%= InsuranceRate.human_attribute_name(:national_iof_percentage) %></th>
         <th class="d-none d-lg-table-cell text-end"><%= InsuranceRate.human_attribute_name(:international_insurance_percentage) %></th>
         <th class="d-none d-lg-table-cell text-end"><%= InsuranceRate.human_attribute_name(:iof_percentage) %></th>
         <th><%= InsuranceRate.human_attribute_name(:status) %></th>

@@ -11,14 +11,14 @@ RSpec.describe InsuranceRateForm do
 
       it 'creates the rate of the validity and recalculates the freight expenses' do
         form = described_class.for_new(tenant)
-        form.assign_attributes(valid_from: '2027-01-01', insurance_percentage: '0,03', international_insurance_percentage: '0,07',
-                               iof_percentage: '6,38')
+        form.assign_attributes(valid_from: '2027-01-01', insurance_percentage: '0,03', national_iof_percentage: '7,38',
+                               international_insurance_percentage: '0,07', iof_percentage: '6,38')
 
         expect { expect(form.save).to be(true) }.to change(InsuranceRate, :count).by(1)
           .and have_enqueued_job(FreightExpenses::CalculateJob).with(tenant.id)
 
         expect(InsuranceRate.last).to have_attributes(
-          tenant:, valid_from: Date.new(2027, 1, 1), insurance_percentage: BigDecimal('0.03'),
+          tenant:, valid_from: Date.new(2027, 1, 1), insurance_percentage: BigDecimal('0.03'), national_iof_percentage: BigDecimal('7.38'),
           international_insurance_percentage: BigDecimal('0.07'), iof_percentage: BigDecimal('6.38')
         )
         expect(october.reload.insurance_percentage).to eq(BigDecimal('0.022'))
@@ -74,13 +74,15 @@ RSpec.describe InsuranceRateForm do
 
       it 'rejects percentages out of range' do
         form = described_class.for_insurance_rate(rate)
-        form.assign_attributes(insurance_percentage: 'zero', international_insurance_percentage: '0', iof_percentage: '100')
+        form.assign_attributes(insurance_percentage: 'zero', national_iof_percentage: '-1', international_insurance_percentage: '0',
+                               iof_percentage: '100')
 
         expect { expect(form.save).to be_falsey }.not_to have_enqueued_job(FreightExpenses::CalculateJob)
         expect(form.errors.full_messages).to contain_exactly(
           'Alíquota do seguro (%) deve ser maior que 0 e menor que 100',
+          'IOF do seguro nacional (%) deve ser maior ou igual a 0 e menor que 100',
           'Alíquota do seguro internacional (%) deve ser maior que 0 e menor que 100',
-          'Alíquota do IOF (%) deve ser maior ou igual a 0 e menor que 100',
+          'IOF do seguro internacional (%) deve ser maior ou igual a 0 e menor que 100',
         )
         expect(rate.reload).to have_attributes(insurance_percentage: BigDecimal('0.022'), international_insurance_percentage: BigDecimal('0.065'))
       end
@@ -91,12 +93,12 @@ RSpec.describe InsuranceRateForm do
     it 'suggests today and the percentages in force, formatted with comma' do
       create(:insurance_rate, tenant:, valid_from: Date.new(2026, 10, 1))
       create(:insurance_rate, tenant:, valid_from: Date.new(2026, 12, 1), insurance_percentage: BigDecimal('0.025'),
-                              international_insurance_percentage: BigDecimal('0.07'), iof_percentage: BigDecimal('6.38'))
+                              national_iof_percentage: BigDecimal('7.38'), international_insurance_percentage: BigDecimal('0.07'), iof_percentage: BigDecimal('6.38'))
       create(:insurance_rate, tenant:, valid_from: Date.new(2027, 1, 1), insurance_percentage: BigDecimal('0.03'))
 
       form = described_class.for_new(tenant)
 
-      expect(form).to have_attributes(valid_from: Date.new(2026, 12, 9), insurance_percentage: '0,025',
+      expect(form).to have_attributes(valid_from: Date.new(2026, 12, 9), insurance_percentage: '0,025', national_iof_percentage: '7,38',
                                       international_insurance_percentage: '0,07', iof_percentage: '6,38')
       expect(form).not_to be_persisted
     end
@@ -104,7 +106,8 @@ RSpec.describe InsuranceRateForm do
     it 'suggests the default percentages when the tenant has no rate' do
       form = described_class.for_new(tenant)
 
-      expect(form).to have_attributes(insurance_percentage: '0,022', international_insurance_percentage: '0,065', iof_percentage: '7,38')
+      expect(form).to have_attributes(insurance_percentage: '0,022', national_iof_percentage: '0', international_insurance_percentage: '0,065',
+                                      iof_percentage: '7,38')
     end
   end
 

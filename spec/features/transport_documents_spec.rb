@@ -684,7 +684,8 @@ describe 'Transport documents' do
           let!(:insurance_expense) do
             create(:freight_expense, :insurance, tenant:, transport_document:, base_cents: 1_393_502,
                                                  international_percentage: BigDecimal('0.065'), international_insurance_cents: 906,
-                                                 iof_percentage: BigDecimal('7.38'), iof_cents: 67, amount_cents: 1_280)
+                                                 iof_percentage: BigDecimal('7.38'), iof_cents: 67,
+                                                 national_iof_percentage: BigDecimal('7.38'), national_iof_cents: 23, amount_cents: 1_303)
           end
 
           scenario 'shows the net freight without discounting a toll that is outside the gross freight' do
@@ -695,14 +696,14 @@ describe 'Transport documents' do
               'Frete bruto' => 'R$ 5.550,40',
               '(−) Comissões' => 'R$ 97,69',
               '(−) Custos por tonelada' => 'R$ 408,53',
-              '(−) Seguro nacional da carga' => 'R$ 3,07',
+              '(−) Seguro nacional da carga' => 'R$ 3,30',
               '(−) Seguro internacional da carga (com IOF)' => 'R$ 9,73',
               '(−) Forro de lona' => 'R$ 0,00',
               '(−) Combustível' => 'R$ 0,00',
               '(−) ICMS antecipado com guia pendente' => 'R$ 0,00',
               '(−) Despesas do frete na Atua' => 'R$ 350,00',
               '(−) Pedágio' => 'R$ 0,00',
-              '(=) Frete líquido' => 'R$ 4.681,38',
+              '(=) Frete líquido' => 'R$ 4.681,15',
             )
           end
 
@@ -715,12 +716,13 @@ describe 'Transport documents' do
                 ['Tipo', 'Regra ou custo', 'Base de cálculo', 'ICMS deduzido da base', 'Taxa', 'Valor'],
                 ['Comissão', 'Nacional', 'R$ 4.884,35', 'R$ 666,05', '2,00%', 'R$ 97,69'],
                 ['Custo por tonelada', 'Brasiltec – Cubatão/SP (Cubatão)', '32,500 t', '-', 'R$ 12,57/t', 'R$ 408,53'],
-                ['Seguro nacional', 'Alíquota de seguro de 01/01/2026', 'R$ 13.935,02', '-', '0,022%', 'R$ 3,07'],
+                ['Seguro nacional', 'Alíquota de seguro de 01/01/2026 (inclui IOF de 7,38% sobre o seguro: R$ 0,23)', 'R$ 13.935,02', '-',
+                 '0,022%', 'R$ 3,30'],
                 ['Seguro internacional', 'Alíquota de seguro de 01/01/2026 (inclui IOF de 7,38% sobre o seguro: R$ 0,67)', 'R$ 13.935,02', '-', '0,065%',
                  'R$ 9,73'],
               ],
             )
-            expect(page).to have_css('#transport_document_freight_expenses_total', text: 'Total das despesas do frete R$ 519,02')
+            expect(page).to have_css('#transport_document_freight_expenses_total', text: 'Total das despesas do frete R$ 519,25')
           end
         end
 

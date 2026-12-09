@@ -91,6 +91,27 @@ RSpec.describe FreightExpenses::CalculateInsuranceCommand do
       )
     end
 
+    it 'adds the IOF over the national insurance when the rate has one' do
+      rate.update!(national_iof_percentage: BigDecimal('7.38'))
+
+      described_class.call(tenant)
+
+      expect(FreightExpense.find_by!(transport_document: national)).to have_attributes(
+        national_iof_percentage: BigDecimal('7.38'), national_iof_cents: 14, international_insurance_cents: 0, iof_cents: 0, amount_cents: 199,
+      )
+      expect(FreightExpense.find_by!(transport_document: export)).to have_attributes(
+        national_iof_percentage: BigDecimal('7.38'), national_iof_cents: 14, international_insurance_cents: 545, iof_cents: 40, amount_cents: 784,
+      )
+    end
+
+    it 'recalculates the insurance when the national IOF is changed' do
+      described_class.call(tenant)
+      rate.update!(national_iof_percentage: BigDecimal('7.38'))
+
+      expect(described_class.call(tenant)).to eq(described_class::Result.new(saved: 3, removed: 0))
+      expect(FreightExpense.find_by!(transport_document: national)).to have_attributes(national_iof_cents: 14, amount_cents: 199)
+    end
+
     it 'removes the insurance of a transport document canceled afterwards' do
       described_class.call(tenant)
       international.update!(canceled_at: Time.current)

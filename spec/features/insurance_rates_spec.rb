@@ -43,8 +43,9 @@ describe 'Insurance rates' do
 
         expect(page).to have_field('Vigente a partir de', with: '2026-12-09')
         expect(page).to have_field('Alíquota do seguro (%)', with: '0,022')
+        expect(page).to have_field('IOF do seguro nacional (%)', with: '0')
         expect(page).to have_field('Alíquota do seguro internacional (%)', with: '0,065')
-        expect(page).to have_field('Alíquota do IOF (%)', with: '7,38')
+        expect(page).to have_field('IOF do seguro internacional (%)', with: '7,38')
 
         expect { click_on 'Cadastrar Alíquota' }.to change(InsuranceRate, :count).by(1)
           .and have_enqueued_job(FreightExpenses::CalculateJob).with(tenant.id)
@@ -53,7 +54,7 @@ describe 'Insurance rates' do
         expect(page).to have_current_path(insurance_rate_path(rate))
         expect(page).to have_text('Alíquota cadastrada com sucesso. O seguro dos CT-es será recalculado em segundo plano.')
         expect(rate).to have_attributes(
-          tenant:, valid_from: Date.new(2026, 12, 9), insurance_percentage: BigDecimal('0.022'),
+          tenant:, valid_from: Date.new(2026, 12, 9), insurance_percentage: BigDecimal('0.022'), national_iof_percentage: BigDecimal('0'),
           international_insurance_percentage: BigDecimal('0.065'), iof_percentage: BigDecimal('7.38')
         )
       end
@@ -64,7 +65,7 @@ describe 'Insurance rates' do
       let!(:december) { create(:insurance_rate, tenant:, valid_from: Date.new(2026, 12, 1), insurance_percentage: BigDecimal('0.025')) }
       let!(:january) do
         create(:insurance_rate, tenant:, valid_from: Date.new(2027, 1, 1), insurance_percentage: BigDecimal('0.03'),
-                                international_insurance_percentage: BigDecimal('0.07'), iof_percentage: BigDecimal('6.38'))
+                                national_iof_percentage: BigDecimal('7.38'), international_insurance_percentage: BigDecimal('0.07'), iof_percentage: BigDecimal('6.38'))
       end
 
       before do
@@ -86,10 +87,11 @@ describe 'Insurance rates' do
         expect(tenant.insurance_rates.count).to eq(3)
         expect(html_table_to_rows).to eq(
           [
-            ['Vigente a partir de', 'Alíquota do seguro', 'Alíquota do seguro internacional', 'Alíquota do IOF', 'Situação', 'Ações'],
-            ['01/01/2027', '0,03%', '0,07%', '6,38%', 'Agendada', 'Opções Visualizar Alterar Excluir'],
-            ['01/12/2026', '0,025%', '0,065%', '7,38%', 'Vigente', 'Opções Visualizar Alterar Excluir'],
-            ['01/10/2026', '0,022%', '0,065%', '7,38%', 'Encerrada', 'Opções Visualizar Alterar'],
+            ['Vigente a partir de', 'Alíquota do seguro', 'IOF do seguro nacional', 'Alíquota do seguro internacional',
+             'IOF do seguro internacional', 'Situação', 'Ações'],
+            ['01/01/2027', '0,03%', '7,38%', '0,07%', '6,38%', 'Agendada', 'Opções Visualizar Alterar Excluir'],
+            ['01/12/2026', '0,025%', '0%', '0,065%', '7,38%', 'Vigente', 'Opções Visualizar Alterar Excluir'],
+            ['01/10/2026', '0,022%', '0%', '0,065%', '7,38%', 'Encerrada', 'Opções Visualizar Alterar'],
           ],
         )
         expect(all('.counter-card').map { |card| card.text.squish }).to eq(['CT-es com o seguro 2', 'Total de seguro calculado R$ 4,09'])
@@ -102,8 +104,9 @@ describe 'Insurance rates' do
         expect(tenant.insurance_rates.count).to eq(3)
         expect(html_table_to_rows).to eq(
           [
-            ['Vigente a partir de', 'Alíquota do seguro', 'Alíquota do seguro internacional', 'Alíquota do IOF', 'Situação', 'Ações'],
-            ['01/12/2026', '0,025%', '0,065%', '7,38%', 'Vigente', 'Opções Visualizar Alterar Excluir'],
+            ['Vigente a partir de', 'Alíquota do seguro', 'IOF do seguro nacional', 'Alíquota do seguro internacional',
+             'IOF do seguro internacional', 'Situação', 'Ações'],
+            ['01/12/2026', '0,025%', '0%', '0,065%', '7,38%', 'Vigente', 'Opções Visualizar Alterar Excluir'],
           ],
         )
       end
@@ -115,8 +118,9 @@ describe 'Insurance rates' do
         expect(dl_to_hash('#insurance_rate_data')).to eq(
           'Vigente a partir de' => '01/12/2026',
           'Alíquota do seguro' => '0,025%',
+          'IOF do seguro nacional' => '0%',
           'Alíquota do seguro internacional' => '0,065%',
-          'Alíquota do IOF' => '7,38%',
+          'IOF do seguro internacional' => '7,38%',
           'Situação' => 'Vigente',
           'CT-es com o seguro' => '1',
           'Total de seguro calculado' => 'R$ 2,12',
@@ -158,8 +162,9 @@ describe 'Insurance rates' do
 
         fill_in 'Vigente a partir de', with: '2026-12-02'
         fill_in 'Alíquota do seguro (%)', with: '0,026'
+        fill_in 'IOF do seguro nacional (%)', with: '7,38'
         fill_in 'Alíquota do seguro internacional (%)', with: '0,07'
-        fill_in 'Alíquota do IOF (%)', with: '6,38'
+        fill_in 'IOF do seguro internacional (%)', with: '6,38'
 
         expect { click_on 'Salvar Alterações' }.to not_change(InsuranceRate, :count)
           .and have_enqueued_job(FreightExpenses::CalculateJob).with(tenant.id)
@@ -167,7 +172,7 @@ describe 'Insurance rates' do
         expect(page).to have_current_path(insurance_rate_path(december))
         expect(page).to have_text('Alíquota atualizada com sucesso. O seguro dos CT-es será recalculado em segundo plano.')
         expect(december.reload).to have_attributes(
-          valid_from: Date.new(2026, 12, 2), insurance_percentage: BigDecimal('0.026'),
+          valid_from: Date.new(2026, 12, 2), insurance_percentage: BigDecimal('0.026'), national_iof_percentage: BigDecimal('7.38'),
           international_insurance_percentage: BigDecimal('0.07'), iof_percentage: BigDecimal('6.38')
         )
       end
@@ -175,14 +180,16 @@ describe 'Insurance rates' do
       scenario 'shows the errors of the percentages' do
         visit edit_insurance_rate_path(december)
         fill_in 'Alíquota do seguro (%)', with: ''
+        fill_in 'IOF do seguro nacional (%)', with: '-1'
         fill_in 'Alíquota do seguro internacional (%)', with: '0'
-        fill_in 'Alíquota do IOF (%)', with: '100'
+        fill_in 'IOF do seguro internacional (%)', with: '100'
 
         expect { click_on 'Salvar Alterações' }.to not_have_enqueued_job(FreightExpenses::CalculateJob)
 
         expect(page).to have_text('Alíquota do seguro (%) deve ser maior que 0 e menor que 100')
+        expect(page).to have_text('IOF do seguro nacional (%) deve ser maior ou igual a 0 e menor que 100')
         expect(page).to have_text('Alíquota do seguro internacional (%) deve ser maior que 0 e menor que 100')
-        expect(page).to have_text('Alíquota do IOF (%) deve ser maior ou igual a 0 e menor que 100')
+        expect(page).to have_text('IOF do seguro internacional (%) deve ser maior ou igual a 0 e menor que 100')
         expect(december.reload.insurance_percentage).to eq(BigDecimal('0.025'))
       end
 
@@ -248,8 +255,9 @@ describe 'Insurance rates' do
         expect(InsuranceRate.count).to eq(1)
         expect(html_table_to_rows).to eq(
           [
-            ['Vigente a partir de', 'Alíquota do seguro', 'Alíquota do seguro internacional', 'Alíquota do IOF', 'Situação', 'Ações'],
-            ['01/10/2026', '0,022%', '0,065%', '7,38%', 'Vigente', ''],
+            ['Vigente a partir de', 'Alíquota do seguro', 'IOF do seguro nacional', 'Alíquota do seguro internacional',
+             'IOF do seguro internacional', 'Situação', 'Ações'],
+            ['01/10/2026', '0,022%', '0%', '0,065%', '7,38%', 'Vigente', ''],
           ],
         )
         expect(page).to have_no_link('Nova Alíquota')
@@ -282,7 +290,7 @@ describe 'Insurance rates' do
       use_mobile_screen
 
       expect(page).to have_css('th', text: 'VIGENTE A PARTIR DE')
-      expect(page).to have_no_css('th', text: 'ALÍQUOTA DO IOF')
+      expect(page).to have_no_css('th', text: 'IOF DO SEGURO NACIONAL')
       expect(page.evaluate_script('document.documentElement.scrollWidth <= window.innerWidth')).to be(true)
     end
 
@@ -292,7 +300,8 @@ describe 'Insurance rates' do
 
       expect(page).to have_field('Vigente a partir de')
       expect(page).to have_field('Alíquota do seguro (%)')
-      expect(page).to have_field('Alíquota do IOF (%)')
+      expect(page).to have_field('IOF do seguro nacional (%)')
+      expect(page).to have_field('IOF do seguro internacional (%)')
       expect(page.evaluate_script('document.documentElement.scrollWidth <= window.innerWidth')).to be(true)
     end
   end

@@ -79,6 +79,6 @@ class InsuranceRatesController < BaseController
   end
 
   def insurance_rate_params
-    params.expect(insurance_rate: %i[valid_from insurance_percentage international_insurance_percentage iof_percentage])
+    params.expect(insurance_rate: %i[valid_from insurance_percentage national_iof_percentage international_insurance_percentage iof_percentage])
   end
 end
