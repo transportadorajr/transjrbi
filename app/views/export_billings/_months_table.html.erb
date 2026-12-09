@@ -7,7 +7,6 @@
         <th class="d-none d-md-table-cell text-end"><%= t('export_billings.months.billing') %></th>
         <th class="d-none d-md-table-cell text-end"><%= t('export_billings.months.split') %></th>
         <th class="text-end"><%= t('export_billings.months.total') %></th>
-        <th class="text-end"><%= t('shared.actions') %></th>
       </tr>
     </thead>
     <tbody>
@@ -22,7 +21,6 @@
         <td class="d-none d-md-table-cell text-end"><%= tax_money(totals.billing) %></td>
         <td class="d-none d-md-table-cell text-end"><%= tax_money(totals.split) %></td>
         <td class="text-end"><%= tax_money(totals.total) %></td>
-        <td></td>
       </tr>
     </tfoot>
   </table>

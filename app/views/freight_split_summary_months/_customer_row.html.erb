@@ -1,0 +1,9 @@
+<tr>
+  <td class="text-break"><%= freight_split_month_customer(row) %></td>
+  <td class="d-none d-md-table-cell text-end"><%= row.split_count %></td>
+  <td class="d-none d-md-table-cell text-end"><%= row.unsplit_count %></td>
+  <td class="d-none d-lg-table-cell text-end"><%= tax_money(row.split_freight) %></td>
+  <td class="d-none d-lg-table-cell text-end"><%= tax_money(row.unsplit_freight) %></td>
+  <td class="d-none d-md-table-cell text-end text-nowrap"><%= tax_money(row.total_freight) %></td>
+  <td class="text-end"><%= freight_split_month_status_badge(row) %></td>
+</tr>

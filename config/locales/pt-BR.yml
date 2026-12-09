@@ -2242,7 +2242,7 @@ pt-BR:
         note: Anotar o dia %{model}
       dashboard/freight/row:
         show: Visualizar
-      dashboard/export_billing/row:
+      dashboard/freight_split_summary/row:
         show: Visualizar clientes de %{model}
       dashboard/export/row:
         documents: Ver CT-es
@@ -3101,25 +3101,6 @@ pt-BR:
       rate_hint: Valor por tonelada que fica com o veículo e o motorista da frota.
       international_driver_name_hint: Nome como aparece nos CT-es do Atua.
       active_hint: Desmarque para deixar de ratear. Toda alteração recalcula o rateio de todos os CT-es.
-  export_billing_months:
-    show:
-      title: Faturamento de %{month}
-      subtitle: >-
-        Clientes que faturaram no mês: os CEs de faturamento não têm rateio, e os CT-es rateados entram com a parte da exportação.
-      back: Voltar ao faturamento
-      customers_title: Clientes que faturaram
-    customers:
-      customer: Cliente
-      documents_count: Documentos
-      billing: CEs de faturamento
-      split: Rateio de exportação
-      total: Total
-      split_status: Rateio
-      grand_total: Total
-    split_statuses:
-      applied: Com rateio
-      not_applied: Sem rateio
-      partial: Parcial
   export_billings:
     show:
       title: Faturamento
@@ -3145,6 +3126,41 @@ pt-BR:
     filters:
       start_date: Emitidos a partir de
       end_date: Emitidos até
+  freight_split_summary_months:
+    show:
+      title: Rateio de %{month}
+      subtitle: >-
+        CT-es dos clientes com regra de rateio emitidos no mês: quais foram rateados e quais ficaram sem rateio.
+      back: Voltar ao rateio
+      split_count: CT-es rateados
+      unsplit_count: CT-es sem rateio
+      international: Total da exportação
+      unsplit_freight: Frete sem rateio
+      customers_title: Clientes que faturaram
+      customers_subtitle: Tomadores dos CT-es dos grupos com regra de rateio ativa
+      documents_title: CT-es sem rateio
+    customers:
+      customer: Cliente
+      split_count: Rateados
+      unsplit_count: Sem rateio
+      split_freight: Frete rateado
+      unsplit_freight: Frete sem rateio
+      total_freight: Frete total
+      split_status: Rateio
+      grand_total: Total
+    split_statuses:
+      applied: Com rateio
+      not_applied: Sem rateio
+      partial: Parcial
+    documents:
+      origin: Origem
+      origin_value: '%{city}/%{state}'
+      reason: Motivo
+    reasons:
+      no_weight: CT-e sem peso
+      origin: Origem fora das regras
+      recipient: Destinatário fora das regras
+      no_export_share: Frete não passa da parte da frota
   freight_split_summaries:
     tons: '%{value} t'
     show:

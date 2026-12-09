@@ -8,6 +8,12 @@ module Dashboard
     ].freeze
 
     Row = Data.define(:month, :documents_count, :weight_tons, :fleet_cents, :international_cents) do
+      extend ActiveModel::Naming
+
+      def confirmation_name
+        I18n.l(month, format: :month_year)
+      end
+
       def fleet
         Money.from_cents(fleet_cents)
       end

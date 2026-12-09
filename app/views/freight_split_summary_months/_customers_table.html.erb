@@ -1,0 +1,36 @@
+<div class="table-responsive">
+  <table class="table app-table align-middle mb-0">
+    <thead>
+      <tr>
+        <%= sortable_header(t('freight_split_summary_months.customers.customer'), :customer, scope: :customers) %>
+        <th class="d-none d-md-table-cell text-end"><%= t('freight_split_summary_months.customers.split_count') %></th>
+        <th class="d-none d-md-table-cell text-end"><%= t('freight_split_summary_months.customers.unsplit_count') %></th>
+        <th class="d-none d-lg-table-cell text-end"><%= t('freight_split_summary_months.customers.split_freight') %></th>
+        <th class="d-none d-lg-table-cell text-end"><%= t('freight_split_summary_months.customers.unsplit_freight') %></th>
+        <%= sortable_header(t('freight_split_summary_months.customers.total_freight'), :total, first_direction: :desc, scope: :customers,
+                                                                                               class: 'd-none d-md-table-cell text-end') %>
+        <th class="text-end"><%= t('freight_split_summary_months.customers.split_status') %></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% collection.each do |row| %>
+        <%= render 'customer_row', row: %>
+      <% end %>
+    </tbody>
+    <tfoot>
+      <tr class="fw-semibold">
+        <td><%= t('freight_split_summary_months.customers.grand_total') %></td>
+        <td class="d-none d-md-table-cell text-end"><%= totals.split_count %></td>
+        <td class="d-none d-md-table-cell text-end"><%= totals.unsplit_count %></td>
+        <td class="d-none d-lg-table-cell text-end"><%= tax_money(totals.split_freight) %></td>
+        <td class="d-none d-lg-table-cell text-end"><%= tax_money(totals.unsplit_freight) %></td>
+        <td class="d-none d-md-table-cell text-end"><%= tax_money(totals.total_freight) %></td>
+        <td></td>
+      </tr>
+    </tfoot>
+  </table>
+</div>
+
+<div class="table-pagination">
+  <%= paginate collection, param_name: :customers_page %>
+</div>

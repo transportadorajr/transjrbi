@@ -295,6 +295,27 @@ RSpec.describe Atua::TransportDocument do
     end
   end
 
+  describe '.freight_split_candidates' do
+    let(:tenant) { create(:tenant) }
+    let(:usiminas) { create(:customer_group, tenant:, name: 'USIMINAS', terms: ['USIMINAS']) }
+    let(:arcelor) { create(:customer_group, tenant:, name: 'ARCELOR', terms: ['ARCELOR']) }
+
+    before do
+      create(:atua_customer, tenant:, code: 501, customer_group: usiminas)
+      create(:atua_customer, tenant:, code: 502, customer_group: arcelor)
+    end
+
+    it 'keeps the active CT-es paid by the given customer groups, without value complements' do
+      cte = create(:atua_transport_document, tenant:, payer_code: 501)
+      create(:atua_transport_document, tenant:, payer_code: 502)
+      create(:atua_transport_document, tenant:, payer_code: 501, document_kind: 'ce')
+      create(:atua_transport_document, tenant:, payer_code: 501, canceled_at: Time.current)
+      create(:atua_transport_document, tenant:, payer_code: 501, issue_kind: described_class::VALUE_COMPLEMENT)
+
+      expect(tenant.atua_transport_documents.freight_split_candidates([usiminas.id])).to eq([cte])
+    end
+  end
+
   describe '.recently_issued' do
     let!(:recent) { create(:atua_transport_document, tenant:, issued_at: 11.months.ago) }
 

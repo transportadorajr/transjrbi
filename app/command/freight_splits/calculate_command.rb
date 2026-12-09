@@ -53,10 +53,7 @@ module FreightSplits
     end
 
     def documents(rules)
-      tenant.atua_transport_documents.active.not_canceled.freights
-        .where(document_kind: Atua::MapTransportDocumentsCommand::DOCUMENT_KINDS['CTRC'])
-        .where(Atua::TransportDocument.arel_table[:issue_kind].is_distinct_from(Atua::TransportDocument::VALUE_COMPLEMENT))
-        .joins(:payer).where(atua_customers: { customer_group_id: rules.map(&:customer_group_id).uniq })
+      tenant.atua_transport_documents.freight_split_candidates(rules.map(&:customer_group_id).uniq)
         .pluck(:id, :issued_at, :freight_cents, :origin_city, :origin_state, :recipient_name, :weight_tons, :weight_kg,
                Atua::Customer.arel_table[:customer_group_id])
     end

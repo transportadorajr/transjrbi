@@ -157,6 +157,11 @@ module Atua
     scope :export_billings, -> {
       active.not_canceled.freights.left_joins(:freight_split).where(billing_only_condition.or(FreightSplit.arel_table[:id].not_eq(nil)))
     }
+    scope :freight_split_candidates, ->(customer_group_ids) {
+      active.not_canceled.freights.where(document_kind: MapTransportDocumentsCommand::DOCUMENT_KINDS['CTRC'])
+        .where(arel_table[:issue_kind].is_distinct_from(VALUE_COMPLEMENT))
+        .joins(:payer).where(atua_customers: { customer_group_id: customer_group_ids })
+    }
     scope :by_issued_start, ->(date) { by_period(date, nil) }
     scope :by_issued_end, ->(date) { by_period(nil, date) }
 

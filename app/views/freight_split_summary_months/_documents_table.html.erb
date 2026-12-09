@@ -1,0 +1,26 @@
+<div class="table-responsive">
+  <table class="table app-table align-middle mb-0">
+    <thead>
+      <tr>
+        <th><%= Atua::TransportDocument.human_attribute_name(:number) %></th>
+        <%= sortable_header(Atua::TransportDocument.human_attribute_name(:issued_at), :issued_at, first_direction: :desc,
+                                                                                                  class: 'd-none d-md-table-cell') %>
+        <%= sortable_header(Atua::TransportDocument.human_attribute_name(:taker_name), :taker_name, class: 'd-none d-lg-table-cell') %>
+        <th class="d-none d-md-table-cell"><%= t('freight_split_summary_months.documents.origin') %></th>
+        <th class="d-none d-lg-table-cell"><%= Atua::TransportDocument.human_attribute_name(:recipient_name) %></th>
+        <%= sortable_header(Atua::TransportDocument.human_attribute_name(:freight), :gross, first_direction: :desc,
+                                                                                            class: 'd-none d-md-table-cell text-end') %>
+        <th class="text-end"><%= t('freight_split_summary_months.documents.reason') %></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% collection.each do |document| %>
+        <%= render 'document_row', document:, dashboard: %>
+      <% end %>
+    </tbody>
+  </table>
+</div>
+
+<div class="table-pagination">
+  <%= paginate collection, param_name: :documents_page %>
+</div>
