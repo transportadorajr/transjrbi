@@ -110,6 +110,46 @@ RSpec.describe Atua::Manifest do
         end
       end
 
+      context 'with an open manifest reissued for the same plate with the same CT-e' do
+        let!(:replacement) { create(:atua_manifest, tenant:, issued_on: Date.new(2026, 10, 2), departure_on: Date.new(2026, 10, 3), plate: 'RHJ4E07') }
+        let!(:other_plate) { create(:atua_manifest, tenant:, issued_on: Date.new(2026, 10, 2), departure_on: Date.new(2026, 10, 3), plate: 'EXU0F72') }
+
+        before do
+          [open, replacement, other_plate].each do |manifest|
+            create(:atua_manifest_document, tenant:, manifest_code: manifest.code, transport_document_number: '76266', transport_document_series: 1,
+                                            branch_name: 'JR TRANSPORTES')
+          end
+        end
+
+        it 'keeps out the reissued manifest while it stays open' do
+          expect(described_class.count).to eq(6)
+          expect(described_class.superseded).to eq([open])
+          expect(described_class.not_superseded).to contain_exactly(closed, canceled, removed, replacement, other_plate)
+          expect(open).to be_superseded
+          expect(open).not_to be_trip
+        end
+
+        it 'keeps the manifest once it is closed' do
+          open.update!(closed_at: Time.zone.local(2026, 10, 2, 18))
+
+          expect(described_class.superseded).to be_empty
+          expect(open).not_to be_superseded
+        end
+
+        it 'keeps the manifest when it is no longer open in Atua' do
+          open.update!(status: 'Encerrado')
+
+          expect(described_class.superseded).to be_empty
+          expect(open).not_to be_superseded
+        end
+
+        it 'keeps the manifest when its replacement is canceled' do
+          replacement.update!(status: 'Cancelado')
+
+          expect(described_class.superseded).to be_empty
+        end
+      end
+
       it 'filters by the start or the end of the emission period' do
         expect(described_class.by_period_start('2026-10-05')).to contain_exactly(closed, removed)
         expect(described_class.by_period_end('2026-10-01')).to contain_exactly(open, canceled)
