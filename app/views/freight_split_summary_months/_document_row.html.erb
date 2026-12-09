@@ -1,0 +1,9 @@
+<tr>
+  <td><%= document.number %></td>
+  <td class="d-none d-md-table-cell"><%= l(document.issued_at.to_date) %></td>
+  <td class="d-none d-lg-table-cell text-break"><%= tax_value(document.taker_name) %></td>
+  <td class="d-none d-md-table-cell"><%= freight_split_month_origin(document) %></td>
+  <td class="d-none d-lg-table-cell text-break"><%= tax_value(document.recipient_name) %></td>
+  <td class="d-none d-md-table-cell text-end text-nowrap"><%= tax_money(document.freight) %></td>
+  <td class="text-end"><%= freight_split_month_reason(dashboard, document) %></td>
+</tr>

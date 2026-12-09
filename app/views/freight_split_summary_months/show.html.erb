@@ -1,0 +1,43 @@
+<% content_for :title, freight_split_summary_month_title(@month) %>
+
+<div class="page-shell">
+  <%= page_header_tag freight_split_summary_month_title(@month), subtitle: t('.subtitle'), back_path: freight_split_summary_back_path,
+                                                                 back_title: t('.back') %>
+
+  <div class="row g-3 mb-4" id="freight_split_month_counters">
+    <%= freight_split_month_counter_cards(@totals) %>
+  </div>
+
+  <div class="card table-card mb-4" id="freight_split_month_customers">
+    <div class="table-card-header">
+      <div class="table-card-heading">
+        <p class="table-card-title"><%= t('.customers_title') %></p>
+        <p class="table-card-subtitle"><%= t('.customers_subtitle') %></p>
+      </div>
+    </div>
+    <div class="table-card-body">
+      <% if @customer_rows.any? %>
+        <%= render 'customers_table', collection: @customer_rows, totals: @totals %>
+      <% else %>
+        <%= render 'shared/no_content' %>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="card table-card" id="freight_split_month_documents">
+    <div class="table-card-header">
+      <div class="table-card-heading">
+        <p class="table-card-title"><%= t('.documents_title') %></p>
+        <p class="table-card-subtitle"><%= t('shared.total_records', count: @documents.total_count) %></p>
+      </div>
+      <%= freight_split_month_documents_sort_menu %>
+    </div>
+    <div class="table-card-body">
+      <% if @documents.any? %>
+        <%= render 'documents_table', collection: @documents, dashboard: @dashboard %>
+      <% else %>
+        <%= render 'shared/no_content' %>
+      <% end %>
+    </div>
+  </div>
+</div>

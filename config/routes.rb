@@ -153,7 +153,10 @@ Rails.application.routes.draw do
     resources :advance_icms, only: %i[index]
     resources :commission_rules, concerns: :activatable
     resources :freight_split_rules, concerns: :activatable
-    resource :freight_split_summary, only: :show
+    resource :freight_split_summary, only: :show do
+      resources :months, only: :show, controller: 'freight_split_summary_months', param: :month, constraints: { month: /\d{4}-(0[1-9]|1[0-2])/ }
+    end
+    resource :export_billing, only: :show
     resources :export_plants, concerns: :activatable
     resources :export_shortcuts, concerns: :activatable
     resources :macro_regions, concerns: :activatable

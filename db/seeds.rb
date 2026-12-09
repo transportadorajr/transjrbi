@@ -29,6 +29,7 @@ end
   'commission_rules' => { name: 'Regras de comissão', writable: true },
   'freight_split_rules' => { name: 'Regras de rateio', writable: true },
   'freight_split_summary' => { name: 'Rateio de exportação', writable: false },
+  'export_billing' => { name: 'Faturamento da exportação', writable: false },
   'export_plants' => { name: 'Plantas de exportação', writable: true },
   'export_shortcuts' => { name: 'Atalhos da exportação', writable: true },
   'freight_expenses' => { name: 'Despesas de frete', writable: false },

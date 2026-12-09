@@ -294,6 +294,7 @@ end
   - Use `dark` for total/general counts.
   - Use `warning` for counts of records that need attention (alerts, pending items).
   - Use `primary` for monetary or km metrics on dashboards.
+  - When a monetary card is the sum of other cards on the same screen, the total stays `primary` and each part uses its own accent kind from `$counter-accent-colors` (`purple`, `orange`, `cyan`, `pink`, `teal`) with a matching `icon:`, so the parts can be told apart (see `export_billing_counter_cards` in `ExportBillingsHelper`).
   - All card elements (border, label, and value) will automatically use the themed color.
 
   Example usage:

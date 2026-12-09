@@ -8,6 +8,7 @@
         <th class="d-none d-lg-table-cell text-end"><%= t('freight_split_summaries.months.freight') %></th>
         <th class="d-none d-md-table-cell text-end"><%= t('freight_split_summaries.months.fleet') %></th>
         <th class="text-end"><%= t('freight_split_summaries.months.international') %></th>
+        <th class="text-end"><%= t('shared.actions') %></th>
       </tr>
     </thead>
     <tbody>
@@ -23,6 +24,7 @@
         <td class="d-none d-lg-table-cell text-end"><%= tax_money(totals.freight) %></td>
         <td class="d-none d-md-table-cell text-end"><%= tax_money(totals.fleet) %></td>
         <td class="text-end"><%= tax_money(totals.international) %></td>
+        <td></td>
       </tr>
     </tfoot>
   </table>

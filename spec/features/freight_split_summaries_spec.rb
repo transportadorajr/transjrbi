@@ -13,6 +13,14 @@ describe 'Freight split summary' do
     html_table_to_rows(table: find('#freight_split_summary_documents table'))
   end
 
+  def customers_rows
+    html_table_to_rows(table: find('#freight_split_month_customers table'))
+  end
+
+  def unsplit_rows
+    html_table_to_rows(table: find('#freight_split_month_documents table'))
+  end
+
   context 'without a signed in user' do
     scenario 'redirects to the login screen' do
       visit freight_split_summary_path
@@ -77,10 +85,10 @@ describe 'Freight split summary' do
         expect(page).to have_css('.counter-card', text: "Total da exportação\nR$ 46.250,00")
         expect(months_rows).to eq(
           [
-            ['Mês', 'CT-es', 'Peso', 'Frete', 'Frota', 'Exportação'],
-            ['11/2026', '1', '25,000 t', 'R$ 25.000,00', 'R$ 12.500,00', 'R$ 12.500,00'],
-            ['10/2026', '2', '58,500 t', 'R$ 63.000,00', 'R$ 29.250,00', 'R$ 33.750,00'],
-            ['Total', '3', '83,500 t', 'R$ 88.000,00', 'R$ 41.750,00', 'R$ 46.250,00'],
+            ['Mês', 'CT-es', 'Peso', 'Frete', 'Frota', 'Exportação', 'Ações'],
+            ['11/2026', '1', '25,000 t', 'R$ 25.000,00', 'R$ 12.500,00', 'R$ 12.500,00', ''],
+            ['10/2026', '2', '58,500 t', 'R$ 63.000,00', 'R$ 29.250,00', 'R$ 33.750,00', ''],
+            ['Total', '3', '83,500 t', 'R$ 88.000,00', 'R$ 41.750,00', 'R$ 46.250,00', ''],
           ],
         )
         expect(documents_rows).to eq(
@@ -123,13 +131,108 @@ describe 'Freight split summary' do
         expect(page).to have_css('.counter-card', text: "CT-es rateados\n2")
         expect(months_rows).to eq(
           [
-            ['Mês', 'CT-es', 'Peso', 'Frete', 'Frota', 'Exportação'],
-            ['10/2026', '2', '58,500 t', 'R$ 63.000,00', 'R$ 29.250,00', 'R$ 33.750,00'],
-            ['Total', '2', '58,500 t', 'R$ 63.000,00', 'R$ 29.250,00', 'R$ 33.750,00'],
+            ['Mês', 'CT-es', 'Peso', 'Frete', 'Frota', 'Exportação', 'Ações'],
+            ['10/2026', '2', '58,500 t', 'R$ 63.000,00', 'R$ 29.250,00', 'R$ 33.750,00', ''],
+            ['Total', '2', '58,500 t', 'R$ 63.000,00', 'R$ 29.250,00', 'R$ 33.750,00', ''],
           ],
         )
         expect(documents_rows.drop(1).map(&:first)).to eq(%w[75200 75139])
       end
+    end
+  end
+
+  context 'when the owner opens the customers of a month' do
+    let!(:owner) { create(:user, tenant:, user_type: :owner) }
+    let!(:usiminas) { create(:customer_group, tenant:, name: 'USIMINAS', terms: ['USIMINAS']) }
+    let(:ferrosider) do
+      { payer_code: 501, taker_name: 'USIMINAS IPATINGA', origin_city: 'IPATINGA', origin_state: 'MG', recipient_name: 'FERROSIDER S/A',
+        weight_tons: BigDecimal('30'), issued_at: Time.zone.local(2026, 12, 3, 8) }
+    end
+
+    before do
+      create(:atua_customer, tenant:, code: 501, name: 'USIMINAS', customer_group: usiminas)
+      create(:freight_split_rule, tenant:, customer_group: usiminas)
+      create(:atua_transport_document, tenant:, number: '75139', freight_cents: 3_300_000, **ferrosider)
+      create(:atua_transport_document, tenant:, number: '75145', freight_cents: 2_500_000, **ferrosider, recipient_name: 'ACINDAR',
+                                       issued_at: Time.zone.local(2026, 12, 20, 8))
+      create(:atua_transport_document, tenant:, number: '75144', freight_cents: 2_000_000, **ferrosider, taker_name: 'USIMINAS CUBATAO',
+                                       origin_city: 'CUBATAO', origin_state: 'SP', issued_at: Time.zone.local(2026, 12, 10, 8))
+      FreightSplits::CalculateCommand.call(tenant)
+      login_as(owner, scope: :user)
+    end
+
+    scenario 'shows the customers that billed in the month, where the split applies and why the other CT-es were not split' do
+      visit freight_split_summary_path
+
+      click_link 'Visualizar clientes de 12/2026'
+
+      expect(page).to have_current_path(freight_split_summary_month_path('2026-12'))
+      expect(page).to have_css('.page-title', text: 'Rateio de 12/2026')
+      expect(Atua::TransportDocument.count).to eq(3)
+      expect(FreightSplit.count).to eq(1)
+      expect(page).to have_css('.counter-card', text: "CT-es rateados\n1")
+      expect(page).to have_css('.counter-card', text: "CT-es sem rateio\n2")
+      expect(page).to have_css('.counter-card', text: "Total da exportação\nR$ 18.000,00")
+      expect(page).to have_css('.counter-card', text: "Frete sem rateio\nR$ 45.000,00")
+      expect(customers_rows).to eq(
+        [
+          ['Cliente', 'Rateados', 'Sem rateio', 'Frete rateado', 'Frete sem rateio', 'Frete total', 'Rateio'],
+          ['USIMINAS IPATINGA', '1', '1', 'R$ 33.000,00', 'R$ 25.000,00', 'R$ 58.000,00', 'Parcial'],
+          ['USIMINAS CUBATAO', '0', '1', 'R$ 0,00', 'R$ 20.000,00', 'R$ 20.000,00', 'Sem rateio'],
+          ['Total', '1', '2', 'R$ 33.000,00', 'R$ 45.000,00', 'R$ 78.000,00', ''],
+        ],
+      )
+      expect(unsplit_rows).to eq(
+        [
+          ['Número', 'Emitido em', 'Tomador', 'Origem', 'Destinatário', 'Frete', 'Motivo'],
+          ['75145', '20/12/2026', 'USIMINAS IPATINGA', 'IPATINGA/MG', 'ACINDAR', 'R$ 25.000,00', 'Destinatário fora das regras'],
+          ['75144', '10/12/2026', 'USIMINAS CUBATAO', 'CUBATAO/SP', 'FERROSIDER S/A', 'R$ 20.000,00', 'Origem fora das regras'],
+        ],
+      )
+
+      click_on 'Voltar ao rateio'
+
+      expect(page).to have_current_path(freight_split_summary_path)
+    end
+
+    scenario 'sorts the customers and the unsplit CT-es of the month on the server' do
+      visit freight_split_summary_month_path('2026-12')
+
+      within('#freight_split_month_customers table') { click_on 'Cliente' }
+
+      expect(page).to have_current_path(freight_split_summary_month_path('2026-12', customers_sort: :customer, customers_direction: :asc))
+      expect(customers_rows.drop(1).map(&:first)).to eq(['USIMINAS CUBATAO', 'USIMINAS IPATINGA', 'Total'])
+
+      within('#freight_split_month_documents table') { click_on 'Frete' }
+
+      expect(page).to have_current_path(
+        freight_split_summary_month_path('2026-12', customers_sort: :customer, customers_direction: :asc, sort: :gross, direction: :desc),
+      )
+      expect(customers_rows.drop(1).map(&:first)).to eq(['USIMINAS CUBATAO', 'USIMINAS IPATINGA', 'Total'])
+      expect(unsplit_rows.drop(1).map(&:first)).to eq(%w[75145 75144])
+    end
+
+    scenario 'keeps the issue period filter in the customers of the month and back' do
+      visit freight_split_summary_path(start_date: '2026-12-01', end_date: '2026-12-15')
+      click_link 'Visualizar clientes de 12/2026'
+
+      expect(page).to have_current_path(freight_split_summary_month_path('2026-12', start_date: '2026-12-01', end_date: '2026-12-15'))
+      expect(customers_rows.drop(1).map { |row| [row.first, row.last] }).to eq(
+        [['USIMINAS IPATINGA', 'Com rateio'], ['USIMINAS CUBATAO', 'Sem rateio'], ['Total', '']],
+      )
+      expect(unsplit_rows.drop(1).map(&:first)).to eq(%w[75144])
+
+      click_on 'Voltar ao rateio'
+
+      expect(page).to have_current_path(freight_split_summary_path(start_date: '2026-12-01', end_date: '2026-12-15'))
+    end
+
+    scenario 'shows the empty state for a month without CT-es' do
+      visit freight_split_summary_month_path('2026-09')
+
+      expect(page).to have_css('.page-title', text: 'Rateio de 09/2026')
+      expect(page).to have_css('.counter-card', text: "CT-es rateados\n0")
+      expect(page).to have_text('Nenhum registro encontrado', count: 2)
     end
   end
 
@@ -145,6 +248,13 @@ describe 'Freight split summary' do
         expect(page).to have_current_path(root_path)
         expect(page).to have_text('Você não possui acesso a esta funcionalidade.')
         expect(page).to have_no_link('Exportações')
+      end
+
+      scenario 'cannot open the customers of a month' do
+        visit freight_split_summary_month_path('2026-10')
+
+        expect(page).to have_current_path(root_path)
+        expect(page).to have_text('Você não possui acesso a esta funcionalidade.')
       end
     end
 
@@ -164,8 +274,12 @@ describe 'Freight split summary' do
     let!(:owner) { create(:user, tenant:, user_type: :owner) }
 
     before do
-      create(:freight_split, tenant:, transport_document: create(:atua_transport_document, tenant:, number: '75139',
-                                                                                           issued_at: Time.zone.local(2026, 10, 5, 9)))
+      usiminas = create(:customer_group, tenant:, name: 'USIMINAS', terms: ['USIMINAS'])
+      create(:atua_customer, tenant:, code: 501, name: 'USIMINAS', customer_group: usiminas)
+      create(:freight_split, tenant:, freight_split_rule: create(:freight_split_rule, tenant:, customer_group: usiminas),
+                             transport_document: create(:atua_transport_document, tenant:, number: '75139', payer_code: 501,
+                                                                                  taker_name: 'USIMINAS IPATINGA',
+                                                                                  issued_at: Time.zone.local(2026, 10, 5, 9)))
       login_as(owner, scope: :user)
       use_mobile_screen
     end
@@ -177,6 +291,14 @@ describe 'Freight split summary' do
       expect(page).to have_css('td', text: '75139')
       expect(page).to have_no_css('th', text: 'Peso')
       expect(page).to have_no_css('th', text: 'Frota')
+      expect(page.evaluate_script('document.documentElement.scrollWidth <= window.innerWidth')).to be(true)
+    end
+
+    scenario 'keeps the customer and the split status of the month without horizontal scroll' do
+      visit freight_split_summary_month_path('2026-10')
+
+      expect(page).to have_css('td', text: 'Com rateio')
+      expect(page).to have_no_css('th', text: 'Frete rateado')
       expect(page.evaluate_script('document.documentElement.scrollWidth <= window.innerWidth')).to be(true)
     end
 
