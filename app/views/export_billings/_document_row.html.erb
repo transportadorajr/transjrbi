@@ -1,8 +1,0 @@
-<tr>
-  <td><%= document.number %></td>
-  <td class="d-none d-md-table-cell"><%= l(document.issued_at.to_date) %></td>
-  <td><%= document.export_billing_plate %></td>
-  <td class="d-none d-lg-table-cell"><%= document.taker_name %></td>
-  <td class="d-none d-lg-table-cell text-end"><%= tax_money(document.freight) %></td>
-  <td class="text-end"><%= tax_money(document.export_billing_amount) %></td>
-</tr>

@@ -2624,7 +2624,6 @@ pt-BR:
     commission_rules: Regras de comissão
     freight_split_rules: Regras de rateio
     freight_split_summary: Rateio de exportação
-    export_billing: Faturamento da exportação
     export_plants: Plantas de exportação
     export_shortcuts: Atalhos da exportação
     tonnage_rates: Custos por tonelada
@@ -3115,31 +3114,6 @@ pt-BR:
       rate_hint: Valor por tonelada que fica com o veículo e o motorista da frota.
       international_driver_name_hint: Nome como aparece nos CT-es do Atua.
       active_hint: Desmarque para deixar de ratear. Toda alteração recalcula o rateio de todos os CT-es.
-  export_billings:
-    show:
-      title: Faturamento
-      subtitle: >-
-        Faturamento do Hub de Foz do Iguaçu: os CEs de faturamento da placa INT6R00 somados à parte da exportação dos CT-es
-        rateados na placa INT6R01.
-      total: Total do faturamento
-      billing: CEs de faturamento
-      split: Rateio de exportação
-      documents_count: Documentos
-      months_title: Faturamento por mês
-      months_subtitle: Mês de emissão do documento
-      documents_title: Documentos do faturamento
-    months:
-      month: Mês
-      documents_count: Documentos
-      billing: CEs de faturamento
-      split: Rateio de exportação
-      total: Total
-      grand_total: Total
-    documents:
-      amount: Faturamento
-    filters:
-      start_date: Emitidos a partir de
-      end_date: Emitidos até
   freight_split_summary_months:
     show:
       title: Rateio de %{month}
@@ -5967,7 +5941,6 @@ pt-BR:
     commission_rules: Regras de comissão
     freight_split_rules: Regras de rateio
     freight_split_summary: Rateio de exportação
-    export_billing: Faturamento
     export_plants: Plantas de exportação
     export_shortcuts: Atalhos da exportação
     tonnage_rates: Custos por tonelada

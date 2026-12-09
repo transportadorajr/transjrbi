@@ -189,47 +189,6 @@ RSpec.describe Atua::TransportDocument do
       end
     end
 
-    context 'with billing CEs, split CT-es and other documents' do
-      let!(:billing_ce) do
-        create(:atua_transport_document, tenant:, document_kind: 'ce', plate: 'INT6R00', freight_cents: 2_000_000,
-                                         issued_at: Time.zone.local(2026, 10, 5, 9))
-      end
-      let!(:split_cte) { create(:atua_transport_document, tenant:, plate: 'RTB4F49', freight_cents: 3_300_000, issued_at: Time.zone.local(2026, 10, 20, 9)) }
-      let!(:freight_split) do
-        create(:freight_split, tenant:, transport_document: split_cte, fleet_amount_cents: 1_500_000, international_amount_cents: 1_800_000)
-      end
-
-      before do
-        create(:atua_transport_document, tenant:, plate: 'RTB4F49')
-        create(:atua_transport_document, tenant:, document_kind: 'ce', plate: 'RTB4F49')
-        create(:atua_transport_document, tenant:, document_kind: 'ce', plate: 'INT6R00', canceled_at: Time.current)
-        create(:atua_transport_document, tenant:, document_kind: 'ce', plate: 'INT6R00', removed_from_atua_at: Time.current)
-        create(:atua_transport_document, tenant:, document_kind: 'ce', plate: 'INT6R00', vehicle_sale: true)
-      end
-
-      it 'keeps only the active billing CEs and the split CT-es in the export billing' do
-        expect(described_class.count).to eq(7)
-        expect(described_class.export_billings).to contain_exactly(billing_ce, split_cte)
-      end
-
-      it 'takes the export share of a split CT-e and the whole freight of a billing CE' do
-        documents = described_class.export_billings.preload(:freight_split).index_by(&:id)
-
-        expect(documents[billing_ce.id]).to have_attributes(export_billing_plate: 'INT6R00', export_billing_amount: Money.from_cents(2_000_000))
-        expect(documents[split_cte.id]).to have_attributes(export_billing_plate: 'INT6R01', export_billing_amount: Money.from_cents(1_800_000))
-      end
-
-      it 'sorts by the export billing amount' do
-        expect(described_class.export_billings.sorted_by(:export_billing, :desc)).to eq([billing_ce, split_cte])
-        expect(described_class.export_billings.sorted_by(:export_billing, :asc)).to eq([split_cte, billing_ce])
-      end
-
-      it 'filters by the issue date' do
-        expect(described_class.export_billings.by_issued_start('2026-10-10')).to eq([split_cte])
-        expect(described_class.export_billings.by_issued_end('2026-10-10')).to eq([billing_ce])
-      end
-    end
-
     context 'with documents of different periods, plates, customers and situations' do
       let!(:first) do
         create(:atua_transport_document, tenant:, issued_at: Time.zone.local(2026, 10, 1, 0, 5), posted_on: Date.new(2026, 10, 1),

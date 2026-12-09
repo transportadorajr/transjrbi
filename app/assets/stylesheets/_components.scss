@@ -110,6 +110,7 @@ $counter-accent-colors: (
     border: none;
     border-radius: 12px;
     box-shadow: 0 2px 12px rgba(0, 0, 0, 0.07);
+    container: counter-card / inline-size;
   }
 
   .counter-card-body {
@@ -125,7 +126,7 @@ $counter-accent-colors: (
   }
 
   .counter-icon-wrap {
-    display: flex;
+    display: none;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
@@ -138,6 +139,10 @@ $counter-accent-colors: (
       width: 54px;
       height: 54px;
       font-size: 1.4rem;
+    }
+
+    @container counter-card (min-width: 280px) {
+      display: flex;
     }
 
     &.icon-dark    { background-color: rgba(33, 37, 41, 0.1);  color: #212529; }
@@ -154,6 +159,7 @@ $counter-accent-colors: (
   .counter-card-info {
     flex: 1;
     min-width: 0;
+    container-type: inline-size;
   }
 
   .counter-label {
@@ -169,13 +175,14 @@ $counter-accent-colors: (
   }
 
   .counter-value {
-    font-size: 1.5rem;
+    font-size: clamp(0.95rem, 10cqi, 1.3rem);
     font-weight: 700;
     line-height: 1.1;
     margin: 2px 0 0;
+    white-space: nowrap;
 
     @media (min-width: 768px) {
-      font-size: 1.9rem;
+      font-size: clamp(0.95rem, 10cqi, 1.6rem);
     }
 
     &.value-dark    { color: #212529; }
@@ -195,6 +202,7 @@ $counter-accent-colors: (
 
   .counter-value-note {
     display: block;
+    white-space: normal;
     font-size: 0.55em;
     margin-top: 2px;
   }
@@ -244,7 +252,7 @@ $counter-accent-colors: (
   }
 
   .counter-value {
-    font-size: clamp(0.95rem, 12cqi, 1.9rem);
+    font-size: clamp(0.9rem, 10cqi, 1.6rem);
     margin-top: 8px;
     white-space: nowrap;
   }

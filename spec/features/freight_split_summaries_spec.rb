@@ -44,6 +44,18 @@ describe 'Freight split summary' do
         expect(page).to have_no_table
         expect(page).to have_text('Nenhum registro encontrado')
       end
+
+      scenario 'leaves the export split as the only export billing screen' do
+        visit root_path
+        within('.sidebar-desktop') { click_on 'Exportações' }
+
+        expect(page).to have_css('.sidebar-desktop', text: 'Rateio de exportação')
+        expect(page).to have_no_css('.sidebar-desktop a[href="/export_billing"]')
+
+        visit '/export_billing'
+
+        expect(page.status_code).to eq(404)
+      end
     end
 
     context 'with split CT-es' do
