@@ -28,6 +28,10 @@ module InsuranceRatesHelper
     insurance_rate_form.persisted? ? insurance_rate_path(insurance_rate_form.insurance_rate) : insurance_rates_path
   end
 
+  def insurance_rate_iof_input_html
+    { class: 'form-control', inputmode: 'decimal', autocomplete: 'off', min: 0, max: 99.9999, step: 0.0001 }
+  end
+
   def insurance_rate_form_method(insurance_rate_form)
     insurance_rate_form.persisted? ? :patch : :post
   end

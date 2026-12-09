@@ -72,6 +72,18 @@ RSpec.describe InsuranceRateForm do
         expect(rate.reload).to have_attributes(insurance_percentage: BigDecimal('0.03'), iof_percentage: BigDecimal('0'))
       end
 
+      it 'rejects an IOF typed as text or left blank' do
+        form = described_class.for_insurance_rate(rate)
+        form.assign_attributes(national_iof_percentage: 'sete', iof_percentage: ' ')
+
+        expect { expect(form.save).to be_falsey }.not_to have_enqueued_job(FreightExpenses::CalculateJob)
+        expect(form.errors.full_messages).to contain_exactly(
+          'IOF do seguro nacional (%) não é um número',
+          'IOF do seguro internacional (%) não pode ficar em branco',
+        )
+        expect(rate.reload).to have_attributes(national_iof_percentage: BigDecimal('0'), iof_percentage: BigDecimal('7.38'))
+      end
+
       it 'rejects percentages out of range' do
         form = described_class.for_insurance_rate(rate)
         form.assign_attributes(insurance_percentage: 'zero', national_iof_percentage: '-1', international_insurance_percentage: '0',
@@ -90,7 +102,7 @@ RSpec.describe InsuranceRateForm do
   end
 
   describe '.for_new' do
-    it 'suggests today and the percentages in force, formatted with comma' do
+    it 'suggests today and the percentages in force, with the IOF formatted for a numeric field' do
       create(:insurance_rate, tenant:, valid_from: Date.new(2026, 10, 1))
       create(:insurance_rate, tenant:, valid_from: Date.new(2026, 12, 1), insurance_percentage: BigDecimal('0.025'),
                               national_iof_percentage: BigDecimal('7.38'), international_insurance_percentage: BigDecimal('0.07'), iof_percentage: BigDecimal('6.38'))
@@ -98,8 +110,8 @@ RSpec.describe InsuranceRateForm do
 
       form = described_class.for_new(tenant)
 
-      expect(form).to have_attributes(valid_from: Date.new(2026, 12, 9), insurance_percentage: '0,025', national_iof_percentage: '7,38',
-                                      international_insurance_percentage: '0,07', iof_percentage: '6,38')
+      expect(form).to have_attributes(valid_from: Date.new(2026, 12, 9), insurance_percentage: '0,025', national_iof_percentage: '7.38',
+                                      international_insurance_percentage: '0,07', iof_percentage: '6.38')
       expect(form).not_to be_persisted
     end
 
@@ -107,7 +119,7 @@ RSpec.describe InsuranceRateForm do
       form = described_class.for_new(tenant)
 
       expect(form).to have_attributes(insurance_percentage: '0,022', national_iof_percentage: '0', international_insurance_percentage: '0,065',
-                                      iof_percentage: '7,38')
+                                      iof_percentage: '7.38')
     end
   end
 
@@ -118,7 +130,7 @@ RSpec.describe InsuranceRateForm do
       form = described_class.for_insurance_rate(rate)
 
       expect(form).to have_attributes(valid_from: Date.new(2026, 10, 1), insurance_percentage: '0,025',
-                                      international_insurance_percentage: '0,065', iof_percentage: '7,38')
+                                      international_insurance_percentage: '0,065', iof_percentage: '7.38')
       expect(form).to be_persisted
     end
   end

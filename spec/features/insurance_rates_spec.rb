@@ -43,9 +43,9 @@ describe 'Insurance rates' do
 
         expect(page).to have_field('Vigente a partir de', with: '2026-12-09')
         expect(page).to have_field('Alíquota do seguro (%)', with: '0,022')
-        expect(page).to have_field('IOF do seguro nacional (%)', with: '0')
+        expect(page).to have_field('IOF do seguro nacional (%)', type: 'number', with: '0')
         expect(page).to have_field('Alíquota do seguro internacional (%)', with: '0,065')
-        expect(page).to have_field('IOF do seguro internacional (%)', with: '7,38')
+        expect(page).to have_field('IOF do seguro internacional (%)', type: 'number', with: '7.38')
 
         expect { click_on 'Cadastrar Alíquota' }.to change(InsuranceRate, :count).by(1)
           .and have_enqueued_job(FreightExpenses::CalculateJob).with(tenant.id)
@@ -162,9 +162,9 @@ describe 'Insurance rates' do
 
         fill_in 'Vigente a partir de', with: '2026-12-02'
         fill_in 'Alíquota do seguro (%)', with: '0,026'
-        fill_in 'IOF do seguro nacional (%)', with: '7,38'
+        fill_in 'IOF do seguro nacional (%)', with: '7.38'
         fill_in 'Alíquota do seguro internacional (%)', with: '0,07'
-        fill_in 'IOF do seguro internacional (%)', with: '6,38'
+        fill_in 'IOF do seguro internacional (%)', with: '6.38'
 
         expect { click_on 'Salvar Alterações' }.to not_change(InsuranceRate, :count)
           .and have_enqueued_job(FreightExpenses::CalculateJob).with(tenant.id)
@@ -191,6 +191,25 @@ describe 'Insurance rates' do
         expect(page).to have_text('Alíquota do seguro internacional (%) deve ser maior que 0 e menor que 100')
         expect(page).to have_text('IOF do seguro internacional (%) deve ser maior ou igual a 0 e menor que 100')
         expect(december.reload.insurance_percentage).to eq(BigDecimal('0.025'))
+      end
+
+      scenario 'shows the IOF of the rate in numeric fields' do
+        visit edit_insurance_rate_path(january)
+
+        expect(page).to have_field('IOF do seguro nacional (%)', type: 'number', with: '7.38')
+        expect(page).to have_field('IOF do seguro internacional (%)', type: 'number', with: '6.38')
+      end
+
+      scenario 'refuses a text typed in the IOF fields' do
+        visit edit_insurance_rate_path(december)
+        fill_in 'IOF do seguro nacional (%)', with: 'sete'
+        fill_in 'IOF do seguro internacional (%)', with: ''
+
+        expect { click_on 'Salvar Alterações' }.to not_have_enqueued_job(FreightExpenses::CalculateJob)
+
+        expect(page).to have_text('IOF do seguro nacional (%) não é um número')
+        expect(page).to have_text('IOF do seguro internacional (%) não pode ficar em branco')
+        expect(december.reload).to have_attributes(national_iof_percentage: BigDecimal('0'), iof_percentage: BigDecimal('7.38'))
       end
 
       scenario 'removes a later rate, handing its insurance to the previous one' do
