@@ -29,7 +29,7 @@ describe 'Maintenance order items', :maintenance, flipper: :maintenance do
         visit maintenance_order_path(maintenance_order)
         click_on 'Adicionar peça'
 
-        within('#maintenance_order_item_modal') do
+        within_modal('#maintenance_order_item_modal') do
           expect(page).to have_text('Nova Peça ou Material')
           fill_in 'Código', with: 'lf-123'
           fill_in 'Descrição', with: 'Lona de freio'
@@ -65,7 +65,7 @@ describe 'Maintenance order items', :maintenance, flipper: :maintenance do
         visit maintenance_order_path(maintenance_order)
         click_on 'Adicionar peça'
 
-        within('#maintenance_order_item_modal') do
+        within_modal('#maintenance_order_item_modal') do
           fill_in 'Quantidade', with: '0'
           click_on 'Adicionar'
 
@@ -79,7 +79,7 @@ describe 'Maintenance order items', :maintenance, flipper: :maintenance do
         visit maintenance_order_path(maintenance_order)
         click_on 'Adicionar mão de obra'
 
-        within('#maintenance_order_item_modal') do
+        within_modal('#maintenance_order_item_modal') do
           select 'CARLOS SOUZA', from: 'Mecânico'
           fill_in 'Data', with: Date.new(2026, 11, 11)
           fill_in 'Início', with: '08:00'
@@ -100,7 +100,7 @@ describe 'Maintenance order items', :maintenance, flipper: :maintenance do
         visit maintenance_order_path(maintenance_order)
         click_on 'Adicionar serviço'
 
-        within('#maintenance_order_item_modal') do
+        within_modal('#maintenance_order_item_modal') do
           fill_in 'Serviço', with: 'Troca das lonas'
           fill_in 'Valor orçado', with: '15000'
           click_on 'Adicionar'
@@ -116,7 +116,7 @@ describe 'Maintenance order items', :maintenance, flipper: :maintenance do
         visit maintenance_order_path(maintenance_order)
         click_on 'Adicionar serviço'
 
-        within('#maintenance_order_item_modal') do
+        within_modal('#maintenance_order_item_modal') do
           select 'RETÍFICA IPATINGA', from: 'Fornecedor'
           fill_in 'Serviço', with: 'Retífica do tambor'
           fill_in 'Nº do orçamento', with: '77'
@@ -146,14 +146,14 @@ describe 'Maintenance order items', :maintenance, flipper: :maintenance do
         visit maintenance_order_path(maintenance_order)
         click_on 'Adicionar peça'
 
-        within('#maintenance_part_select') do
-          find('.select2-trigger').click
-          expect(page).to have_css('.select2-option', count: 1)
-          expect(page).to have_no_css('.select2-option', text: 'LONA ANTIGA')
-          find('.select2-option', text: 'LF-123 - LONA DE FREIO').click
-        end
+        within_modal('#maintenance_order_item_modal') do
+          within('#maintenance_part_select') do
+            find('.select2-trigger').click
+            expect(page).to have_css('.select2-option', count: 1)
+            expect(page).to have_no_css('.select2-option', text: 'LONA ANTIGA')
+            find('.select2-option', text: 'LF-123 - LONA DE FREIO').click
+          end
 
-        within('#maintenance_order_item_modal') do
           expect(page).to have_field('Código', with: 'LF-123')
           expect(page).to have_field('Descrição', with: 'LONA DE FREIO')
           expect(page).to have_field('Unidade', with: 'UN')
@@ -173,12 +173,12 @@ describe 'Maintenance order items', :maintenance, flipper: :maintenance do
         visit maintenance_order_path(maintenance_order)
         click_on 'Adicionar serviço'
 
-        within('#maintenance_service_select') do
-          find('.select2-trigger').click
-          find('.select2-option', text: 'RETÍFICA DO TAMBOR').click
-        end
+        within_modal('#maintenance_order_item_modal') do
+          within('#maintenance_service_select') do
+            find('.select2-trigger').click
+            find('.select2-option', text: 'RETÍFICA DO TAMBOR').click
+          end
 
-        within('#maintenance_order_item_modal') do
           expect(page).to have_field('Valor orçado', with: '450,00')
           select 'RETÍFICA IPATINGA', from: 'Fornecedor'
           click_on 'Adicionar'
@@ -257,7 +257,7 @@ describe 'Maintenance order items', :maintenance, flipper: :maintenance do
         visit maintenance_order_path(maintenance_order)
         within("#maintenance_order_part_#{part.id} .inline-actions") { click_on 'Alterar' }
 
-        within('#maintenance_order_item_modal') do
+        within_modal('#maintenance_order_item_modal') do
           expect(page).to have_field('Quantidade', with: '4')
           fill_in 'Quantidade', with: '6'
           fill_in 'Observação', with: 'Trocar também a mola'

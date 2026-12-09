@@ -17,6 +17,11 @@ module CapybaraHelpers
   def use_mobile_screen(width: 390, height: 844)
     page.current_window.resize_to(width, height)
   end
+
+  def within_modal(selector, &)
+    expect(page).to have_css("#{selector}:focus-within")
+    within(selector, &)
+  end
 end
 
 module AdminHelpers

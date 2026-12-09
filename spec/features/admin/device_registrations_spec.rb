@@ -27,7 +27,7 @@ describe 'Admin Atua device registration', :admin do
         accept_confirm { click_button 'Registrar dispositivo' }
       end
 
-      within('#device_registration_modal') do
+      within_modal('#device_registration_modal') do
         expect(page).to have_text('A Atua enviou um código de verificação para int*******@t******.test. Informe o código abaixo em até 10 minutos.')
         fill_in 'Código de verificação', with: 'WRONG1'
         click_button 'Confirmar código'

@@ -550,7 +550,7 @@ describe 'Revenue projection history' do
         visit revenue_projection_history_path(plate: 'BBB2B22')
         find_by_id('history_days').find('tr', text: '02/11 seg').click_on('Anotar o dia 02/11/2026')
 
-        within('#revenue_projection_day_note_modal') do
+        within_modal('#revenue_projection_day_note_modal') do
           fill_in 'Anotação', with: 'Caminhão parado na oficina'
 
           expect { click_on 'Salvar anotação' }.to change(RevenueProjection::DayNote, :count).by(1)
@@ -725,7 +725,7 @@ describe 'Revenue projection history' do
       visit revenue_projection_history_path
       find_by_id('history_days').find('tr', text: '02/11 seg').click_on('Anotar o dia 02/11/2026')
 
-      within('#revenue_projection_day_note_modal') do
+      within_modal('#revenue_projection_day_note_modal') do
         expect(page).to have_text('Anotação de 02/11/2026 (segunda-feira)')
         fill_in 'Anotação', with: 'Greve no porto parou o carregamento'
 
@@ -747,7 +747,7 @@ describe 'Revenue projection history' do
         expect(page).to have_css('#history_days .history-note-row', text: 'Chuva na usina — Bruna Dona')
 
         find_by_id('history_days').find('tr', text: '03/11 ter').click_on('Anotar o dia 03/11/2026')
-        within('#revenue_projection_day_note_modal') do
+        within_modal('#revenue_projection_day_note_modal') do
           expect(page).to have_field('Anotação', with: 'Chuva na usina')
           fill_in 'Anotação', with: ''
 
@@ -763,7 +763,7 @@ describe 'Revenue projection history' do
       visit revenue_projection_history_path(start_date: '2026-11-01', end_date: '2026-11-07')
       find_by_id('history_days').find('tr', text: '03/11 ter').click_on('Anotar o dia 03/11/2026')
 
-      within('#revenue_projection_day_note_modal') do
+      within_modal('#revenue_projection_day_note_modal') do
         fill_in 'Anotação', with: 'Chuva na usina'
 
         expect { click_on 'Salvar anotação' }.to change(RevenueProjection::DayNote, :count).by(1)

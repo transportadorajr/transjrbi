@@ -44,7 +44,7 @@ describe 'Maintenance order closing', :maintenance, flipper: :maintenance do
       visit maintenance_order_path(maintenance_order)
       click_on 'Encerrar OS'
 
-      within('#maintenance_order_finish_modal') do
+      within_modal('#maintenance_order_finish_modal') do
         expect(page).to have_field('Data e hora de conclusão', with: '2026-11-11T17:30')
         select 'Rodagem', from: 'Teste de liberação'
         fill_in 'Próxima preventiva (km)', with: '482300'
@@ -99,7 +99,7 @@ describe 'Maintenance order closing', :maintenance, flipper: :maintenance do
       visit maintenance_order_path(maintenance_order)
       click_on 'Encerrar OS'
 
-      within('#maintenance_order_finish_modal') do
+      within_modal('#maintenance_order_finish_modal') do
         fill_in 'Próxima preventiva (km)', with: '400000'
         click_on 'Encerrar OS'
 
@@ -203,7 +203,7 @@ describe 'Maintenance order closing', :maintenance, flipper: :maintenance do
       visit maintenance_order_path(maintenance_order)
       click_on 'Encerrar OS'
 
-      within('#maintenance_order_finish_modal') do
+      within_modal('#maintenance_order_finish_modal') do
         expect(page).to have_select('Encarregado', selected: 'PAULO LIMA')
         expect(page).to have_css('label', text: 'Assinatura do encarregado')
         expect(page).to have_css('label', text: 'ANA COSTA · Mecânico')
@@ -243,7 +243,7 @@ describe 'Maintenance order closing', :maintenance, flipper: :maintenance do
       visit maintenance_order_path(maintenance_order)
       click_on 'Encerrar OS'
 
-      within('#maintenance_order_finish_modal') do
+      within_modal('#maintenance_order_finish_modal') do
         select 'Rodagem', from: 'Teste de liberação'
         fill_in 'Serviço executado', with: 'Troca das lonas'
       end
@@ -267,7 +267,7 @@ describe 'Maintenance order closing', :maintenance, flipper: :maintenance do
       use_mobile_screen
       click_on 'Encerrar OS'
 
-      within('#maintenance_order_finish_modal') do
+      within_modal('#maintenance_order_finish_modal') do
         select 'Funcionamento em pátio', from: 'Teste de liberação'
         fill_in 'Serviço executado', with: 'Troca das lonas'
       end
