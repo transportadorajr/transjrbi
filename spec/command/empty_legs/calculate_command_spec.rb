@@ -199,6 +199,35 @@ RSpec.describe EmptyLegs::CalculateCommand do
     end
   end
 
+  context 'when the next trip is rejected after its leg was calculated' do
+    before { described_class.call(next_trip, client:) }
+
+    it 'removes the leg and its freight links' do
+      next_trip.update!(status: 'Rejeitado')
+
+      expect { expect(described_class.call(next_trip, client:)).to be_nil }
+        .to change(EmptyLeg, :count).by(-1).and change(EmptyLegTransportDocument, :count).by(-1)
+    end
+  end
+
+  context 'when a rejected or canceled MDF-e of the same plate is still open between the trips' do
+    let!(:rejected_trip) { trip(41_150, Time.zone.local(2026, 10, 2, 8), status: 'Rejeitado') }
+    let!(:canceled_trip) { trip(41_160, Time.zone.local(2026, 10, 2, 9), status: 'Cancelado') }
+
+    before do
+      transport_document(rejected_trip, '74010', issued_at: Time.zone.local(2026, 10, 2, 7), origin_city: 'SETE LAGOAS', origin_state: 'MG',
+                                                 destination_city: 'SANTA LUZIA', destination_state: 'MG')
+      transport_document(canceled_trip, '74011', issued_at: Time.zone.local(2026, 10, 2, 8), origin_city: 'SETE LAGOAS', origin_state: 'MG',
+                                                 destination_city: 'SANTA LUZIA', destination_state: 'MG')
+    end
+
+    it 'has no leg for them and measures the next trip from the previous valid one' do
+      expect(described_class.call(rejected_trip, client:)).to be_nil
+      expect(described_class.call(canceled_trip, client:)).to be_nil
+      expect(described_class.call(next_trip, client:)).to have_attributes(previous_manifest_code: 41_100, previous_transport_document_code: nil)
+    end
+  end
+
   context 'when the trip is disregarded for the empty leg' do
     before { described_class.call(next_trip, client:) }
 
