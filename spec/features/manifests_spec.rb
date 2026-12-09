@@ -77,6 +77,32 @@ describe 'Manifests' do
         expect(page).to have_no_text('40791')
       end
 
+      context 'when an open MDF-e was reissued for the same plate with the same CT-e' do
+        let!(:reissued) do
+          create(:atua_manifest, tenant:, number: '40771', branch_name: 'JR TRANSPORTES', issued_on: Date.new(2026, 10, 1),
+                                 departure_on: Date.new(2026, 10, 1), plate: 'RHJ4E07', status: 'Normal')
+        end
+
+        before do
+          document = Atua::ManifestDocument.find_by!(manifest_code: closed.code)
+          create(:atua_manifest_document, tenant:, manifest_code: reissued.code, transport_document_number: document.transport_document_number,
+                                          transport_document_series: document.transport_document_series, branch_name: 'JR TRANSPORTES')
+        end
+
+        scenario 'lists only the replacement with the freight of the CT-e' do
+          visit manifests_path
+
+          expect(Atua::Manifest.count).to eq(6)
+          expect(html_table_to_rows).to eq(
+            [
+              ['MDF-e', 'Placa', 'Motorista', 'Origem', 'Destino', 'Peso (kg)', 'Grupo de clientes', 'KM rodado', 'Total dos CT-es', 'Bruto/km', 'Duração', 'Ações'],
+              ['40772 - RHJ4E07 KM rodado - Total dos CT-es R$ 555,04 Bruto/km - Grupo de clientes - Origem - Destino -', 'RHJ4E07', '-', '-', '-', '-', '-', '-', 'R$ 555,04', '-', '-', ''],
+            ],
+          )
+          expect(page).to have_no_text('40771')
+        end
+      end
+
       scenario 'filters the manifests by number' do
         create(:atua_manifest, :with_transport_document, tenant:, number: '40773', plate: 'EXU0F72')
 

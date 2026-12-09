@@ -8,6 +8,29 @@ module Atua
     CANCELED_STATUS = 'Cancelado'.freeze
     REJECTED_STATUS = 'Rejeitado'.freeze
     OPEN_STATUS = 'Normal'.freeze
+    DISCARDED_STATUSES = [CANCELED_STATUS, REJECTED_STATUS].freeze
+    SUPERSEDED_SQL = <<~SQL.squish.freeze
+      atua_manifests.status = :open AND atua_manifests.closed_at IS NULL AND EXISTS (
+        SELECT 1
+        FROM atua_manifest_documents own_documents
+        INNER JOIN atua_manifest_documents later_documents ON later_documents.tenant_id = own_documents.tenant_id
+          AND later_documents.branch_name = own_documents.branch_name
+          AND later_documents.transport_document_number = own_documents.transport_document_number
+          AND later_documents.transport_document_series = own_documents.transport_document_series
+          AND later_documents.manifest_code <> own_documents.manifest_code
+          AND later_documents.removed_from_atua_at IS NULL
+        INNER JOIN atua_manifests later_manifests ON later_manifests.tenant_id = later_documents.tenant_id
+          AND later_manifests.code = later_documents.manifest_code
+        WHERE own_documents.tenant_id = atua_manifests.tenant_id
+          AND own_documents.manifest_code = atua_manifests.code
+          AND own_documents.removed_from_atua_at IS NULL
+          AND later_manifests.removed_from_atua_at IS NULL
+          AND later_manifests.plate = atua_manifests.plate
+          AND (later_manifests.status IS NULL OR later_manifests.status NOT IN (:discarded))
+          AND (COALESCE(later_manifests.trip_started_at, later_manifests.departure_on, later_manifests.issued_on), later_manifests.code)
+            > (COALESCE(atua_manifests.trip_started_at, atua_manifests.departure_on, atua_manifests.issued_on), atua_manifests.code)
+      )
+    SQL
 
     belongs_to :vehicle, class_name: 'Atua::Vehicle', foreign_key: %i[tenant_id plate], primary_key: %i[tenant_id plate],
                          optional: true, inverse_of: :manifests
@@ -57,6 +80,8 @@ module Atua
     scope :not_canceled, -> { where.not(status: CANCELED_STATUS).or(where(status: nil)) }
     scope :canceled, -> { where(status: CANCELED_STATUS) }
     scope :not_rejected, -> { where.not(status: REJECTED_STATUS).or(where(status: nil)) }
+    scope :superseded, -> { where(SUPERSEDED_SQL, open: OPEN_STATUS, discarded: DISCARDED_STATUSES) }
+    scope :not_superseded, -> { where.not(SUPERSEDED_SQL, open: OPEN_STATUS, discarded: DISCARDED_STATUSES) }
     scope :opened, -> { where(status: OPEN_STATUS) }
     scope :with_transport_documents, -> {
       documents = ManifestDocument.arel_table
@@ -65,7 +90,7 @@ module Atua
         .where(documents[:tenant_id].eq(arel_table[:tenant_id]))
         .where(documents[:manifest_code].eq(arel_table[:code])).arel.exists)
     }
-    scope :trips, -> { active.not_canceled.not_rejected.with_transport_documents.where.not(plate: [nil, '']) }
+    scope :trips, -> { active.not_canceled.not_rejected.not_superseded.with_transport_documents.where.not(plate: [nil, '']) }
     scope :empty_leg_trips, -> { trips.not_empty_leg_disregarded }
     scope :by_transport_documents, ->(transport_documents) {
       documents = ManifestDocument.arel_table
@@ -163,7 +188,7 @@ module Atua
       end
 
       def first_trip_documents
-        trip_documents.where(<<~SQL.squish, discarded: [CANCELED_STATUS, REJECTED_STATUS])
+        trip_documents.where(<<~SQL.squish, open: OPEN_STATUS, discarded: DISCARDED_STATUSES)
           NOT EXISTS (
             SELECT 1
             FROM atua_manifest_documents earlier_documents
@@ -177,6 +202,7 @@ module Atua
               AND earlier_manifests.removed_from_atua_at IS NULL
               AND (earlier_manifests.status IS NULL OR earlier_manifests.status NOT IN (:discarded))
               AND COALESCE(earlier_manifests.plate, '') <> ''
+              AND NOT (earlier_manifests.status = :open AND earlier_manifests.closed_at IS NULL AND earlier_manifests.plate = atua_manifests.plate)
               AND (COALESCE(earlier_manifests.trip_started_at, earlier_manifests.departure_on, earlier_manifests.issued_on), earlier_manifests.code)
                 < (COALESCE(atua_manifests.trip_started_at, atua_manifests.departure_on, atua_manifests.issued_on), atua_manifests.code)
           )
@@ -234,12 +260,16 @@ module Atua
       status == REJECTED_STATUS
     end
 
+    def superseded?
+      status == OPEN_STATUS && closed_at.nil? && self.class.superseded.exists?(id:)
+    end
+
     def trip_on
       trip_started_at&.to_date || departure_on || issued_on
     end
 
     def trip?
-      active? && !canceled? && !rejected? && plate.present?
+      active? && !canceled? && !rejected? && plate.present? && !superseded?
     end
 
     def empty_leg_trip?

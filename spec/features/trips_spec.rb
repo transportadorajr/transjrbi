@@ -77,6 +77,25 @@ describe 'Trips', flipper: { trips_dashboard: :tenant } do
       end
     end
 
+    context 'when an open MDF-e was reissued for the same plate with the same CT-e' do
+      before do
+        create_trip(code: 41_001, plate: 'AAA1A11', started_at: Time.zone.local(2026, 10, 2, 8), distance_km: 400,
+                    documents: [['74001', 300_000, 10, 'JOSE SILVA']])
+        Atua::Manifest.find_by!(code: 41_001).update!(status: 'Normal')
+        create(:atua_manifest, tenant:, code: 41_002, number: '41002', plate: 'AAA1A11', trip_started_at: Time.zone.local(2026, 10, 2, 9))
+        create(:atua_manifest_document, tenant:, manifest_code: 41_002, transport_document_number: '74001', calculated_distance_km: 900)
+      end
+
+      scenario 'counts only the replacement trip' do
+        visit trips_path(october)
+
+        expect(Atua::Manifest.count).to eq(2)
+        expect(counter_cards).to eq(['Viagens 1', 'Frete bruto R$ 3.000,00', 'Média bruta por viagem R$ 3.000,00', 'Frete bruto por km R$ 3,33',
+                                     'KM rodado 900 km', 'Frete líquido R$ 3.000,00', 'Média líquida por viagem R$ 3.000,00',
+                                     'Frete líquido por km R$ 3,33', 'Tempo médio de conclusão -', 'Em andamento (fora da média) 1'])
+      end
+    end
+
     context 'when there are trips of the tenant and of another tenant' do
       before do
         create_trip(code: 41_001, plate: 'AAA1A11', started_at: Time.zone.local(2026, 10, 2, 8), distance_km: 400,

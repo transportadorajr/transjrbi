@@ -228,6 +228,25 @@ RSpec.describe EmptyLegs::CalculateCommand do
     end
   end
 
+  context 'when an open MDF-e was reissued for the same plate with the same CT-e' do
+    let!(:reissued_trip) { trip(41_150, Time.zone.local(2026, 10, 2, 8), status: 'Normal') }
+    let!(:replacement_trip) { trip(41_160, Time.zone.local(2026, 10, 2, 9), closed_at: Time.zone.local(2026, 10, 2, 18)) }
+
+    before do
+      transport_document(reissued_trip, '74010', issued_at: Time.zone.local(2026, 10, 2, 7), sender_code: 502, origin_city: 'CONTAGEM',
+                                                 origin_state: 'MG', destination_city: 'BETIM', destination_state: 'MG')
+      create(:atua_manifest_document, tenant:, manifest_code: replacement_trip.code, transport_document_number: '74010',
+                                      transport_document_series: 1, branch_name: 'JR TRANSPORTES')
+    end
+
+    it 'has no leg for the reissued MDF-e and measures the next trips from the replacement' do
+      expect(described_class.call(reissued_trip, client:)).to be_nil
+      expect(described_class.call(replacement_trip, client:)).to have_attributes(previous_manifest_code: 41_100)
+      expect(described_class.call(next_trip, client:)).to have_attributes(previous_manifest_code: 41_160)
+      expect(EmptyLeg.count).to eq(2)
+    end
+  end
+
   context 'when the trip is disregarded for the empty leg' do
     before { described_class.call(next_trip, client:) }
 
