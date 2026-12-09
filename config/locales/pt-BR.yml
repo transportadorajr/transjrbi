@@ -3124,14 +3124,15 @@ pt-BR:
     show:
       title: Rateio de %{month}
       subtitle: >-
-        CT-es dos clientes com regra de rateio emitidos no mês: quais foram rateados e quais ficaram sem rateio.
+        CT-es dos clientes com regra de rateio e CEs de exportação da Arcelor emitidos no mês: quais entraram na exportação e
+        quais ficaram sem rateio.
       back: Voltar ao rateio
       split_count: CT-es rateados
       unsplit_count: CT-es sem rateio
       international: Total da exportação
       unsplit_freight: Frete sem rateio
       customers_title: Clientes que faturaram
-      customers_subtitle: Tomadores dos CT-es dos grupos com regra de rateio ativa
+      customers_subtitle: Tomadores dos CT-es dos grupos com regra de rateio ativa e dos CEs de exportação da Arcelor
       documents_title: CT-es sem rateio
     customers:
       customer: Cliente
@@ -3157,19 +3158,22 @@ pt-BR:
       no_export_share: Frete não passa da parte da frota
   freight_split_summaries:
     tons: '%{value} t'
+    document_number: '%{kind} %{number}'
     show:
       title: Rateio de exportação
-      subtitle: Quanto do frete dos CT-es rateados ficou com a frota e quanto foi para a exportação, mês a mês.
-      documents_count: CT-es rateados
+      subtitle: >-
+        Quanto do frete dos CT-es rateados e dos CEs de exportação da Arcelor ficou com a frota e quanto foi para a exportação,
+        mês a mês.
+      documents_count: Documentos
       weight: Peso
       fleet: Total da frota
       international: Total da exportação
       months_title: Rateio por mês
-      months_subtitle: Mês de emissão do CT-e
-      documents_title: CT-es rateados
+      months_subtitle: Mês de emissão do documento
+      documents_title: CT-es rateados e CEs da Arcelor
     months:
       month: Mês
-      documents_count: CT-es
+      documents_count: Documentos
       weight: Peso
       freight: Frete
       fleet: Frota

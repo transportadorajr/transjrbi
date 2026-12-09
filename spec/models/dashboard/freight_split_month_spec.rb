@@ -7,7 +7,9 @@ RSpec.describe Dashboard::FreightSplitMonth do
   let(:usiminas) { create(:customer_group, tenant:, name: 'USIMINAS', terms: ['USIMINAS']) }
   let(:arcelor) { create(:customer_group, tenant:, name: 'ARCELOR', terms: ['ARCELOR']) }
   let(:rules) { tenant.freight_split_rules.activated.to_a }
-  let(:documents) { tenant.atua_transport_documents.freight_split_candidates([usiminas.id]).by_period(Date.new(2026, 12, 1), Date.new(2026, 12, 31)) }
+  let(:documents) do
+    tenant.atua_transport_documents.export_split_month_candidates([usiminas.id]).by_period(Date.new(2026, 12, 1), Date.new(2026, 12, 31))
+  end
   let(:ferrosider) do
     { payer_code: 501, taker_name: 'USIMINAS IPATINGA', origin_city: 'IPATINGA', origin_state: 'MG', recipient_name: 'FERROSIDER S/A',
       weight_tons: BigDecimal('30'), issued_at: Time.zone.local(2026, 12, 3, 8) }
@@ -72,6 +74,41 @@ RSpec.describe Dashboard::FreightSplitMonth do
       expect(dashboard.unsplit_documents.index_by(&:number).transform_values { |document| dashboard.unsplit_reason(document) }).to eq(
         '75141' => :no_export_share, '75142' => :no_weight, '75144' => :origin, '75145' => :recipient,
       )
+    end
+  end
+
+  context 'with export CEs of Arcelor in the month' do
+    let(:arcelor_ce) do
+      { document_kind: 'ce', plate: 'INT6R00', payer_code: 502, taker_name: 'ARCELORMITTAL BRASIL S.A.', origin_city: 'FOZ DO IGUACU',
+        origin_state: 'PR', issued_at: Time.zone.local(2026, 12, 4, 8) }
+    end
+    let!(:split) { create(:atua_transport_document, tenant:, number: '75139', freight_cents: 3_300_000, **ferrosider) }
+    let!(:unsplit) do
+      create(:atua_transport_document, tenant:, number: '75145', freight_cents: 2_500_000, **ferrosider, recipient_name: 'ACINDAR')
+    end
+
+    before do
+      create(:atua_transport_document, tenant:, number: '9001', freight_cents: 2_000_000, **arcelor_ce)
+      create(:atua_transport_document, tenant:, number: '9002', freight_cents: 1_000_000, **arcelor_ce)
+      create(:atua_transport_document, tenant:, number: '9003', freight_cents: 900_000, **arcelor_ce, canceled_at: Time.zone.local(2026, 12, 5))
+      create(:atua_transport_document, tenant:, number: '9004', freight_cents: 800_000, **arcelor_ce, issued_at: Time.zone.local(2026, 11, 30, 8))
+      FreightSplits::CalculateCommand.call(tenant)
+    end
+
+    it 'counts the CEs of Arcelor as exported with their whole freight' do
+      expect(dashboard.customer_rows.map(&:to_h)).to eq(
+        [
+          { customer: 'USIMINAS IPATINGA', split_count: 1, unsplit_count: 1, split_freight_cents: 3_300_000, unsplit_freight_cents: 2_500_000,
+            international_cents: 1_800_000 },
+          { customer: 'ARCELORMITTAL BRASIL S.A.', split_count: 2, unsplit_count: 0, split_freight_cents: 3_000_000, unsplit_freight_cents: 0,
+            international_cents: 3_000_000 },
+        ],
+      )
+      expect(dashboard.customer_rows.map(&:split_status)).to eq(%i[partial applied])
+    end
+
+    it 'leaves the CEs of Arcelor out of the unsplit CT-es' do
+      expect(dashboard.unsplit_documents).to contain_exactly(unsplit)
     end
   end
 

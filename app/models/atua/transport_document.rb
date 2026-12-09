@@ -73,6 +73,8 @@ module Atua
     sortable :gross, -> { arel_table[:freight_cents] }
     sortable :net, -> { Arel.sql('net_cents') }
     sortable :issued_at, -> { arel_table[:issued_at] }
+    sortable :fleet, -> { export_fleet_amount }
+    sortable :international, -> { export_international_amount }
 
     validates :code, presence: true, uniqueness: { scope: :tenant_id }
     validates :number, presence: true
@@ -158,6 +160,11 @@ module Atua
         .where(arel_table[:issue_kind].is_distinct_from(VALUE_COMPLEMENT))
         .joins(:payer).where(atua_customers: { customer_group_id: customer_group_ids })
     }
+    scope :arcelor_exports, -> { active.not_canceled.freights.billing_only }
+    scope :export_split_documents, -> { where(id: FreightSplit.select(:transport_document_id)).or(arcelor_exports) }
+    scope :export_split_month_candidates, ->(customer_group_ids) {
+      where(id: freight_split_candidates(customer_group_ids).select(:id)).or(arcelor_exports)
+    }
     scope :by_issued_start, ->(date) { by_period(date, nil) }
     scope :by_issued_end, ->(date) { by_period(nil, date) }
 
@@ -218,6 +225,22 @@ module Atua
         before = before.or(issued_at.eq(time).and(arel_table[:code].lt(code))) if code
 
         empty_leg_ce_trips.where(tenant_id:, plate:).where(before).order(issued_at: :desc, code: :desc).first
+      end
+
+      def arcelor_export_condition
+        Arel::Nodes::NamedFunction.new('COALESCE', [Arel::Nodes::Grouping.new(billing_only_condition), Arel::Nodes::False.new])
+      end
+
+      def export_fleet_amount
+        Arel::Nodes::NamedFunction.new('COALESCE', [split_value(:fleet_amount_cents), Arel::Nodes.build_quoted(0)])
+      end
+
+      def export_international_amount
+        Arel::Nodes::NamedFunction.new('COALESCE', [split_value(:international_amount_cents), zero_if_null(:freight_cents)])
+      end
+
+      def export_weight_tons
+        Arel::Nodes::NamedFunction.new('COALESCE', [split_value(:weight_tons), document_weight_tons, Arel::Nodes.build_quoted(0)])
       end
 
       def billed_to_border
@@ -342,9 +365,25 @@ module Atua
       private
 
       def split_fleet_amount
-        Arel::Nodes::Grouping.new(
-          FreightSplit.where(FreightSplit.arel_table[:transport_document_id].eq(arel_table[:id])).select(:fleet_amount_cents).arel,
-        )
+        split_value(:fleet_amount_cents)
+      end
+
+      def split_value(column)
+        Arel::Nodes::Grouping.new(FreightSplit.where(FreightSplit.arel_table[:transport_document_id].eq(arel_table[:id])).select(column).arel)
+      end
+
+      def document_weight_tons
+        tons = arel_table[:weight_tons]
+        kg = arel_table[:weight_kg]
+        scaled_tons = Arel::Nodes::Case.new.when(tons.gt(TonnageRate::WEIGHT_KG_ABOVE)).then(Arel::Nodes::Division.new(tons, 1000)).else(tons)
+
+        Arel::Nodes::Case.new
+          .when(tons.gt(0)).then(round_tons(scaled_tons))
+          .when(kg.gt(0)).then(round_tons(Arel::Nodes::Division.new(kg, 1000)))
+      end
+
+      def round_tons(expression)
+        Arel::Nodes::NamedFunction.new('ROUND', [expression, Arel::Nodes.build_quoted(3)])
       end
 
       def carrier_toll

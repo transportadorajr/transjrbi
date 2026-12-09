@@ -7,6 +7,21 @@ module FreightSplitSummariesHelper
                                                                          separator: t('number.format.separator')))
   end
 
+  def freight_split_summary_document_number(document)
+    return document.number if document.document_kind.blank?
+
+    t('freight_split_summaries.document_number', kind: t(document.document_kind, scope: 'transport_documents.document_kinds'),
+                                                 number: document.number)
+  end
+
+  def freight_split_summary_fleet(document)
+    Money.from_cents(document[:export_fleet_cents])
+  end
+
+  def freight_split_summary_international(document)
+    Money.from_cents(document[:export_international_cents])
+  end
+
   def freight_split_summary_month(row)
     l(row.month, format: :month_year)
   end

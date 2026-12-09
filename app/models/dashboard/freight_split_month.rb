@@ -51,7 +51,7 @@ module Dashboard
     end
 
     def unsplit_documents
-      joined_documents.where(splits[:id].eq(nil)).preload(:payer)
+      joined_documents.where(splits[:id].eq(nil)).where(Atua::TransportDocument.arcelor_export_condition.not).preload(:payer)
     end
 
     def unsplit_reason(document)
@@ -74,15 +74,15 @@ module Dashboard
     end
 
     def totals_sql
-      split = splits[:id].not_eq(nil)
-      unsplit = splits[:id].eq(nil)
+      split = splits[:id].not_eq(nil).or(Atua::TransportDocument.arcelor_export_condition)
+      unsplit = Arel::Nodes::Grouping.new(split).not
 
       [
         sum_when(split, 1),
         sum_when(unsplit, 1),
         sum_when(split, table[:freight_cents]),
         sum_when(unsplit, table[:freight_cents]),
-        sum_or_zero(splits[:international_amount_cents]),
+        sum_when(split, Atua::TransportDocument.export_international_amount),
       ]
     end
 

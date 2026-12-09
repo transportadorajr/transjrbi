@@ -21,7 +21,7 @@ class FreightSplitSummaryMonthsController < BaseController
   end
 
   def month_documents
-    candidates = current_tenant.atua_transport_documents.freight_split_candidates(rules.map(&:customer_group_id).uniq)
+    candidates = current_tenant.atua_transport_documents.export_split_month_candidates(rules.map(&:customer_group_id).uniq)
 
     apply_scopes(candidates).by_period(@month, @month.end_of_month)
   end
