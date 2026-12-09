@@ -202,7 +202,7 @@ shared:
             - tonnage_rates
         - name: insurance_rates
           resource: insurance_rates
-          url: /insurance_rate
+          url: /insurance_rates
           controllers:
             - insurance_rates
         - name: freight_expenses

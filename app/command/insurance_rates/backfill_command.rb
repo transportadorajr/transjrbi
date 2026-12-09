@@ -11,9 +11,11 @@ module InsuranceRates
     end
 
     def call
-      return tenant.insurance_rate if tenant.insurance_rate
+      existing = tenant.insurance_rates.order(:valid_from).first
+      return existing if existing
 
-      rate = tenant.create_insurance_rate!(
+      rate = tenant.insurance_rates.create!(
+        valid_from: first_issue_date,
         insurance_percentage: InsuranceRate::DEFAULT_INSURANCE_PERCENTAGE,
         international_insurance_percentage: InsuranceRate::DEFAULT_INTERNATIONAL_INSURANCE_PERCENTAGE,
         iof_percentage: InsuranceRate::DEFAULT_IOF_PERCENTAGE,
@@ -26,5 +28,9 @@ module InsuranceRates
     private
 
     attr_reader :tenant
+
+    def first_issue_date
+      tenant.atua_transport_documents.minimum(:issued_at)&.in_time_zone&.to_date || Date.current
+    end
   end
 end

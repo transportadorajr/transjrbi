@@ -29,7 +29,7 @@ describe 'Sidebar menu', flipper: %i[trips_dashboard maintenance] do
           'Frota', 'Veículos', 'Grupos de caminhões', 'Frota própria', 'Disponibilidade da frota',
           'Cadastros', 'Clientes', 'Grupos de clientes', 'Grupos de produtos', 'Macro regiões', 'Cidades',
           'Emissores desconsiderados', 'Feriados', 'Motoristas', 'Despesas',
-          'Regras de comissão', 'Custos por tonelada', 'Alíquota de seguro', 'Despesas de frete',
+          'Regras de comissão', 'Custos por tonelada', 'Alíquotas de seguro', 'Despesas de frete',
           'Empresa', 'Usuários'
         ],
       )

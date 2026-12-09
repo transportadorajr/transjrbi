@@ -546,10 +546,12 @@ pt-BR:
         copied_from: Copiado de
         copies: Cópias
       insurance_rate:
+        valid_from: Vigente a partir de
         insurance_percentage: Alíquota do seguro
         international_insurance_percentage: Alíquota do seguro internacional
         iof_percentage: Alíquota do IOF
         freight_expenses: CT-es com o seguro
+        status: Situação
       own_fleet:
         plates: Placas
       revenue_goal:
@@ -1025,6 +1027,10 @@ pt-BR:
         tonnage_rate:
           restrict_dependent_destroy:
             has_many: Não é possível excluir um custo que já foi calculado nos CT-es. Desative o custo para deixar de usá-lo.
+        insurance_rate:
+          first_rate: >-
+            A primeira alíquota de seguro não pode ser excluída, porque ela vale para todos os CT-es emitidos antes das
+            outras vigências. Altere os percentuais dela se precisar corrigir.
         truck_group:
           restrict_dependent_destroy:
             has_many: Não é possível excluir um grupo que já gerou despesas de combustível. Desative o grupo para deixar de usá-lo.
@@ -1203,6 +1209,7 @@ pt-BR:
         rate: Valor por tonelada
         active: Ativo
       insurance_rate_form:
+        valid_from: Vigente a partir de
         insurance_percentage: Alíquota do seguro (%)
         international_insurance_percentage: Alíquota do seguro internacional (%)
         iof_percentage: Alíquota do IOF (%)
@@ -1539,6 +1546,8 @@ pt-BR:
               taken: já tem outro custo ativo deste grupo nesta vigência
         insurance_rate_form:
           attributes:
+            valid_from:
+              taken: já tem outra alíquota com esta vigência
             insurance_percentage:
               out_of_range: deve ser maior que 0 e menor que 100
             international_insurance_percentage:
@@ -2205,6 +2214,7 @@ pt-BR:
         create: Cadastrar Custo
         update: Salvar Alterações
       insurance_rate:
+        create: Cadastrar Alíquota
         update: Salvar Alterações
       own_fleet:
         update: Salvar Alterações
@@ -2311,6 +2321,10 @@ pt-BR:
         edit: Alterar
         activate: Ativar
         deactivate: Inativar
+        destroy: Excluir
+      insurance_rate:
+        show: Visualizar
+        edit: Alterar
         destroy: Excluir
       macro_region:
         show: Visualizar
@@ -2614,7 +2628,7 @@ pt-BR:
     export_plants: Plantas de exportação
     export_shortcuts: Atalhos da exportação
     tonnage_rates: Custos por tonelada
-    insurance_rates: Alíquota de seguro
+    insurance_rates: Alíquotas de seguro
     own_fleet: Frota própria
     empty_legs: Deslocamento vazio
     freight_expenses: Despesas de frete
@@ -4843,28 +4857,52 @@ pt-BR:
       rate_hint: 'Ex.: 12,57.'
       active_hint: Desmarque para deixar de usar este valor. Toda alteração recalcula as despesas de todos os CT-es.
   insurance_rates:
-    label: Alíquota de seguro
-    show:
-      title: Alíquota de seguro
+    label: Alíquota de seguro de %{date}
+    statuses:
+      current: Vigente
+      scheduled: Agendada
+      expired: Encerrada
+    filters:
+      start_date: Vigente a partir de (início)
+      end_date: Vigente a partir de (fim)
+    index:
+      title: Alíquotas de seguro
       subtitle: >-
-        Alíquotas do seguro da carga e do IOF usadas para calcular o seguro de cada CT-e. Ao alterar, o seguro de todos os
-        CT-es é recalculado.
+        Alíquotas do seguro da carga, do seguro internacional e do IOF. Cada CT-e usa a alíquota vigente na data da sua
+        emissão; os CT-es emitidos antes da primeira vigência usam a primeira.
+      new_insurance_rate: Nova Alíquota
+      expenses_total: Total de seguro calculado
+      confirm_destroy: >-
+        Tem certeza que deseja excluir esta alíquota? Os CT-es desta vigência passam a usar a alíquota anterior.
+    show:
+      back: Voltar para alíquotas de seguro
       insurance_rate_data: Dados da alíquota
       expenses_total: Total de seguro calculado
       edit: Alterar
+    new:
+      title: Nova Alíquota
+      back: Voltar para alíquotas de seguro
+    create:
+      success: Alíquota cadastrada com sucesso. O seguro dos CT-es será recalculado em segundo plano.
     edit:
       title: Alterar Alíquota
-      back: Voltar para alíquota de seguro
+      back: Voltar para a alíquota
     update:
       success: Alíquota atualizada com sucesso. O seguro dos CT-es será recalculado em segundo plano.
+    destroy:
+      success: >-
+        Alíquota excluída com sucesso. O seguro dos CT-es desta vigência será recalculado em segundo plano com a
+        alíquota anterior.
     form:
       insurance_rate_data: Dados da Alíquota
       insurance_rate_data_text: >-
         O seguro da carga é calculado para os CT-es normais vinculados a um MDF-e válido: valor da carga
         × alíquota do seguro. Nos CT-es de mercadoria destinada à exportação (ou com destino no exterior, UF EX) soma-se
         o seguro internacional (valor da carga × alíquota do seguro internacional) e o IOF sobre o valor do seguro
-        internacional. CEs,
-        complementos de valores, CT-es cancelados e CT-es sem MDF-e válido ficam sem seguro. Ao salvar, o seguro de todos os CT-es é recalculado com a nova alíquota.
+        internacional. CEs, complementos de valores, CT-es cancelados e CT-es sem MDF-e válido ficam sem seguro.
+      valid_from_hint: >-
+        Os CT-es emitidos a partir desta data usam esta alíquota, até a próxima vigência. Ao salvar, só o seguro dos
+        CT-es desse período é recalculado.
       insurance_percentage_hint: 'Ex.: 0,022.'
       international_insurance_percentage_hint: 'Apólice de viagem internacional (RCTR-VI). Ex.: 0,065.'
       iof_percentage_hint: 'Incide só sobre o seguro internacional. Ex.: 7,38.'
@@ -5933,7 +5971,7 @@ pt-BR:
     export_plants: Plantas de exportação
     export_shortcuts: Atalhos da exportação
     tonnage_rates: Custos por tonelada
-    insurance_rates: Alíquota de seguro
+    insurance_rates: Alíquotas de seguro
     freight_expenses: Despesas de frete
     company: Empresa
     users: Usuários

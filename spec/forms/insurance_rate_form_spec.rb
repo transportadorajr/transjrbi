@@ -1,40 +1,71 @@
 require 'rails_helper'
 
 RSpec.describe InsuranceRateForm do
+  around { |example| travel_to(Time.zone.local(2026, 12, 9, 12)) { example.run } }
+
   let(:tenant) { create(:tenant) }
 
   describe '#save' do
-    context 'when the tenant has no rate' do
-      it 'creates the rate and recalculates the freight expenses' do
-        form = described_class.for_tenant(tenant)
-        form.assign_attributes(insurance_percentage: '0,03', international_insurance_percentage: '0,07', iof_percentage: '6,38')
+    context 'when a new rate is registered' do
+      let!(:october) { create(:insurance_rate, tenant:, valid_from: Date.new(2026, 10, 1)) }
+
+      it 'creates the rate of the validity and recalculates the freight expenses' do
+        form = described_class.for_new(tenant)
+        form.assign_attributes(valid_from: '2027-01-01', insurance_percentage: '0,03', international_insurance_percentage: '0,07',
+                               iof_percentage: '6,38')
 
         expect { expect(form.save).to be(true) }.to change(InsuranceRate, :count).by(1)
           .and have_enqueued_job(FreightExpenses::CalculateJob).with(tenant.id)
 
         expect(InsuranceRate.last).to have_attributes(
-          tenant:, insurance_percentage: BigDecimal('0.03'), international_insurance_percentage: BigDecimal('0.07'), iof_percentage: BigDecimal('6.38'),
+          tenant:, valid_from: Date.new(2027, 1, 1), insurance_percentage: BigDecimal('0.03'),
+          international_insurance_percentage: BigDecimal('0.07'), iof_percentage: BigDecimal('6.38')
         )
+        expect(october.reload.insurance_percentage).to eq(BigDecimal('0.022'))
+      end
+
+      it 'rejects a second rate with the same validity' do
+        form = described_class.for_new(tenant)
+        form.assign_attributes(valid_from: '2026-10-01')
+
+        expect { expect(form.save).to be_falsey }.not_to change(InsuranceRate, :count)
+        expect(form.errors.full_messages).to eq(['Vigente a partir de já tem outra alíquota com esta vigência'])
+      end
+
+      it 'requires the validity' do
+        form = described_class.for_new(tenant)
+        form.assign_attributes(valid_from: '')
+
+        expect(form.save).to be_falsey
+        expect(form.errors).to be_added(:valid_from, :blank)
       end
     end
 
-    context 'when the tenant already has a rate' do
-      let!(:rate) { create(:insurance_rate, tenant:) }
+    context 'when a rate is changed' do
+      let!(:rate) { create(:insurance_rate, tenant:, valid_from: Date.new(2026, 10, 1)) }
 
       it 'updates the rate and recalculates the freight expenses' do
-        form = described_class.for_tenant(tenant)
-        form.assign_attributes(insurance_percentage: '0,025')
+        form = described_class.for_insurance_rate(rate)
+        form.assign_attributes(valid_from: '2026-10-02', insurance_percentage: '0,025')
 
         expect { expect(form.save).to be(true) }.to not_change(InsuranceRate, :count)
           .and have_enqueued_job(FreightExpenses::CalculateJob).with(tenant.id)
 
         expect(rate.reload).to have_attributes(
-          insurance_percentage: BigDecimal('0.025'), international_insurance_percentage: BigDecimal('0.065'), iof_percentage: BigDecimal('7.38'),
+          valid_from: Date.new(2026, 10, 2), insurance_percentage: BigDecimal('0.025'),
+          international_insurance_percentage: BigDecimal('0.065'), iof_percentage: BigDecimal('7.38')
         )
       end
 
+      it 'keeps its own validity without accusing a duplicate' do
+        form = described_class.for_insurance_rate(rate)
+        form.assign_attributes(insurance_percentage: '0,025')
+
+        expect(form.save).to be(true)
+      end
+
       it 'accepts the percentages with a dot as decimal separator' do
-        form = described_class.for_tenant(tenant)
+        form = described_class.for_insurance_rate(rate)
         form.assign_attributes(insurance_percentage: '0.03', iof_percentage: '0')
 
         expect(form.save).to be(true)
@@ -42,7 +73,7 @@ RSpec.describe InsuranceRateForm do
       end
 
       it 'rejects percentages out of range' do
-        form = described_class.for_tenant(tenant)
+        form = described_class.for_insurance_rate(rate)
         form.assign_attributes(insurance_percentage: 'zero', international_insurance_percentage: '0', iof_percentage: '100')
 
         expect { expect(form.save).to be_falsey }.not_to have_enqueued_job(FreightExpenses::CalculateJob)
@@ -56,22 +87,36 @@ RSpec.describe InsuranceRateForm do
     end
   end
 
-  describe '.for_tenant' do
-    it 'fills the form with the percentages of the rate formatted with comma' do
-      create(:insurance_rate, tenant:, insurance_percentage: BigDecimal('0.025'), international_insurance_percentage: BigDecimal('0.07'),
-                              iof_percentage: BigDecimal('6.38'))
+  describe '.for_new' do
+    it 'suggests today and the percentages in force, formatted with comma' do
+      create(:insurance_rate, tenant:, valid_from: Date.new(2026, 10, 1))
+      create(:insurance_rate, tenant:, valid_from: Date.new(2026, 12, 1), insurance_percentage: BigDecimal('0.025'),
+                              international_insurance_percentage: BigDecimal('0.07'), iof_percentage: BigDecimal('6.38'))
+      create(:insurance_rate, tenant:, valid_from: Date.new(2027, 1, 1), insurance_percentage: BigDecimal('0.03'))
 
-      form = described_class.for_tenant(tenant)
+      form = described_class.for_new(tenant)
 
-      expect(form).to have_attributes(insurance_percentage: '0,025', international_insurance_percentage: '0,07', iof_percentage: '6,38')
-      expect(form).to be_persisted
+      expect(form).to have_attributes(valid_from: Date.new(2026, 12, 9), insurance_percentage: '0,025',
+                                      international_insurance_percentage: '0,07', iof_percentage: '6,38')
+      expect(form).not_to be_persisted
     end
 
     it 'suggests the default percentages when the tenant has no rate' do
-      form = described_class.for_tenant(tenant)
+      form = described_class.for_new(tenant)
 
       expect(form).to have_attributes(insurance_percentage: '0,022', international_insurance_percentage: '0,065', iof_percentage: '7,38')
-      expect(form).not_to be_persisted
+    end
+  end
+
+  describe '.for_insurance_rate' do
+    it 'fills the form with the validity and the percentages of the rate' do
+      rate = create(:insurance_rate, tenant:, valid_from: Date.new(2026, 10, 1), insurance_percentage: BigDecimal('0.025'))
+
+      form = described_class.for_insurance_rate(rate)
+
+      expect(form).to have_attributes(valid_from: Date.new(2026, 10, 1), insurance_percentage: '0,025',
+                                      international_insurance_percentage: '0,065', iof_percentage: '7,38')
+      expect(form).to be_persisted
     end
   end
 end

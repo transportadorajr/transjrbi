@@ -149,6 +149,48 @@ RSpec.describe FreightExpenses::CalculateInsuranceCommand do
     end
   end
 
+  context 'with rates of several validities' do
+    let!(:october) { create(:insurance_rate, tenant:, valid_from: Date.new(2026, 10, 1)) }
+    let!(:before_october) { create_document('78001', Time.zone.local(2026, 9, 20, 8)) }
+    let!(:in_november) { create_document('78002', Time.zone.local(2026, 11, 30, 23, 30)) }
+    let!(:in_december) { create_document('78003', Time.zone.local(2026, 12, 1, 0, 15)) }
+
+    before { described_class.call(tenant) }
+
+    it 'keeps the insurance of the transport documents issued before a new validity' do
+      december = create(:insurance_rate, tenant:, valid_from: Date.new(2026, 12, 1), insurance_percentage: BigDecimal('0.03'))
+
+      expect(described_class.call(tenant)).to eq(described_class::Result.new(saved: 1, removed: 0))
+      expect([before_october, in_november, in_december].map { |document| insurance_of(document) }).to eq(
+        [[october, BigDecimal('0.022'), 185], [october, BigDecimal('0.022'), 185], [december, BigDecimal('0.03'), 252]],
+      )
+    end
+
+    it 'uses the first rate for the transport documents issued before every validity' do
+      expect(insurance_of(before_october)).to eq([october, BigDecimal('0.022'), 185])
+    end
+
+    it 'moves the transport documents back to the previous rate once a later one is removed' do
+      december = create(:insurance_rate, tenant:, valid_from: Date.new(2026, 12, 1), insurance_percentage: BigDecimal('0.03'))
+      described_class.call(tenant)
+      december.destroy!
+
+      expect(described_class.call(tenant)).to eq(described_class::Result.new(saved: 1, removed: 0))
+      expect(insurance_of(in_december)).to eq([october, BigDecimal('0.022'), 185])
+    end
+
+    def create_document(number, issued_at)
+      document = create(:atua_transport_document, tenant:, number:, goods_value_cents: 838_998, destination_state: 'MG', issued_at:)
+      link_to_manifest(document)
+      document
+    end
+
+    def insurance_of(document)
+      expense = FreightExpense.insurance.find_by!(transport_document: document)
+      [expense.insurance_rate, expense.percentage, expense.amount_cents]
+    end
+  end
+
   def link_to_manifest(document, **manifest_attributes)
     manifest = create(:atua_manifest, tenant: document.tenant, **manifest_attributes)
     create(:atua_transport_document_manifest, tenant: document.tenant, transport_document_code: document.code,

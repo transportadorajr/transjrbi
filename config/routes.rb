@@ -180,7 +180,8 @@ Rails.application.routes.draw do
       post :import, on: :collection
     end
     resources :tonnage_rates, concerns: :activatable
-    resource :insurance_rate, only: %i[show edit update]
+    resources :insurance_rates
+    get 'insurance_rate', to: redirect('/insurance_rates')
     resource :freight_billing, only: :show do
       get :detail
       get :freights
