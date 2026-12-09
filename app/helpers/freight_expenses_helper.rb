@@ -53,11 +53,23 @@ module FreightExpensesHelper
   end
 
   def freight_expense_insurance(freight_expense)
-    rate = freight_expense_insurance_rate(freight_expense.insurance_rate)
-    return rate unless freight_expense.export_insurance?
+    return freight_expense_national_insurance_detail(freight_expense) unless freight_expense.export_insurance?
 
-    t('freight_expenses.insurance_detail_html', rate:, international: tax_money(freight_expense.international_insurance),
-                                                iof: tax_money(freight_expense.iof))
+    rate = freight_expense_insurance_rate(freight_expense.insurance_rate)
+    international = tax_money(freight_expense.international_insurance)
+    iof = tax_money(freight_expense.iof)
+    return t('freight_expenses.insurance_detail_html', rate:, international:, iof:) unless freight_expense.national_iof?
+
+    t('freight_expenses.insurance_with_national_iof_detail_html', rate:, international:, iof:,
+                                                                  national_iof: tax_money(freight_expense.national_iof))
+  end
+
+  def freight_expense_national_insurance_detail(freight_expense)
+    rate = freight_expense_insurance_rate(freight_expense.insurance_rate)
+    return rate unless freight_expense.national_iof?
+
+    t('freight_expenses.national_iof_detail_html', rate:, iof_percentage: insurance_percentage(freight_expense.national_iof_percentage),
+                                                   iof: tax_money(freight_expense.national_iof))
   end
 
   def freight_expense_base(freight_expense)

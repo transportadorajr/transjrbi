@@ -5,15 +5,16 @@ RSpec.describe InsuranceRate do
 
   describe 'validations' do
     it 'requires the validity and the percentages' do
-      rate = described_class.new(tenant:, valid_from: nil, insurance_percentage: 0, international_insurance_percentage: 100, iof_percentage: -1)
+      rate = described_class.new(tenant:, valid_from: nil, insurance_percentage: 0, national_iof_percentage: 100,
+                                 international_insurance_percentage: 100, iof_percentage: -1)
 
       expect(rate).not_to be_valid
-      expect(rate.errors.attribute_names).to contain_exactly(:valid_from, :insurance_percentage, :international_insurance_percentage,
-                                                             :iof_percentage)
+      expect(rate.errors.attribute_names).to contain_exactly(:valid_from, :insurance_percentage, :national_iof_percentage,
+                                                             :international_insurance_percentage, :iof_percentage)
     end
 
     it 'accepts an IOF of zero' do
-      expect(build(:insurance_rate, tenant:, iof_percentage: 0)).to be_valid
+      expect(build(:insurance_rate, tenant:, iof_percentage: 0, national_iof_percentage: 0)).to be_valid
     end
 
     it 'accepts a single rate per validity of each tenant' do
@@ -103,6 +104,13 @@ RSpec.describe InsuranceRate do
     it 'calculates the IOF over the insurance' do
       expect(rate.iof_cents(197)).to eq(15)
       expect(rate.iof_cents(0)).to eq(0)
+    end
+
+    it 'calculates the IOF over the national insurance' do
+      rate.national_iof_percentage = BigDecimal('7.38')
+
+      expect(rate.national_iof_cents(185)).to eq(14)
+      expect(rate.national_iof_cents(0)).to eq(0)
     end
   end
 end

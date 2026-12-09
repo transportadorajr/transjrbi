@@ -1,11 +1,13 @@
 class InsuranceRateForm < BaseForm
   attribute :valid_from, :date
   attribute :insurance_percentage, :string
+  attribute :national_iof_percentage, :string
   attribute :international_insurance_percentage, :string
   attribute :iof_percentage, :string
 
   validates :valid_from, presence: true
   validate :insurance_percentage_must_be_in_range
+  validate :national_iof_percentage_must_be_in_range
   validate :international_insurance_percentage_must_be_in_range
   validate :iof_percentage_must_be_in_range
   validate :valid_from_must_be_unique
@@ -22,10 +24,11 @@ class InsuranceRateForm < BaseForm
       new(
         valid_from: Date.current,
         insurance_percentage: format_percentage(current&.insurance_percentage || InsuranceRate::DEFAULT_INSURANCE_PERCENTAGE),
+        national_iof_percentage: format_number(current&.national_iof_percentage || InsuranceRate::DEFAULT_NATIONAL_IOF_PERCENTAGE),
         international_insurance_percentage: format_percentage(
           current&.international_insurance_percentage || InsuranceRate::DEFAULT_INTERNATIONAL_INSURANCE_PERCENTAGE,
         ),
-        iof_percentage: format_percentage(current&.iof_percentage || InsuranceRate::DEFAULT_IOF_PERCENTAGE),
+        iof_percentage: format_number(current&.iof_percentage || InsuranceRate::DEFAULT_IOF_PERCENTAGE),
         tenant:,
       )
     end
@@ -34,8 +37,9 @@ class InsuranceRateForm < BaseForm
       form = new(
         valid_from: insurance_rate.valid_from,
         insurance_percentage: format_percentage(insurance_rate.insurance_percentage),
+        national_iof_percentage: format_number(insurance_rate.national_iof_percentage),
         international_insurance_percentage: format_percentage(insurance_rate.international_insurance_percentage),
-        iof_percentage: format_percentage(insurance_rate.iof_percentage),
+        iof_percentage: format_number(insurance_rate.iof_percentage),
         tenant: insurance_rate.tenant,
       )
       form.insurance_rate = insurance_rate
@@ -45,6 +49,10 @@ class InsuranceRateForm < BaseForm
     def format_percentage(percentage)
       ActiveSupport::NumberHelper.number_to_rounded(percentage, precision: 4, strip_insignificant_zeros: true,
                                                                 separator: ',', delimiter: '')
+    end
+
+    def format_number(percentage)
+      ActiveSupport::NumberHelper.number_to_rounded(percentage, precision: 4, strip_insignificant_zeros: true, separator: '.', delimiter: '')
     end
 
     def parse_percentage(value)
@@ -65,6 +73,10 @@ class InsuranceRateForm < BaseForm
     self.class.parse_percentage(insurance_percentage)
   end
 
+  def national_iof_percentage_value
+    self.class.parse_percentage(national_iof_percentage)
+  end
+
   def international_insurance_percentage_value
     self.class.parse_percentage(international_insurance_percentage)
   end
@@ -78,6 +90,7 @@ class InsuranceRateForm < BaseForm
       insurance_rate.update!(
         valid_from:,
         insurance_percentage: insurance_percentage_value,
+        national_iof_percentage: national_iof_percentage_value,
         international_insurance_percentage: international_insurance_percentage_value,
         iof_percentage: iof_percentage_value,
       )
@@ -95,6 +108,10 @@ class InsuranceRateForm < BaseForm
     errors.add(:insurance_percentage, :out_of_range)
   end
 
+  def national_iof_percentage_must_be_in_range
+    iof_must_be_in_range(:national_iof_percentage)
+  end
+
   def international_insurance_percentage_must_be_in_range
     value = international_insurance_percentage_value
     return if value&.positive? && value < 100
@@ -103,10 +120,18 @@ class InsuranceRateForm < BaseForm
   end
 
   def iof_percentage_must_be_in_range
-    value = iof_percentage_value
-    return if value && !value.negative? && value < 100
+    iof_must_be_in_range(:iof_percentage)
+  end
 
-    errors.add(:iof_percentage, :out_of_range)
+  def iof_must_be_in_range(attribute)
+    text = public_send(attribute)
+    return errors.add(attribute, :blank) if text.blank?
+
+    value = self.class.parse_percentage(text)
+    return errors.add(attribute, :not_a_number) if value.nil?
+    return if !value.negative? && value < 100
+
+    errors.add(attribute, :out_of_range)
   end
 
   def valid_from_must_be_unique

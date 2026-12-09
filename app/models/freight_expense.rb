@@ -23,7 +23,7 @@ class FreightExpense < ApplicationRecord
 
   enum :kind_type, KINDS.index_with(&:to_s), validate: true
 
-  monetize :icms_cents, :iof_cents, :international_insurance_cents, :amount_cents
+  monetize :icms_cents, :iof_cents, :national_iof_cents, :international_insurance_cents, :amount_cents
   monetize :base_cents, :rate_cents, allow_nil: true
 
   validates :calculated_at, presence: true
@@ -60,6 +60,10 @@ class FreightExpense < ApplicationRecord
     insurance? && international_insurance_cents.positive?
   end
 
+  def national_iof?
+    insurance? && national_iof_cents.positive?
+  end
+
   def national_insurance
     amount - international_insurance_with_iof
   end
@@ -83,6 +87,8 @@ end
 #  iof_cents                     :bigint           default(0), not null
 #  iof_percentage                :decimal(7, 4)
 #  kind_type                     :enum             not null
+#  national_iof_cents            :bigint           default(0), not null
+#  national_iof_percentage       :decimal(7, 4)
 #  percentage                    :decimal(7, 4)
 #  rate_cents                    :bigint
 #  weight_tons                   :decimal(14, 3)

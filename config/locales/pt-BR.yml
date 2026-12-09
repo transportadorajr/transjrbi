@@ -521,8 +521,10 @@ pt-BR:
         weight_tons: Peso
         amount: Valor
         calculated_at: Calculada em
-        iof_percentage: Alíquota do IOF
-        iof: IOF
+        iof_percentage: Alíquota do IOF do seguro internacional
+        iof: IOF do seguro internacional
+        national_iof_percentage: Alíquota do IOF do seguro nacional
+        national_iof: IOF do seguro nacional
         international_percentage: Alíquota do seguro internacional
         international_insurance: Seguro internacional
         truck_group: Grupo de caminhões
@@ -548,8 +550,9 @@ pt-BR:
       insurance_rate:
         valid_from: Vigente a partir de
         insurance_percentage: Alíquota do seguro
+        national_iof_percentage: IOF do seguro nacional
         international_insurance_percentage: Alíquota do seguro internacional
-        iof_percentage: Alíquota do IOF
+        iof_percentage: IOF do seguro internacional
         freight_expenses: CT-es com o seguro
         status: Situação
       own_fleet:
@@ -1211,8 +1214,9 @@ pt-BR:
       insurance_rate_form:
         valid_from: Vigente a partir de
         insurance_percentage: Alíquota do seguro (%)
+        national_iof_percentage: IOF do seguro nacional (%)
         international_insurance_percentage: Alíquota do seguro internacional (%)
-        iof_percentage: Alíquota do IOF (%)
+        iof_percentage: IOF do seguro internacional (%)
       own_fleet_form:
         plates: Placas da frota própria
       revenue_goals_form:
@@ -1550,6 +1554,8 @@ pt-BR:
               taken: já tem outra alíquota com esta vigência
             insurance_percentage:
               out_of_range: deve ser maior que 0 e menor que 100
+            national_iof_percentage:
+              out_of_range: deve ser maior ou igual a 0 e menor que 100
             international_insurance_percentage:
               out_of_range: deve ser maior que 0 e menor que 100
             iof_percentage:
@@ -4871,7 +4877,7 @@ pt-BR:
       insurance_rate_data: Dados da Alíquota
       insurance_rate_data_text: >-
         O seguro da carga é calculado para os CT-es normais vinculados a um MDF-e válido: valor da carga
-        × alíquota do seguro. Nos CT-es de mercadoria destinada à exportação (ou com destino no exterior, UF EX) soma-se
+        × alíquota do seguro, mais o IOF sobre o valor do seguro nacional. Nos CT-es de mercadoria destinada à exportação (ou com destino no exterior, UF EX) soma-se
         o seguro internacional (valor da carga × alíquota do seguro internacional) e o IOF sobre o valor do seguro
         internacional. CEs, complementos de valores, CT-es cancelados e CT-es sem MDF-e válido ficam sem seguro.
       valid_from_hint: >-
@@ -4879,6 +4885,7 @@ pt-BR:
         CT-es desse período é recalculado.
       insurance_percentage_hint: 'Ex.: 0,022.'
       international_insurance_percentage_hint: 'Apólice de viagem internacional (RCTR-VI). Ex.: 0,065.'
+      national_iof_percentage_hint: 'Incide sobre o seguro nacional. Use 0 quando não houver IOF. Ex.: 7,38.'
       iof_percentage_hint: 'Incide só sobre o seguro internacional. Ex.: 7,38.'
   goals:
     no_goal: Sem meta
@@ -5606,6 +5613,9 @@ pt-BR:
       title: Nenhuma alíquota de seguro cadastrada
       text: Sem alíquota, o seguro da carga não é calculado nos CT-es.
     insurance_detail_html: '%{rate} (exportação, com seguro internacional de %{international} e IOF de %{iof})'
+    insurance_with_national_iof_detail_html: >-
+      %{rate} (exportação, com IOF de %{national_iof} sobre o seguro nacional, seguro internacional de %{international} e IOF de %{iof})
+    national_iof_detail_html: '%{rate} (inclui IOF de %{iof_percentage} sobre o seguro: %{iof})'
     tarp_lining_detail: Moinho Regio — valor fixo por CT-e
     advance_icms_detail: ICMS do CT-e até a guia ser lançada na Atua
     per_transport_document: '%{rate} por CT-e'

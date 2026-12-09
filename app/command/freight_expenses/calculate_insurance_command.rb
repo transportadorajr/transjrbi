@@ -1,7 +1,8 @@
 module FreightExpenses
   class CalculateInsuranceCommand
     COMPARED_ATTRIBUTES = %i[
-      insurance_rate_id base_cents percentage international_percentage international_insurance_cents iof_percentage iof_cents amount_cents
+      insurance_rate_id base_cents percentage national_iof_percentage national_iof_cents international_percentage
+      international_insurance_cents iof_percentage iof_cents amount_cents
     ].freeze
 
     Result = Data.define(:saved, :removed)
@@ -60,6 +61,7 @@ module FreightExpenses
 
     def expense_attributes(rate, base_cents, export)
       insurance_cents = rate.insurance_cents(base_cents)
+      national_iof_cents = rate.national_iof_cents(insurance_cents)
       international_insurance_cents = export ? rate.international_insurance_cents(base_cents) : 0
       iof_cents = rate.iof_cents(international_insurance_cents)
 
@@ -67,11 +69,13 @@ module FreightExpenses
         insurance_rate_id: rate.id,
         base_cents:,
         percentage: rate.insurance_percentage,
+        national_iof_percentage: rate.national_iof_percentage,
+        national_iof_cents:,
         international_percentage: export ? rate.international_insurance_percentage : nil,
         international_insurance_cents:,
         iof_percentage: export ? rate.iof_percentage : 0,
         iof_cents:,
-        amount_cents: insurance_cents + international_insurance_cents + iof_cents,
+        amount_cents: insurance_cents + national_iof_cents + international_insurance_cents + iof_cents,
       }
     end
 

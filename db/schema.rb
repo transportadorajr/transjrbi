@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_09_142751) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_09_173534) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -884,6 +884,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_142751) do
     t.bigint "truck_group_id"
     t.decimal "international_percentage", precision: 7, scale: 4
     t.bigint "international_insurance_cents", default: 0, null: false
+    t.decimal "national_iof_percentage", precision: 7, scale: 4
+    t.bigint "national_iof_cents", default: 0, null: false
     t.index ["commission_rule_id"], name: "index_freight_expenses_on_commission_rule_id"
     t.index ["insurance_rate_id"], name: "index_freight_expenses_on_insurance_rate_id"
     t.index ["tenant_id"], name: "index_freight_expenses_on_tenant_id"
@@ -1070,6 +1072,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_142751) do
     t.datetime "updated_at", null: false
     t.decimal "international_insurance_percentage", precision: 7, scale: 4, null: false
     t.date "valid_from", default: -> { "CURRENT_DATE" }, null: false
+    t.decimal "national_iof_percentage", precision: 7, scale: 4, default: "0.0", null: false
     t.index ["tenant_id", "valid_from"], name: "index_insurance_rates_on_tenant_id_and_valid_from", unique: true
   end
 
