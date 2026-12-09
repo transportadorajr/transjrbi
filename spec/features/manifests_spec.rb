@@ -826,7 +826,7 @@ describe 'Manifests' do
             [
               ['Despesa', 'Tipo', 'CT-e', 'Lançado em', 'Detalhe', 'Valor'],
               ['Comissão', 'Interna', '74130', '-', 'Nacional · R$ 1.000,00 · 2,00%', 'R$ 111,01'],
-              ['Seguro da carga', 'Interna', '74130', '-', 'Alíquota de seguro · R$ 10.000,00 · 0,022%', 'R$ 2,20'],
+              ['Seguro da carga', 'Interna', '74130', '-', 'Alíquota de seguro de 01/01/2026 · R$ 10.000,00 · 0,022%', 'R$ 2,20'],
               ['Comissão', 'Interna', '74131', '-', 'Nacional · R$ 1.000,00 · 2,00%', 'R$ 60,00'],
               ['Custo por tonelada', 'Interna', '74131', '-', 'Brasiltec – Cubatão/SP (Cubatão) · 32,500 t · R$ 12,57/t', 'R$ 408,53'],
               ['Pedágio no frete', 'Pedágio', '74131', '-', '-', 'R$ 150,00'],

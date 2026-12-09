@@ -300,13 +300,13 @@ describe 'Freight expenses' do
       expect(html_table_to_rows).to eq(
         [
           ['CT-e', 'Emitido em', 'Tomador', 'Tipo', 'Regra ou custo', 'Base de cálculo', 'Taxa', 'Valor', 'Ações'],
-          ['76001', '05/10/2026 08:00', 'USIMINAS CUBATAO', 'Seguro da carga', 'Alíquota de seguro', 'R$ 8.389,98', '0,022%',
+          ['76001', '05/10/2026 08:00', 'USIMINAS CUBATAO', 'Seguro da carga', 'Alíquota de seguro de 01/01/2026', 'R$ 8.389,98', '0,022%',
            'R$ 1,85', ''],
           ['76002', '04/10/2026 08:00', 'USIMINAS CUBATAO', 'Seguro da carga',
-           'Alíquota de seguro (exportação, com seguro internacional de R$ 5,45 e IOF de R$ 0,40)', 'R$ 8.389,98', '0,022%',
+           'Alíquota de seguro de 01/01/2026 (exportação, com seguro internacional de R$ 5,45 e IOF de R$ 0,40)', 'R$ 8.389,98', '0,022%',
            'R$ 7,70', ''],
           ['76003', '03/10/2026 08:00', 'USIMINAS CUBATAO', 'Seguro da carga',
-           'Alíquota de seguro (exportação, com seguro internacional de R$ 6,50 e IOF de R$ 0,48)', 'R$ 10.000,00', '0,022%',
+           'Alíquota de seguro de 01/01/2026 (exportação, com seguro internacional de R$ 6,50 e IOF de R$ 0,48)', 'R$ 10.000,00', '0,022%',
            'R$ 9,18', ''],
         ],
       )
@@ -316,9 +316,9 @@ describe 'Freight expenses' do
 
     scenario 'opens the insurance rate of the expense' do
       visit freight_expenses_path
-      first(:link, 'Alíquota de seguro').click
+      first(:link, 'Alíquota de seguro de 01/01/2026').click
 
-      expect(page).to have_current_path(insurance_rate_path)
+      expect(page).to have_current_path(insurance_rate_path(insurance_rate))
     end
   end
 

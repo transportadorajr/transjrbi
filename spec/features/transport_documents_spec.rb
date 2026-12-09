@@ -715,8 +715,8 @@ describe 'Transport documents' do
                 ['Tipo', 'Regra ou custo', 'Base de cálculo', 'ICMS deduzido da base', 'Taxa', 'Valor'],
                 ['Comissão', 'Nacional', 'R$ 4.884,35', 'R$ 666,05', '2,00%', 'R$ 97,69'],
                 ['Custo por tonelada', 'Brasiltec – Cubatão/SP (Cubatão)', '32,500 t', '-', 'R$ 12,57/t', 'R$ 408,53'],
-                ['Seguro nacional', 'Alíquota de seguro', 'R$ 13.935,02', '-', '0,022%', 'R$ 3,07'],
-                ['Seguro internacional', 'Alíquota de seguro (inclui IOF de 7,38% sobre o seguro: R$ 0,67)', 'R$ 13.935,02', '-', '0,065%',
+                ['Seguro nacional', 'Alíquota de seguro de 01/01/2026', 'R$ 13.935,02', '-', '0,022%', 'R$ 3,07'],
+                ['Seguro internacional', 'Alíquota de seguro de 01/01/2026 (inclui IOF de 7,38% sobre o seguro: R$ 0,67)', 'R$ 13.935,02', '-', '0,065%',
                  'R$ 9,73'],
               ],
             )

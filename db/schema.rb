@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_07_195045) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_09_142751) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -1069,7 +1069,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_195045) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.decimal "international_insurance_percentage", precision: 7, scale: 4, null: false
-    t.index ["tenant_id"], name: "index_insurance_rates_on_tenant_id", unique: true
+    t.date "valid_from", default: -> { "CURRENT_DATE" }, null: false
+    t.index ["tenant_id", "valid_from"], name: "index_insurance_rates_on_tenant_id_and_valid_from", unique: true
   end
 
   create_table "job_positions", force: :cascade do |t|

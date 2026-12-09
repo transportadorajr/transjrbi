@@ -39,10 +39,11 @@ module FreightExpenses
     end
 
     def expected_expenses
-      rate = InsuranceRate.find_by(tenant:)
-      return {} unless rate
+      rates = InsuranceRate.where(tenant:).to_a
+      return {} if rates.empty?
 
-      documents.each_with_object({}) do |(document_id, goods_value_cents, state, cargo_destination), expenses|
+      documents.each_with_object({}) do |(document_id, issued_at, goods_value_cents, state, cargo_destination), expenses|
+        rate = InsuranceRate.for_date(rates, issued_on(issued_at))
         export = cargo_destination == 'export' || CommissionRule.foreign_destination?(state)
         expenses[document_id] = expense_attributes(rate, goods_value_cents.to_i, export)
       end
@@ -50,7 +51,11 @@ module FreightExpenses
 
     def documents
       tenant.atua_transport_documents.commissionable.with_valid_manifest
-        .pluck(:id, :goods_value_cents, :destination_state, :cargo_destination_type)
+        .pluck(:id, :issued_at, :goods_value_cents, :destination_state, :cargo_destination_type)
+    end
+
+    def issued_on(issued_at)
+      issued_at ? issued_at.in_time_zone.to_date : Date.current
     end
 
     def expense_attributes(rate, base_cents, export)
