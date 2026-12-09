@@ -51,6 +51,32 @@ describe 'Trips', flipper: { trips_dashboard: :tenant } do
       end
     end
 
+    context 'when a rejected MDF-e is still open for the same plate as a valid trip' do
+      before do
+        create_trip(code: 41_001, plate: 'AAA1A11', started_at: Time.zone.local(2026, 10, 2, 8), distance_km: 400,
+                    documents: [['74001', 300_000, 10, 'JOSE SILVA']])
+        create_trip(code: 41_002, plate: 'AAA1A11', started_at: Time.zone.local(2026, 10, 2, 9), distance_km: 900,
+                    documents: [['74002', 900_000, 10, 'JOSE SILVA']])
+        Atua::Manifest.find_by!(code: 41_002).update!(status: 'Rejeitado')
+      end
+
+      scenario 'counts only the valid trip' do
+        visit trips_path(october)
+
+        expect(Atua::Manifest.count).to eq(2)
+        expect(counter_cards).to eq(['Viagens 1', 'Frete bruto R$ 3.000,00', 'Média bruta por viagem R$ 3.000,00', 'Frete bruto por km R$ 7,50',
+                                     'KM rodado 400 km', 'Frete líquido R$ 3.000,00', 'Média líquida por viagem R$ 3.000,00',
+                                     'Frete líquido por km R$ 7,50', 'Tempo médio de conclusão -', 'Em andamento (fora da média) 1'])
+        expect(html_table_to_rows(table: find('.trips-table'))).to eq(
+          [
+            ['Motorista', 'Frete bruto', 'Bruto/km', 'Líquido/km', 'Tempo médio', 'Ações'],
+            ['JOSE SILVA', 'R$ 3.000,00', 'R$ 7,50', 'R$ 7,50', '-', ''],
+            ['Total', 'R$ 3.000,00', 'R$ 7,50', 'R$ 7,50', '-', ''],
+          ],
+        )
+      end
+    end
+
     context 'when there are trips of the tenant and of another tenant' do
       before do
         create_trip(code: 41_001, plate: 'AAA1A11', started_at: Time.zone.local(2026, 10, 2, 8), distance_km: 400,
