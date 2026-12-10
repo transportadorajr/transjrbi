@@ -2,6 +2,7 @@
 endpoint: rel_caixa_detalhado.php
 submitted_field: f__submitted
 submit_button: submete101008
+business_days_only: true
 period:
   start_field: f_dt_lancamento_inicial
   end_field: f_dt_lancamento_final
