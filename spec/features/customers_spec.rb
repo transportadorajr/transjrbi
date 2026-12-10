@@ -32,6 +32,7 @@ describe 'Customers' do
 
         expect(Atua::Customer.count).to eq(0)
         expect(page).to have_text('Nenhum registro encontrado')
+        expect(page).to have_text('Tente ajustar os filtros ou crie um novo registro.')
         expect(page).to have_no_table
       end
     end

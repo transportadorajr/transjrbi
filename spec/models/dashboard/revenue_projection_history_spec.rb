@@ -109,9 +109,16 @@ RSpec.describe Dashboard::RevenueProjectionHistory do
 
     it 'compares the opening projection of the started weeks with their billing' do
       expect(history.week_rows.map(&:to_h)).to eq(
-        [{ period: Date.new(2026, 11, 1)..Date.new(2026, 11, 7), opening_cents: 180_000, forecast_cents: 130_000, billed_cents: 160_000, closed: false, live: true }],
+        [{ period: Date.new(2026, 11, 1)..Date.new(2026, 11, 7), opening_cents: 180_000, forecast_cents: 230_000, billed_cents: 160_000, closed: false, live: true }],
       )
       expect(history.week_rows.first.difference_cents).to be_nil
+    end
+
+    it "includes today's forecast in the live week as its billed does" do
+      week = history.week_rows.first
+
+      expect(week.forecast_cents).to eq(history.day_rows.sum { it.forecast_cents.to_i })
+      expect(week.billed_cents).to eq(history.day_rows.sum(&:billed_cents))
     end
 
     it 'charts the projection of each morning with the billing accumulated until then' do

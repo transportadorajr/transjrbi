@@ -28,7 +28,7 @@
       <% if @empty_legs.any? %>
         <%= render 'table', collection: @empty_legs %>
       <% else %>
-        <%= render 'shared/no_content' %>
+        <%= render 'shared/no_content', message: t('shared.no_content.analytics_message') %>
       <% end %>
     </div>
   </div>
@@ -44,7 +44,7 @@
       <% if @regions.any? %>
         <%= render 'regions_table', collection: @regions %>
       <% else %>
-        <%= render 'shared/no_content' %>
+        <%= render 'shared/no_content', message: t('shared.no_content.analytics_message') %>
       <% end %>
     </div>
   </div>

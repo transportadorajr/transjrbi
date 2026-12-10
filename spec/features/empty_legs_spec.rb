@@ -21,11 +21,13 @@ describe 'Empty legs' do
     before { login_as(owner, scope: :user) }
 
     context 'when there are no empty legs' do
-      scenario 'shows the empty state on both tables' do
+      scenario 'shows the empty state of an analytic screen on both tables' do
         visit empty_legs_path
 
         expect(EmptyLeg.count).to eq(0)
         expect(page).to have_text('Nenhum registro encontrado', count: 2)
+        expect(page).to have_text('Tente ajustar ou limpar os filtros. Se esperava dados aqui, confira a última sincronização com a Atua.', count: 2)
+        expect(page).to have_no_text('crie um novo registro')
         expect(page).to have_no_table
       end
     end

@@ -73,7 +73,7 @@ describe 'Revenue projection history' do
         expect(page).to have_text('Evolução da projeção do mês')
         expect(html_table_to_rows(table: find_by_id('history_weeks'))).to eq(
           [['Semana', 'AberturaProjeção na abertura', 'Soma das previsões diárias', 'Faturado', 'Diferença', 'Situação'],
-           ['01/11 a 07/11', 'R$ 1.800,00', 'R$ 1.300,00', 'R$ 1.600,00 inclui hoje (parcial)', '-', 'Em andamento']],
+           ['01/11 a 07/11', 'R$ 1.800,00', 'R$ 1.300,00 inclui hoje (parcial)', 'R$ 1.600,00 inclui hoje (parcial)', '-', 'Em andamento']],
         )
         expect(page).to have_css('#weeks_explanation', text: 'A projeção na abertura foi feita na manhã do domingo')
         expect(page).to have_no_css('#history_breakdown')
@@ -85,6 +85,28 @@ describe 'Revenue projection history' do
            ['04/11 qua Hoje (parcial)', '-', 'R$ 0,00', '-', '0', 'R$ 23.300,00', '']],
         )
         expect(RevenueProjection::Snapshot.where(tenant:).month.count).to eq(4)
+      end
+
+      context 'with the forecast of today in the open week' do
+        before { create(:revenue_projection_day_forecast, tenant:, date: Date.new(2026, 11, 4), forecast_cents: 100_000, day_type: 'regular') }
+
+        scenario 'sums the forecast of today in the open week, the same days of its billing' do
+          visit revenue_projection_history_path
+
+          expect(html_table_to_rows(table: find_by_id('history_weeks'))).to eq(
+            [['Semana', 'AberturaProjeção na abertura', 'Soma das previsões diárias', 'Faturado', 'Diferença', 'Situação'],
+             ['01/11 a 07/11', 'R$ 1.800,00', 'R$ 2.300,00 inclui hoje (parcial)', 'R$ 1.600,00 inclui hoje (parcial)', '-', 'Em andamento']],
+          )
+          expect(html_table_to_rows(table: find_by_id('history_days'))).to eq(
+            [['Dia', 'Previsto', 'Faturado', 'Diferença', 'CT-es', 'Projeção do mês na manhã', 'Ações'],
+             ['01/11 dom', 'R$ 0,00', 'R$ 0,00', '+R$ 0,00', '0', 'R$ 23.000,00', 'Opções Ver o cálculo da previsão de 01/11/2026 Anotar o dia 01/11/2026'],
+             ['02/11 seg Feriado em dia útil', 'R$ 300,00', 'R$ 400,00 +33,3%', '+R$ 100,00 (+33,3%)', '2', 'R$ 23.100,00', 'Opções Visualizar CT-es de 02/11/2026 Ver o cálculo da previsão de 02/11/2026 Anotar o dia 02/11/2026'],
+             ['03/11 ter', 'R$ 1.000,00', 'R$ 1.200,00 +20,0%', '+R$ 200,00 (+20,0%)', '5', '-', 'Opções Visualizar CT-es de 03/11/2026 Ver o cálculo da previsão de 03/11/2026 Anotar o dia 03/11/2026'],
+             ['04/11 qua Hoje (parcial)', 'R$ 1.000,00', 'R$ 0,00', '-', '0', 'R$ 23.300,00', 'Opções Ver o cálculo da previsão de 04/11/2026 Anotar o dia 04/11/2026']],
+          )
+          expect(page).to have_css('#weeks_explanation', text: 'Na semana em andamento, a soma e o faturado incluem hoje')
+          expect(RevenueProjection::DayForecast.where(tenant:).count).to eq(4)
+        end
       end
 
       context 'with the projection recalculated during the day' do
@@ -367,7 +389,7 @@ describe 'Revenue projection history' do
         expect(all('#history_cards .counter-card').map { it.text.squish }.third).to eq('Faturado até agora R$ 61.346,56')
         expect(html_table_to_rows(table: find_by_id('history_weeks'))).to eq(
           [['Semana', 'AberturaProjeção na abertura', 'Soma das previsões diárias', 'Faturado', 'Diferença', 'Situação'],
-           ['01/12 a 05/12', '-', 'R$ 0,00', 'R$ 61.346,56 inclui hoje (parcial)', '-', 'Em andamento']],
+           ['01/12 a 05/12', '-', 'R$ 0,00 inclui hoje (parcial)', 'R$ 61.346,56 inclui hoje (parcial)', '-', 'Em andamento']],
         )
         expect(html_table_to_rows(table: find_by_id('history_days'))).to eq(
           [['Dia', 'Previsto', 'Faturado', 'Diferença', 'CT-es', 'Projeção do mês na manhã', 'Ações'],
@@ -398,7 +420,7 @@ describe 'Revenue projection history' do
           expect(Atua::TransportDocument.count).to eq(2)
           expect(html_table_to_rows(table: find_by_id('history_weeks'))).to eq(
             [['Semana', 'AberturaProjeção na abertura', 'Soma das previsões diárias', 'Faturado', 'Diferença', 'Situação'],
-             ['01/12 a 05/12', 'R$ 0,00', 'R$ 0,00', 'R$ 21.346,56 inclui hoje (parcial)', '-', 'Em andamento']],
+             ['01/12 a 05/12', 'R$ 0,00', 'R$ 0,00 inclui hoje (parcial)', 'R$ 21.346,56 inclui hoje (parcial)', '-', 'Em andamento']],
           )
           expect(html_table_to_rows(table: find_by_id('history_days'))).to eq(
             [['Dia', 'Previsto', 'Faturado', 'Diferença', 'CT-es', 'Projeção do mês na manhã', 'Ações'],
