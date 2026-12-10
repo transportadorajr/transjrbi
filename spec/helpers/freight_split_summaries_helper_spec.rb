@@ -1,0 +1,33 @@
+require 'rails_helper'
+
+RSpec.describe FreightSplitSummariesHelper do
+  describe '#freight_split_summary_explanation' do
+    def items(rules)
+      Capybara.string(helper.freight_split_summary_explanation(rules)).all('li').map(&:text)
+    end
+
+    let(:arcelor) { 'Arcelor: o CT-e é o trecho nacional e fica com a frota. O CE é o trecho internacional e conta como exportação.' }
+    let(:total) { 'O total da empresa não muda: o rateio só separa quanto é da frota e quanto é da exportação.' }
+
+    it 'explains only the Arcelor CEs and the company total without rules' do
+      expect(items([])).to eq([arcelor, total])
+    end
+
+    it 'explains the fleet rate, the plate and the driver of each rule before the Arcelor CEs' do
+      ferrosider = build(:freight_split_rule)
+      other = build(:freight_split_rule, name: 'Gerdau x Paraguai', rate_cents: 42_050, international_plate: 'INT6R02',
+                                         international_driver_name: 'MARIA SOUZA')
+
+      expect(items([ferrosider, other])).to eq(
+        [
+          'Usiminas x Ferrosider: R$ 500,00 por tonelada ficam com a frota (caminhão e motorista do CT-e). O resto do frete vai ' \
+          'para a exportação (placa INT6R01, motorista JECI FERREIRA DE SOUZA JUNIOR).',
+          'Gerdau x Paraguai: R$ 420,50 por tonelada ficam com a frota (caminhão e motorista do CT-e). O resto do frete vai ' \
+          'para a exportação (placa INT6R02, motorista MARIA SOUZA).',
+          arcelor,
+          total,
+        ],
+      )
+    end
+  end
+end

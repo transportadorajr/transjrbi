@@ -8,6 +8,8 @@
 
   <%= render 'filters' %>
 
+  <%= freight_split_summary_explanation(@split_rules) %>
+
   <div class="row g-3 mb-4" id="freight_split_summary_counters">
     <%= freight_split_summary_counter_cards(@totals) %>
   </div>

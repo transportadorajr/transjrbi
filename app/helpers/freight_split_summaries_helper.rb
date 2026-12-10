@@ -76,6 +76,33 @@ module FreightSplitSummariesHelper
                [Atua::TransportDocument.human_attribute_name(:export_international), :international, :desc]])
   end
 
+  def freight_split_summary_explanation(rules)
+    tag.div(class: 'card mb-4', id: 'freight_split_summary_explanation') do
+      tag.div(class: 'card-body') do
+        safe_join([tag.p(t('freight_split_summaries.show.explanation.title'), class: 'fw-semibold mb-2'),
+                   tag.ul(safe_join(freight_split_summary_explanation_items(rules)), class: 'mb-0 ps-3')])
+      end
+    end
+  end
+
+  def freight_split_summary_explanation_items(rules)
+    [*rules.map { |rule| freight_split_summary_explanation_rule(rule) },
+     freight_split_summary_explanation_item(t('freight_split_summaries.show.explanation.arcelor_label'),
+                                            t('freight_split_summaries.show.explanation.arcelor')),
+     tag.li(t('freight_split_summaries.show.explanation.total'))]
+  end
+
+  def freight_split_summary_explanation_rule(rule)
+    text = t('freight_split_summaries.show.explanation.rule', rate: tax_money(rule.rate), plate: rule.international_plate,
+                                                              driver: rule.international_driver_name)
+
+    freight_split_summary_explanation_item(t('freight_split_summaries.show.explanation.rule_label', name: rule.name), text)
+  end
+
+  def freight_split_summary_explanation_item(label, text)
+    tag.li(safe_join([tag.span(label, class: 'fw-semibold'), text], ' '))
+  end
+
   def freight_split_summary_counter_cards(totals)
     col_class = 'col-12 col-md-6 col-xl-3'
 

@@ -416,6 +416,66 @@ describe 'Freight split summary' do
     end
   end
 
+  context 'when the owner reads how the export split works' do
+    let!(:owner) { create(:user, tenant:, user_type: :owner) }
+    let!(:usiminas) { create(:customer_group, tenant:, name: 'USIMINAS', terms: ['USIMINAS']) }
+
+    def explanation_items
+      all('#freight_split_summary_explanation li').map(&:text)
+    end
+
+    before { login_as(owner, scope: :user) }
+
+    context 'with the Ferrosider rule readjusted in January' do
+      let!(:december_rule) { create(:freight_split_rule, tenant:, customer_group: usiminas) }
+      let!(:january_rule) do
+        create(:freight_split_rule, tenant:, customer_group: usiminas, rate_cents: 55_000, valid_month: Date.new(2027, 1, 1))
+      end
+      let!(:other_rule) do
+        create(:freight_split_rule, tenant: other_tenant, name: 'Outra x Ferrosider', rate_cents: 90_000, international_plate: 'INT9Z99')
+      end
+
+      scenario 'explains the fleet share of the rule in force in the month and the Arcelor CEs' do
+        visit freight_split_summary_path(month: '2026-12')
+
+        expect(FreightSplitRule.count).to eq(3)
+        expect(page).to have_css('#freight_split_summary_explanation', text: 'Como funciona o rateio')
+        expect(explanation_items).to eq(
+          [
+            'Usiminas x Ferrosider: R$ 500,00 por tonelada ficam com a frota (caminhão e motorista do CT-e). O resto do frete vai ' \
+            'para a exportação (placa INT6R01, motorista JECI FERREIRA DE SOUZA JUNIOR).',
+            'Arcelor: o CT-e é o trecho nacional e fica com a frota. O CE é o trecho internacional e conta como exportação.',
+            'O total da empresa não muda: o rateio só separa quanto é da frota e quanto é da exportação.',
+          ],
+        )
+      end
+
+      scenario 'shows the readjusted rate in the month it is valid' do
+        visit freight_split_summary_path(month: '2027-01')
+
+        expect(explanation_items.first).to start_with('Usiminas x Ferrosider: R$ 550,00 por tonelada ficam com a frota')
+        expect(page).to have_no_text('R$ 500,00 por tonelada')
+        expect(page).to have_no_text('INT9Z99')
+      end
+    end
+
+    context 'without an active split rule' do
+      let!(:deactivated_rule) { create(:freight_split_rule, tenant:, customer_group: usiminas, activated_at: nil) }
+
+      scenario 'explains only the Arcelor CEs and the company total' do
+        visit freight_split_summary_path(month: '2026-12')
+
+        expect(FreightSplitRule.count).to eq(1)
+        expect(explanation_items).to eq(
+          [
+            'Arcelor: o CT-e é o trecho nacional e fica com a frota. O CE é o trecho internacional e conta como exportação.',
+            'O total da empresa não muda: o rateio só separa quanto é da frota e quanto é da exportação.',
+          ],
+        )
+      end
+    end
+  end
+
   context 'when an operator is signed in' do
     let!(:operator) { create(:user, tenant:, name: 'Carla Operadora') }
 
@@ -468,6 +528,7 @@ describe 'Freight split summary' do
       visit freight_split_summary_path(month: '2026-10')
 
       expect(page).to have_link('Clientes de 10/2026')
+      expect(page).to have_css('#freight_split_summary_explanation', text: 'R$ 500,00 por tonelada ficam com a frota')
       expect(page).to have_css('td', text: 'CT-e 75139')
       expect(page).to have_no_css('th', text: 'Peso')
       expect(page).to have_no_css('th', text: 'Frota')
