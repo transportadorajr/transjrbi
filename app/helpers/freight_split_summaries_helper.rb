@@ -2,7 +2,7 @@ module FreightSplitSummariesHelper
   include ChartsHelper
 
   TONS_PRECISION = 3
-  COMPARISON_COLORS = [ChartsHelper::BRAND_BLUE, ChartsHelper::SUCCESS_GREEN].freeze
+  COMPARISON_COLORS = [ChartsHelper::BRAND_BLUE, ChartsHelper::LIGHT_BLUE].freeze
   COMPARISON_CHARTS = %i[international weight].freeze
   SPLIT_STATUS_KINDS = { applied: :success, not_applied: :danger, partial: :warning }.freeze
 
@@ -46,9 +46,9 @@ module FreightSplitSummariesHelper
     tag.div(class: 'row g-3 mb-4', id: 'freight_split_summary_comparison') do
       safe_join(COMPARISON_CHARTS.map do |chart|
         tag.div(class: 'col-12 col-xl-6', id: "freight_split_summary_#{chart}_comparison") do
-          render('freight_split_summaries/chart_card', title: t(chart, scope: 'freight_split_summaries.comparison.titles'),
-                                                       subtitle: freight_split_summary_comparison_subtitle(comparison),
-                                                       chart: freight_split_summary_comparison_chart(comparison, chart))
+          render('freight_billings/chart_card', title: t(chart, scope: 'freight_split_summaries.comparison.titles'),
+                                                subtitle: freight_split_summary_comparison_subtitle(comparison),
+                                                chart: freight_split_summary_comparison_chart(comparison, chart))
         end
       end)
     end

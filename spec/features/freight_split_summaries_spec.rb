@@ -150,8 +150,15 @@ describe 'Freight split summary' do
         travel_to Time.zone.local(2026, 11, 20, 10)
         visit freight_split_summary_path(month: 'abc')
 
+        expect(FreightSplit.count).to eq(4)
         expect(page).to have_css('.counter-card', text: "Documentos\n1")
-        expect(documents_rows.drop(1).map(&:first)).to eq(['CT-e 75310', 'Total'])
+        expect(documents_rows).to eq(
+          [
+            ['Número', 'Emitido em', 'Placa', 'Motorista', 'Peso', 'Frete', 'Frota', 'Exportação'],
+            ['CT-e 75310', '03/11/2026', 'RTB4F49', 'JOSE DA SILVA', '25,000 t', 'R$ 25.000,00', 'R$ 12.500,00', 'R$ 12.500,00'],
+            ['Total', '', '', '', '25,000 t', 'R$ 25.000,00', 'R$ 12.500,00', 'R$ 12.500,00'],
+          ],
+        )
       end
     end
   end
@@ -278,7 +285,7 @@ describe 'Freight split summary' do
       expect(page).to have_css('.chart-card', text: 'Nenhum registro encontrado', count: 2)
     end
 
-    scenario 'draws the month in blue and the previous month in green for each customer', :js do
+    scenario 'draws the month in dark blue and the previous month in light blue for each customer', :js do
       visit freight_split_summary_path(month: '2026-10')
 
       expect(comparison_charts).to eq(
@@ -290,7 +297,7 @@ describe 'Freight split summary' do
         ],
       )
       expect(page.evaluate_script('Object.values(Chartkick.charts)[0].getChartObject().data.datasets.map((dataset) => dataset.backgroundColor)'))
-        .to eq([ChartsHelper::BRAND_BLUE, ChartsHelper::SUCCESS_GREEN])
+        .to eq([ChartsHelper::BRAND_BLUE, ChartsHelper::LIGHT_BLUE])
     end
   end
 
@@ -301,7 +308,8 @@ describe 'Freight split summary' do
       arcelor_ce = { document_kind: 'ce', plate: 'INT6R00', taker_name: 'ARCELORMITTAL BRASIL S.A.', weight_tons: BigDecimal('30'),
                      issued_at: Time.zone.local(2026, 11, 20, 9) }
       create_list(:atua_transport_document, 10, tenant:, freight_cents: 1_000_000, **arcelor_ce)
-      create(:atua_transport_document, tenant:, freight_cents: 500_000, **arcelor_ce, issued_at: Time.zone.local(2026, 11, 1, 9))
+      create(:atua_transport_document, tenant:, number: '4401', driver_name: 'JECI FERREIRA', freight_cents: 500_000, **arcelor_ce,
+                                       issued_at: Time.zone.local(2026, 11, 1, 9))
       login_as(owner, scope: :user)
     end
 
@@ -309,8 +317,13 @@ describe 'Freight split summary' do
       visit freight_split_summary_path(month: '2026-11', documents_page: 2)
 
       expect(Atua::TransportDocument.count).to eq(11)
-      expect(documents_rows.size).to eq(3)
-      expect(documents_rows.last).to eq(['Total', '', '', '', '330,000 t', 'R$ 105.000,00', 'R$ 0,00', 'R$ 105.000,00'])
+      expect(documents_rows).to eq(
+        [
+          ['Número', 'Emitido em', 'Placa', 'Motorista', 'Peso', 'Frete', 'Frota', 'Exportação'],
+          ['CE 4401', '01/11/2026', 'INT6R00', 'JECI FERREIRA', '30,000 t', 'R$ 5.000,00', 'R$ 0,00', 'R$ 5.000,00'],
+          ['Total', '', '', '', '330,000 t', 'R$ 105.000,00', 'R$ 0,00', 'R$ 105.000,00'],
+        ],
+      )
     end
   end
 
