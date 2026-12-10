@@ -32,6 +32,7 @@ module Atua
       @end_field = definition.dig('period', 'end_field')
       @computed = definition.fetch('computed', {})
       @params = definition.fetch('params')
+      @business_days_only = definition.fetch('business_days_only', false)
     end
 
     def period?
@@ -40,6 +41,18 @@ module Atua
 
     def form?
       submit_button.present?
+    end
+
+    def business_days_only?
+      @business_days_only
+    end
+
+    def scheduled_period(start_date, end_date)
+      return [start_date, end_date] unless business_days_only? && start_date && end_date
+      return if (start_date..end_date).all?(&:on_weekend?)
+      return [start_date.prev_occurring(:saturday), end_date] if start_date == end_date && start_date.monday?
+
+      [start_date, end_date]
     end
 
     def periods(start_date, end_date)
