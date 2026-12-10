@@ -714,6 +714,9 @@ pt-BR:
         distance_edited_at: Distância editada em
         origin_macro_region: Macrorregião de origem
         product_group: Produto
+        export_weight_tons: Peso
+        export_fleet: Frota
+        export_international: Exportação
       atua/manifest:
         empty_leg_disregarded_at: KM vazio desconsiderado em
         total_freight: Valor total do frete
@@ -2258,8 +2261,6 @@ pt-BR:
         note: Anotar o dia %{model}
       dashboard/freight/row:
         show: Visualizar
-      dashboard/freight_split_summary/row:
-        show: Visualizar clientes de %{model}
       dashboard/export/row:
         documents: Ver CT-es
       dashboard/trip/row:
@@ -3124,14 +3125,15 @@ pt-BR:
     show:
       title: Rateio de %{month}
       subtitle: >-
-        CT-es dos clientes com regra de rateio emitidos no mês: quais foram rateados e quais ficaram sem rateio.
+        CT-es dos clientes com regra de rateio e CEs de exportação da Arcelor emitidos no mês: quais entraram na exportação e
+        quais ficaram sem rateio.
       back: Voltar ao rateio
       split_count: CT-es rateados
       unsplit_count: CT-es sem rateio
       international: Total da exportação
       unsplit_freight: Frete sem rateio
       customers_title: Clientes que faturaram
-      customers_subtitle: Tomadores dos CT-es dos grupos com regra de rateio ativa
+      customers_subtitle: Tomadores dos CT-es dos grupos com regra de rateio ativa e dos CEs de exportação da Arcelor
       documents_title: CT-es sem rateio
     customers:
       customer: Cliente
@@ -3157,27 +3159,28 @@ pt-BR:
       no_export_share: Frete não passa da parte da frota
   freight_split_summaries:
     tons: '%{value} t'
+    document_number: '%{kind} %{number}'
     show:
       title: Rateio de exportação
-      subtitle: Quanto do frete dos CT-es rateados ficou com a frota e quanto foi para a exportação, mês a mês.
-      documents_count: CT-es rateados
+      subtitle: >-
+        Quanto do frete dos CT-es rateados e dos CEs de exportação da Arcelor ficou com a frota e quanto foi para a exportação no
+        mês.
+      customers: Clientes de %{month}
+      documents_count: Documentos
       weight: Peso
       fleet: Total da frota
       international: Total da exportação
-      months_title: Rateio por mês
-      months_subtitle: Mês de emissão do CT-e
-      documents_title: CT-es rateados
-    months:
-      month: Mês
-      documents_count: CT-es
-      weight: Peso
-      freight: Frete
-      fleet: Frota
-      international: Exportação
+      documents_title: CT-es rateados e CEs da Arcelor de %{month}
+    documents:
       total: Total
     filters:
-      start_date: Emitidos a partir de
-      end_date: Emitidos até
+      month: Mês de emissão
+    comparison:
+      subtitle: Por cliente, %{month} comparado com %{previous_month}
+      tons_suffix: ' t'
+      titles:
+        international: Exportação por cliente
+        weight: Peso por cliente
   export_shortcuts:
     index:
       title: Atalhos da exportação
@@ -5116,6 +5119,8 @@ pt-BR:
         reconhecidas e o restante é ignorado. Com a lista vazia, nenhum veículo aparece como Terceiro.
       plates_hint: 'Uma placa por linha ou separadas por espaço, vírgula ou ponto e vírgula. Ex.: ALC-6D72/PR, AJR4391.'
   dashboards:
+    freight_split:
+      no_customer: Sem tomador
     advance_icms:
       guides: Guias lançadas
       pending: ICMS com guia pendente

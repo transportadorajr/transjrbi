@@ -1,5 +1,6 @@
 module ChartsHelper
   BRAND_BLUE = '#2563eb'.freeze
+  LIGHT_BLUE = '#93c5fd'.freeze
   DANGER_RED = '#dc3545'.freeze
   SUCCESS_GREEN = '#198754'.freeze
   WARNING_YELLOW = '#ffc107'.freeze

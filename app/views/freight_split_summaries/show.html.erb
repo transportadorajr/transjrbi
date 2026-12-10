@@ -3,6 +3,7 @@
 <div class="page-shell">
   <%= page_header_tag t('.title'), subtitle: t('.subtitle') do %>
     <%= link_to_filters('#filtersModal', class: 'btn btn-outline-secondary btn-round') %>
+    <%= freight_split_summary_customers_button(@month) %>
   <% end %>
 
   <%= render 'filters' %>
@@ -11,33 +12,19 @@
     <%= freight_split_summary_counter_cards(@totals) %>
   </div>
 
-  <div class="card table-card mb-4" id="freight_split_summary_months">
-    <div class="table-card-header">
-      <div class="table-card-heading">
-        <p class="table-card-title"><%= t('.months_title') %></p>
-        <p class="table-card-subtitle"><%= t('.months_subtitle') %></p>
-      </div>
-    </div>
-    <div class="table-card-body">
-      <% if @month_rows.any? %>
-        <%= render 'months_table', collection: @month_rows, totals: @totals %>
-      <% else %>
-        <%= render 'shared/no_content' %>
-      <% end %>
-    </div>
-  </div>
+  <%= freight_split_summary_comparison_cards(@comparison) %>
 
   <div class="card table-card" id="freight_split_summary_documents">
     <div class="table-card-header">
       <div class="table-card-heading">
-        <p class="table-card-title"><%= t('.documents_title') %></p>
-        <p class="table-card-subtitle"><%= t('shared.total_records', count: @freight_splits.total_count) %></p>
+        <p class="table-card-title"><%= freight_split_summary_documents_title(@month) %></p>
+        <p class="table-card-subtitle"><%= t('shared.total_records', count: @documents.total_count) %></p>
       </div>
       <%= freight_split_summary_sort_menu %>
     </div>
     <div class="table-card-body">
-      <% if @freight_splits.any? %>
-        <%= render 'documents_table', collection: @freight_splits %>
+      <% if @documents.any? %>
+        <%= render 'documents_table', collection: @documents, totals: @totals %>
       <% else %>
         <%= render 'shared/no_content' %>
       <% end %>

@@ -1,7 +1,7 @@
 <% content_for :title, freight_split_summary_month_title(@month) %>
 
 <div class="page-shell">
-  <%= page_header_tag freight_split_summary_month_title(@month), subtitle: t('.subtitle'), back_path: freight_split_summary_back_path,
+  <%= page_header_tag freight_split_summary_month_title(@month), subtitle: t('.subtitle'), back_path: freight_split_summary_back_path(@month),
                                                                  back_title: t('.back') %>
 
   <div class="row g-3 mb-4" id="freight_split_month_counters">

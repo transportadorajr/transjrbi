@@ -275,6 +275,42 @@ RSpec.describe Atua::TransportDocument do
     end
   end
 
+  describe 'export split documents' do
+    let(:tenant) { create(:tenant) }
+    let(:usiminas) { create(:customer_group, tenant:, name: 'USIMINAS', terms: ['USIMINAS']) }
+    let(:arcelor_ce) { { document_kind: 'ce', plate: 'INT6R00', taker_name: 'ARCELORMITTAL BRASIL S.A.' } }
+    let!(:split) { create(:atua_transport_document, tenant:, payer_code: 501) }
+    let!(:candidate) { create(:atua_transport_document, tenant:, payer_code: 501) }
+    let!(:international_plate_ce) { create(:atua_transport_document, tenant:, **arcelor_ce) }
+    let!(:border_ce) do
+      create(:atua_transport_document, tenant:, **arcelor_ce, plate: 'RTB4F49', destination_city: 'FOZ DO IGUACU', destination_state: 'PR')
+    end
+
+    before do
+      create(:atua_customer, tenant:, code: 501, customer_group: usiminas)
+      create(:freight_split, tenant:, transport_document: split)
+      create(:atua_transport_document, tenant:, **arcelor_ce, canceled_at: Time.current)
+      create(:atua_transport_document, tenant:, **arcelor_ce, removed_from_atua_at: Time.current)
+      create(:atua_transport_document, tenant:, **arcelor_ce, vehicle_sale: true)
+      create(:atua_transport_document, tenant:, **arcelor_ce, plate: 'RTB4F49')
+      create(:atua_transport_document, tenant:, taker_name: 'ARCELORMITTAL BRASIL S.A.', plate: 'INT6R00')
+      create(:atua_transport_document, tenant: create(:tenant), **arcelor_ce)
+    end
+
+    it 'keeps the active CEs of Arcelor that only bill the international leg' do
+      expect(tenant.atua_transport_documents.arcelor_exports).to contain_exactly(international_plate_ce, border_ce)
+    end
+
+    it 'keeps the split CT-es and the CEs of Arcelor' do
+      expect(tenant.atua_transport_documents.export_split_documents).to contain_exactly(split, international_plate_ce, border_ce)
+    end
+
+    it 'keeps the split candidates of the month and the CEs of Arcelor' do
+      expect(tenant.atua_transport_documents.export_split_month_candidates([usiminas.id]))
+        .to contain_exactly(split, candidate, international_plate_ce, border_ce)
+    end
+  end
+
   describe '.recently_issued' do
     let!(:recent) { create(:atua_transport_document, tenant:, issued_at: 11.months.ago) }
 

@@ -1,10 +1,10 @@
 <tr>
-  <td><%= freight_split.transport_document.number %></td>
-  <td class="d-none d-md-table-cell"><%= l(freight_split.transport_document.issued_at.to_date) %></td>
-  <td class="d-none d-lg-table-cell"><%= freight_split.transport_document.plate %></td>
-  <td class="d-none d-lg-table-cell"><%= freight_split.transport_document.driver_display_name %></td>
-  <td class="d-none d-lg-table-cell text-end"><%= freight_split_summary_tons(freight_split.weight_tons) %></td>
-  <td class="d-none d-md-table-cell text-end"><%= tax_money(freight_split.transport_document.freight) %></td>
-  <td class="d-none d-md-table-cell text-end"><%= tax_money(freight_split.fleet_amount) %></td>
-  <td class="text-end"><%= tax_money(freight_split.international_amount) %></td>
+  <td><%= freight_split_summary_document_number(document) %></td>
+  <td class="d-none d-md-table-cell"><%= l(document.issued_at.to_date) %></td>
+  <td class="d-none d-lg-table-cell"><%= document.plate %></td>
+  <td class="d-none d-lg-table-cell"><%= document.driver_display_name %></td>
+  <td class="d-none d-lg-table-cell text-end"><%= freight_split_summary_tons(document[:export_weight_tons]) %></td>
+  <td class="d-none d-md-table-cell text-end"><%= tax_money(document.freight) %></td>
+  <td class="d-none d-md-table-cell text-end"><%= tax_money(freight_split_summary_fleet(document)) %></td>
+  <td class="text-end"><%= tax_money(freight_split_summary_international(document)) %></td>
 </tr>

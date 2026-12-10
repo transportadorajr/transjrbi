@@ -1,19 +1,8 @@
 module Dashboard
   class FreightSplitSummary
-    TOTALS = [
-      Arel.sql('COUNT(freight_splits.id)'),
-      Arel.sql('COALESCE(SUM(freight_splits.weight_tons), 0)'),
-      Arel.sql('COALESCE(SUM(freight_splits.fleet_amount_cents), 0)'),
-      Arel.sql('COALESCE(SUM(freight_splits.international_amount_cents), 0)'),
-    ].freeze
+    MONTH_FORMAT = '%Y-%m'.freeze
 
-    Row = Data.define(:month, :documents_count, :weight_tons, :fleet_cents, :international_cents) do
-      extend ActiveModel::Naming
-
-      def confirmation_name
-        I18n.l(month, format: :month_year)
-      end
-
+    Row = Data.define(:documents_count, :weight_tons, :fleet_cents, :international_cents) do
       def fleet
         Money.from_cents(fleet_cents)
       end
@@ -27,37 +16,52 @@ module Dashboard
       end
     end
 
-    def initialize(splits)
-      @splits = splits
+    class << self
+      def month(param)
+        Date.strptime(param.to_s, MONTH_FORMAT)
+      rescue Date::Error
+        Date.current.beginning_of_month
+      end
     end
 
-    def month_rows
-      @month_rows ||= joined_splits.group(month_sql).order(month_sql.desc).pluck(month_sql, *TOTALS)
-        .map { |month, *totals| build_row(month.to_date, totals) }
+    def initialize(documents)
+      @documents = documents
     end
 
     def totals
-      @totals ||= build_row(nil, joined_splits.pick(*TOTALS))
+      @totals ||= build_row(documents.pick(*totals_sql))
     end
 
-    def documents
-      joined_splits.preload(transport_document: :driver)
+    def document_rows
+      documents.select(table[Arel.star], Atua::TransportDocument.export_fleet_amount.as('export_fleet_cents'),
+                       Atua::TransportDocument.export_international_amount.as('export_international_cents'),
+                       Atua::TransportDocument.export_weight_tons.as('export_weight_tons'))
+        .preload(:driver)
     end
 
     private
 
-    attr_reader :splits
+    attr_reader :documents
 
-    def joined_splits
-      splits.joins(:transport_document)
+    def totals_sql
+      [
+        table[:id].count,
+        sum_or_zero(Atua::TransportDocument.export_weight_tons),
+        sum_or_zero(Atua::TransportDocument.export_fleet_amount),
+        sum_or_zero(Atua::TransportDocument.export_international_amount),
+      ]
     end
 
-    def month_sql
-      Arel::Nodes::NamedFunction.new('DATE_TRUNC', [Arel::Nodes.build_quoted('month'), Arel.sql(Atua::TransportDocument.issued_on_sql)])
+    def sum_or_zero(expression)
+      Arel::Nodes::NamedFunction.new('COALESCE', [Arel::Nodes::Sum.new([expression]), Arel::Nodes.build_quoted(0)])
     end
 
-    def build_row(month, (documents_count, weight_tons, fleet_cents, international_cents))
-      Row.new(month:, documents_count: documents_count.to_i, weight_tons: weight_tons.to_d, fleet_cents: fleet_cents.to_i,
+    def table
+      Atua::TransportDocument.arel_table
+    end
+
+    def build_row((documents_count, weight_tons, fleet_cents, international_cents))
+      Row.new(documents_count: documents_count.to_i, weight_tons: weight_tons.to_d, fleet_cents: fleet_cents.to_i,
               international_cents: international_cents.to_i)
     end
   end
