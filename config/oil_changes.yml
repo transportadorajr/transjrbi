@@ -219,3 +219,31 @@
   changed_on: '2026-10-26'
   odometer_km: 693687
   next_change_km: 723687
+- plate: AYY2I14
+  changed_on: '2026-12-09'
+  odometer_km: 1253760
+  next_change_km: 1283760
+- plate: BEC3D14
+  changed_on: '2026-11-25'
+  odometer_km: 1420000
+  next_change_km: 1450000
+- plate: QCF5C00
+  changed_on: '2026-12-03'
+  odometer_km: 1038262
+  next_change_km: 1078262
+- plate: RHJ5A50
+  changed_on: '2026-12-07'
+  odometer_km: 967080
+  next_change_km: 1007080
+- plate: RHL2G11
+  changed_on: '2026-12-07'
+  odometer_km: 1043879
+  next_change_km: 1083879
+- plate: RHQ5D12
+  changed_on: '2026-12-03'
+  odometer_km: 712540
+  next_change_km: 752540
+- plate: SDV3H68
+  changed_on: '2026-12-07'
+  odometer_km: 643197
+  next_change_km: 683197
