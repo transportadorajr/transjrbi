@@ -5,10 +5,6 @@ describe 'Freight split summary' do
   let!(:other_tenant) { create(:tenant, name: 'Outra Transportadora Ltda', trade_name: 'Outra') }
   let!(:resource) { create(:resource, name: 'Rateio de exportação', slug: 'freight_split_summary') }
 
-  def months_rows
-    html_table_to_rows(table: find('#freight_split_summary_months table'))
-  end
-
   def documents_rows
     html_table_to_rows(table: find('#freight_split_summary_documents table'))
   end
@@ -82,7 +78,8 @@ describe 'Freight split summary' do
         create(:freight_split, tenant: other_tenant, transport_document: create(:atua_transport_document, tenant: other_tenant, number: '99999'))
       end
 
-      scenario 'shows the split totals by month and the split CT-es from the exports menu' do
+      scenario 'opens on the current month from the exports menu' do
+        travel_to Time.zone.local(2026, 11, 20, 10)
         visit root_path
         within('.sidebar-desktop') do
           click_on 'Exportações'
@@ -91,64 +88,70 @@ describe 'Freight split summary' do
 
         expect(page).to have_current_path(freight_split_summary_path)
         expect(FreightSplit.count).to eq(4)
-        expect(page).to have_css('.counter-card', text: "Documentos\n3")
-        expect(page).to have_css('.counter-card', text: "Peso\n83,500 t")
-        expect(page).to have_css('.counter-card', text: "Total da frota\nR$ 41.750,00")
-        expect(page).to have_css('.counter-card', text: "Total da exportação\nR$ 46.250,00")
-        expect(months_rows).to eq(
-          [
-            ['Mês', 'Documentos', 'Peso', 'Frete', 'Frota', 'Exportação', 'Ações'],
-            ['11/2026', '1', '25,000 t', 'R$ 25.000,00', 'R$ 12.500,00', 'R$ 12.500,00', ''],
-            ['10/2026', '2', '58,500 t', 'R$ 63.000,00', 'R$ 29.250,00', 'R$ 33.750,00', ''],
-            ['Total', '3', '83,500 t', 'R$ 88.000,00', 'R$ 41.750,00', 'R$ 46.250,00', ''],
-          ],
-        )
+        expect(page).to have_no_css('#freight_split_summary_months')
+        expect(page).to have_css('.counter-card', text: "Documentos\n1")
+        expect(page).to have_css('.counter-card', text: "Peso\n25,000 t")
+        expect(page).to have_css('.counter-card', text: "Total da frota\nR$ 12.500,00")
+        expect(page).to have_css('.counter-card', text: "Total da exportação\nR$ 12.500,00")
+        expect(page).to have_css('.table-card-title', text: 'CT-es rateados e CEs da Arcelor de 11/2026')
         expect(documents_rows).to eq(
           [
             ['Número', 'Emitido em', 'Placa', 'Motorista', 'Peso', 'Frete', 'Frota', 'Exportação'],
             ['CT-e 75310', '03/11/2026', 'RTB4F49', 'JOSE DA SILVA', '25,000 t', 'R$ 25.000,00', 'R$ 12.500,00', 'R$ 12.500,00'],
-            ['CT-e 75200', '31/10/2026', 'SHX1A23', 'PEDRO SOUZA', '28,500 t', 'R$ 30.000,00', 'R$ 14.250,00', 'R$ 15.750,00'],
-            ['CT-e 75139', '05/10/2026', 'RTB4F49', 'JOSE DA SILVA', '30,000 t', 'R$ 33.000,00', 'R$ 15.000,00', 'R$ 18.000,00'],
+            ['Total', '', '', '', '25,000 t', 'R$ 25.000,00', 'R$ 12.500,00', 'R$ 12.500,00'],
           ],
         )
         expect(page).to have_no_text('99999')
       end
 
-      scenario 'sorts the split CT-es by the export share and by the driver on the server' do
+      scenario 'filters the totals and the CT-es by the issue month' do
+        travel_to Time.zone.local(2026, 11, 20, 10)
         visit freight_split_summary_path
+
+        within('#filtersModal') do
+          fill_in 'Mês de emissão', with: '2026-10'
+          click_on 'Aplicar Filtros'
+        end
+
+        expect(page).to have_current_path(/month=2026-10/)
+        expect(FreightSplit.count).to eq(4)
+        expect(page).to have_css('.counter-card', text: "Documentos\n2")
+        expect(page).to have_css('.counter-card', text: "Peso\n58,500 t")
+        expect(page).to have_css('.counter-card', text: "Total da frota\nR$ 29.250,00")
+        expect(page).to have_css('.counter-card', text: "Total da exportação\nR$ 33.750,00")
+        expect(documents_rows).to eq(
+          [
+            ['Número', 'Emitido em', 'Placa', 'Motorista', 'Peso', 'Frete', 'Frota', 'Exportação'],
+            ['CT-e 75200', '31/10/2026', 'SHX1A23', 'PEDRO SOUZA', '28,500 t', 'R$ 30.000,00', 'R$ 14.250,00', 'R$ 15.750,00'],
+            ['CT-e 75139', '05/10/2026', 'RTB4F49', 'JOSE DA SILVA', '30,000 t', 'R$ 33.000,00', 'R$ 15.000,00', 'R$ 18.000,00'],
+            ['Total', '', '', '', '58,500 t', 'R$ 63.000,00', 'R$ 29.250,00', 'R$ 33.750,00'],
+          ],
+        )
+        expect(page).to have_link('Clientes de 10/2026', href: freight_split_summary_month_path('2026-10'))
+      end
+
+      scenario 'sorts the split CT-es of the month by the export share and by the driver on the server' do
+        visit freight_split_summary_path(month: '2026-10')
 
         within('#freight_split_summary_documents table') { click_on 'Exportação' }
 
-        expect(page).to have_current_path(freight_split_summary_path(sort: :international, direction: :desc))
+        expect(page).to have_current_path(freight_split_summary_path(month: '2026-10', sort: :international, direction: :desc))
         expect(documents_rows.drop(1).map { |row| [row.first, row.last] }).to eq(
-          [['CT-e 75139', 'R$ 18.000,00'], ['CT-e 75200', 'R$ 15.750,00'], ['CT-e 75310', 'R$ 12.500,00']],
+          [['CT-e 75139', 'R$ 18.000,00'], ['CT-e 75200', 'R$ 15.750,00'], ['Total', 'R$ 33.750,00']],
         )
 
         within('#freight_split_summary_documents table') { click_on 'Motorista' }
 
-        expect(page).to have_current_path(freight_split_summary_path(sort: :driver_name, direction: :asc))
-        expect(documents_rows.drop(1).pluck(3)).to eq(['JOSE DA SILVA', 'JOSE DA SILVA', 'PEDRO SOUZA'])
+        expect(page).to have_current_path(freight_split_summary_path(month: '2026-10', sort: :driver_name, direction: :asc))
+        expect(documents_rows.drop(1).pluck(3)).to eq(['JOSE DA SILVA', 'PEDRO SOUZA', ''])
       end
 
-      scenario 'filters the totals and the CT-es by the issue period' do
-        visit freight_split_summary_path
+      scenario 'falls back to the current month when the month is not valid' do
+        travel_to Time.zone.local(2026, 11, 20, 10)
+        visit freight_split_summary_path(month: 'abc')
 
-        within('#filtersModal') do
-          fill_in 'Emitidos a partir de', with: '2026-10-01'
-          fill_in 'Emitidos até', with: '2026-10-31'
-          click_on 'Aplicar Filtros'
-        end
-
-        expect(page).to have_current_path(/start_date=2026-10-01&end_date=2026-10-31/)
-        expect(page).to have_css('.counter-card', text: "Documentos\n2")
-        expect(months_rows).to eq(
-          [
-            ['Mês', 'Documentos', 'Peso', 'Frete', 'Frota', 'Exportação', 'Ações'],
-            ['10/2026', '2', '58,500 t', 'R$ 63.000,00', 'R$ 29.250,00', 'R$ 33.750,00', ''],
-            ['Total', '2', '58,500 t', 'R$ 63.000,00', 'R$ 29.250,00', 'R$ 33.750,00', ''],
-          ],
-        )
-        expect(documents_rows.drop(1).map(&:first)).to eq(['CT-e 75200', 'CT-e 75139'])
+        expect(page).to have_css('.counter-card', text: "Documentos\n1")
+        expect(documents_rows.drop(1).map(&:first)).to eq(['CT-e 75310', 'Total'])
       end
     end
   end
@@ -178,42 +181,34 @@ describe 'Freight split summary' do
       login_as(owner, scope: :user)
     end
 
-    scenario 'adds the whole freight of the CEs of Arcelor to the export share' do
-      visit freight_split_summary_path
+    scenario 'adds the whole freight of the CEs of Arcelor of the month to the export share' do
+      visit freight_split_summary_path(month: '2026-11')
 
       expect(Atua::TransportDocument.count).to eq(6)
-      expect(page).to have_css('.counter-card', text: "Documentos\n3")
-      expect(page).to have_css('.counter-card', text: "Peso\n93,500 t")
+      expect(page).to have_css('.counter-card', text: "Documentos\n2")
+      expect(page).to have_css('.counter-card', text: "Peso\n62,500 t")
       expect(page).to have_css('.counter-card', text: "Total da frota\nR$ 15.000,00")
-      expect(page).to have_css('.counter-card', text: "Total da exportação\nR$ 53.000,00")
-      expect(months_rows).to eq(
-        [
-          ['Mês', 'Documentos', 'Peso', 'Frete', 'Frota', 'Exportação', 'Ações'],
-          ['11/2026', '2', '62,500 t', 'R$ 53.000,00', 'R$ 15.000,00', 'R$ 38.000,00', ''],
-          ['10/2026', '1', '31,000 t', 'R$ 15.000,00', 'R$ 0,00', 'R$ 15.000,00', ''],
-          ['Total', '3', '93,500 t', 'R$ 68.000,00', 'R$ 15.000,00', 'R$ 53.000,00', ''],
-        ],
-      )
-      expect(documents_rows).to eq(
-        [
-          ['Número', 'Emitido em', 'Placa', 'Motorista', 'Peso', 'Frete', 'Frota', 'Exportação'],
-          ['CE 4521', '20/11/2026', 'INT6R00', 'JECI FERREIRA', '32,500 t', 'R$ 20.000,00', 'R$ 0,00', 'R$ 20.000,00'],
-          ['CT-e 75139', '05/11/2026', 'RTB4F49', 'JOSE DA SILVA', '30,000 t', 'R$ 33.000,00', 'R$ 15.000,00', 'R$ 18.000,00'],
-          ['CE 4410', '28/10/2026', 'INT6R00', 'JECI FERREIRA', '31,000 t', 'R$ 15.000,00', 'R$ 0,00', 'R$ 15.000,00'],
-        ],
-      )
-    end
-
-    scenario 'filters the CEs of Arcelor by the issue period and sorts them by the export share' do
-      visit freight_split_summary_path(start_date: '2026-11-01', end_date: '2026-11-30', sort: :international, direction: :desc)
-
-      expect(Atua::TransportDocument.count).to eq(6)
       expect(page).to have_css('.counter-card', text: "Total da exportação\nR$ 38.000,00")
       expect(documents_rows).to eq(
         [
           ['Número', 'Emitido em', 'Placa', 'Motorista', 'Peso', 'Frete', 'Frota', 'Exportação'],
           ['CE 4521', '20/11/2026', 'INT6R00', 'JECI FERREIRA', '32,500 t', 'R$ 20.000,00', 'R$ 0,00', 'R$ 20.000,00'],
           ['CT-e 75139', '05/11/2026', 'RTB4F49', 'JOSE DA SILVA', '30,000 t', 'R$ 33.000,00', 'R$ 15.000,00', 'R$ 18.000,00'],
+          ['Total', '', '', '', '62,500 t', 'R$ 53.000,00', 'R$ 15.000,00', 'R$ 38.000,00'],
+        ],
+      )
+    end
+
+    scenario 'shows the CEs of Arcelor of another month apart' do
+      visit freight_split_summary_path(month: '2026-10', sort: :international, direction: :desc)
+
+      expect(Atua::TransportDocument.count).to eq(6)
+      expect(page).to have_css('.counter-card', text: "Total da exportação\nR$ 15.000,00")
+      expect(documents_rows).to eq(
+        [
+          ['Número', 'Emitido em', 'Placa', 'Motorista', 'Peso', 'Frete', 'Frota', 'Exportação'],
+          ['CE 4410', '28/10/2026', 'INT6R00', 'JECI FERREIRA', '31,000 t', 'R$ 15.000,00', 'R$ 0,00', 'R$ 15.000,00'],
+          ['Total', '', '', '', '31,000 t', 'R$ 15.000,00', 'R$ 0,00', 'R$ 15.000,00'],
         ],
       )
     end
@@ -231,6 +226,91 @@ describe 'Freight split summary' do
       )
       expect(page).to have_css('.counter-card', text: "Total da exportação\nR$ 20.000,00")
       expect(page).to have_text('Nenhum registro encontrado')
+    end
+  end
+
+  context 'when the owner compares the customers with the previous month' do
+    let!(:owner) { create(:user, tenant:, user_type: :owner) }
+    let(:arcelor_ce) { { document_kind: 'ce', plate: 'INT6R00', taker_name: 'ARCELORMITTAL BRASIL S.A.' } }
+
+    def comparison_charts
+      expect(page).to have_css('.chart-card canvas', count: 2)
+
+      page.evaluate_script(
+        'Object.values(Chartkick.charts).map((chart) => [chart.element.closest("[id$=_comparison]").id, chart.getChartObject().data.labels, ' \
+        'chart.getChartObject().data.datasets.map((dataset) => [dataset.label, dataset.data])])',
+      )
+    end
+
+    before do
+      usiminas = create(:customer_group, tenant:, name: 'USIMINAS', terms: ['USIMINAS'])
+      create(:atua_customer, tenant:, code: 501, customer_group: usiminas)
+      october_cte = create(:atua_transport_document, tenant:, taker_code: 501, taker_name: 'USIMINAS IPATINGA', freight_cents: 3_300_000,
+                                                     issued_at: Time.zone.local(2026, 10, 5, 9))
+      create(:freight_split, tenant:, transport_document: october_cte, weight_tons: BigDecimal('30'), fleet_amount_cents: 1_500_000,
+                             international_amount_cents: 1_800_000)
+      september_cte = create(:atua_transport_document, tenant:, taker_code: 501, taker_name: 'USIMINAS IPATINGA', freight_cents: 2_500_000,
+                                                       issued_at: Time.zone.local(2026, 9, 12, 9))
+      create(:freight_split, tenant:, transport_document: september_cte, weight_tons: BigDecimal('25'), fleet_amount_cents: 1_250_000,
+                             international_amount_cents: 1_250_000)
+      create(:atua_transport_document, tenant:, **arcelor_ce, freight_cents: 2_000_000, weight_tons: BigDecimal('32.5'),
+                                       issued_at: Time.zone.local(2026, 10, 20, 9))
+      create(:atua_transport_document, tenant:, **arcelor_ce, freight_cents: 1_500_000, weight_tons: BigDecimal('31'),
+                                       issued_at: Time.zone.local(2026, 9, 20, 9))
+      create(:atua_transport_document, tenant:, **arcelor_ce, freight_cents: 900_000, weight_tons: BigDecimal('30'),
+                                       issued_at: Time.zone.local(2026, 8, 20, 9))
+      login_as(owner, scope: :user)
+    end
+
+    scenario 'compares the export share and the weight of each customer with the month before the filter' do
+      visit freight_split_summary_path(month: '2026-10')
+
+      expect(Atua::TransportDocument.count).to eq(5)
+      expect(page).to have_css('#freight_split_summary_international_comparison .chart-card-title', text: 'Exportação por cliente')
+      expect(page).to have_css('#freight_split_summary_weight_comparison .chart-card-title', text: 'Peso por cliente')
+      expect(page).to have_css('.chart-card-subtitle', text: 'Por cliente, 10/2026 comparado com 09/2026', count: 2)
+    end
+
+    scenario 'compares a month with the one before it even across the year' do
+      visit freight_split_summary_path(month: '2026-01')
+
+      expect(page).to have_css('.chart-card-subtitle', text: 'Por cliente, 01/2026 comparado com 12/2025', count: 2)
+      expect(page).to have_css('.chart-card', text: 'Nenhum registro encontrado', count: 2)
+    end
+
+    scenario 'draws the month in blue and the previous month in green for each customer', :js do
+      visit freight_split_summary_path(month: '2026-10')
+
+      expect(comparison_charts).to eq(
+        [
+          ['freight_split_summary_international_comparison', ['ARCELORMITTAL BRASIL S.A.', 'USIMINAS'],
+           [['10/2026', [20_000, 18_000]], ['09/2026', [15_000, 12_500]]]],
+          ['freight_split_summary_weight_comparison', ['ARCELORMITTAL BRASIL S.A.', 'USIMINAS'],
+           [['10/2026', [32.5, 30]], ['09/2026', [31, 25]]]],
+        ],
+      )
+      expect(page.evaluate_script('Object.values(Chartkick.charts)[0].getChartObject().data.datasets.map((dataset) => dataset.backgroundColor)'))
+        .to eq([ChartsHelper::BRAND_BLUE, ChartsHelper::SUCCESS_GREEN])
+    end
+  end
+
+  context 'when the export split has more documents than one page' do
+    let!(:owner) { create(:user, tenant:, user_type: :owner) }
+
+    before do
+      arcelor_ce = { document_kind: 'ce', plate: 'INT6R00', taker_name: 'ARCELORMITTAL BRASIL S.A.', weight_tons: BigDecimal('30'),
+                     issued_at: Time.zone.local(2026, 11, 20, 9) }
+      create_list(:atua_transport_document, 10, tenant:, freight_cents: 1_000_000, **arcelor_ce)
+      create(:atua_transport_document, tenant:, freight_cents: 500_000, **arcelor_ce, issued_at: Time.zone.local(2026, 11, 1, 9))
+      login_as(owner, scope: :user)
+    end
+
+    scenario 'totals every document of the month on each page' do
+      visit freight_split_summary_path(month: '2026-11', documents_page: 2)
+
+      expect(Atua::TransportDocument.count).to eq(11)
+      expect(documents_rows.size).to eq(3)
+      expect(documents_rows.last).to eq(['Total', '', '', '', '330,000 t', 'R$ 105.000,00', 'R$ 0,00', 'R$ 105.000,00'])
     end
   end
 
@@ -255,9 +335,9 @@ describe 'Freight split summary' do
     end
 
     scenario 'shows the customers that billed in the month, where the split applies and why the other CT-es were not split' do
-      visit freight_split_summary_path
+      visit freight_split_summary_path(month: '2026-12')
 
-      click_link 'Visualizar clientes de 12/2026'
+      click_link 'Clientes de 12/2026'
 
       expect(page).to have_current_path(freight_split_summary_month_path('2026-12'))
       expect(page).to have_css('.page-title', text: 'Rateio de 12/2026')
@@ -285,7 +365,7 @@ describe 'Freight split summary' do
 
       click_on 'Voltar ao rateio'
 
-      expect(page).to have_current_path(freight_split_summary_path)
+      expect(page).to have_current_path(freight_split_summary_path(month: '2026-12'))
     end
 
     scenario 'sorts the customers and the unsplit CT-es of the month on the server' do
@@ -305,19 +385,13 @@ describe 'Freight split summary' do
       expect(unsplit_rows.drop(1).map(&:first)).to eq(%w[75145 75144])
     end
 
-    scenario 'keeps the issue period filter in the customers of the month and back' do
-      visit freight_split_summary_path(start_date: '2026-12-01', end_date: '2026-12-15')
-      click_link 'Visualizar clientes de 12/2026'
-
-      expect(page).to have_current_path(freight_split_summary_month_path('2026-12', start_date: '2026-12-01', end_date: '2026-12-15'))
-      expect(customers_rows.drop(1).map { |row| [row.first, row.last] }).to eq(
-        [['USIMINAS IPATINGA', 'Com rateio'], ['USIMINAS CUBATAO', 'Sem rateio'], ['Total', '']],
-      )
-      expect(unsplit_rows.drop(1).map(&:first)).to eq(%w[75144])
+    scenario 'goes back to the summary of the same month' do
+      visit freight_split_summary_month_path('2026-09')
 
       click_on 'Voltar ao rateio'
 
-      expect(page).to have_current_path(freight_split_summary_path(start_date: '2026-12-01', end_date: '2026-12-15'))
+      expect(page).to have_current_path(freight_split_summary_path(month: '2026-09'))
+      expect(page).to have_css('.table-card-title', text: 'CT-es rateados e CEs da Arcelor de 09/2026')
     end
 
     scenario 'shows the empty state for a month without CT-es' do
@@ -377,10 +451,10 @@ describe 'Freight split summary' do
       use_mobile_screen
     end
 
-    scenario 'keeps the month, the CT-e and the export share without horizontal scroll' do
-      visit freight_split_summary_path
+    scenario 'keeps the month filter, the CT-e and the export share without horizontal scroll' do
+      visit freight_split_summary_path(month: '2026-10')
 
-      expect(page).to have_css('td', text: '10/2026')
+      expect(page).to have_link('Clientes de 10/2026')
       expect(page).to have_css('td', text: 'CT-e 75139')
       expect(page).to have_no_css('th', text: 'Peso')
       expect(page).to have_no_css('th', text: 'Frota')
@@ -395,15 +469,15 @@ describe 'Freight split summary' do
       expect(page.evaluate_script('document.documentElement.scrollWidth <= window.innerWidth')).to be(true)
     end
 
-    scenario 'sorts the split CT-es from the sort menu' do
-      visit freight_split_summary_path
+    scenario 'sorts the split CT-es of the month from the sort menu' do
+      visit freight_split_summary_path(month: '2026-10')
 
       within('#freight_split_summary_documents .table-card-header') do
         click_on 'Ordenar por'
         click_on 'Exportação'
       end
 
-      expect(page).to have_current_path(freight_split_summary_path(sort: :international, direction: :desc))
+      expect(page).to have_current_path(freight_split_summary_path(month: '2026-10', sort: :international, direction: :desc))
     end
   end
 end

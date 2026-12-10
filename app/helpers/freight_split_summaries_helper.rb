@@ -1,5 +1,9 @@
 module FreightSplitSummariesHelper
+  include ChartsHelper
+
   TONS_PRECISION = 3
+  COMPARISON_COLORS = [ChartsHelper::BRAND_BLUE, ChartsHelper::SUCCESS_GREEN].freeze
+  COMPARISON_CHARTS = %i[international weight].freeze
   SPLIT_STATUS_KINDS = { applied: :success, not_applied: :danger, partial: :warning }.freeze
 
   def freight_split_summary_tons(tons)
@@ -22,8 +26,47 @@ module FreightSplitSummariesHelper
     Money.from_cents(document[:export_international_cents])
   end
 
-  def freight_split_summary_month(row)
-    l(row.month, format: :month_year)
+  def freight_split_summary_month_param(month)
+    month.strftime(Dashboard::FreightSplitSummary::MONTH_FORMAT)
+  end
+
+  def freight_split_summary_documents_title(month)
+    t('freight_split_summaries.show.documents_title', month: l(month, format: :month_year))
+  end
+
+  def freight_split_summary_customers_button(month)
+    return unless can?(:read, :freight_split_summary)
+
+    link_to freight_split_summary_month_path(freight_split_summary_month_param(month)), class: 'btn btn-outline-secondary btn-round' do
+      safe_join([icon(:people, class: 'me-2'), t('freight_split_summaries.show.customers', month: l(month, format: :month_year))])
+    end
+  end
+
+  def freight_split_summary_comparison_cards(comparison)
+    tag.div(class: 'row g-3 mb-4', id: 'freight_split_summary_comparison') do
+      safe_join(COMPARISON_CHARTS.map do |chart|
+        tag.div(class: 'col-12 col-xl-6', id: "freight_split_summary_#{chart}_comparison") do
+          render('freight_split_summaries/chart_card', title: t(chart, scope: 'freight_split_summaries.comparison.titles'),
+                                                       subtitle: freight_split_summary_comparison_subtitle(comparison),
+                                                       chart: freight_split_summary_comparison_chart(comparison, chart))
+        end
+      end)
+    end
+  end
+
+  def freight_split_summary_comparison_subtitle(comparison)
+    t('freight_split_summaries.comparison.subtitle', month: l(comparison.month, format: :month_year),
+                                                     previous_month: l(comparison.previous_month, format: :month_year))
+  end
+
+  def freight_split_summary_comparison_chart(comparison, chart)
+    return render('shared/no_content') unless comparison.any?
+
+    bar_chart(freight_split_summary_comparison_series(comparison.public_send(:"#{chart}_data")),
+              height: "#{[comparison.customer_rows.size * RANKING_BAR_HEIGHT, RANKING_MIN_HEIGHT].max}px",
+              legend: 'bottom',
+              **freight_split_summary_chart_options(chart),
+              library: chart_bar_library(:y).deep_merge(plugins: { datalabels: RANKING_BAR_LABELS }))
   end
 
   def freight_split_summary_sort_menu
@@ -44,20 +87,25 @@ module FreightSplitSummariesHelper
     ])
   end
 
-  def freight_split_summary_month_menu(row)
-    menus = []
+  def freight_split_summary_comparison_series(series)
+    series.zip(COMPARISON_COLORS).map do |serie, color|
+      serie.merge(color:, dataset: { backgroundColor: color, borderWidth: 0, borderRadius: 4, maxBarThickness: 28 })
+    end
+  end
 
-    menus << freight_split_summary_month_show_menu(row) if can?(:read, :freight_split_summary)
+  def freight_split_summary_chart_options(chart)
+    return chart_money_options if chart == :international
 
-    menus
+    { suffix: t('freight_split_summaries.comparison.tons_suffix'), thousands: t('number.format.delimiter'),
+      decimal: t('number.format.separator'), round: TONS_PRECISION }
   end
 
   def freight_split_summary_month_title(month)
     t('freight_split_summary_months.show.title', month: l(month, format: :month_year))
   end
 
-  def freight_split_summary_back_path
-    freight_split_summary_path(freight_split_summary_filter_params)
+  def freight_split_summary_back_path(month)
+    freight_split_summary_path(month: freight_split_summary_month_param(month))
   end
 
   def freight_split_month_counter_cards(totals)
@@ -91,16 +139,5 @@ module FreightSplitSummariesHelper
     sort_menu([[Atua::TransportDocument.human_attribute_name(:issued_at), :issued_at, :desc],
                [Atua::TransportDocument.human_attribute_name(:taker_name), :taker_name],
                [Atua::TransportDocument.human_attribute_name(:freight), :gross, :desc]])
-  end
-
-  private
-
-  def freight_split_summary_month_show_menu(row)
-    Menu.new(name: :show, record: row, url: freight_split_summary_month_path(row.month.strftime('%Y-%m'), freight_split_summary_filter_params),
-             icon: :eye)
-  end
-
-  def freight_split_summary_filter_params
-    request.query_parameters.slice('start_date', 'end_date').compact_blank.symbolize_keys
   end
 end

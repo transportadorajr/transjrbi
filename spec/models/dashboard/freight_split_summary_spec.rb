@@ -23,19 +23,8 @@ RSpec.describe Dashboard::FreightSplitSummary do
       create(:freight_split, tenant: other_tenant, transport_document: create(:atua_transport_document, tenant: other_tenant))
     end
 
-    it 'sums the splits by month of issue, from the most recent month, in the local time zone' do
-      expect(dashboard.month_rows.map(&:to_h)).to eq(
-        [
-          { month: Date.new(2026, 11, 1), documents_count: 1, weight_tons: BigDecimal('25'), fleet_cents: 1_250_000,
-            international_cents: 1_250_000 },
-          { month: Date.new(2026, 10, 1), documents_count: 2, weight_tons: BigDecimal('58.5'), fleet_cents: 2_925_000,
-            international_cents: 3_375_000 },
-        ],
-      )
-    end
-
     it 'sums every split of the tenant with the freight of the CT-es' do
-      expect(dashboard.totals).to have_attributes(month: nil, documents_count: 3, weight_tons: BigDecimal('83.5'),
+      expect(dashboard.totals).to have_attributes(documents_count: 3, weight_tons: BigDecimal('83.5'),
                                                   fleet: Money.from_cents(4_175_000), international: Money.from_cents(4_625_000),
                                                   freight: Money.from_cents(8_800_000))
     end
@@ -47,11 +36,11 @@ RSpec.describe Dashboard::FreightSplitSummary do
                             [early_october.transport_document_id, 1_500_000, 1_800_000, BigDecimal('30')])
     end
 
-    it 'only sums the splits of the given relation' do
-      summary = described_class.new(tenant.atua_transport_documents.export_split_documents.by_issued_start(Date.new(2026, 11, 1)))
+    it 'only sums the documents of the given month, in the local time zone' do
+      summary = described_class.new(tenant.atua_transport_documents.export_split_documents.by_period(Date.new(2026, 10, 1), Date.new(2026, 10, 31)))
 
-      expect(summary.totals).to have_attributes(documents_count: 1, fleet: Money.from_cents(1_250_000))
-      expect(summary.month_rows.map(&:month)).to eq([Date.new(2026, 11, 1)])
+      expect(summary.totals).to have_attributes(documents_count: 2, weight_tons: BigDecimal('58.5'), fleet: Money.from_cents(2_925_000),
+                                                international: Money.from_cents(3_375_000))
     end
   end
 
@@ -95,9 +84,21 @@ RSpec.describe Dashboard::FreightSplitSummary do
     end
   end
 
+  describe '.month' do
+    it 'reads the month of the filter' do
+      expect(described_class.month('2026-10')).to eq(Date.new(2026, 10, 1))
+    end
+
+    it 'falls back to the current month without a valid month' do
+      travel_to Time.zone.local(2026, 12, 10, 9) do
+        expect(described_class.month(nil)).to eq(Date.new(2026, 12, 1))
+        expect(described_class.month('abc')).to eq(Date.new(2026, 12, 1))
+      end
+    end
+  end
+
   context 'without split CT-es' do
-    it 'has no month and zeroed totals' do
-      expect(dashboard.month_rows).to eq([])
+    it 'has zeroed totals' do
       expect(dashboard.totals).to have_attributes(documents_count: 0, weight_tons: 0, fleet: Money.from_cents(0),
                                                   international: Money.from_cents(0), freight: Money.from_cents(0))
     end

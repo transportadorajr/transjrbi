@@ -20,6 +20,18 @@
         <%= render 'document_row', document: %>
       <% end %>
     </tbody>
+    <tfoot>
+      <tr class="fw-semibold">
+        <td><%= t('freight_split_summaries.documents.total') %></td>
+        <td class="d-none d-md-table-cell"></td>
+        <td class="d-none d-lg-table-cell"></td>
+        <td class="d-none d-lg-table-cell"></td>
+        <td class="d-none d-lg-table-cell text-end"><%= freight_split_summary_tons(totals.weight_tons) %></td>
+        <td class="d-none d-md-table-cell text-end"><%= tax_money(totals.freight) %></td>
+        <td class="d-none d-md-table-cell text-end"><%= tax_money(totals.fleet) %></td>
+        <td class="text-end"><%= tax_money(totals.international) %></td>
+      </tr>
+    </tfoot>
   </table>
 </div>
 

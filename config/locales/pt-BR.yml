@@ -2261,8 +2261,6 @@ pt-BR:
         note: Anotar o dia %{model}
       dashboard/freight/row:
         show: Visualizar
-      dashboard/freight_split_summary/row:
-        show: Visualizar clientes de %{model}
       dashboard/export/row:
         documents: Ver CT-es
       dashboard/trip/row:
@@ -3165,26 +3163,24 @@ pt-BR:
     show:
       title: Rateio de exportação
       subtitle: >-
-        Quanto do frete dos CT-es rateados e dos CEs de exportação da Arcelor ficou com a frota e quanto foi para a exportação,
-        mês a mês.
+        Quanto do frete dos CT-es rateados e dos CEs de exportação da Arcelor ficou com a frota e quanto foi para a exportação no
+        mês.
+      customers: Clientes de %{month}
       documents_count: Documentos
       weight: Peso
       fleet: Total da frota
       international: Total da exportação
-      months_title: Rateio por mês
-      months_subtitle: Mês de emissão do documento
-      documents_title: CT-es rateados e CEs da Arcelor
-    months:
-      month: Mês
-      documents_count: Documentos
-      weight: Peso
-      freight: Frete
-      fleet: Frota
-      international: Exportação
+      documents_title: CT-es rateados e CEs da Arcelor de %{month}
+    documents:
       total: Total
     filters:
-      start_date: Emitidos a partir de
-      end_date: Emitidos até
+      month: Mês de emissão
+    comparison:
+      subtitle: Por cliente, %{month} comparado com %{previous_month}
+      tons_suffix: ' t'
+      titles:
+        international: Exportação por cliente
+        weight: Peso por cliente
   export_shortcuts:
     index:
       title: Atalhos da exportação
@@ -5123,6 +5119,8 @@ pt-BR:
         reconhecidas e o restante é ignorado. Com a lista vazia, nenhum veículo aparece como Terceiro.
       plates_hint: 'Uma placa por linha ou separadas por espaço, vírgula ou ponto e vírgula. Ex.: ALC-6D72/PR, AJR4391.'
   dashboards:
+    freight_split:
+      no_customer: Sem tomador
     advance_icms:
       guides: Guias lançadas
       pending: ICMS com guia pendente

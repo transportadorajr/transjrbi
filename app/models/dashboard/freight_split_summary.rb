@@ -1,12 +1,8 @@
 module Dashboard
   class FreightSplitSummary
-    Row = Data.define(:month, :documents_count, :weight_tons, :fleet_cents, :international_cents) do
-      extend ActiveModel::Naming
+    MONTH_FORMAT = '%Y-%m'.freeze
 
-      def confirmation_name
-        I18n.l(month, format: :month_year)
-      end
-
+    Row = Data.define(:documents_count, :weight_tons, :fleet_cents, :international_cents) do
       def fleet
         Money.from_cents(fleet_cents)
       end
@@ -20,17 +16,20 @@ module Dashboard
       end
     end
 
+    class << self
+      def month(param)
+        Date.strptime(param.to_s, MONTH_FORMAT)
+      rescue Date::Error
+        Date.current.beginning_of_month
+      end
+    end
+
     def initialize(documents)
       @documents = documents
     end
 
-    def month_rows
-      @month_rows ||= documents.group(month_sql).order(month_sql.desc).pluck(month_sql, *totals_sql)
-        .map { |month, *totals| build_row(month.to_date, totals) }
-    end
-
     def totals
-      @totals ||= build_row(nil, documents.pick(*totals_sql))
+      @totals ||= build_row(documents.pick(*totals_sql))
     end
 
     def document_rows
@@ -61,12 +60,8 @@ module Dashboard
       Atua::TransportDocument.arel_table
     end
 
-    def month_sql
-      Arel::Nodes::NamedFunction.new('DATE_TRUNC', [Arel::Nodes.build_quoted('month'), Arel.sql(Atua::TransportDocument.issued_on_sql)])
-    end
-
-    def build_row(month, (documents_count, weight_tons, fleet_cents, international_cents))
-      Row.new(month:, documents_count: documents_count.to_i, weight_tons: weight_tons.to_d, fleet_cents: fleet_cents.to_i,
+    def build_row((documents_count, weight_tons, fleet_cents, international_cents))
+      Row.new(documents_count: documents_count.to_i, weight_tons: weight_tons.to_d, fleet_cents: fleet_cents.to_i,
               international_cents: international_cents.to_i)
     end
   end
