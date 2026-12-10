@@ -3171,6 +3171,16 @@ pt-BR:
       fleet: Total da frota
       international: Total da exportação
       documents_title: CT-es rateados e CEs da Arcelor de %{month}
+      explanation:
+        title: Como funciona o rateio
+        rule_label: '%{name}:'
+        rule: >-
+          %{rate} por tonelada ficam com a frota (caminhão e motorista do CT-e). O resto do frete vai para a exportação (placa
+          %{plate}, motorista %{driver}).
+        arcelor_label: 'Arcelor:'
+        arcelor: >-
+          o CT-e é o trecho nacional e fica com a frota. O CE é o trecho internacional e conta como exportação.
+        total: 'O total da empresa não muda: o rateio só separa quanto é da frota e quanto é da exportação.'
     documents:
       total: Total
     filters:
