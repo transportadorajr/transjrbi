@@ -41,7 +41,7 @@
           <% if @empty_routes.any? %>
             <%= render 'empty_routes_table', routes: @empty_routes %>
           <% else %>
-            <%= render 'shared/no_content' %>
+            <%= render 'shared/no_content', message: t('shared.no_content.analytics_message') %>
           <% end %>
         </div>
       </div>
@@ -59,7 +59,7 @@
           <% if @empty_regions.any? %>
             <%= render 'empty_regions_table', regions: @empty_regions %>
           <% else %>
-            <%= render 'shared/no_content' %>
+            <%= render 'shared/no_content', message: t('shared.no_content.analytics_message') %>
           <% end %>
         </div>
       </div>

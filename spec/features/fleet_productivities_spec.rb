@@ -51,12 +51,14 @@ describe 'Fleet productivity' do
     before { login_as(owner, scope: :user) }
 
     context 'when there are no empty legs' do
-      scenario 'shows the empty state on both tables and no chart' do
+      scenario 'shows the empty state of an analytic screen on both tables and no chart' do
         travel_to(Date.new(2026, 10, 19)) { visit fleet_productivity_path }
 
         expect(EmptyLeg.count).to eq(0)
         expect(page).to have_text('Viagens iniciadas de 18/10/2026 a 24/10/2026')
         expect(page).to have_text('Nenhum registro encontrado', count: 2)
+        expect(page).to have_text('Tente ajustar ou limpar os filtros. Se esperava dados aqui, confira a última sincronização com a Atua.', count: 2)
+        expect(page).to have_no_text('crie um novo registro')
         expect(page).to have_no_css('#fleet_productivity_routes_chart')
         expect(page).to have_no_table
       end

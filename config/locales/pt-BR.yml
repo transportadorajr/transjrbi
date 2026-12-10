@@ -2464,6 +2464,7 @@ pt-BR:
     no_content:
       title: Nenhum registro encontrado
       message: Tente ajustar os filtros ou crie um novo registro.
+      analytics_message: Tente ajustar ou limpar os filtros. Se esperava dados aqui, confira a última sincronização com a Atua.
     total_records:
       one: 1 registro
       other: '%{count} registros'
@@ -3638,7 +3639,8 @@ pt-BR:
       weeks_explanation: >-
         A projeção na abertura foi feita na manhã do domingo, com o histórico conhecido naquele dia. A soma das previsões
         diárias junta a previsão que cada dia recebeu na sua própria manhã, já com o histórico mais recente; por isso os
-        dois valores podem ser diferentes. Para ver a base de cada previsão, use "Ver cálculo" no dia a dia.
+        dois valores podem ser diferentes. Na semana em andamento, a soma e o faturado incluem hoje: a previsão do dia
+        inteiro e o faturado até a última sincronização. Para ver a base de cada previsão, use "Ver cálculo" no dia a dia.
       days_title: Dia a dia
       days_subtitle: >-
         A previsão feita na manhã de cada dia comparada com o que foi faturado nele. Cada previsão é o valor típico daquele
