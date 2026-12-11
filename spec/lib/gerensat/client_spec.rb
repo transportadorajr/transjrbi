@@ -104,6 +104,214 @@ RSpec.describe Gerensat::Client do
     end
   end
 
+  describe 'registration endpoints' do
+    let(:api_url) { 'https://gerensat.example.test/Api' }
+    let(:inserted) { { 'status' => true, 'result' => 'Item inserido com sucesso', 'id' => 3710 } }
+    let(:updated) { { 'status' => true, 'result' => 'Item atualizado com sucesso' } }
+
+    before { stub_request(:post, login_url).to_return(login_response('token-1')) }
+
+    def stub_endpoint(path, payload)
+      stub_request(:post, "#{api_url}#{path}").to_return(status: 200, body: payload.to_json)
+    end
+
+    def expect_requested(path, body)
+      expect(WebMock).to have_requested(:post, "#{api_url}#{path}")
+        .with(body: body.to_json, headers: { 'Authorization' => 'Bearer token-1', 'Content-Type' => 'application/json' }).once
+    end
+
+    describe '#vehicle' do
+      it 'posts to the vehicle path with its code and returns the vehicle' do
+        stub_endpoint('/veiculo/obter/3598', status: true, result: { cod_veiculo: 3598, placa: 'GIGA', cod_marca: 2 })
+
+        expect(client.vehicle(3598)).to eq('cod_veiculo' => 3598, 'placa' => 'GIGA', 'cod_marca' => 2)
+        expect_requested('/veiculo/obter/3598', {})
+      end
+
+      it 'refuses a code that is not a number without calling the API' do
+        expect { client.vehicle('1/../usuario') }.to raise_error(ArgumentError)
+        expect(WebMock).not_to have_requested(:post, login_url)
+      end
+    end
+
+    describe '#create_vehicle' do
+      let(:attributes) do
+        {
+          plate: 'CBA9991', brand_code: 1, model_code: 1, chassis: 'CHASSI TESTE', renavam: 'RENAVAN TESTE', color: 'Branco',
+          year: '2021', city: 'Maringá', state: 'PR', contract: 'Fixo', status: 'Ativo'
+        }
+      end
+
+      it 'sends the vehicle with the field names of the API and returns the created id' do
+        stub_endpoint('/veiculo/adicionar', inserted)
+
+        expect(client.create_vehicle(**attributes, notes: 'Este é um teste')).to eq(inserted)
+        expect_requested('/veiculo/adicionar', {
+                           placa: 'CBA9991', cod_marca: 1, cod_modelo: 1, chassi: 'CHASSI TESTE', renavam: 'RENAVAN TESTE', cor: 'Branco',
+                           ano: '2021', cidade: 'Maringá', cod_uf: 'PR', contrato: 'Fixo', status: 'Ativo', obs: 'Este é um teste'
+                         })
+      end
+
+      it 'raises an argument error without calling the API when a required field is missing' do
+        expect { client.create_vehicle(**attributes.except(:chassis)) }.to raise_error(ArgumentError, 'missing keywords: chassis')
+        expect(WebMock).not_to have_requested(:post, login_url)
+      end
+
+      it 'raises an argument error for a field the API does not accept' do
+        expect { client.create_vehicle(**attributes, axles: 9) }.to raise_error(ArgumentError, 'unknown keywords: axles')
+      end
+
+      it 'raises a request error with the message of the API when it refuses the vehicle' do
+        stub_endpoint('/veiculo/adicionar', status: false, result: 'Placa já cadastrada')
+
+        expect { client.create_vehicle(**attributes) }
+          .to raise_error(Gerensat::RequestError, 'A Gerensat recusou a requisição em /veiculo/adicionar (HTTP 200): Placa já cadastrada')
+      end
+    end
+
+    describe '#update_vehicle' do
+      it 'sends only the given fields to the vehicle code' do
+        stub_endpoint('/veiculo/atualizar/3710', updated)
+
+        expect(client.update_vehicle(3710, status: 'Inativo', notes: 'Este é um teste de update', color: nil)).to eq(updated)
+        expect_requested('/veiculo/atualizar/3710', { status: 'Inativo', obs: 'Este é um teste de update' })
+      end
+
+      it 'does not accept the plate, which the API does not update' do
+        expect { client.update_vehicle(3710, plate: 'ABC1D23') }.to raise_error(ArgumentError, 'unknown keywords: plate')
+      end
+
+      it 'raises an argument error when there is nothing to update' do
+        expect { client.update_vehicle(3710) }.to raise_error(ArgumentError, 'no attributes to send')
+      end
+    end
+
+    describe '#create_driver' do
+      let(:attributes) do
+        { name: 'Zorro23', cpf: '123456SSS24', mobile: '6627444023', password: '0306', mobile_country_code: 1, phone_country_code: 1 }
+      end
+
+      it 'sends the driver with the field names of the API and returns the created id' do
+        stub_endpoint('/motorista/adicionar', inserted.merge('id' => 80))
+
+        expect(client.create_driver(**attributes, vehicle_code: 1, nationality: 'Estrangeira')).to eq(inserted.merge('id' => 80))
+        expect_requested('/motorista/adicionar', {
+                           nome: 'Zorro23', cpf: '123456SSS24', celular: '6627444023', senha: '0306', cod_codigo_telefone_pais: 1,
+                           cod_codigo_telefone_pais_fone: 1, cod_veiculo: 1, nacionalidade: 'Estrangeira'
+                         })
+      end
+
+      it 'records the request without the password of the driver' do
+        stub_endpoint('/motorista/adicionar', inserted)
+
+        client.create_driver(**attributes)
+
+        request = Admin::HttpRequest.gerensat.find_by!(url: "#{api_url}/motorista/adicionar")
+        expect(request.request_body).to include('"senha":"[FILTERED]"', '"nome":"Zorro23"')
+        expect(request.request_body).not_to include('0306')
+      end
+
+      it 'raises an argument error without calling the API when a required field is missing' do
+        expect { client.create_driver(**attributes.except(:password)) }.to raise_error(ArgumentError, 'missing keywords: password')
+        expect(WebMock).not_to have_requested(:post, login_url)
+      end
+    end
+
+    describe '#update_driver' do
+      it 'sends only the given fields to the driver code without recording the password' do
+        stub_endpoint('/motorista/atualizar/80', updated)
+
+        expect(client.update_driver(80, vehicle_code: 1, mobile_country_code: 1, mobile: '45999497219', password: '0306')).to eq(updated)
+        expect_requested('/motorista/atualizar/80', { cod_veiculo: 1, cod_codigo_telefone_pais: 1, celular: '45999497219', senha: '0306' })
+        expect(Admin::HttpRequest.gerensat.find_by!(url: "#{api_url}/motorista/atualizar/80").request_body).not_to include('0306')
+      end
+
+      it 'does not accept the name, which the API does not update' do
+        expect { client.update_driver(80, name: 'Zorro') }.to raise_error(ArgumentError, 'unknown keywords: name')
+      end
+    end
+
+    describe '#create_brand' do
+      it 'sends the name of the brand and returns the created id' do
+        stub_endpoint('/marca/adicionar', inserted.merge('id' => 5))
+
+        expect(client.create_brand(name: 'Teste')).to eq(inserted.merge('id' => 5))
+        expect_requested('/marca/adicionar', { nome: 'Teste' })
+      end
+    end
+
+    describe '#update_brand' do
+      it 'sends the new name to the brand code' do
+        stub_endpoint('/marca/atualizar/5', updated)
+
+        expect(client.update_brand(5, name: 'Teste 2')).to eq(updated)
+        expect_requested('/marca/atualizar/5', { nome: 'Teste 2' })
+      end
+
+      it 'raises an argument error without the name' do
+        expect { client.update_brand(5) }.to raise_error(ArgumentError, 'missing keywords: name')
+      end
+    end
+
+    describe '#vehicle_models' do
+      it 'posts to the models path of the brand and returns its models' do
+        stub_endpoint('/modelo/listar/2', status: true, result: [{ cod_modelo: 2, nome: 'Indefinido', cod_marca: 2, marca: 'Ferrari' }])
+
+        expect(client.vehicle_models(2)).to eq([{ 'cod_modelo' => 2, 'nome' => 'Indefinido', 'cod_marca' => 2, 'marca' => 'Ferrari' }])
+        expect_requested('/modelo/listar/2', {})
+      end
+    end
+
+    describe '#vehicle_model' do
+      it 'posts to the model path with its code and returns the model' do
+        stub_endpoint('/modelo/obter/2', status: true, result: { cod_modelo: 2, nome: 'Indefinido', cod_marca: 2, marca: 'Ferrari' })
+
+        expect(client.vehicle_model(2)).to eq('cod_modelo' => 2, 'nome' => 'Indefinido', 'cod_marca' => 2, 'marca' => 'Ferrari')
+        expect_requested('/modelo/obter/2', {})
+      end
+    end
+
+    describe '#create_vehicle_model' do
+      it 'sends the brand and the name of the model and returns the created id' do
+        stub_endpoint('/modelo/adicionar', inserted.merge('id' => 7))
+
+        expect(client.create_vehicle_model(brand_code: 2, name: 'Teste')).to eq(inserted.merge('id' => 7))
+        expect_requested('/modelo/adicionar', { cod_marca: 2, nome: 'Teste' })
+      end
+    end
+
+    describe '#update_vehicle_model' do
+      it 'sends the new name to the model code' do
+        stub_endpoint('/modelo/atualizar/7', updated)
+
+        expect(client.update_vehicle_model(7, name: 'Teste 2')).to eq(updated)
+        expect_requested('/modelo/atualizar/7', { nome: 'Teste 2' })
+      end
+
+      it 'does not accept the brand, which the API does not update' do
+        expect { client.update_vehicle_model(7, brand_code: 3, name: 'Teste 2') }.to raise_error(ArgumentError, 'unknown keywords: brand_code')
+      end
+    end
+
+    {
+      vehicle_options: ['/veiculo/combo', [], { 'id' => 3598, 'label' => 'GIGA' }],
+      drivers: ['/motorista/listar', [], { 'cod_motorista' => 80, 'nome' => 'Zorro23' }],
+      driver_options: ['/motorista/combo', [], { 'id' => 80, 'label' => 'Zorro23' }],
+      brands: ['/marca/listar', [], { 'cod_marca' => 2, 'nome' => 'Ferrari' }],
+      brand_options: ['/marca/combo', [], { 'id' => 2, 'label' => 'Ferrari' }],
+      vehicle_model_options: ['/modelo/combo/2', [2], { 'id' => 2, 'label' => 'Indefinido' }],
+    }.each do |method, (path, arguments, item)|
+      describe "##{method}" do
+        it "posts an empty body to #{path} and returns the result" do
+          stub_endpoint(path, status: true, result: [item])
+
+          expect(client.public_send(method, *arguments)).to eq([item])
+          expect_requested(path, {})
+        end
+      end
+    end
+  end
+
   describe '#inspect' do
     it 'hides the password' do
       expect(client.inspect).not_to include('secret!@')
