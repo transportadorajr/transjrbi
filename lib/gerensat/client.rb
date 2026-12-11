@@ -21,21 +21,15 @@ module Gerensat
     VEHICLE_MODEL_CREATE_PATH = '/modelo/adicionar'.freeze
     VEHICLE_MODEL_UPDATE_PATH = '/modelo/atualizar'.freeze
     VEHICLE_MODEL_OPTIONS_PATH = '/modelo/combo'.freeze
-    VEHICLE_FIELDS = {
-      plate: :placa, brand_code: :cod_marca, model_code: :cod_modelo, chassis: :chassi, renavam: :renavam, color: :cor,
-      year: :ano, city: :cidade, state: :cod_uf, contract: :contrato, status: :status, notes: :obs
-    }.freeze
-    VEHICLE_REQUIRED_FIELDS = (VEHICLE_FIELDS.keys - %i[notes]).freeze
-    VEHICLE_UPDATE_FIELDS = VEHICLE_FIELDS.except(:plate).freeze
-    DRIVER_FIELDS = {
-      name: :nome, cpf: :cpf, mobile: :celular, password: :senha, mobile_country_code: :cod_codigo_telefone_pais,
-      phone_country_code: :cod_codigo_telefone_pais_fone, vehicle_code: :cod_veiculo, nationality: :nacionalidade
-    }.freeze
-    DRIVER_REQUIRED_FIELDS = %i[name cpf mobile password mobile_country_code phone_country_code].freeze
-    DRIVER_UPDATE_FIELDS = DRIVER_FIELDS.slice(:vehicle_code, :mobile_country_code, :mobile, :password).freeze
-    BRAND_FIELDS = { name: :nome }.freeze
-    VEHICLE_MODEL_FIELDS = { brand_code: :cod_marca, name: :nome }.freeze
-    VEHICLE_MODEL_UPDATE_FIELDS = VEHICLE_MODEL_FIELDS.slice(:name).freeze
+    VEHICLE_ATTRIBUTES = %i[plate brand_code model_code chassis renavam color year city state contract status notes].freeze
+    VEHICLE_REQUIRED_ATTRIBUTES = (VEHICLE_ATTRIBUTES - %i[notes]).freeze
+    VEHICLE_UPDATE_ATTRIBUTES = (VEHICLE_ATTRIBUTES - %i[plate]).freeze
+    DRIVER_ATTRIBUTES = %i[name cpf mobile password mobile_country_code phone_country_code vehicle_code nationality].freeze
+    DRIVER_REQUIRED_ATTRIBUTES = %i[name cpf mobile password mobile_country_code phone_country_code].freeze
+    DRIVER_UPDATE_ATTRIBUTES = %i[vehicle_code mobile_country_code mobile password].freeze
+    BRAND_ATTRIBUTES = %i[name].freeze
+    VEHICLE_MODEL_ATTRIBUTES = %i[brand_code name].freeze
+    VEHICLE_MODEL_UPDATE_ATTRIBUTES = %i[name].freeze
     TOKEN_CACHE_KEY = 'gerensat/token'.freeze
     TOKEN_TTL = 6.5.hours
     SUCCESS = 200
@@ -54,75 +48,76 @@ module Gerensat
     end
 
     def vehicles
-      post(VEHICLES_PATH)['result']
+      Vehicle.wrap_many(post(VEHICLES_PATH)['result'])
     end
 
     def vehicle(code)
-      post(coded_path(VEHICLE_PATH, code))['result']
+      Vehicle.cast(post(coded_path(VEHICLE_PATH, code))['result'])
     end
 
     def create_vehicle(**attributes)
-      post(VEHICLE_CREATE_PATH, body(attributes, VEHICLE_FIELDS, required: VEHICLE_REQUIRED_FIELDS))
+      write(VEHICLE_CREATE_PATH, Vehicle, attributes, allowed: VEHICLE_ATTRIBUTES, required: VEHICLE_REQUIRED_ATTRIBUTES)
     end
 
     def update_vehicle(code, **attributes)
-      post(coded_path(VEHICLE_UPDATE_PATH, code), body(attributes, VEHICLE_UPDATE_FIELDS))
+      write(coded_path(VEHICLE_UPDATE_PATH, code), Vehicle, attributes, allowed: VEHICLE_UPDATE_ATTRIBUTES)
     end
 
     def vehicle_options
-      post(VEHICLE_OPTIONS_PATH)['result']
+      Option.wrap_many(post(VEHICLE_OPTIONS_PATH)['result'])
     end
 
     def drivers
-      post(DRIVERS_PATH)['result']
+      Driver.wrap_many(post(DRIVERS_PATH)['result'])
     end
 
     def create_driver(**attributes)
-      post(DRIVER_CREATE_PATH, body(attributes, DRIVER_FIELDS, required: DRIVER_REQUIRED_FIELDS), secrets: [attributes[:password]])
+      write(DRIVER_CREATE_PATH, Driver, attributes, allowed: DRIVER_ATTRIBUTES, required: DRIVER_REQUIRED_ATTRIBUTES, secrets: [attributes[:password]])
     end
 
     def update_driver(code, **attributes)
-      post(coded_path(DRIVER_UPDATE_PATH, code), body(attributes, DRIVER_UPDATE_FIELDS), secrets: [attributes[:password]])
+      write(coded_path(DRIVER_UPDATE_PATH, code), Driver, attributes, allowed: DRIVER_UPDATE_ATTRIBUTES, secrets: [attributes[:password]])
     end
 
     def driver_options
-      post(DRIVER_OPTIONS_PATH)['result']
+      Option.wrap_many(post(DRIVER_OPTIONS_PATH)['result'])
     end
 
     def brands
-      post(BRANDS_PATH)['result']
+      Brand.wrap_many(post(BRANDS_PATH)['result'])
     end
 
     def create_brand(**attributes)
-      post(BRAND_CREATE_PATH, body(attributes, BRAND_FIELDS, required: BRAND_FIELDS.keys))
+      write(BRAND_CREATE_PATH, Brand, attributes, allowed: BRAND_ATTRIBUTES, required: BRAND_ATTRIBUTES)
     end
 
     def update_brand(code, **attributes)
-      post(coded_path(BRAND_UPDATE_PATH, code), body(attributes, BRAND_FIELDS, required: BRAND_FIELDS.keys))
+      write(coded_path(BRAND_UPDATE_PATH, code), Brand, attributes, allowed: BRAND_ATTRIBUTES, required: BRAND_ATTRIBUTES)
     end
 
     def brand_options
-      post(BRAND_OPTIONS_PATH)['result']
+      Option.wrap_many(post(BRAND_OPTIONS_PATH)['result'])
     end
 
     def vehicle_models(brand_code)
-      post(coded_path(VEHICLE_MODELS_PATH, brand_code))['result']
+      VehicleModel.wrap_many(post(coded_path(VEHICLE_MODELS_PATH, brand_code))['result'])
     end
 
     def vehicle_model(code)
-      post(coded_path(VEHICLE_MODEL_PATH, code))['result']
+      VehicleModel.cast(post(coded_path(VEHICLE_MODEL_PATH, code))['result'])
     end
 
     def create_vehicle_model(**attributes)
-      post(VEHICLE_MODEL_CREATE_PATH, body(attributes, VEHICLE_MODEL_FIELDS, required: VEHICLE_MODEL_FIELDS.keys))
+      write(VEHICLE_MODEL_CREATE_PATH, VehicleModel, attributes, allowed: VEHICLE_MODEL_ATTRIBUTES, required: VEHICLE_MODEL_ATTRIBUTES)
     end
 
     def update_vehicle_model(code, **attributes)
-      post(coded_path(VEHICLE_MODEL_UPDATE_PATH, code), body(attributes, VEHICLE_MODEL_UPDATE_FIELDS, required: VEHICLE_MODEL_UPDATE_FIELDS.keys))
+      write(coded_path(VEHICLE_MODEL_UPDATE_PATH, code), VehicleModel, attributes, allowed: VEHICLE_MODEL_UPDATE_ATTRIBUTES,
+                                                                                   required: VEHICLE_MODEL_UPDATE_ATTRIBUTES)
     end
 
     def vehicle_model_options(brand_code)
-      post(coded_path(VEHICLE_MODEL_OPTIONS_PATH, brand_code))['result']
+      Option.wrap_many(post(coded_path(VEHICLE_MODEL_OPTIONS_PATH, brand_code))['result'])
     end
 
     def inspect
@@ -150,8 +145,12 @@ module Gerensat
       "#{path}/#{Integer(code)}"
     end
 
-    def body(attributes, fields, required: [])
-      unknown = attributes.keys - fields.keys
+    def write(path, entity_class, attributes, allowed:, required: [], secrets: [])
+      Result.new(post(path, body(entity_class, attributes, allowed:, required:), secrets:))
+    end
+
+    def body(entity_class, attributes, allowed:, required: [])
+      unknown = attributes.keys - allowed
       raise ArgumentError, "unknown keywords: #{unknown.join(', ')}" if unknown.any?
 
       missing = required.select { |key| attributes[key].nil? }
@@ -160,7 +159,7 @@ module Gerensat
       values = attributes.compact
       raise ArgumentError, 'no attributes to send' if values.empty?
 
-      values.to_h { |key, value| [fields.fetch(key), value] }
+      Entity.serialize(entity_class.new(**values))
     end
 
     def cached_token

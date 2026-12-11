@@ -22,7 +22,10 @@ RSpec.describe Gerensat::Client do
       stub_request(:post, login_url).to_return(login_response('token-1'))
       stub_request(:post, vehicles_url).to_return(status: 200, body: { status: true, result: [vehicle] }.to_json)
 
-      expect(client.vehicles).to eq([vehicle])
+      vehicles = client.vehicles
+
+      expect(vehicles).to eq([Gerensat::Vehicle.new(vehicle)])
+      expect(vehicles.first).to have_attributes(code: 3567, plate: 'ABC1D23', status: :active, contract: 'Fixo')
       expect(WebMock).to have_requested(:post, login_url)
         .with(body: { usuario: 'api.test', senha: 'secret!@' }.to_json, headers: { 'Content-Type' => 'application/json' }).once
       expect(WebMock).to have_requested(:post, vehicles_url).with(body: '{}', headers: { 'Authorization' => 'Bearer token-1' }).once
@@ -45,7 +48,7 @@ RSpec.describe Gerensat::Client do
       stub_request(:post, vehicles_url).with(headers: { 'Authorization' => 'Bearer token-2' })
         .to_return(status: 200, body: { status: true, result: [vehicle] }.to_json)
 
-      expect(client.vehicles).to eq([vehicle])
+      expect(client.vehicles).to eq([Gerensat::Vehicle.new(vehicle)])
       expect(cache.read(described_class::TOKEN_CACHE_KEY)).to eq('token-2')
       expect(Admin::HttpRequest.gerensat.where(url: vehicles_url).order(:id).pluck(:status_code, :attempt)).to eq([[401, 1], [200, 2]])
     end
@@ -124,7 +127,7 @@ RSpec.describe Gerensat::Client do
       it 'posts to the vehicle path with its code and returns the vehicle' do
         stub_endpoint('/veiculo/obter/3598', status: true, result: { cod_veiculo: 3598, placa: 'GIGA', cod_marca: 2 })
 
-        expect(client.vehicle(3598)).to eq('cod_veiculo' => 3598, 'placa' => 'GIGA', 'cod_marca' => 2)
+        expect(client.vehicle(3598)).to be_a(Gerensat::Vehicle).and have_attributes(code: 3598, plate: 'GIGA', brand_code: 2)
         expect_requested('/veiculo/obter/3598', {})
       end
 
@@ -145,7 +148,8 @@ RSpec.describe Gerensat::Client do
       it 'sends the vehicle with the field names of the API and returns the created id' do
         stub_endpoint('/veiculo/adicionar', inserted)
 
-        expect(client.create_vehicle(**attributes, notes: 'Este é um teste')).to eq(inserted)
+        expect(client.create_vehicle(**attributes, notes: 'Este é um teste'))
+          .to be_a(Gerensat::Result).and have_attributes(id: 3710, message: 'Item inserido com sucesso')
         expect_requested('/veiculo/adicionar', {
                            placa: 'CBA9991', cod_marca: 1, cod_modelo: 1, chassi: 'CHASSI TESTE', renavam: 'RENAVAN TESTE', cor: 'Branco',
                            ano: '2021', cidade: 'Maringá', cod_uf: 'PR', contrato: 'Fixo', status: 'Ativo', obs: 'Este é um teste'
@@ -173,8 +177,22 @@ RSpec.describe Gerensat::Client do
       it 'sends only the given fields to the vehicle code' do
         stub_endpoint('/veiculo/atualizar/3710', updated)
 
-        expect(client.update_vehicle(3710, status: 'Inativo', notes: 'Este é um teste de update', color: nil)).to eq(updated)
+        expect(client.update_vehicle(3710, status: 'Inativo', notes: 'Este é um teste de update', color: nil))
+          .to have_attributes(id: nil, message: 'Item atualizado com sucesso')
         expect_requested('/veiculo/atualizar/3710', { status: 'Inativo', obs: 'Este é um teste de update' })
+      end
+
+      it 'accepts the status as a symbol and sends the value of the API' do
+        stub_endpoint('/veiculo/atualizar/3710', updated)
+
+        client.update_vehicle(3710, status: :inactive)
+
+        expect_requested('/veiculo/atualizar/3710', { status: 'Inativo' })
+      end
+
+      it 'raises an argument error for a status the API does not know' do
+        expect { client.update_vehicle(3710, status: :blocked) }.to raise_error(ArgumentError, /invalid value: :blocked/)
+        expect(WebMock).not_to have_requested(:post, login_url)
       end
 
       it 'does not accept the plate, which the API does not update' do
@@ -194,7 +212,7 @@ RSpec.describe Gerensat::Client do
       it 'sends the driver with the field names of the API and returns the created id' do
         stub_endpoint('/motorista/adicionar', inserted.merge('id' => 80))
 
-        expect(client.create_driver(**attributes, vehicle_code: 1, nationality: 'Estrangeira')).to eq(inserted.merge('id' => 80))
+        expect(client.create_driver(**attributes, vehicle_code: 1, nationality: 'Estrangeira')).to have_attributes(id: 80)
         expect_requested('/motorista/adicionar', {
                            nome: 'Zorro23', cpf: '123456SSS24', celular: '6627444023', senha: '0306', cod_codigo_telefone_pais: 1,
                            cod_codigo_telefone_pais_fone: 1, cod_veiculo: 1, nacionalidade: 'Estrangeira'
@@ -221,7 +239,8 @@ RSpec.describe Gerensat::Client do
       it 'sends only the given fields to the driver code without recording the password' do
         stub_endpoint('/motorista/atualizar/80', updated)
 
-        expect(client.update_driver(80, vehicle_code: 1, mobile_country_code: 1, mobile: '45999497219', password: '0306')).to eq(updated)
+        expect(client.update_driver(80, vehicle_code: 1, mobile_country_code: 1, mobile: '45999497219', password: '0306'))
+          .to have_attributes(message: 'Item atualizado com sucesso')
         expect_requested('/motorista/atualizar/80', { cod_veiculo: 1, cod_codigo_telefone_pais: 1, celular: '45999497219', senha: '0306' })
         expect(Admin::HttpRequest.gerensat.find_by!(url: "#{api_url}/motorista/atualizar/80").request_body).not_to include('0306')
       end
@@ -235,7 +254,7 @@ RSpec.describe Gerensat::Client do
       it 'sends the name of the brand and returns the created id' do
         stub_endpoint('/marca/adicionar', inserted.merge('id' => 5))
 
-        expect(client.create_brand(name: 'Teste')).to eq(inserted.merge('id' => 5))
+        expect(client.create_brand(name: 'Teste')).to have_attributes(id: 5)
         expect_requested('/marca/adicionar', { nome: 'Teste' })
       end
     end
@@ -244,7 +263,7 @@ RSpec.describe Gerensat::Client do
       it 'sends the new name to the brand code' do
         stub_endpoint('/marca/atualizar/5', updated)
 
-        expect(client.update_brand(5, name: 'Teste 2')).to eq(updated)
+        expect(client.update_brand(5, name: 'Teste 2')).to have_attributes(message: 'Item atualizado com sucesso')
         expect_requested('/marca/atualizar/5', { nome: 'Teste 2' })
       end
 
@@ -257,7 +276,9 @@ RSpec.describe Gerensat::Client do
       it 'posts to the models path of the brand and returns its models' do
         stub_endpoint('/modelo/listar/2', status: true, result: [{ cod_modelo: 2, nome: 'Indefinido', cod_marca: 2, marca: 'Ferrari' }])
 
-        expect(client.vehicle_models(2)).to eq([{ 'cod_modelo' => 2, 'nome' => 'Indefinido', 'cod_marca' => 2, 'marca' => 'Ferrari' }])
+        expect(client.vehicle_models(2)).to contain_exactly(
+          an_instance_of(Gerensat::VehicleModel).and(have_attributes(code: 2, name: 'Indefinido', brand_code: 2, brand: 'Ferrari')),
+        )
         expect_requested('/modelo/listar/2', {})
       end
     end
@@ -266,7 +287,7 @@ RSpec.describe Gerensat::Client do
       it 'posts to the model path with its code and returns the model' do
         stub_endpoint('/modelo/obter/2', status: true, result: { cod_modelo: 2, nome: 'Indefinido', cod_marca: 2, marca: 'Ferrari' })
 
-        expect(client.vehicle_model(2)).to eq('cod_modelo' => 2, 'nome' => 'Indefinido', 'cod_marca' => 2, 'marca' => 'Ferrari')
+        expect(client.vehicle_model(2)).to be_a(Gerensat::VehicleModel).and have_attributes(code: 2, name: 'Indefinido', brand: 'Ferrari')
         expect_requested('/modelo/obter/2', {})
       end
     end
@@ -275,7 +296,7 @@ RSpec.describe Gerensat::Client do
       it 'sends the brand and the name of the model and returns the created id' do
         stub_endpoint('/modelo/adicionar', inserted.merge('id' => 7))
 
-        expect(client.create_vehicle_model(brand_code: 2, name: 'Teste')).to eq(inserted.merge('id' => 7))
+        expect(client.create_vehicle_model(brand_code: 2, name: 'Teste')).to have_attributes(id: 7)
         expect_requested('/modelo/adicionar', { cod_marca: 2, nome: 'Teste' })
       end
     end
@@ -284,7 +305,7 @@ RSpec.describe Gerensat::Client do
       it 'sends the new name to the model code' do
         stub_endpoint('/modelo/atualizar/7', updated)
 
-        expect(client.update_vehicle_model(7, name: 'Teste 2')).to eq(updated)
+        expect(client.update_vehicle_model(7, name: 'Teste 2')).to have_attributes(message: 'Item atualizado com sucesso')
         expect_requested('/modelo/atualizar/7', { nome: 'Teste 2' })
       end
 
@@ -294,18 +315,18 @@ RSpec.describe Gerensat::Client do
     end
 
     {
-      vehicle_options: ['/veiculo/combo', [], { 'id' => 3598, 'label' => 'GIGA' }],
-      drivers: ['/motorista/listar', [], { 'cod_motorista' => 80, 'nome' => 'Zorro23' }],
-      driver_options: ['/motorista/combo', [], { 'id' => 80, 'label' => 'Zorro23' }],
-      brands: ['/marca/listar', [], { 'cod_marca' => 2, 'nome' => 'Ferrari' }],
-      brand_options: ['/marca/combo', [], { 'id' => 2, 'label' => 'Ferrari' }],
-      vehicle_model_options: ['/modelo/combo/2', [2], { 'id' => 2, 'label' => 'Indefinido' }],
-    }.each do |method, (path, arguments, item)|
+      vehicle_options: ['/veiculo/combo', [], { 'id' => 3598, 'label' => 'GIGA' }, Gerensat::Option, { id: 3598, label: 'GIGA' }],
+      drivers: ['/motorista/listar', [], { 'cod_motorista' => 80, 'nome' => 'Zorro23' }, Gerensat::Driver, { code: 80, name: 'Zorro23' }],
+      driver_options: ['/motorista/combo', [], { 'id' => 80, 'label' => 'Zorro23' }, Gerensat::Option, { id: 80, label: 'Zorro23' }],
+      brands: ['/marca/listar', [], { 'cod_marca' => 2, 'nome' => 'Ferrari', 'modelos' => 2 }, Gerensat::Brand, { code: 2, name: 'Ferrari', models_count: 2 }],
+      brand_options: ['/marca/combo', [], { 'id' => 2, 'label' => 'Ferrari' }, Gerensat::Option, { id: 2, label: 'Ferrari' }],
+      vehicle_model_options: ['/modelo/combo/2', [2], { 'id' => 2, 'label' => 'Indefinido' }, Gerensat::Option, { id: 2, label: 'Indefinido' }],
+    }.each do |method, (path, arguments, item, entity_class, attributes)|
       describe "##{method}" do
-        it "posts an empty body to #{path} and returns the result" do
+        it "posts an empty body to #{path} and returns #{entity_class.name.demodulize} objects" do
           stub_endpoint(path, status: true, result: [item])
 
-          expect(client.public_send(method, *arguments)).to eq([item])
+          expect(client.public_send(method, *arguments)).to contain_exactly(an_instance_of(entity_class).and(have_attributes(attributes)))
           expect_requested(path, {})
         end
       end
