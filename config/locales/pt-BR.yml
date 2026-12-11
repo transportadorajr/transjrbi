@@ -2069,6 +2069,7 @@ pt-BR:
       integration_type:
         atua: Atua
         tomtom: TomTom
+        gerensat: Gerensat
     atua/customer:
       country_type:
         argentina: Argentina
@@ -6294,6 +6295,13 @@ pt-BR:
       unexpected_status: O Discord respondeu HTTP %{status}.
       request_failed: 'A requisição para o webhook do Discord falhou: %{reason}.'
       notification_failed: 'Não foi possível avisar o erro no Discord: %{reason}'
+  gerensat:
+    errors:
+      missing_credential: 'Configuração da Gerensat incompleta: falta gerensat.%{key} nos credentials.'
+      authentication_failed: A Gerensat recusou o login da integração (HTTP %{status}).
+      unauthorized: A Gerensat recusou o token de acesso mesmo após um novo login (HTTP 401).
+      rejected: 'A Gerensat recusou a requisição em %{path} (HTTP %{status}): %{message}'
+      request_failed: 'A requisição para a Gerensat em %{path} falhou: %{reason}.'
   tomtom:
     errors:
       missing_api_key: 'Configuração do TomTom incompleta: falta tomtom.api_key nos credentials.'

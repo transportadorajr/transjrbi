@@ -6,22 +6,24 @@ module Admin
       TEXT_CONTENT_TYPE = %r{\Atext/|json|xml|javascript|x-www-form-urlencoded}
 
       class << self
-        def call(integration_type, http_request, trace_id: nil, attempt: 1, secrets: [], &)
-          new(integration_type, http_request, trace_id:, attempt:, secrets:).call(&)
+        def call(integration_type, http_request, trace_id: nil, attempt: 1, secrets: [], response_secrets: nil, &)
+          new(integration_type, http_request, trace_id:, attempt:, secrets:, response_secrets:).call(&)
         end
       end
 
-      def initialize(integration_type, http_request, trace_id: nil, attempt: 1, secrets: [])
+      def initialize(integration_type, http_request, trace_id: nil, attempt: 1, secrets: [], response_secrets: nil)
         @integration_type = integration_type
         @http_request = http_request
         @trace_id = trace_id || SecureRandom.uuid
         @attempt = attempt
-        @secrets = Array(secrets).compact_blank.flat_map { |secret| [secret, CGI.escape(secret), ERB::Util.url_encode(secret)] }.uniq
+        @secrets = expand_secrets(secrets)
+        @response_secrets = response_secrets
       end
 
       def call
         started_at = Process.clock_gettime(Process::CLOCK_MONOTONIC)
         response = yield
+        @secrets = (secrets + expand_secrets(response_secrets&.call(response))).uniq
         save(started_at, response:)
 
         response
@@ -32,7 +34,11 @@ module Admin
 
       private
 
-      attr_reader :integration_type, :http_request, :trace_id, :attempt, :secrets
+      attr_reader :integration_type, :http_request, :trace_id, :attempt, :secrets, :response_secrets
+
+      def expand_secrets(values)
+        Array(values).compact_blank.flat_map { |secret| [secret, CGI.escape(secret), ERB::Util.url_encode(secret)] }.uniq
+      end
 
       def save(started_at, response: nil, error: nil)
         duration_ms = ((Process.clock_gettime(Process::CLOCK_MONOTONIC) - started_at) * 1000).round

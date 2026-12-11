@@ -78,6 +78,16 @@ RSpec.describe Admin::HttpRequests::RecordCommand do
     end
   end
 
+  context 'with a secret that only comes in the response' do
+    before { stub_request(:post, uri.to_s).to_return(status: 200, body: '{"result":{"token":"jwt-abc"}}', headers: { 'Content-Type' => 'application/json' }) }
+
+    it 'filters the secret taken from the response' do
+      perform(post_form('a' => '1'), response_secrets: ->(response) { JSON.parse(response.body).dig('result', 'token') })
+
+      expect(Admin::HttpRequest.last.response_body).to eq('{"result":{"token":"[FILTERED]"}}')
+    end
+  end
+
   context 'with a binary spreadsheet in the response' do
     before do
       stub_request(:get, uri.to_s).to_return(status: 200, body: "\xD0\xCF\x11\xE0\x00\x01".b, headers: { 'Content-Type' => 'application/vnd.ms-excel' })
