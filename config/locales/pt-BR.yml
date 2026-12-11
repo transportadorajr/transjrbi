@@ -5928,7 +5928,9 @@ pt-BR:
       date_time: '%d/%m/%Y %H:%M'
       hour_minute: '%H:%M'
   menus:
+    gerensat_docs: Gerensat (API)
     hr_module: RH
+    integrations: Integrações
     maintenance_module: Manutenção
     oil_change_alerts: Troca de óleo
     battery_change_alerts: Troca de bateria
@@ -6302,6 +6304,92 @@ pt-BR:
       unauthorized: A Gerensat recusou o token de acesso mesmo após um novo login (HTTP 401).
       rejected: 'A Gerensat recusou a requisição em %{path} (HTTP %{status}): %{message}'
       request_failed: 'A requisição para a Gerensat em %{path} falhou: %{reason}.'
+  gerensat_docs:
+    show:
+      title: Documentação da API Gerensat
+      subtitle: Referência dos endpoints da Monitora usados pela integração.
+      endpoints_title: Endpoints
+    overview:
+      base_url_title: URL base
+      base_url_text: Todos os endpoints usam o método POST e recebem e devolvem JSON.
+      authentication_title: Autenticação
+      authentication_text: Faça login em %{path} com o usuário e a senha da integração e envie o token devolvido em todas as outras chamadas. O token vale por 7 horas.
+      authorization_header: 'Authorization: Bearer <token>'
+      response_title: Formato das respostas
+      response_text: Toda resposta traz status (true quando a chamada deu certo), result (os dados ou a mensagem) e id.
+    endpoint:
+      parameters: Parâmetros
+      request: Exemplo de requisição
+      response: Exemplo de resposta
+    parameters:
+      name: Nome
+      location: Local
+      type: Tipo
+      requirement: Obrigatoriedade
+    no_parameters: Sem parâmetros.
+    endpoints_count:
+      one: 1 endpoint
+      other: '%{count} endpoints'
+    requirements:
+      required: Obrigatório
+      optional: Opcional
+    locations:
+      path: Caminho
+      body: Corpo
+    types:
+      array: Lista
+      boolean: Booleano
+      date: Data (AAAA-MM-DD)
+      decimal: Decimal
+      float: Número
+      integer: Inteiro
+      string: Texto
+    groups:
+      authentication: Autenticação
+      vehicles: Veículos
+      drivers: Motoristas
+      brands: Marcas
+      vehicle_models: Modelos
+      temperature_ranges: Faixas de temperatura
+      events: Eventos
+      trips: Viagens e SM
+      positions: Posições
+    endpoints:
+      login: Faz login com o usuário da integração e devolve o token Bearer, válido por 7 horas.
+      vehicles: Lista os veículos cadastrados.
+      vehicle: Busca um veículo pelo código.
+      create_vehicle: Cadastra um veículo.
+      update_vehicle: Atualiza um veículo. A placa não pode ser alterada.
+      vehicle_options: Lista os veículos no formato id e rótulo, para campos de seleção.
+      drivers: Lista os motoristas cadastrados.
+      create_driver: Cadastra um motorista.
+      update_driver: Atualiza o veículo, o celular e a senha de um motorista.
+      driver_options: Lista os motoristas no formato id e rótulo, para campos de seleção.
+      brands: Lista as marcas de veículo, com a quantidade de modelos de cada uma.
+      create_brand: Cadastra uma marca de veículo.
+      update_brand: Renomeia uma marca de veículo.
+      brand_options: Lista as marcas no formato id e rótulo, para campos de seleção.
+      vehicle_models: Lista os modelos de uma marca.
+      vehicle_model: Busca um modelo de veículo pelo código.
+      create_vehicle_model: Cadastra um modelo de veículo numa marca.
+      update_vehicle_model: Renomeia um modelo de veículo.
+      vehicle_model_options: Lista os modelos de uma marca no formato id e rótulo, para campos de seleção.
+      temperature_ranges: Lista as faixas de temperatura.
+      temperature_range: Busca uma faixa de temperatura pelo código.
+      create_temperature_range: Cadastra uma faixa de temperatura, com mínimo, máximo e atraso em minutos.
+      update_temperature_range: Atualiza uma faixa de temperatura.
+      temperature_range_options: Lista as faixas de temperatura no formato id e rótulo, para campos de seleção.
+      events: Lista os eventos mais recentes. Informe o código de um evento para receber só os eventos posteriores a ele.
+      vehicle_events: Lista os eventos de um veículo entre duas datas.
+      trips: Lista as viagens em andamento.
+      trip: Busca uma viagem pelo código, com veículo, rastreador, motorista, PGR e carga.
+      trip_temperatures: Lista as leituras de temperatura das viagens em andamento.
+      update_trip_temperature_range: Troca a faixa de temperatura de uma viagem.
+      create_monitoring_request: Cria uma solicitação de monitoramento (SM) manual. Informe a rota por um modelo (cod_modelo_rota) ou por marcadores; com polilinha, tempo e distância são obrigatórios. Aceita de 1 a 3 faixas de temperatura.
+      route_templates: Lista os modelos de rota disponíveis para a SM.
+      last_positions: Lista a última posição de cada veículo. Com statusViagem true, traz também a viagem em andamento.
+      last_position: Busca a última posição de um veículo. Com statusViagem true, traz também a viagem em andamento.
+      position_history: Lista o histórico de posições de um veículo entre duas datas.
   tomtom:
     errors:
       missing_api_key: 'Configuração do TomTom incompleta: falta tomtom.api_key nos credentials.'

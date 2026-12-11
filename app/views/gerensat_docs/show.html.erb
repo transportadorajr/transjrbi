@@ -1,0 +1,15 @@
+<% content_for :title, t('.title') %>
+
+<div class="page-shell">
+  <%= page_header_tag t('.title'), subtitle: t('.subtitle') %>
+
+  <%= render 'overview', base_url: @base_url, authentication: @authentication %>
+
+  <h2 class="h5 mb-3"><%= t('.endpoints_title') %></h2>
+
+  <div class="accordion gerensat-groups" id="gerensat-groups">
+    <% @endpoint_groups.each do |group, endpoints| %>
+      <%= render 'group', group:, endpoints: %>
+    <% end %>
+  </div>
+</div>

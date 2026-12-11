@@ -112,12 +112,25 @@ RSpec.describe Menu do
       logistics = described_class.find_and_wrap(:logistics)
 
       expect(menus.first(logistics.size).pluck(:name)).to eq(logistics.pluck(:name))
-      expect(menus.last(2).map(&:name)).to eq(%w[Manutenção RH])
-      expect(menus.last(2).map(&:feature)).to eq(%i[maintenance hr])
+      expect(menus[logistics.size, 2].map(&:name)).to eq(%w[Manutenção RH])
+      expect(menus[logistics.size, 2].map(&:feature)).to eq(%i[maintenance hr])
+    end
+
+    it 'ends the app menu with the integrations group' do
+      integrations = described_class.sidebar(:app).last
+
+      expect(integrations.name).to eq('Integrações')
+      expect(integrations.menus.map { |menu| [menu.name, menu.url, menu.resource] }).to eq([['Gerensat (API)', '/gerensat_docs', 'gerensat_docs']])
+    end
+
+    it 'leaves the integrations group out of the other hosts' do
+      %i[logistics maintenance hr].each do |namespace|
+        expect(described_class.sidebar(namespace).map(&:name)).not_to include('Integrações')
+      end
     end
 
     it 'flattens the HR groups and leaves out the items the logistics menu already has' do
-      maintenance, hr = described_class.sidebar(:app).last(2)
+      maintenance, hr = described_class.sidebar(:app).last(3).first(2)
 
       expect(maintenance.menus.pluck(:url)).to eq(%w[/maintenance_orders /workshop_employees /suppliers /maintenance_parts /maintenance_services
                                                      /component_change_alerts/oil /component_change_alerts/battery

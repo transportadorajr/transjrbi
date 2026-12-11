@@ -10,7 +10,7 @@ class Menu < SimpleDelegator
       return find_and_wrap(namespace) unless namespace == :app
 
       find_and_wrap(:logistics) + [module_group(:maintenance, :'wrench-adjustable', MaintenanceOrder::FEATURE),
-                                   module_group(:hr, :'person-vcard', Hr::FEATURE)]
+                                   module_group(:hr, :'person-vcard', Hr::FEATURE)] + find_and_wrap(:app)
     end
 
     def dig(namespace, *path)

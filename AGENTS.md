@@ -56,6 +56,8 @@ bundle exec rails g migration ...
 
 - The Gerensat (Monitora) tracking API is reached through `Gerensat::Client` (`lib/gerensat/`). Credentials live in `Rails.application.credentials.gerensat` (`username`, `password`, optional `url`), never in code, specs or docs. The client caches the JWT in `Rails.cache` for less than its 7h lifetime, logs in again once when the API answers 401, and records every call in `Admin::HttpRequest` as `gerensat` with the password and the token filtered. Write endpoints (create/update records, SM) change the real tracking data: never call them from a spec without WebMock or from a console without agreeing first.
 
+- Every Gerensat endpoint the client calls is documented in `lib/gerensat/endpoints.yml` (path, parameters and fictitious request/response examples), read by `Gerensat::Endpoint` and shown on the `app` host at `/gerensat_docs`; descriptions and group names live under `gerensat_docs.*` in the locale. A new `*_PATH` in `Gerensat::Client` needs its entry there: `spec/lib/gerensat/endpoint_spec.rb` fails while the catalog and the client disagree. Never put real credentials, tokens or tracking data in the examples.
+
 ### Commands
 
 - Every class that executes a task — anything that is not a model, a form object or an API client — is a **Command**. Do not create service classes (`app/services`, `*Service`); we use commands instead.
@@ -406,7 +408,8 @@ Every app subdomain is a module host, declared in `HostModule` (`app/models/host
 - The whole subdomain answers 404 when the tenant has the module's Flipper flag off.
 - Entering it requires read access to its access resource (`app`, `maintenance`, `hr`); a user without it is signed out and sent to the login screen with the `errors.messages.<key>_access_denied` message. The `logistica` host has no access resource: each screen checks its own.
 - `current_ability` is built with the module's resources only (`HostModule#allowed_resources`), so links to screens of other modules are hidden. The logistics resources are every active resource out of the maintenance module and HR (`Ability.logistics_resources`).
-- The sidebar comes from `Menu.sidebar`, which reads the `config/menu.yml` key named after the module key. On the `app` host it is the `logistics` menu followed by a Manutenção and an RH group, built from the `maintenance` and `hr` keys.
+- The sidebar comes from `Menu.sidebar`, which reads the `config/menu.yml` key named after the module key. On the `app` host it is the `logistics` menu followed by a Manutenção and an RH group, built from the `maintenance` and `hr` keys, and then the screens of the `app` key, which only the `app` host shows.
+- A screen served only on the `app` host has its route in the `constraints subdomain: Transjrbi::APP_SUBDOMAIN` block (so the other hosts answer 404), its menu entry under the `app` key of `config/menu.yml` and its resource in `Ability::APP_ONLY_RESOURCES`, which keeps it out of `Ability.logistics_resources`. The Gerensat API documentation (`GerensatDocsController`, resource `gerensat_docs`) is the reference.
 
 The `app` host also serves the maintenance and HR routes (their `constraints subdomain:` blocks list `APP_SUBDOMAIN`), so every maintenance and HR controller must include `MaintenanceFeature`/`HrFeature` to answer 404 there when the tenant has the module's flag off. Their roots (`maintenance_root`, `hr_root`) stay on their own subdomains. Tag a feature spec with `:app` to run it against the `app` host; untagged feature specs run against `logistica`.
 

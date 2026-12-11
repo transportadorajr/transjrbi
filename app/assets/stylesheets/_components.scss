@@ -1291,3 +1291,34 @@ $counter-accent-colors: (
   font-weight: 600;
   color: var(--bs-secondary-color);
 }
+
+.gerensat-example {
+  min-width: 0;
+}
+
+.gerensat-json {
+  max-height: 22rem;
+  margin-bottom: 0;
+  padding: 0.75rem 1rem;
+  overflow: auto;
+  border-radius: 0.5rem;
+  background-color: var(--bs-gray-900);
+  color: var(--bs-gray-100);
+  font-size: 0.8125rem;
+  white-space: pre;
+}
+
+.gerensat-path {
+  overflow-wrap: anywhere;
+}
+
+.gerensat-method {
+  min-width: 3.25rem;
+}
+
+.gerensat-endpoint-heading {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin-right: 0.75rem;
+  overflow-wrap: anywhere;
+}

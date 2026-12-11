@@ -1,0 +1,700 @@
+- key: login
+  group: authentication
+  path: /usuario/login
+  parameters:
+    - { name: usuario, in: body, type: string, required: true }
+    - { name: senha, in: body, type: string, required: true }
+  request:
+    usuario: api.transportadora
+    senha: "********"
+  response:
+    status: true
+    result:
+      token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+      expires: 7h
+    id: 1
+
+- key: vehicles
+  group: vehicles
+  path: /veiculo/listar
+  parameters: []
+  request: {}
+  response:
+    status: true
+    result:
+      - cod_veiculo: 1520
+        placa: ABC1D23
+        frota: "12"
+        apelido: Cavalo 12
+        cliente: Transportadora Exemplo
+        marca: Scania
+        cod_marca: 3
+        modelo: R 450
+        cod_modelo: 41
+        pgr: PGR Padrão
+        carreta_vinculo: XYZ9K87
+        chassi: 9BSR6X400J3912345
+        renavam: "01234567890"
+        cor: Branca
+        ano: "2022"
+        cidade: Ipatinga
+        cod_uf: MG
+        contrato: Mensal
+        status: Ativo
+    id: 1
+
+- key: vehicle
+  group: vehicles
+  path: /veiculo/obter/{cod_veiculo}
+  parameters:
+    - { name: cod_veiculo, in: path, type: integer, required: true }
+  request: {}
+  response:
+    status: true
+    result:
+      cod_veiculo: 1520
+      placa: ABC1D23
+      marca: Scania
+      cod_marca: 3
+      modelo: R 450
+      cod_modelo: 41
+      ano: "2022"
+      status: Ativo
+    id: 1
+
+- key: create_vehicle
+  group: vehicles
+  path: /veiculo/adicionar
+  parameters:
+    - { name: placa, in: body, type: string, required: true }
+    - { name: cod_marca, in: body, type: integer, required: true }
+    - { name: cod_modelo, in: body, type: integer, required: true }
+    - { name: chassi, in: body, type: string, required: true }
+    - { name: renavam, in: body, type: string, required: true }
+    - { name: cor, in: body, type: string, required: true }
+    - { name: ano, in: body, type: string, required: true }
+    - { name: cidade, in: body, type: string, required: true }
+    - { name: cod_uf, in: body, type: string, required: true }
+    - { name: contrato, in: body, type: string, required: true }
+    - { name: status, in: body, type: string, required: true }
+    - { name: obs, in: body, type: string, required: false }
+  request:
+    placa: ABC1D23
+    cod_marca: 3
+    cod_modelo: 41
+    chassi: 9BSR6X400J3912345
+    renavam: "01234567890"
+    cor: Branca
+    ano: "2022"
+    cidade: Ipatinga
+    cod_uf: MG
+    contrato: Mensal
+    status: Ativo
+    obs: Cavalo da frota própria
+  response:
+    status: true
+    result: Veículo cadastrado com sucesso
+    id: 1520
+
+- key: update_vehicle
+  group: vehicles
+  path: /veiculo/atualizar/{cod_veiculo}
+  parameters:
+    - { name: cod_veiculo, in: path, type: integer, required: true }
+    - { name: cod_marca, in: body, type: integer, required: false }
+    - { name: cod_modelo, in: body, type: integer, required: false }
+    - { name: chassi, in: body, type: string, required: false }
+    - { name: renavam, in: body, type: string, required: false }
+    - { name: cor, in: body, type: string, required: false }
+    - { name: ano, in: body, type: string, required: false }
+    - { name: cidade, in: body, type: string, required: false }
+    - { name: cod_uf, in: body, type: string, required: false }
+    - { name: contrato, in: body, type: string, required: false }
+    - { name: status, in: body, type: string, required: false }
+    - { name: obs, in: body, type: string, required: false }
+  request:
+    cor: Prata
+    status: Inativo
+  response:
+    status: true
+    result: Veículo atualizado com sucesso
+    id: 1520
+
+- key: vehicle_options
+  group: vehicles
+  path: /veiculo/combo
+  parameters: []
+  request: {}
+  response:
+    status: true
+    result:
+      - id: 1520
+        label: ABC1D23
+      - id: 1521
+        label: DEF4G56
+    id: 1
+
+- key: drivers
+  group: drivers
+  path: /motorista/listar
+  parameters: []
+  request: {}
+  response:
+    status: true
+    result:
+      - cod_motorista: 870
+        nome: João da Silva
+        cpf: 123.456.789-09
+        documento: MG1234567
+        nacionalidade: Brasileira
+        cliente: Transportadora Exemplo
+        placa: ABC1D23
+        celular: "31999990000"
+        contrato: Mensal
+    id: 1
+
+- key: create_driver
+  group: drivers
+  path: /motorista/adicionar
+  parameters:
+    - { name: nome, in: body, type: string, required: true }
+    - { name: cpf, in: body, type: string, required: true }
+    - { name: celular, in: body, type: string, required: true }
+    - { name: senha, in: body, type: string, required: true }
+    - { name: cod_codigo_telefone_pais, in: body, type: integer, required: true }
+    - { name: cod_codigo_telefone_pais_fone, in: body, type: integer, required: true }
+    - { name: cod_veiculo, in: body, type: integer, required: false }
+    - { name: nacionalidade, in: body, type: string, required: false }
+  request:
+    nome: João da Silva
+    cpf: 123.456.789-09
+    celular: "31999990000"
+    senha: "********"
+    cod_codigo_telefone_pais: 1
+    cod_codigo_telefone_pais_fone: 1
+    cod_veiculo: 1520
+    nacionalidade: Brasileira
+  response:
+    status: true
+    result: Motorista cadastrado com sucesso
+    id: 870
+
+- key: update_driver
+  group: drivers
+  path: /motorista/atualizar/{cod_motorista}
+  parameters:
+    - { name: cod_motorista, in: path, type: integer, required: true }
+    - { name: cod_veiculo, in: body, type: integer, required: false }
+    - { name: cod_codigo_telefone_pais, in: body, type: integer, required: false }
+    - { name: celular, in: body, type: string, required: false }
+    - { name: senha, in: body, type: string, required: false }
+  request:
+    cod_veiculo: 1521
+  response:
+    status: true
+    result: Motorista atualizado com sucesso
+    id: 870
+
+- key: driver_options
+  group: drivers
+  path: /motorista/combo
+  parameters: []
+  request: {}
+  response:
+    status: true
+    result:
+      - id: 870
+        label: João da Silva
+    id: 1
+
+- key: brands
+  group: brands
+  path: /marca/listar
+  parameters: []
+  request: {}
+  response:
+    status: true
+    result:
+      - cod_marca: 3
+        nome: Scania
+        modelos: 12
+    id: 1
+
+- key: create_brand
+  group: brands
+  path: /marca/adicionar
+  parameters:
+    - { name: nome, in: body, type: string, required: true }
+  request:
+    nome: Volvo
+  response:
+    status: true
+    result: Marca cadastrada com sucesso
+    id: 4
+
+- key: update_brand
+  group: brands
+  path: /marca/atualizar/{cod_marca}
+  parameters:
+    - { name: cod_marca, in: path, type: integer, required: true }
+    - { name: nome, in: body, type: string, required: true }
+  request:
+    nome: Volvo Trucks
+  response:
+    status: true
+    result: Marca atualizada com sucesso
+    id: 4
+
+- key: brand_options
+  group: brands
+  path: /marca/combo
+  parameters: []
+  request: {}
+  response:
+    status: true
+    result:
+      - id: 3
+        label: Scania
+    id: 1
+
+- key: vehicle_models
+  group: vehicle_models
+  path: /modelo/listar/{cod_marca}
+  parameters:
+    - { name: cod_marca, in: path, type: integer, required: true }
+  request: {}
+  response:
+    status: true
+    result:
+      - cod_modelo: 41
+        nome: R 450
+        cod_marca: 3
+        marca: Scania
+    id: 1
+
+- key: vehicle_model
+  group: vehicle_models
+  path: /modelo/obter/{cod_modelo}
+  parameters:
+    - { name: cod_modelo, in: path, type: integer, required: true }
+  request: {}
+  response:
+    status: true
+    result:
+      cod_modelo: 41
+      nome: R 450
+      cod_marca: 3
+      marca: Scania
+    id: 1
+
+- key: create_vehicle_model
+  group: vehicle_models
+  path: /modelo/adicionar
+  parameters:
+    - { name: cod_marca, in: body, type: integer, required: true }
+    - { name: nome, in: body, type: string, required: true }
+  request:
+    cod_marca: 3
+    nome: R 540
+  response:
+    status: true
+    result: Modelo cadastrado com sucesso
+    id: 42
+
+- key: update_vehicle_model
+  group: vehicle_models
+  path: /modelo/atualizar/{cod_modelo}
+  parameters:
+    - { name: cod_modelo, in: path, type: integer, required: true }
+    - { name: nome, in: body, type: string, required: true }
+  request:
+    nome: R 540 Highline
+  response:
+    status: true
+    result: Modelo atualizado com sucesso
+    id: 42
+
+- key: vehicle_model_options
+  group: vehicle_models
+  path: /modelo/combo/{cod_marca}
+  parameters:
+    - { name: cod_marca, in: path, type: integer, required: true }
+  request: {}
+  response:
+    status: true
+    result:
+      - id: 41
+        label: R 450
+    id: 1
+
+- key: temperature_ranges
+  group: temperature_ranges
+  path: /temperatura_faixa/listar
+  parameters: []
+  request: {}
+  response:
+    status: true
+    result:
+      - cod_faixa_temperatura: 7
+        nome: Congelados
+        cliente: Transportadora Exemplo
+        minimo: -22.0
+        maximo: -18.0
+        delay: 15
+    id: 1
+
+- key: temperature_range
+  group: temperature_ranges
+  path: /temperatura_faixa/obter/{cod_faixa_temperatura}
+  parameters:
+    - { name: cod_faixa_temperatura, in: path, type: integer, required: true }
+  request: {}
+  response:
+    status: true
+    result:
+      cod_faixa_temperatura: 7
+      nome: Congelados
+      minimo: -22.0
+      maximo: -18.0
+      delay: 15
+    id: 1
+
+- key: create_temperature_range
+  group: temperature_ranges
+  path: /temperatura_faixa/adicionar
+  parameters:
+    - { name: nome, in: body, type: string, required: true }
+    - { name: minimo, in: body, type: float, required: true }
+    - { name: maximo, in: body, type: float, required: true }
+    - { name: delay, in: body, type: integer, required: true }
+  request:
+    nome: Resfriados
+    minimo: 0.0
+    maximo: 5.0
+    delay: 10
+  response:
+    status: true
+    result: Faixa de temperatura cadastrada com sucesso
+    id: 8
+
+- key: update_temperature_range
+  group: temperature_ranges
+  path: /temperatura_faixa/atualizar/{cod_faixa_temperatura}
+  parameters:
+    - { name: cod_faixa_temperatura, in: path, type: integer, required: true }
+    - { name: nome, in: body, type: string, required: true }
+    - { name: minimo, in: body, type: float, required: true }
+    - { name: maximo, in: body, type: float, required: true }
+    - { name: delay, in: body, type: integer, required: true }
+  request:
+    nome: Resfriados
+    minimo: 2.0
+    maximo: 6.0
+    delay: 10
+  response:
+    status: true
+    result: Faixa de temperatura atualizada com sucesso
+    id: 8
+
+- key: temperature_range_options
+  group: temperature_ranges
+  path: /temperatura_faixa/combo
+  parameters: []
+  request: {}
+  response:
+    status: true
+    result:
+      - id: 7
+        label: Congelados
+    id: 1
+
+- key: events
+  group: events
+  path: /eventos/listar/{cod_evento}
+  parameters:
+    - { name: cod_evento, in: path, type: integer, required: false }
+  request: {}
+  response:
+    status: true
+    result:
+      - cod_evento: 99120
+        cod_tipoevento: 4
+        tipoevento: Parada não programada
+        ins_data: "2026-12-10 14:32:05"
+        cod_veiculo: 1520
+        cod_rastreador: 3301
+        placa: ABC1D23
+        cliente: Transportadora Exemplo
+        posicao: BR-381, km 210, Ipatinga - MG
+        lat: -19.4683
+        lng: -42.5367
+        cod_procedimento: 2
+        procedimento: Contato com o motorista
+        tempo_tratamento_seg: 180
+    id: 1
+
+- key: vehicle_events
+  group: events
+  path: /eventos/obter
+  parameters:
+    - { name: cod_veiculo, in: body, type: integer, required: true }
+    - { name: di, in: body, type: date, required: true }
+    - { name: df, in: body, type: date, required: true }
+  request:
+    cod_veiculo: 1520
+    di: "2026-12-01"
+    df: "2026-12-10"
+  response:
+    status: true
+    result:
+      - cod_evento: 99120
+        tipoevento: Parada não programada
+        ins_data: "2026-12-10 14:32:05"
+        placa: ABC1D23
+        lat: -19.4683
+        lng: -42.5367
+    id: 1
+
+- key: trips
+  group: trips
+  path: /viagens/listar
+  parameters: []
+  request: {}
+  response:
+    status: true
+    result:
+      - viagem:
+          cod_viagem: 5501
+          itinerario: Ipatinga - MG x Santos - SP
+          cv: Carregado
+          distancia: 890000
+          data_solicitacao: "2026-12-09 07:15:00"
+        veiculo:
+          cod_veiculo: 1520
+          placa: ABC1D23
+        motorista:
+          cod_motorista: 870
+          nome: João da Silva
+        carga:
+          valor: 250000.0
+          cv: Carregado
+    id: 1
+
+- key: trip
+  group: trips
+  path: /viagens/obter/{cod_viagem}
+  parameters:
+    - { name: cod_viagem, in: path, type: integer, required: true }
+  request: {}
+  response:
+    status: true
+    result:
+      - viagem:
+          cod_viagem: 5501
+          itinerario: Ipatinga - MG x Santos - SP
+          pontos_passagem:
+            - nome: Ipatinga - MG
+              lat: -19.4683
+              lng: -42.5367
+              raio: "500"
+          cv: Carregado
+          distancia: 890000
+          temperatura_faixa:
+            cod_faixa_temperatura1: 7
+            nome1: Congelados
+        veiculo:
+          cod_veiculo: 1520
+          placa: ABC1D23
+        rastreador:
+          cod_rastreador: 3301
+          cb: "860000000000001"
+          sistema: Monitora
+        motorista:
+          cod_motorista: 870
+          nome: João da Silva
+        pgr:
+          cod_pgr: 2
+          nome: PGR Padrão
+    id: 1
+
+- key: trip_temperatures
+  group: trips
+  path: /viagens/temperatura/lista
+  parameters: []
+  request: {}
+  response:
+    status: true
+    result:
+      - dh: "2026-12-10 14:30:00"
+        ign: Ligada
+        lat: -19.4683
+        lng: -42.5367
+        pos: BR-381, km 210, Ipatinga - MG
+        ref: 2 km de Ipatinga
+        st1:
+          faixa:
+            id: 7
+            nome: Congelados
+            min: -22.0
+            max: -18.0
+          valor: -19.5
+          status: Dentro da faixa
+        vel: 72
+        placa: ABC1D23
+        motorista: João da Silva
+        cod_veiculo: 1520
+        cod_motorista: 870
+    id: 1
+
+- key: update_trip_temperature_range
+  group: trips
+  path: /viagens/temperatura/atualizarFaixa/{cod_viagem}
+  parameters:
+    - { name: cod_viagem, in: path, type: integer, required: true }
+    - { name: cod_faixa_temperatura1, in: body, type: integer, required: true }
+  request:
+    cod_faixa_temperatura1: 8
+  response:
+    status: true
+    result: Faixa de temperatura da viagem atualizada
+    id: 5501
+
+- key: create_monitoring_request
+  group: trips
+  path: /viagens/sm/manual
+  parameters:
+    - { name: veiculo.cod_veiculo, in: body, type: integer, required: true }
+    - { name: carretas.carreta1, in: body, type: string, required: false }
+    - { name: motorista.cod_motorista, in: body, type: integer, required: true }
+    - { name: rota.cod_modelo_rota, in: body, type: integer, required: false }
+    - { name: rota.marcadores, in: body, type: array, required: false }
+    - { name: rota.polilinha, in: body, type: string, required: false }
+    - { name: rota.tempo, in: body, type: integer, required: false }
+    - { name: rota.distancia, in: body, type: integer, required: false }
+    - { name: temperatura_faixa.cod_faixa_temperatura1, in: body, type: integer, required: true }
+    - { name: temperatura_faixa.cod_faixa_temperatura2, in: body, type: integer, required: false }
+    - { name: temperatura_faixa.cod_faixa_temperatura3, in: body, type: integer, required: false }
+    - { name: viagem.tipo_mercadoria, in: body, type: integer, required: false }
+    - { name: carga.valor, in: body, type: decimal, required: true }
+    - { name: carga.cv, in: body, type: string, required: true }
+    - { name: carga.embarcador, in: body, type: integer, required: false }
+  request:
+    veiculo:
+      cod_veiculo: 1520
+    carretas:
+      carreta1: XYZ9K87
+    motorista:
+      cod_motorista: 870
+    rota:
+      cod_modelo_rota: 12
+    temperatura_faixa:
+      cod_faixa_temperatura1: 7
+    viagem:
+      tipo_mercadoria: 3
+    carga:
+      valor: 250000.0
+      cv: Carregado
+  response:
+    status: true
+    result: SM cadastrada com sucesso
+    id: 5502
+    aviso: ""
+
+- key: route_templates
+  group: trips
+  path: /viagens/sm/modelos
+  parameters: []
+  request: {}
+  response:
+    status: true
+    result:
+      - cod: 12
+        descricao: Ipatinga x Santos
+        origem: Ipatinga - MG
+        destino: Santos - SP
+    id: 1
+
+- key: last_positions
+  group: positions
+  path: /posicoes/ultimas
+  parameters:
+    - { name: statusViagem, in: body, type: boolean, required: true }
+  request:
+    statusViagem: false
+  response:
+    status: true
+    result:
+      - cod_veiculo: 1520
+        placa: ABC1D23
+        cod_rastreador: 3301
+        cliente: Transportadora Exemplo
+        datahora: "2026-12-10 14:35:12"
+        lat: -19.4683
+        lng: -42.5367
+        angulo: 180
+        status: Em movimento
+        ignicao: Ligada
+        posicao: BR-381, km 210, Ipatinga - MG
+        referencia: 2 km de Ipatinga
+        velocidade: 72
+        motorista:
+          id: 870
+          nome: João da Silva
+          celular: "31999990000"
+    id: 1
+
+- key: last_position
+  group: positions
+  path: /posicoes/ultima/{cod_veiculo}
+  parameters:
+    - { name: cod_veiculo, in: path, type: integer, required: true }
+    - { name: statusViagem, in: body, type: boolean, required: true }
+  request:
+    statusViagem: true
+  response:
+    status: true
+    result:
+      cod_veiculo: 1520
+      placa: ABC1D23
+      datahora: "2026-12-10 14:35:12"
+      lat: -19.4683
+      lng: -42.5367
+      velocidade: 72
+      viagem:
+        id: 5501
+        itinerario: Ipatinga - MG x Santos - SP
+        cv: Carregado
+        ins_data: "2026-12-09 07:15:00"
+        transittime:
+          andamento: "35%"
+          chegadaEstimada: "2026-12-11 18:00:00"
+          statusLogistico: No prazo
+          distanciaTotal: 890000
+          distanciaPercorrida: 311500
+    id: 1
+
+- key: position_history
+  group: positions
+  path: /posicoes/historico
+  parameters:
+    - { name: cod_veiculo, in: body, type: integer, required: true }
+    - { name: di, in: body, type: date, required: true }
+    - { name: df, in: body, type: date, required: true }
+  request:
+    cod_veiculo: 1520
+    di: "2026-12-10"
+    df: "2026-12-10"
+  response:
+    status: true
+    result:
+      - cod: 1
+        dh: "2026-12-10 14:30:00"
+        pos: BR-381, km 210, Ipatinga - MG
+        ref: 2 km de Ipatinga
+        vel: 72
+        ign: Ligada
+        lat: -19.4683
+        lng: -42.5367
+        distancia: 1200
+        tempo: 60
+    id: 1
