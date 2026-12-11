@@ -21,6 +21,17 @@ module Gerensat
     VEHICLE_MODEL_CREATE_PATH = '/modelo/adicionar'.freeze
     VEHICLE_MODEL_UPDATE_PATH = '/modelo/atualizar'.freeze
     VEHICLE_MODEL_OPTIONS_PATH = '/modelo/combo'.freeze
+    TEMPERATURE_RANGES_PATH = '/temperatura_faixa/listar'.freeze
+    TEMPERATURE_RANGE_PATH = '/temperatura_faixa/obter'.freeze
+    TEMPERATURE_RANGE_CREATE_PATH = '/temperatura_faixa/adicionar'.freeze
+    TEMPERATURE_RANGE_UPDATE_PATH = '/temperatura_faixa/atualizar'.freeze
+    TEMPERATURE_RANGE_OPTIONS_PATH = '/temperatura_faixa/combo'.freeze
+    TRIPS_PATH = '/viagens/listar'.freeze
+    TRIP_PATH = '/viagens/obter'.freeze
+    TRIP_TEMPERATURES_PATH = '/viagens/temperatura/lista'.freeze
+    TRIP_TEMPERATURE_RANGE_UPDATE_PATH = '/viagens/temperatura/atualizarFaixa'.freeze
+    MONITORING_REQUEST_CREATE_PATH = '/viagens/sm/manual'.freeze
+    ROUTE_TEMPLATES_PATH = '/viagens/sm/modelos'.freeze
     VEHICLE_ATTRIBUTES = %i[plate brand_code model_code chassis renavam color year city state contract status notes].freeze
     VEHICLE_REQUIRED_ATTRIBUTES = (VEHICLE_ATTRIBUTES - %i[notes]).freeze
     VEHICLE_UPDATE_ATTRIBUTES = (VEHICLE_ATTRIBUTES - %i[plate]).freeze
@@ -30,6 +41,10 @@ module Gerensat
     BRAND_ATTRIBUTES = %i[name].freeze
     VEHICLE_MODEL_ATTRIBUTES = %i[brand_code name].freeze
     VEHICLE_MODEL_UPDATE_ATTRIBUTES = %i[name].freeze
+    TEMPERATURE_RANGE_ATTRIBUTES = %i[name minimum maximum delay].freeze
+    MONITORING_REQUEST_ATTRIBUTES = %i[vehicle_code trailer_plate driver_code route temperature_range_codes goods_type cargo].freeze
+    MONITORING_REQUEST_REQUIRED_ATTRIBUTES = %i[vehicle_code driver_code route temperature_range_codes cargo].freeze
+    MAXIMUM_TEMPERATURE_SENSORS = 3
     TOKEN_CACHE_KEY = 'gerensat/token'.freeze
     TOKEN_TTL = 6.5.hours
     SUCCESS = 200
@@ -120,6 +135,52 @@ module Gerensat
       Option.wrap_many(post(coded_path(VEHICLE_MODEL_OPTIONS_PATH, brand_code))['result'])
     end
 
+    def temperature_ranges
+      TemperatureRange.wrap_many(post(TEMPERATURE_RANGES_PATH)['result'])
+    end
+
+    def temperature_range(code)
+      TemperatureRange.cast(post(coded_path(TEMPERATURE_RANGE_PATH, code))['result'])
+    end
+
+    def create_temperature_range(**attributes)
+      write(TEMPERATURE_RANGE_CREATE_PATH, TemperatureRange, attributes, allowed: TEMPERATURE_RANGE_ATTRIBUTES, required: TEMPERATURE_RANGE_ATTRIBUTES)
+    end
+
+    def update_temperature_range(code, **attributes)
+      path = coded_path(TEMPERATURE_RANGE_UPDATE_PATH, code)
+      write(path, TemperatureRange, attributes, allowed: TEMPERATURE_RANGE_ATTRIBUTES, required: TEMPERATURE_RANGE_ATTRIBUTES)
+    end
+
+    def temperature_range_options
+      Option.wrap_many(post(TEMPERATURE_RANGE_OPTIONS_PATH)['result'])
+    end
+
+    def trips
+      Trip.wrap_many(post(TRIPS_PATH)['result'])
+    end
+
+    def trip(code)
+      Trip.cast(Array.wrap(post(coded_path(TRIP_PATH, code))['result']).first)
+    end
+
+    def trip_temperatures
+      TripTemperature.wrap_many(post(TRIP_TEMPERATURES_PATH)['result'])
+    end
+
+    def update_trip_temperature_range(code, temperature_range_code:)
+      path = coded_path(TRIP_TEMPERATURE_RANGE_UPDATE_PATH, code)
+      write(path, TripTemperatureRange, { code: temperature_range_code }, allowed: %i[code], required: %i[code])
+    end
+
+    def create_monitoring_request(**attributes)
+      Result.new(post(MONITORING_REQUEST_CREATE_PATH, Entity.serialize(monitoring_request(attributes))))
+    end
+
+    def route_templates
+      RouteTemplate.wrap_many(post(ROUTE_TEMPLATES_PATH)['result'])
+    end
+
     def inspect
       "#<#{self.class.name} url=#{url} password=[FILTERED]>"
     end
@@ -150,16 +211,72 @@ module Gerensat
     end
 
     def body(entity_class, attributes, allowed:, required: [])
-      unknown = attributes.keys - allowed
-      raise ArgumentError, "unknown keywords: #{unknown.join(', ')}" if unknown.any?
-
-      missing = required.select { |key| attributes[key].nil? }
-      raise ArgumentError, "missing keywords: #{missing.join(', ')}" if missing.any?
+      check_keywords(attributes, allowed:, required:)
 
       values = attributes.compact
       raise ArgumentError, 'no attributes to send' if values.empty?
 
       Entity.serialize(entity_class.new(**values))
+    end
+
+    def check_keywords(attributes, allowed:, required: [], prefix: nil)
+      unknown = attributes.keys - allowed
+      raise ArgumentError, "unknown keywords: #{keyword_names(unknown, prefix)}" if unknown.any?
+
+      missing = required.select { |key| attributes[key].nil? }
+      raise ArgumentError, "missing keywords: #{keyword_names(missing, prefix)}" if missing.any?
+    end
+
+    def keyword_names(keys, prefix)
+      keys.map { |key| [prefix, key].compact.join('.') }.join(', ')
+    end
+
+    def monitoring_request(attributes)
+      check_keywords(attributes, allowed: MONITORING_REQUEST_ATTRIBUTES, required: MONITORING_REQUEST_REQUIRED_ATTRIBUTES)
+
+      MonitoringRequest.new(
+        **attributes.except(:route, :cargo, :temperature_range_codes).compact,
+        **temperature_range_codes(attributes[:temperature_range_codes]),
+        route: monitoring_route(attributes[:route]),
+        cargo: monitoring_cargo(attributes[:cargo]),
+      )
+    end
+
+    def temperature_range_codes(codes)
+      codes = Array(codes)
+      unless codes.size.between?(1, MAXIMUM_TEMPERATURE_SENSORS) && codes.none?(&:nil?)
+        raise ArgumentError, "temperature_range_codes takes from 1 to #{MAXIMUM_TEMPERATURE_SENSORS} codes"
+      end
+
+      codes.each.with_index(1).to_h { |code, sensor| [:"temperature_range#{sensor}_code", code] }
+    end
+
+    def monitoring_route(value)
+      route = value.is_a?(Route) ? value : entity(Route, route_attributes(value.to_h))
+      raise ArgumentError, 'route takes a template_code or markers' if route.template_code.nil? && route.markers.blank?
+
+      check_keywords(route.attributes, allowed: Route.attribute_names, required: %i[duration_seconds distance_meters], prefix: :route) if route.polyline.present?
+      route
+    end
+
+    def route_attributes(attributes)
+      return attributes unless attributes[:markers]
+
+      attributes.merge(markers: Array(attributes[:markers]).map { |marker| entity(Waypoint, marker) })
+    end
+
+    def monitoring_cargo(value)
+      cargo = entity(Cargo, value)
+      check_keywords(cargo.attributes, allowed: Cargo.attribute_names, required: %i[value status], prefix: :cargo)
+      cargo
+    end
+
+    def entity(entity_class, value)
+      return value if value.is_a?(entity_class)
+
+      attributes = value.to_h
+      check_keywords(attributes, allowed: entity_class.attribute_names)
+      entity_class.new(**attributes.compact)
     end
 
     def cached_token
