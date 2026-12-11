@@ -116,7 +116,9 @@ Rails.application.routes.draw do
   end
 
   constraints subdomain: Transjrbi::APP_SUBDOMAIN do
-    resource :gerensat_docs, only: :show
+    resource :gerensat_docs, only: :show do
+      post ':endpoint/execute', action: :execute, as: :execute
+    end
   end
 
   constraints subdomain: [Transjrbi::APP_SUBDOMAIN, Transjrbi::LOGISTICS_SUBDOMAIN] do

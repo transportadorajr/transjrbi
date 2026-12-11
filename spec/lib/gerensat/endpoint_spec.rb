@@ -54,6 +54,17 @@ describe Gerensat::Endpoint do
     end
   end
 
+  describe '#executable?' do
+    it 'is true for a query endpoint' do
+      expect(described_class.find(:position_history)).to be_executable
+    end
+
+    it 'is false for a write endpoint and for the login' do
+      expect(described_class.find(:create_monitoring_request)).not_to be_executable
+      expect(described_class.authentication).not_to be_executable
+    end
+  end
+
   describe '.find' do
     it 'finds an endpoint by its key' do
       expect(described_class.find('vehicle').path).to eq('/veiculo/obter/{cod_veiculo}')
