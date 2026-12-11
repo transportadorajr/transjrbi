@@ -6,6 +6,7 @@ class Ability
   MAINTENANCE_MODULE_RESOURCES = (MAINTENANCE_RESOURCES - %i[vehicles]).freeze
   HR_RESOURCES = %i[hr hr_pendencies employees job_positions work_schedules vacations risk_assessments life_insurances emergency_contacts
                     time_cards disciplinary_actions].freeze
+  APP_ONLY_RESOURCES = %i[gerensat_docs].freeze
 
   class << self
     def resources_outside_maintenance
@@ -13,7 +14,7 @@ class Ability
     end
 
     def logistics_resources
-      resources_outside_maintenance - HR_RESOURCES - HostModule.access_slugs
+      resources_outside_maintenance - HR_RESOURCES - APP_ONLY_RESOURCES - HostModule.access_slugs
     end
   end
 

@@ -73,6 +73,7 @@ end
   'emergency_contacts' => { name: 'Contatos de emergência', writable: true },
   'time_cards' => { name: 'Cartão ponto', writable: true },
   'disciplinary_actions' => { name: 'Advertências e suspensões', writable: true },
+  'gerensat_docs' => { name: 'Documentação Gerensat', writable: false },
 }.each do |slug, attributes|
   Resource.find_or_create_by!(slug:) do |resource|
     resource.assign_attributes(attributes)

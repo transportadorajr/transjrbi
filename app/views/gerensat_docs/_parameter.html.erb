@@ -1,0 +1,8 @@
+<%# locals: (parameter:) %>
+
+<tr>
+  <td><code class="gerensat-path"><%= parameter.name %></code></td>
+  <td class="d-none d-md-table-cell"><%= gerensat_parameter_location(parameter) %></td>
+  <td><%= gerensat_parameter_type(parameter) %></td>
+  <td class="text-end"><%= gerensat_parameter_requirement(parameter) %></td>
+</tr>

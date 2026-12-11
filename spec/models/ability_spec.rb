@@ -336,11 +336,11 @@ RSpec.describe Ability do
 
   describe '.logistics_resources' do
     before do
-      %w[manifests customers vehicles maintenance maintenance_orders hr employees app].each { |slug| create(:resource, slug:) }
+      %w[manifests customers vehicles maintenance maintenance_orders hr employees app gerensat_docs].each { |slug| create(:resource, slug:) }
       create(:resource, slug: 'expenses', activated_at: nil)
     end
 
-    it 'lists the active resources out of the maintenance and HR modules' do
+    it 'lists the active resources out of the maintenance and HR modules and the app-only screens' do
       expect(described_class.logistics_resources).to contain_exactly(:manifests, :customers, :vehicles)
     end
   end

@@ -360,6 +360,15 @@ shared:
           url: /emergency_contacts
           controllers:
             - emergency_contacts
+  app:
+    - name: integrations
+      icon: plug
+      menus:
+        - name: gerensat_docs
+          resource: gerensat_docs
+          url: /gerensat_docs
+          controllers:
+            - gerensat_docs
   admin:
     - name: admin_imports
       icon: cloud-arrow-down

@@ -1,0 +1,34 @@
+<%# locals: (endpoint:) %>
+
+<div class="accordion-item" id="<%= endpoint.dom_id %>">
+  <h4 class="accordion-header">
+    <%= button_tag type: 'button', class: 'accordion-button collapsed gerensat-endpoint-button',
+                   data: { bs_toggle: 'collapse', bs_target: "##{endpoint.dom_id}-body" },
+                   aria: { expanded: false, controls: "#{endpoint.dom_id}-body" } do %>
+      <span class="gerensat-endpoint-heading">
+        <span class="d-flex flex-wrap align-items-center gap-2">
+          <%= gerensat_method_badge(endpoint) %>
+          <code class="gerensat-path"><%= endpoint.path %></code>
+        </span>
+        <span class="d-block small text-body-secondary mt-1"><%= endpoint.description %></span>
+      </span>
+    <% end %>
+  </h4>
+  <div id="<%= endpoint.dom_id %>-body" class="accordion-collapse collapse">
+    <div class="accordion-body">
+      <h5 class="h6"><%= t('.parameters') %></h5>
+      <%= gerensat_parameters(endpoint) %>
+
+      <div class="row g-3 mt-1">
+        <div class="col-12 col-lg-6 gerensat-example">
+          <h5 class="h6"><%= t('.request') %></h5>
+          <%= gerensat_json_block(endpoint.request_example) %>
+        </div>
+        <div class="col-12 col-lg-6 gerensat-example">
+          <h5 class="h6"><%= t('.response') %></h5>
+          <%= gerensat_json_block(endpoint.response_example) %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

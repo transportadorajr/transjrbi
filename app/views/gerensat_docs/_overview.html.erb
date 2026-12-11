@@ -1,0 +1,37 @@
+<%# locals: (base_url:, authentication:) %>
+
+<div class="row g-3 mb-3">
+  <div class="col-12 col-lg-4">
+    <div class="card h-100">
+      <div class="card-body">
+        <h2 class="h6 card-title"><%= icon(:link, class: 'me-2') %><%= t('.base_url_title') %></h2>
+        <code class="gerensat-path d-block mb-2"><%= base_url %></code>
+        <p class="small text-body-secondary mb-0"><%= t('.base_url_text') %></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-4">
+    <div class="card h-100">
+      <div class="card-body">
+        <h2 class="h6 card-title"><%= icon(:key, class: 'me-2') %><%= t('.authentication_title') %></h2>
+        <p class="small mb-2"><%= t('.authentication_text', path: authentication.path) %></p>
+        <code class="gerensat-path d-block small"><%= t('.authorization_header') %></code>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-4 gerensat-example">
+    <div class="card h-100">
+      <div class="card-body">
+        <h2 class="h6 card-title"><%= icon(:braces, class: 'me-2') %><%= t('.response_title') %></h2>
+        <p class="small mb-2"><%= t('.response_text') %></p>
+        <%= gerensat_response_format %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="accordion mb-4" id="gerensat-authentication">
+  <%= render 'endpoint', endpoint: authentication %>
+</div>

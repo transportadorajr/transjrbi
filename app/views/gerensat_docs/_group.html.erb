@@ -1,0 +1,19 @@
+<%# locals: (group:, endpoints:) %>
+
+<div class="accordion-item">
+  <h3 class="accordion-header">
+    <%= button_tag type: 'button', class: 'accordion-button collapsed',
+                   data: { bs_toggle: 'collapse', bs_target: "##{gerensat_group_dom_id(group)}" },
+                   aria: { expanded: false, controls: gerensat_group_dom_id(group) } do %>
+      <span class="fw-semibold"><%= gerensat_group_name(group) %></span>
+      <%= gerensat_endpoints_count(endpoints) %>
+    <% end %>
+  </h3>
+  <div id="<%= gerensat_group_dom_id(group) %>" class="accordion-collapse collapse">
+    <div class="accordion-body p-2 p-md-3">
+      <div class="accordion">
+        <%= render partial: 'gerensat_docs/endpoint', collection: endpoints, as: :endpoint %>
+      </div>
+    </div>
+  </div>
+</div>

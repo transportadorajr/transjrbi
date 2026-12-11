@@ -115,6 +115,10 @@ Rails.application.routes.draw do
     root 'hr_home#index', as: :hr_root
   end
 
+  constraints subdomain: Transjrbi::APP_SUBDOMAIN do
+    resource :gerensat_docs, only: :show
+  end
+
   constraints subdomain: [Transjrbi::APP_SUBDOMAIN, Transjrbi::LOGISTICS_SUBDOMAIN] do
     resource :company, only: %i[show edit update]
     resources :users, only: %i[index show new create edit update destroy] do
