@@ -16,6 +16,15 @@ RSpec.describe ResourceGroup do
     end
   end
 
+  describe '.by_name' do
+    let!(:operation) { create(:resource_group, name: 'Operação') }
+    let!(:analysis) { create(:resource_group, name: 'Análises') }
+
+    it 'filters by a partial name ignoring the case' do
+      expect(described_class.by_name('OPERA')).to eq([operation])
+    end
+  end
+
   describe '#destroy' do
     let!(:group) { create(:resource_group) }
     let!(:resource) { create(:resource, resource_group: group) }

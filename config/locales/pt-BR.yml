@@ -6127,6 +6127,8 @@ pt-BR:
         subtitle: Organizam os recursos nas permissões de acesso dos usuários. Não mudam o que cada usuário pode acessar.
         new_resource_group: Novo Grupo
         confirm_destroy: Tem certeza que deseja excluir este grupo? Os recursos dele ficarão sem grupo.
+      filters:
+        name: Nome do grupo
       new:
         title: Novo Grupo de Recursos
         back: Voltar para grupos de recursos

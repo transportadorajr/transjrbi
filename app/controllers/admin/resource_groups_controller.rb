@@ -1,9 +1,11 @@
 module Admin
   class ResourceGroupsController < BaseController
+    has_scope :by_name, as: :name
+
     before_action :set_resource_group, only: %i[edit update destroy]
 
     def index
-      @resource_groups = apply_sort(ResourceGroup.preload(:resources), :name, :id).page(params[:page])
+      @resource_groups = apply_sort(apply_scopes(ResourceGroup.preload(:resources)), :name, :id).page(params[:page])
     end
 
     def new

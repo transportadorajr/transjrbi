@@ -61,6 +61,20 @@ describe 'Admin resource groups', :admin do
         expect(page).to have_text('2 registros')
         expect(page).to have_link('Novo Grupo', href: new_admin_resource_group_path)
       end
+
+      scenario 'filters the groups by name' do
+        visit admin_resource_groups_path
+        fill_in 'Nome do grupo', with: 'opera'
+        click_on 'Aplicar Filtros'
+
+        expect(ResourceGroup.count).to eq(2)
+        expect(html_table_to_rows).to eq(
+          [
+            %w[Nome Recursos Ações],
+            ['Operação', '2', 'Opções Alterar Excluir'],
+          ],
+        )
+      end
     end
 
     context 'when creating a group' do

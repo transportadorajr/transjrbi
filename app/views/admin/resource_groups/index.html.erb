@@ -2,8 +2,11 @@
 
 <div class="page-shell">
   <%= page_header_tag t('.title'), subtitle: t('.subtitle') do %>
+    <%= link_to_filters('#filtersModal', class: 'btn btn-outline-secondary btn-round') %>
     <%= create_button(t('.new_resource_group'), new_admin_resource_group_path) %>
   <% end %>
+
+  <%= render 'filters' %>
 
   <div class="card table-card">
     <div class="table-card-header">

@@ -5,6 +5,8 @@ class ResourceGroup < ApplicationRecord
 
   has_many :resources, dependent: :nullify
 
+  scope :by_name, ->(name) { where(arel_table[:name].matches("%#{sanitize_sql_like(name)}%")) }
+
   validates :name, presence: true, uniqueness: true
 
   class << self
