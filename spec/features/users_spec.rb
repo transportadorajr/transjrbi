@@ -533,6 +533,7 @@ describe 'Users' do
       expect(html_table_to_rows(table: find_by_id('user_permissions'))).to eq(
         [
           ['Recurso / Módulo', 'Apenas Leitura', 'Leitura e Edição'],
+          ['Outros recursos'],
           ['Fretes Permite leitura e edição', '', ''],
           ['Relatórios Apenas leitura disponível', '', ''],
           ['Viagens Permite leitura e edição', '', ''],
@@ -575,6 +576,7 @@ describe 'Users' do
         expect(html_table_to_rows(table: find_by_id('user_permissions'))).to eq(
           [
             ['Recurso / Módulo', 'Apenas Leitura', 'Leitura e Edição'],
+            ['Outros recursos'],
             %w[Fretes Sim Sim],
             %w[Relatórios Sim Não],
           ],
@@ -601,6 +603,61 @@ describe 'Users' do
         expect(freights_access.reads).to be(true)
         expect(Access.exists?(reports_access.id)).to be(false)
         expect(operator.accesses.find_by(resource: trips).reads).to be(true)
+      end
+    end
+
+    context 'when the resources belong to groups' do
+      let!(:operation) { create(:resource_group, name: 'Operação') }
+      let!(:analysis) { create(:resource_group, name: 'Análises') }
+      let!(:trips_access) { create(:access, user: operator, resource: trips, reads: true, creates: false) }
+      let!(:reports_access) { create(:access, user: operator, resource: reports, reads: true, creates: false) }
+      let!(:freights_access) { create(:access, user: operator, resource: freights, reads: true, creates: true) }
+
+      before do
+        freights.update!(resource_group: operation, description: 'Tela de fretes e o botão de exportar.')
+        trips.update!(resource_group: operation)
+        reports.update!(resource_group: analysis)
+      end
+
+      scenario 'lists the permission fields under the title of each group' do
+        visit edit_user_path(operator)
+
+        expect(html_table_to_rows(table: find_by_id('user_permissions'))).to eq(
+          [
+            ['Recurso / Módulo', 'Apenas Leitura', 'Leitura e Edição'],
+            ['Análises'],
+            ['Relatórios Apenas leitura disponível', '', ''],
+            ['Operação'],
+            ['Fretes Tela de fretes e o botão de exportar. Permite leitura e edição', '', ''],
+            ['Viagens Permite leitura e edição', '', ''],
+          ],
+        )
+        expect(Resource.count).to eq(3)
+
+        uncheck "access_creates_#{freights.id}"
+
+        expect { click_on 'Salvar Alterações' }.not_to change(Access, :count)
+
+        expect(page).to have_text('Usuário atualizado com sucesso.')
+        expect(freights_access.reload.creates).to be(false)
+        expect(trips_access.reload.reads).to be(true)
+        expect(reports_access.reload.reads).to be(true)
+      end
+
+      scenario 'shows the permissions of the user under the title of each group' do
+        visit user_path(operator)
+
+        expect(html_table_to_rows(table: find_by_id('user_permissions'))).to eq(
+          [
+            ['Recurso / Módulo', 'Apenas Leitura', 'Leitura e Edição'],
+            ['Análises'],
+            %w[Relatórios Sim Não],
+            ['Operação'],
+            ['Fretes Tela de fretes e o botão de exportar.', 'Sim', 'Sim'],
+            %w[Viagens Sim Não],
+          ],
+        )
+        expect(operator.accesses.count).to eq(3)
       end
     end
 

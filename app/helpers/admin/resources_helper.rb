@@ -11,6 +11,14 @@ module Admin
       status_badge(t('admin.resources.index.read_only'), kind: :secondary)
     end
 
+    def admin_resource_group_name(resource)
+      resource.resource_group&.name || t('admin.resources.index.without_group')
+    end
+
+    def admin_resource_group_filter_options(resource_groups)
+      resource_groups.map { |group| [group.name, group.id] }
+    end
+
     def admin_resource_form_url(resource_form)
       resource_form.persisted? ? admin_resource_path(resource_form.resource) : admin_resources_path
     end

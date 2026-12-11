@@ -16,6 +16,12 @@
                       input_html: { class: 'form-control', autocapitalize: 'none', autocomplete: 'off', spellcheck: false } %>
         </div>
         <div class="col-12">
+          <%= f.input :description,
+                      as: :text,
+                      hint: t('admin.resources.form.description_hint'),
+                      input_html: { class: 'form-control', rows: 3 } %>
+        </div>
+        <div class="col-12">
           <%= f.input :writable,
                       as: :boolean,
                       hint: t('admin.resources.form.writable_hint'),

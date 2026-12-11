@@ -1,0 +1,7 @@
+<tr id="<%= dom_id(item) %>">
+  <td class="fw-semibold text-break"><%= item.name %></td>
+  <td class="text-center"><%= item.resources.size %></td>
+  <td class="text-end text-nowrap">
+    <%= responsive_actions_menu(admin_resource_group_menu(item)) %>
+  </td>
+</tr>

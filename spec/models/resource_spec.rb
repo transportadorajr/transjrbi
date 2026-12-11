@@ -19,12 +19,38 @@ RSpec.describe Resource do
     end
   end
 
+  describe '.grouped' do
+    let!(:registrations) { create(:resource_group, name: 'Cadastros') }
+    let!(:dashboards) { create(:resource_group, name: 'Painéis') }
+    let!(:goals) { create(:resource, name: 'Painel de metas', slug: 'goals_panel', resource_group: dashboards) }
+    let!(:drivers) { create(:resource, name: 'Motoristas', slug: 'drivers_registry', resource_group: registrations) }
+    let!(:customers) { create(:resource, name: 'Clientes', slug: 'customers_registry', resource_group: registrations) }
+    let!(:holidays) { create(:resource, name: 'Feriados', slug: 'holidays_registry') }
+
+    it 'groups the resources by group name and leaves the ungrouped ones last' do
+      expect(described_class.grouped).to eq(
+        [
+          [registrations, [customers, drivers]],
+          [dashboards, [goals]],
+          [nil, [holidays]],
+        ],
+      )
+    end
+  end
+
   describe 'scopes' do
     let!(:users_resource) { create(:resource, name: 'Usuários', slug: 'users') }
     let!(:freight_resource) { create(:resource, name: 'Fretes', slug: 'freights') }
 
     it 'filters by a partial name' do
       expect(described_class.by_name('fret')).to eq([freight_resource])
+    end
+
+    it 'filters by group' do
+      group = create(:resource_group)
+      freight_resource.update!(resource_group: group)
+
+      expect(described_class.by_resource_group(group.id)).to eq([freight_resource])
     end
 
     it 'filters by a partial slug' do

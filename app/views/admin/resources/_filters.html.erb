@@ -15,6 +15,13 @@
       </div>
 
       <div class="col-12">
+        <%= f.label :resource_group_id, Resource.human_attribute_name(:resource_group), class: 'form-label fw-medium' %>
+        <%= f.select :resource_group_id, admin_resource_group_filter_options(@resource_groups),
+                     { include_blank: t('shared.all'), selected: params[:resource_group_id] },
+                     { class: 'form-select bg-light' } %>
+      </div>
+
+      <div class="col-12">
         <%= f.label :status, Resource.human_attribute_name(:status), class: 'form-label fw-medium' %>
         <%= f.select :status, Resource.statuses, { include_blank: t('shared.all'), selected: params[:status] },
                      { class: 'form-select bg-light' } %>

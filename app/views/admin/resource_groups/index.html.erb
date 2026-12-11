@@ -1,0 +1,23 @@
+<% content_for :title, t('.title') %>
+
+<div class="page-shell">
+  <%= page_header_tag t('.title'), subtitle: t('.subtitle') do %>
+    <%= create_button(t('.new_resource_group'), new_admin_resource_group_path) %>
+  <% end %>
+
+  <div class="card table-card">
+    <div class="table-card-header">
+      <div class="table-card-heading">
+        <p class="table-card-title"><%= t('.title') %></p>
+        <p class="table-card-subtitle"><%= t('shared.total_records', count: @resource_groups.total_count) %></p>
+      </div>
+    </div>
+    <div class="table-card-body">
+      <% if @resource_groups.any? %>
+        <%= render 'table', collection: @resource_groups %>
+      <% else %>
+        <%= render 'shared/no_content' %>
+      <% end %>
+    </div>
+  </div>
+</div>

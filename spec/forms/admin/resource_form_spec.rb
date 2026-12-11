@@ -13,6 +13,16 @@ RSpec.describe Admin::ResourceForm do
       expect(resource.writable).to be(true)
     end
 
+    it 'saves what the resource releases and keeps a blank description empty' do
+      form = described_class.new(name: 'Fretes', slug: 'freights', description: 'Tela de fretes')
+      blank_form = described_class.new(name: 'Viagens', slug: 'trips', description: '')
+
+      expect(form.save).to be(true)
+      expect(blank_form.save).to be(true)
+      expect(Resource.find_by(slug: 'freights').description).to eq('Tela de fretes')
+      expect(Resource.find_by(slug: 'trips').description).to be_nil
+    end
+
     it 'creates a read only resource' do
       form = described_class.new(name: 'Fretes', slug: 'freights', writable: '0')
 
