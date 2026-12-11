@@ -84,6 +84,40 @@ RSpec.describe Dashboard::FreightSplitSummary do
     end
   end
 
+  context 'with export CT-es of Arcelor' do
+    let(:arcelor_cte) do
+      { cargo_destination_type: 'export', taker_name: 'ARCELORMITTAL BRASIL S A', destination_city: 'FOZ DO IGUACU', destination_state: 'PR' }
+    end
+    let!(:national_leg) do
+      create(:atua_transport_document, tenant:, **arcelor_cte, freight_cents: 2_500_000, weight_tons: BigDecimal('32.5'),
+                                       issued_at: Time.zone.local(2026, 11, 10, 9))
+    end
+    let!(:international_leg) do
+      create(:atua_transport_document, tenant:, document_kind: 'ce', plate: 'INT6R00', taker_name: 'ARCELORMITTAL BRASIL S.A.',
+                                       freight_cents: 2_000_000, weight_tons: BigDecimal('32.5'), issued_at: Time.zone.local(2026, 11, 11, 9))
+    end
+
+    before do
+      create(:atua_transport_document, tenant:, **arcelor_cte, freight_cents: 900_000, canceled_at: Time.zone.local(2026, 11, 12, 9),
+                                       issued_at: Time.zone.local(2026, 11, 12, 9))
+      create(:atua_transport_document, tenant:, **arcelor_cte, cargo_destination_type: 'national', freight_cents: 800_000,
+                                       issued_at: Time.zone.local(2026, 11, 12, 9))
+      create(:atua_transport_document, tenant:, **arcelor_cte, taker_name: 'OUTRO CLIENTE LTDA', freight_cents: 700_000,
+                                       issued_at: Time.zone.local(2026, 11, 12, 9))
+      create(:atua_transport_document, tenant: other_tenant, **arcelor_cte, freight_cents: 600_000, issued_at: Time.zone.local(2026, 11, 12, 9))
+    end
+
+    it 'adds the whole freight of the national leg CT-es of Arcelor to the fleet share, counting the weight only on the CE' do
+      expect(dashboard.totals).to have_attributes(documents_count: 2, weight_tons: BigDecimal('32.5'), fleet: Money.from_cents(2_500_000),
+                                                  international: Money.from_cents(2_000_000), freight: Money.from_cents(4_500_000))
+    end
+
+    it 'lists the national leg CT-es of Arcelor with no export share' do
+      expect(dashboard.document_rows.map { |row| [row.id, row[:export_fleet_cents], row[:export_international_cents], row[:export_weight_tons]] })
+        .to contain_exactly([national_leg.id, 2_500_000, 0, 0], [international_leg.id, 0, 2_000_000, BigDecimal('32.5')])
+    end
+  end
+
   describe '.month' do
     it 'reads the month of the filter' do
       expect(described_class.month('2026-10')).to eq(Date.new(2026, 10, 1))
