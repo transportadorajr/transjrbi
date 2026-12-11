@@ -6,7 +6,10 @@ RSpec.describe FreightSplitSummariesHelper do
       Capybara.string(helper.freight_split_summary_explanation(rules)).all('li').map(&:text)
     end
 
-    let(:arcelor) { 'Arcelor: o CT-e é o trecho nacional e fica com a frota. O CE é o trecho internacional e conta como exportação.' }
+    let(:arcelor) do
+      'Arcelor: o CT-e é o trecho nacional e todo o seu frete fica com a frota. O CE é o trecho internacional, conta como ' \
+        'exportação e leva o peso da carga.'
+    end
     let(:total) { 'O total da empresa não muda: o rateio só separa quanto é da frota e quanto é da exportação.' }
 
     it 'explains only the Arcelor CEs and the company total without rules' do

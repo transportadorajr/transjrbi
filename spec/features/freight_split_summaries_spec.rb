@@ -93,7 +93,7 @@ describe 'Freight split summary' do
         expect(page).to have_css('.counter-card', text: "Peso\n25,000 t")
         expect(page).to have_css('.counter-card', text: "Total da frota\nR$ 12.500,00")
         expect(page).to have_css('.counter-card', text: "Total da exportação\nR$ 12.500,00")
-        expect(page).to have_css('.table-card-title', text: 'CT-es rateados e CEs da Arcelor de 11/2026')
+        expect(page).to have_css('.table-card-title', text: 'CT-es rateados, CT-es e CEs da Arcelor de 11/2026')
         expect(documents_rows).to eq(
           [
             ['Número', 'Emitido em', 'Placa', 'Motorista', 'Peso', 'Frete', 'Frota', 'Exportação'],
@@ -183,25 +183,29 @@ describe 'Freight split summary' do
                                        issued_at: Time.zone.local(2026, 11, 21, 9))
       create(:atua_transport_document, tenant:, number: '75400', taker_name: 'ARCELORMITTAL BRASIL S.A.', freight_cents: 1_200_000,
                                        issued_at: Time.zone.local(2026, 11, 19, 9))
+      create(:atua_transport_document, tenant:, number: '75401', plate: 'RTB4F49', driver_name: 'JOSE DA SILVA', cargo_destination_type: 'export',
+                                       taker_name: 'ARCELORMITTAL BRASIL S.A.', destination_city: 'FOZ DO IGUACU', destination_state: 'PR',
+                                       freight_cents: 2_500_000, weight_tons: BigDecimal('32.5'), issued_at: Time.zone.local(2026, 11, 19, 10))
       create(:atua_transport_document, tenant: other_tenant, **arcelor_ce, number: '4999', freight_cents: 700_000,
                                        issued_at: Time.zone.local(2026, 11, 20, 9))
       login_as(owner, scope: :user)
     end
 
-    scenario 'adds the whole freight of the CEs of Arcelor of the month to the export share' do
+    scenario 'adds the CEs of Arcelor to the export share and the national leg CT-es of Arcelor to the fleet share' do
       visit freight_split_summary_path(month: '2026-11')
 
-      expect(Atua::TransportDocument.count).to eq(6)
-      expect(page).to have_css('.counter-card', text: "Documentos\n2")
+      expect(Atua::TransportDocument.count).to eq(7)
+      expect(page).to have_css('.counter-card', text: "Documentos\n3")
       expect(page).to have_css('.counter-card', text: "Peso\n62,500 t")
-      expect(page).to have_css('.counter-card', text: "Total da frota\nR$ 15.000,00")
+      expect(page).to have_css('.counter-card', text: "Total da frota\nR$ 40.000,00")
       expect(page).to have_css('.counter-card', text: "Total da exportação\nR$ 38.000,00")
       expect(documents_rows).to eq(
         [
           ['Número', 'Emitido em', 'Placa', 'Motorista', 'Peso', 'Frete', 'Frota', 'Exportação'],
           ['CE 4521', '20/11/2026', 'INT6R00', 'JECI FERREIRA', '32,500 t', 'R$ 20.000,00', 'R$ 0,00', 'R$ 20.000,00'],
+          ['CT-e 75401', '19/11/2026', 'RTB4F49', 'JOSE DA SILVA', '0,000 t', 'R$ 25.000,00', 'R$ 25.000,00', 'R$ 0,00'],
           ['CT-e 75139', '05/11/2026', 'RTB4F49', 'JOSE DA SILVA', '30,000 t', 'R$ 33.000,00', 'R$ 15.000,00', 'R$ 18.000,00'],
-          ['Total', '', '', '', '62,500 t', 'R$ 53.000,00', 'R$ 15.000,00', 'R$ 38.000,00'],
+          ['Total', '', '', '', '62,500 t', 'R$ 78.000,00', 'R$ 40.000,00', 'R$ 38.000,00'],
         ],
       )
     end
@@ -209,7 +213,7 @@ describe 'Freight split summary' do
     scenario 'shows the CEs of Arcelor of another month apart' do
       visit freight_split_summary_path(month: '2026-10', sort: :international, direction: :desc)
 
-      expect(Atua::TransportDocument.count).to eq(6)
+      expect(Atua::TransportDocument.count).to eq(7)
       expect(page).to have_css('.counter-card', text: "Total da exportação\nR$ 15.000,00")
       expect(documents_rows).to eq(
         [
@@ -223,7 +227,7 @@ describe 'Freight split summary' do
     scenario 'counts the CEs of Arcelor as exported in the customers of the month' do
       visit freight_split_summary_month_path('2026-11')
 
-      expect(Atua::TransportDocument.count).to eq(6)
+      expect(Atua::TransportDocument.count).to eq(7)
       expect(customers_rows).to eq(
         [
           ['Cliente', 'Rateados', 'Sem rateio', 'Frete rateado', 'Frete sem rateio', 'Frete total', 'Rateio'],
@@ -404,7 +408,7 @@ describe 'Freight split summary' do
       click_on 'Voltar ao rateio'
 
       expect(page).to have_current_path(freight_split_summary_path(month: '2026-09'))
-      expect(page).to have_css('.table-card-title', text: 'CT-es rateados e CEs da Arcelor de 09/2026')
+      expect(page).to have_css('.table-card-title', text: 'CT-es rateados, CT-es e CEs da Arcelor de 09/2026')
     end
 
     scenario 'shows the empty state for a month without CT-es' do
@@ -444,7 +448,8 @@ describe 'Freight split summary' do
           [
             'Usiminas x Ferrosider: R$ 500,00 por tonelada ficam com a frota (caminhão e motorista do CT-e). O resto do frete vai ' \
             'para a exportação (placa INT6R01, motorista JECI FERREIRA DE SOUZA JUNIOR).',
-            'Arcelor: o CT-e é o trecho nacional e fica com a frota. O CE é o trecho internacional e conta como exportação.',
+            'Arcelor: o CT-e é o trecho nacional e todo o seu frete fica com a frota. O CE é o trecho internacional, conta como ' \
+            'exportação e leva o peso da carga.',
             'O total da empresa não muda: o rateio só separa quanto é da frota e quanto é da exportação.',
           ],
         )
@@ -468,7 +473,8 @@ describe 'Freight split summary' do
         expect(FreightSplitRule.count).to eq(1)
         expect(explanation_items).to eq(
           [
-            'Arcelor: o CT-e é o trecho nacional e fica com a frota. O CE é o trecho internacional e conta como exportação.',
+            'Arcelor: o CT-e é o trecho nacional e todo o seu frete fica com a frota. O CE é o trecho internacional, conta como ' \
+            'exportação e leva o peso da carga.',
             'O total da empresa não muda: o rateio só separa quanto é da frota e quanto é da exportação.',
           ],
         )

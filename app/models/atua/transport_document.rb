@@ -162,7 +162,10 @@ module Atua
         .joins(:payer).where(atua_customers: { customer_group_id: customer_group_ids })
     }
     scope :arcelor_exports, -> { active.not_canceled.freights.billing_only }
-    scope :export_split_documents, -> { where(id: FreightSplit.select(:transport_document_id)).or(arcelor_exports) }
+    scope :arcelor_national_legs, -> { active.not_canceled.freights.where(arcelor_national_leg_condition) }
+    scope :export_split_documents, -> {
+      where(id: FreightSplit.select(:transport_document_id)).or(arcelor_exports).or(arcelor_national_legs)
+    }
     scope :export_split_month_candidates, ->(customer_group_ids) {
       where(id: freight_split_candidates(customer_group_ids).select(:id)).or(arcelor_exports)
     }
@@ -232,16 +235,28 @@ module Atua
         Arel::Nodes::NamedFunction.new('COALESCE', [Arel::Nodes::Grouping.new(billing_only_condition), Arel::Nodes::False.new])
       end
 
+      def arcelor_national_leg_condition
+        arel_table[:document_kind].eq(MapTransportDocumentsCommand::DOCUMENT_KINDS['CTRC'])
+          .and(arel_table[:cargo_destination_type].eq(cargo_destination_types[:export]))
+          .and(arel_table[:taker_name].matches("%#{MapTransportDocumentsCommand::BILLING_ORIGIN_TAKER}%"))
+      end
+
       def export_fleet_amount
-        Arel::Nodes::NamedFunction.new('COALESCE', [split_value(:fleet_amount_cents), Arel::Nodes.build_quoted(0)])
+        national_leg_freight = Arel::Nodes::Case.new.when(arcelor_national_leg_condition).then(zero_if_null(:freight_cents)).else(0)
+
+        Arel::Nodes::NamedFunction.new('COALESCE', [split_value(:fleet_amount_cents), national_leg_freight])
       end
 
       def export_international_amount
-        Arel::Nodes::NamedFunction.new('COALESCE', [split_value(:international_amount_cents), zero_if_null(:freight_cents)])
+        freight = Arel::Nodes::Case.new.when(arcelor_national_leg_condition).then(0).else(zero_if_null(:freight_cents))
+
+        Arel::Nodes::NamedFunction.new('COALESCE', [split_value(:international_amount_cents), freight])
       end
 
       def export_weight_tons
-        Arel::Nodes::NamedFunction.new('COALESCE', [split_value(:weight_tons), document_weight_tons, Arel::Nodes.build_quoted(0)])
+        weight = Arel::Nodes::Case.new.when(arcelor_national_leg_condition).then(0).else(document_weight_tons)
+
+        Arel::Nodes::NamedFunction.new('COALESCE', [split_value(:weight_tons), weight, Arel::Nodes.build_quoted(0)])
       end
 
       def billed_to_border

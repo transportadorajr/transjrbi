@@ -282,6 +282,8 @@ RSpec.describe Atua::TransportDocument do
     let!(:split) { create(:atua_transport_document, tenant:, payer_code: 501) }
     let!(:candidate) { create(:atua_transport_document, tenant:, payer_code: 501) }
     let!(:international_plate_ce) { create(:atua_transport_document, tenant:, **arcelor_ce) }
+    let(:arcelor_cte) { { cargo_destination_type: 'export', taker_name: 'ARCELORMITTAL BRASIL S A', destination_city: 'FOZ DO IGUACU' } }
+    let!(:national_leg) { create(:atua_transport_document, tenant:, **arcelor_cte) }
     let!(:border_ce) do
       create(:atua_transport_document, tenant:, **arcelor_ce, plate: 'RTB4F49', destination_city: 'FOZ DO IGUACU', destination_state: 'PR')
     end
@@ -295,14 +297,21 @@ RSpec.describe Atua::TransportDocument do
       create(:atua_transport_document, tenant:, **arcelor_ce, plate: 'RTB4F49')
       create(:atua_transport_document, tenant:, taker_name: 'ARCELORMITTAL BRASIL S.A.', plate: 'INT6R00')
       create(:atua_transport_document, tenant: create(:tenant), **arcelor_ce)
+      create(:atua_transport_document, tenant:, **arcelor_cte, canceled_at: Time.current)
+      create(:atua_transport_document, tenant:, **arcelor_cte, cargo_destination_type: 'national')
+      create(:atua_transport_document, tenant:, **arcelor_cte, taker_name: 'OUTRO CLIENTE LTDA')
+    end
+
+    it 'keeps the active export CT-es of Arcelor, which are the national leg' do
+      expect(tenant.atua_transport_documents.arcelor_national_legs).to contain_exactly(national_leg)
     end
 
     it 'keeps the active CEs of Arcelor that only bill the international leg' do
       expect(tenant.atua_transport_documents.arcelor_exports).to contain_exactly(international_plate_ce, border_ce)
     end
 
-    it 'keeps the split CT-es and the CEs of Arcelor' do
-      expect(tenant.atua_transport_documents.export_split_documents).to contain_exactly(split, international_plate_ce, border_ce)
+    it 'keeps the split CT-es and the CT-es and CEs of Arcelor' do
+      expect(tenant.atua_transport_documents.export_split_documents).to contain_exactly(split, national_leg, international_plate_ce, border_ce)
     end
 
     it 'keeps the split candidates of the month and the CEs of Arcelor' do
