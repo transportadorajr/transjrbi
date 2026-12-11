@@ -679,6 +679,15 @@ $counter-accent-colors: (
   }
 }
 
+.table .permissions-group-row th {
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+  background-color: #eef2f7;
+  color: #1e293b;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
 .permissions-table {
   thead th {
     padding-top: 1rem;

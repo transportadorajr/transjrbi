@@ -5,11 +5,13 @@ module Admin
     has_scope :by_name, as: :name
     has_scope :by_slug, as: :slug
     has_scope :by_status, as: :status
+    has_scope :by_resource_group, as: :resource_group_id
 
     before_action :set_resource, only: %i[edit update destroy activate deactivate]
 
     def index
-      @resources = apply_sort(apply_scopes(Resource.all), :name, :id).page(params[:page])
+      @resources = apply_sort(apply_scopes(Resource.preload(:resource_group)), :name, :id).page(params[:page])
+      @resource_groups = ResourceGroup.order(:name)
     end
 
     def new
@@ -64,7 +66,7 @@ module Admin
     end
 
     def resource_params
-      params.expect(admin_resource: %i[name slug writable active])
+      params.expect(admin_resource: %i[name slug description writable active])
     end
   end
 end

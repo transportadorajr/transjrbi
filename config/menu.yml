@@ -387,6 +387,11 @@ shared:
       url: /resources
       controllers:
         - admin/resources
+    - name: admin_resource_groups
+      icon: collection
+      url: /resource_groups
+      controllers:
+        - admin/resource_groups
     - name: admin_good_job
       icon: hourglass-split
       url: /good_job

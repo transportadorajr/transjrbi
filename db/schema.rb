@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_10_151726) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_11_121151) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -1374,6 +1374,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_151726) do
     t.index ["tenant_id"], name: "index_product_groups_on_tenant_id"
   end
 
+  create_table "resource_groups", force: :cascade do |t|
+    t.string "name", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["name"], name: "index_resource_groups_on_name", unique: true
+  end
+
   create_table "resources", force: :cascade do |t|
     t.string "name", null: false
     t.string "slug", null: false
@@ -1381,6 +1388,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_151726) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.datetime "activated_at", default: -> { "CURRENT_TIMESTAMP" }
+    t.bigint "resource_group_id"
+    t.text "description"
+    t.index ["resource_group_id"], name: "index_resources_on_resource_group_id"
     t.index ["slug"], name: "index_resources_on_slug", unique: true
   end
 
@@ -1842,6 +1852,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_151726) do
   add_foreign_key "own_fleets", "tenants"
   add_foreign_key "product_groups", "product_groups", column: "parent_id"
   add_foreign_key "product_groups", "tenants"
+  add_foreign_key "resources", "resource_groups"
   add_foreign_key "revenue_goals", "customer_groups"
   add_foreign_key "revenue_goals", "macro_regions", on_delete: :cascade
   add_foreign_key "revenue_goals", "tenants"

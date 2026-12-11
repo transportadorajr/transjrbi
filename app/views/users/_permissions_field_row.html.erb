@@ -3,6 +3,7 @@
     <td>
       <%= af.input_field :resource_id, as: :hidden, value: resource.id %>
       <strong class="d-block text-break"><%= resource.translated_name %></strong>
+      <%= resource_access_description(resource) %>
       <small class="text-muted"><%= resource_access_hint(resource) %></small>
     </td>
     <td class="text-center">

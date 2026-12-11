@@ -3,7 +3,7 @@ class UsersController < BaseController
   has_scope :by_status, as: :status
 
   before_action :set_user, only: %i[show edit update destroy activate confirmation confirm]
-  before_action :set_resources, only: %i[new create edit update]
+  before_action :set_resource_groups, only: %i[new create edit update]
 
   def index
     authorize!(:read, User)
@@ -22,7 +22,7 @@ class UsersController < BaseController
   def show
     authorize!(:read, @user)
 
-    @accesses = @user.accesses.preload(:resource).sort_by { |access| access.resource.translated_name }
+    @access_groups = ResourceGroup.arrange(@user.accesses.preload(resource: :resource_group), &:resource)
   end
 
   def new
@@ -108,8 +108,8 @@ class UsersController < BaseController
     @user = current_tenant.users.find(params.expect(:id))
   end
 
-  def set_resources
-    @resources = Resource.activated.order(:name)
+  def set_resource_groups
+    @resource_groups = Resource.activated.grouped
   end
 
   def user_params

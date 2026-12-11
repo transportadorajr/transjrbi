@@ -85,10 +85,10 @@ module UsersHelper
     create_button(t('users.index.new_user')) if can?(:create, User)
   end
 
-  def user_permissions_fields(form, user_form, resources)
+  def user_permissions_fields(form, user_form, resource_groups)
     return if user_form.accesses_locked?
 
-    render 'users/permissions_fields', f: form, user_form:, resources:
+    render 'users/permissions_fields', f: form, user_form:, resource_groups:
   end
 
   def user_password_fields(form, user_form)
@@ -97,22 +97,34 @@ module UsersHelper
     render 'users/password_fields', f: form
   end
 
-  def user_permissions_card(user, accesses)
+  def user_permissions_card(user, access_groups)
     return if user.owner?
 
-    render 'users/permissions_card', accesses:
+    render 'users/permissions_card', access_groups:
   end
 
-  def user_permissions_table(accesses)
-    return render('shared/no_content') if accesses.none?
+  def user_permissions_table(access_groups)
+    return render('shared/no_content') if access_groups.none?
 
-    render 'users/permissions_table', accesses:
+    render 'users/permissions_table', access_groups:
   end
 
-  def user_permissions_fields_table(form, user_form, resources)
-    return content_tag(:div, render('shared/no_content'), class: 'permissions-card-empty') if resources.none?
+  def user_permissions_fields_table(form, user_form, resource_groups)
+    return content_tag(:div, render('shared/no_content'), class: 'permissions-card-empty') if resource_groups.none?
 
-    render 'users/permissions_fields_table', f: form, user_form:, resources:
+    render 'users/permissions_fields_table', f: form, user_form:, resource_groups:
+  end
+
+  def permissions_group_row(resource_group)
+    content_tag :tr, class: 'permissions-group-row' do
+      content_tag :th, resource_group&.name || t('users.permissions.without_group'), colspan: 3, scope: :colgroup
+    end
+  end
+
+  def resource_access_description(resource)
+    return if resource.description.blank?
+
+    content_tag :small, resource.description, class: 'd-block text-body-secondary text-break mb-1'
   end
 
   def resource_access_hint(resource)

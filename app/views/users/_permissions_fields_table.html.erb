@@ -7,10 +7,13 @@
         <th class="text-center"><%= Access.human_attribute_name(:creates) %></th>
       </tr>
     </thead>
-    <tbody>
-      <% resources.each_with_index do |resource, index| %>
-        <%= render 'users/permissions_field_row', f:, access: user_form.access_for(resource), resource:, index: %>
-      <% end %>
-    </tbody>
+    <% resource_groups.each do |resource_group, resources| %>
+      <tbody>
+        <%= permissions_group_row(resource_group) %>
+        <% resources.each do |resource| %>
+          <%= render 'users/permissions_field_row', f:, access: user_form.access_for(resource), resource:, index: resource.id %>
+        <% end %>
+      </tbody>
+    <% end %>
   </table>
 </div>

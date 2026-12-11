@@ -1,5 +1,8 @@
 <tr id="<%= dom_id(access) %>">
-  <td class="text-break"><%= access.resource.translated_name %></td>
+  <td>
+    <span class="d-block text-break"><%= access.resource.translated_name %></span>
+    <%= resource_access_description(access.resource) %>
+  </td>
   <td class="text-center"><%= access_flag_icon(access.reads?) %></td>
   <td class="text-center"><%= access_flag_icon(access.creates?) %></td>
 </tr>

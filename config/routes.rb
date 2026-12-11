@@ -24,6 +24,7 @@ Rails.application.routes.draw do
         resource :device_registration, only: %i[create update]
       end
       resources :resources, only: %i[index new create edit update destroy], concerns: :activatable
+      resources :resource_groups, only: %i[index new create edit update destroy]
 
       constraints ->(request) { Admin::Session.authenticate(request.session[Admin::Authentication::SESSION_TOKEN_KEY]) } do
         mount Flipper::UI.app(Flipper), at: 'flipper', as: :flipper

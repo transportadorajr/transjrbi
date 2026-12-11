@@ -7,8 +7,11 @@
         <th class="text-center"><%= Access.human_attribute_name(:creates) %></th>
       </tr>
     </thead>
-    <tbody>
-      <%= render partial: 'users/permissions_row', collection: accesses, as: :access %>
-    </tbody>
+    <% access_groups.each do |resource_group, accesses| %>
+      <tbody>
+        <%= permissions_group_row(resource_group) %>
+        <%= render partial: 'users/permissions_row', collection: accesses, as: :access %>
+      </tbody>
+    <% end %>
   </table>
 </div>

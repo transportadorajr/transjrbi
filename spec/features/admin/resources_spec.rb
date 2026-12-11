@@ -70,9 +70,9 @@ describe 'Admin resources', :admin do
         expect(Resource.count).to eq(2)
         expect(html_table_to_rows).to eq(
           [
-            ['Nome', 'Identificador', 'Permite edição', 'Status', 'Ações'],
-            ['Fretes', 'freights', 'Leitura e edição', 'Ativo', 'Opções Alterar Inativar Excluir'],
-            ['Relatórios', 'reports', 'Somente leitura', 'Ativo', 'Opções Alterar Inativar Excluir'],
+            ['Nome', 'Identificador', 'Grupo', 'Permite edição', 'Status', 'Ações'],
+            ['Fretes', 'freights', 'Sem grupo', 'Leitura e edição', 'Ativo', 'Opções Alterar Inativar Excluir'],
+            ['Relatórios', 'reports', 'Sem grupo', 'Somente leitura', 'Ativo', 'Opções Alterar Inativar Excluir'],
           ],
         )
         expect(page).to have_text('2 registros')
@@ -87,8 +87,8 @@ describe 'Admin resources', :admin do
         expect(Resource.count).to eq(2)
         expect(html_table_to_rows).to eq(
           [
-            ['Nome', 'Identificador', 'Permite edição', 'Status', 'Ações'],
-            ['Fretes', 'freights', 'Leitura e edição', 'Ativo', 'Opções Alterar Inativar Excluir'],
+            ['Nome', 'Identificador', 'Grupo', 'Permite edição', 'Status', 'Ações'],
+            ['Fretes', 'freights', 'Sem grupo', 'Leitura e edição', 'Ativo', 'Opções Alterar Inativar Excluir'],
           ],
         )
       end
@@ -99,8 +99,37 @@ describe 'Admin resources', :admin do
         expect(Resource.count).to eq(2)
         expect(html_table_to_rows).to eq(
           [
-            ['Nome', 'Identificador', 'Permite edição', 'Status', 'Ações'],
-            ['Relatórios', 'reports', 'Somente leitura', 'Ativo', 'Opções Alterar Inativar Excluir'],
+            ['Nome', 'Identificador', 'Grupo', 'Permite edição', 'Status', 'Ações'],
+            ['Relatórios', 'reports', 'Sem grupo', 'Somente leitura', 'Ativo', 'Opções Alterar Inativar Excluir'],
+          ],
+        )
+      end
+    end
+
+    context 'when resources belong to groups' do
+      let!(:registrations) { create(:resource_group, name: 'Cadastros') }
+      let!(:freight_resource) { create(:resource, name: 'Fretes', slug: 'freights', resource_group: registrations) }
+      let!(:report_resource) { create(:resource, name: 'Relatórios', slug: 'reports', writable: false) }
+
+      scenario 'shows the group of each resource and filters by group' do
+        visit admin_resources_path
+
+        expect(Resource.count).to eq(2)
+        expect(html_table_to_rows).to eq(
+          [
+            ['Nome', 'Identificador', 'Grupo', 'Permite edição', 'Status', 'Ações'],
+            ['Fretes', 'freights', 'Cadastros', 'Leitura e edição', 'Ativo', 'Opções Alterar Inativar Excluir'],
+            ['Relatórios', 'reports', 'Sem grupo', 'Somente leitura', 'Ativo', 'Opções Alterar Inativar Excluir'],
+          ],
+        )
+
+        select 'Cadastros', from: 'Grupo'
+        click_on 'Aplicar Filtros'
+
+        expect(html_table_to_rows).to eq(
+          [
+            ['Nome', 'Identificador', 'Grupo', 'Permite edição', 'Status', 'Ações'],
+            ['Fretes', 'freights', 'Cadastros', 'Leitura e edição', 'Ativo', 'Opções Alterar Inativar Excluir'],
           ],
         )
       end
@@ -115,8 +144,8 @@ describe 'Admin resources', :admin do
         expect(Resource.count).to eq(1)
         expect(html_table_to_rows).to eq(
           [
-            ['Nome', 'Identificador', 'Permite edição', 'Status', 'Ações'],
-            ['Usuários', 'users', 'Leitura e edição', 'Ativo', 'Opções Alterar Inativar Excluir'],
+            ['Nome', 'Identificador', 'Grupo', 'Permite edição', 'Status', 'Ações'],
+            ['Usuários', 'users', 'Sem grupo', 'Leitura e edição', 'Ativo', 'Opções Alterar Inativar Excluir'],
           ],
         )
       end
@@ -241,6 +270,7 @@ describe 'Admin resources', :admin do
         expect(page).to have_field('Identificador', with: 'freights')
 
         fill_in 'Nome', with: 'Fretes e Viagens'
+        fill_in 'O que libera', with: 'Tela de fretes e o botão de exportar.'
         uncheck 'Permite edição'
 
         expect { click_on 'Salvar Alterações' }.not_to change(Resource, :count)
@@ -251,6 +281,7 @@ describe 'Admin resources', :admin do
         resource.reload
         expect(resource.name).to eq('Fretes e Viagens')
         expect(resource.slug).to eq('freights')
+        expect(resource.description).to eq('Tela de fretes e o botão de exportar.')
         expect(resource.writable).to be(false)
       end
 

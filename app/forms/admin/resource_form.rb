@@ -2,6 +2,7 @@ module Admin
   class ResourceForm < BaseForm
     attribute :name, :string
     attribute :slug, :string
+    attribute :description, :string
     attribute :writable, :boolean, default: true
     attribute :active, :boolean, default: true
 
@@ -15,7 +16,8 @@ module Admin
 
     class << self
       def for_resource(resource)
-        form = new(name: resource.name, slug: resource.slug, writable: resource.writable, active: resource.activated?)
+        form = new(name: resource.name, slug: resource.slug, description: resource.description, writable: resource.writable,
+                   active: resource.activated?)
         form.resource = resource
         form
       end
@@ -26,7 +28,7 @@ module Admin
     end
 
     def submit
-      resource.update!(name:, slug:, writable:, activated: active)
+      resource.update!(name:, slug:, description: description.presence, writable:, activated: active)
     end
 
     private

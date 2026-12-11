@@ -13,6 +13,9 @@ pt-BR:
       resource:
         one: Recurso
         other: Recursos
+      resource_group:
+        one: Grupo de recursos
+        other: Grupos de recursos
       access:
         one: Permissão
         other: Permissões
@@ -975,9 +978,15 @@ pt-BR:
       resource:
         name: Nome
         slug: Identificador
+        description: O que libera
+        resource_group: Grupo
         writable: Permite edição
         status: Status
         activated_at: Ativado em
+      resource_group:
+        name: Nome
+        resources: Recursos
+        resources_count: Recursos
       access:
         resource: Recurso / Módulo
         reads: Apenas Leitura
@@ -1123,8 +1132,12 @@ pt-BR:
       admin/resource_form:
         name: Nome
         slug: Identificador
+        description: O que libera
         writable: Permite edição
         active: Ativo
+      admin/resource_group_form:
+        name: Nome
+        resource_ids: Recursos
       admin/tenant_form:
         owner_name: Nome do administrador
         owner_email: E-mail do administrador
@@ -1804,6 +1817,10 @@ pt-BR:
               taken: já está em uso por outro grupo
             terms:
               without_letters_or_numbers: devem ter ao menos uma letra ou um número em cada linha
+        admin/resource_group_form:
+          attributes:
+            name:
+              taken: já está em uso por outro grupo
         admin/resource_form:
           attributes:
             slug:
@@ -2126,6 +2143,9 @@ pt-BR:
       admin_resource:
         create: Cadastrar Recurso
         update: Salvar Alterações
+      admin_resource_group:
+        create: Cadastrar Grupo
+        update: Salvar Alterações
       admin_tenant:
         create: Cadastrar Empresa
         update: Salvar Alterações
@@ -2278,6 +2298,9 @@ pt-BR:
         destroy: Excluir
         activate: Ativar
         deactivate: Inativar
+      resource_group:
+        edit: Alterar
+        destroy: Excluir
       tenant:
         edit: Alterar
       atua/transport_document:
@@ -2549,6 +2572,7 @@ pt-BR:
       text: Ative somente os níveis necessários para cada módulo disponível na plataforma.
       writable: Permite leitura e edição
       read_only: Apenas leitura disponível
+      without_group: Outros recursos
       granted: Sim
       denied: Não
     confirmations:
@@ -5983,6 +6007,7 @@ pt-BR:
     admin_http_requests: Requisições HTTP
     admin_ip_blocks: Bloqueios de IP
     admin_resources: Recursos
+    admin_resource_groups: Grupos de recursos
     admin_tenants: Empresas
     admin_good_job: Jobs (GoodJob)
     admin_flipper: Feature flags
@@ -6073,6 +6098,7 @@ pt-BR:
         confirm_destroy: Tem certeza que deseja excluir este recurso?
         active: Ativo
         deactivated: Inativo
+        without_group: Sem grupo
       filters:
         name: Nome do recurso
         slug: Identificador
@@ -6093,7 +6119,34 @@ pt-BR:
         resource_data_text: Informe o nome e o identificador do módulo do sistema.
         slug_hint: "Use letras minúsculas, números e _ (ex.: users). Ele é usado para identificar o recurso no código."
         writable_hint: Desmarque quando o recurso permitir apenas leitura.
+        description_hint: Funcionalidades, telas e botões que o usuário passa a ver quando recebe este recurso. Aparece nas permissões de acesso do usuário.
         active_hint: Recursos inativos somem das permissões dos usuários e ninguém acessa a tela, nem os donos. As permissões já dadas voltam ao reativar.
+    resource_groups:
+      index:
+        title: Grupos de recursos
+        subtitle: Organizam os recursos nas permissões de acesso dos usuários. Não mudam o que cada usuário pode acessar.
+        new_resource_group: Novo Grupo
+        confirm_destroy: Tem certeza que deseja excluir este grupo? Os recursos dele ficarão sem grupo.
+      filters:
+        name: Nome do grupo
+      new:
+        title: Novo Grupo de Recursos
+        back: Voltar para grupos de recursos
+      create:
+        success: Grupo de recursos cadastrado com sucesso.
+      edit:
+        title: Alterar Grupo de Recursos
+        back: Voltar para grupos de recursos
+      update:
+        success: Grupo de recursos atualizado com sucesso.
+      destroy:
+        success: Grupo de recursos excluído com sucesso.
+      form:
+        resource_group_data: Dados do Grupo
+        resource_group_data_text: Informe o nome do grupo e os recursos que ele reúne.
+        resources_placeholder: Selecione os recursos
+        resources_hint: Cada recurso fica em um único grupo. Ao escolher um recurso de outro grupo, ele passa para este.
+        resource_in_group: "%{resource} (em %{group})"
     tenants:
       index:
         title: Empresas
