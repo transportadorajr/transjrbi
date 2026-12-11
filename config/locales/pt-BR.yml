@@ -1462,6 +1462,13 @@ pt-BR:
         active: Ativo
     errors:
       models:
+        gerensat_request_form:
+          attributes:
+            base:
+              parameter_blank: 'Informe o parâmetro %{parameter}.'
+              parameter_integer: 'O parâmetro %{parameter} deve ser um número inteiro.'
+              parameter_date: 'O parâmetro %{parameter} deve ser uma data válida (AAAA-MM-DD).'
+              period_order: A data inicial (di) não pode ser depois da data final (df).
         vehicle_component_change_form:
           attributes:
             plate:
@@ -6321,6 +6328,18 @@ pt-BR:
       parameters: Parâmetros
       request: Exemplo de requisição
       response: Exemplo de resposta
+    execute_form:
+      title: Executar
+      text: Chama a API real da Gerensat com os parâmetros abaixo e mostra o JSON devolvido.
+      submit: Executar
+      checked: Sim (true)
+    execute_unavailable:
+      title: Executar
+      text: 'Endpoint de escrita: não pode ser executado pela documentação, porque alteraria o cadastro e o monitoramento reais na Gerensat.'
+    execute:
+      title: Resposta de %{path}
+      success: A API respondeu com sucesso.
+      failure: A chamada não foi executada.
     parameters:
       name: Nome
       location: Local

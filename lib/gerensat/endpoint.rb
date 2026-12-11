@@ -73,5 +73,9 @@ module Gerensat
     def dom_id
       "gerensat-endpoint-#{key.to_s.dasherize}"
     end
+
+    def executable?
+      Gerensat::ExecuteEndpointCommand.executable?(key)
+    end
   end
 end

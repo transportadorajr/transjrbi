@@ -1,0 +1,7 @@
+<%# locals: (endpoint:, form:, response_json:, error_message:) %>
+
+<%= render layout: 'components/new_modal',
+           locals: { id: 'gerensat_response_modal', title: t('gerensat_docs.execute.title', path: endpoint.base_path), auto_show: true,
+                     dialog_class: 'modal-lg modal-dialog-scrollable' } do %>
+  <%= gerensat_execution_result(form, response_json, error_message) %>
+<% end %>

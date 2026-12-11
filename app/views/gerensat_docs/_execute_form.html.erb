@@ -1,0 +1,20 @@
+<%# locals: (endpoint:) %>
+
+<section class="gerensat-execute mt-3 pt-3 border-top">
+  <h5 class="h6"><%= t('.title') %></h5>
+  <p class="small text-body-secondary"><%= t('.text') %></p>
+
+  <%= form_with url: execute_gerensat_docs_path(endpoint: endpoint.key), scope: :values, method: :post,
+                data: { turbo_stream: true }, class: 'row g-3 align-items-end' do |f| %>
+    <% endpoint.parameters.each do |parameter| %>
+      <%= gerensat_parameter_input(f, endpoint, parameter) %>
+    <% end %>
+
+    <div class="col-12 col-lg-auto">
+      <%= f.button type: 'submit', class: 'btn btn-primary w-100', id: "#{endpoint.dom_id}-execute" do %>
+        <%= icon(:play, class: 'me-2') %>
+        <%= t('.submit') %>
+      <% end %>
+    </div>
+  <% end %>
+</section>
