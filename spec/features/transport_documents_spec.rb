@@ -793,6 +793,32 @@ describe 'Transport documents' do
           end
         end
 
+        context 'when an expense is apportioned between the freight and another one' do
+          let!(:other_document) { create(:atua_transport_document, tenant:, number: '74131', series: 1) }
+          let!(:toll) do
+            create(:atua_expense, tenant:, code: 590_401, posted_at: Time.zone.local(2026, 10, 2, 7), posted_on: Date.new(2026, 10, 2),
+                                  history_name: 'PEDAGIO', payee_name: 'VIA 040', total_cents: 60_000, transport_document_codes: [1, 2])
+          end
+
+          before do
+            create(:atua_expense_allocation, expense: toll, transport_document:, amount_cents: 40_000)
+            create(:atua_expense_allocation, expense: toll, transport_document: other_document, amount_cents: 20_000)
+          end
+
+          scenario 'lists only the share of the freight, marked as apportioned' do
+            visit transport_document_path(transport_document)
+
+            expect(Atua::ExpenseAllocation.count).to eq(2)
+            expect(html_table_to_rows(table: find_by_id('transport_document_expenses'))).to eq(
+              [
+                ['Histórico', 'Lançado em', 'Favorecido', 'Valor total'],
+                ['PEDAGIO', '02/10/2026', 'VIA 040', 'Rateada de R$ 600,00 R$ 400,00'],
+              ],
+            )
+            expect(page).to have_css('#transport_document_expenses_total', text: 'Total de despesas R$ 400,00')
+          end
+        end
+
         context 'when a value complement pays back the unloading of the freight' do
           let!(:freight_expenses_resource) { create(:resource, name: 'Despesas de frete', slug: 'freight_expenses', writable: false) }
           let!(:unload) do

@@ -187,6 +187,30 @@ describe 'Expenses' do
       end
     end
 
+    context 'when an expense is apportioned between two freights' do
+      let!(:transport_documents_resource) { create(:resource, name: 'CT-es', slug: 'transport_documents', writable: false) }
+      let!(:first_document) { create(:atua_transport_document, tenant:, number: '74512') }
+      let!(:second_document) { create(:atua_transport_document, tenant:, number: '74513') }
+      let!(:toll) do
+        create(:atua_expense, tenant:, code: 590_201, history_name: 'PEDAGIO', total_cents: 60_000, transport_document_code: first_document.code,
+                              transport_document_codes: [first_document.code, second_document.code], transport_document_number: '74512',
+                              cost_object: first_document)
+      end
+
+      before do
+        toll.allocations.update_all(amount_cents: 45_000)
+        create(:atua_expense_allocation, expense: toll, transport_document: second_document, amount_cents: 15_000)
+      end
+
+      scenario 'shows the share of each freight with a link to it' do
+        visit expense_path(toll)
+
+        expect(Atua::ExpenseAllocation.where(expense: toll).count).to eq(2)
+        expect(all('#expense_allocations li').map(&:text)).to eq(['74512 — R$ 450,00', '74513 — R$ 150,00'])
+        expect(page).to have_link('74513', href: transport_document_path(second_document))
+      end
+    end
+
     context 'when an expense has every detail' do
       let!(:registration_resources) do
         { customers: 'Clientes', vehicles: 'Veículos', drivers: 'Motoristas', transport_documents: 'CT-es' }.map do |slug, name|

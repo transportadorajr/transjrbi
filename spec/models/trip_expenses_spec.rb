@@ -70,6 +70,26 @@ RSpec.describe TripExpenses do
     end
   end
 
+  context 'with an Atua expense apportioned to two transport documents of the trip' do
+    let!(:toll) do
+      create(:atua_expense, tenant:, total_cents: 40_000, payee_code: 7700, document_number: '881', transport_document_codes: [1, 2])
+    end
+
+    before do
+      create(:atua_expense_allocation, expense: toll, transport_document: first_document, amount_cents: 30_000)
+      create(:atua_expense_allocation, expense: toll, transport_document: second_document, amount_cents: 10_000)
+    end
+
+    it 'lists the share of each transport document without flagging it as a duplicate' do
+      trip_expenses = described_class.for(documents, internal: false, atua: true)
+      shares = trip_expenses.items.select { |item| item.record == toll }
+
+      expect(shares.map { |item| [item.transport_document.number, item.amount.cents] }).to eq([['100', 30_000], ['200', 10_000]])
+      expect(trip_expenses.total).to eq(Money.from_cents(75_000))
+      expect(trip_expenses.duplicates_count).to eq(0)
+    end
+  end
+
   context 'with value complements' do
     let!(:complement) do
       create(:atua_transport_document, tenant:, number: '500', issue_kind: Atua::TransportDocument::VALUE_COMPLEMENT, freight_cents: 35_000,

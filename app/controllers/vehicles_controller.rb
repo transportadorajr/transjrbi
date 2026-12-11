@@ -48,6 +48,6 @@ class VehiclesController < BaseController
 
     @expenses = expenses.preload(:cost_object).order(Atua::Expense.arel_table[:posted_at].desc.nulls_last, id: :desc)
       .page(params[:expenses_page])
-    @expenses_totals = expenses.total_by_allocation
+    @expenses_totals = expenses.total_by_allocation.merge('freight' => @vehicle.freight_expenses_total)
   end
 end

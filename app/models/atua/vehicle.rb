@@ -95,6 +95,10 @@ module Atua
     def expenses
       Expense.by_vehicle(self)
     end
+
+    def freight_expenses_total
+      Money.from_cents(ExpenseAllocation.active.where(transport_document_id: TransportDocument.by_vehicle(self).select(:id)).sum(:amount_cents))
+    end
   end
 end
 

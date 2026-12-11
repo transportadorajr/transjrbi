@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_11_165849) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_11_200407) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -227,6 +227,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_165849) do
     t.index ["tenant_id"], name: "index_atua_device_registrations_on_tenant_id"
   end
 
+  create_table "atua_expense_allocations", force: :cascade do |t|
+    t.bigint "tenant_id", null: false
+    t.bigint "expense_id", null: false
+    t.bigint "transport_document_id", null: false
+    t.bigint "amount_cents", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["expense_id", "transport_document_id"], name: "idx_on_expense_id_transport_document_id_0193e96224", unique: true
+    t.index ["tenant_id"], name: "index_atua_expense_allocations_on_tenant_id"
+    t.index ["transport_document_id"], name: "index_atua_expense_allocations_on_transport_document_id"
+  end
+
   create_table "atua_expenses", force: :cascade do |t|
     t.bigint "tenant_id", null: false
     t.bigint "atua_import_id"
@@ -289,6 +301,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_165849) do
     t.string "cost_object_type"
     t.bigint "cost_object_id"
     t.text "observation"
+    t.bigint "transport_document_codes", default: [], null: false, array: true
     t.index ["atua_import_id"], name: "index_atua_expenses_on_atua_import_id"
     t.index ["cost_object_type", "cost_object_id"], name: "index_atua_expenses_on_cost_object"
     t.index ["tenant_id", "code"], name: "index_atua_expenses_on_tenant_id_and_code", unique: true
@@ -1750,6 +1763,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_165849) do
   add_foreign_key "atua_customers", "customer_groups"
   add_foreign_key "atua_customers", "tenants"
   add_foreign_key "atua_device_registrations", "tenants"
+  add_foreign_key "atua_expense_allocations", "atua_expenses", column: "expense_id", on_delete: :cascade
+  add_foreign_key "atua_expense_allocations", "atua_transport_documents", column: "transport_document_id", on_delete: :cascade
+  add_foreign_key "atua_expense_allocations", "tenants"
   add_foreign_key "atua_expenses", "atua_imports", on_delete: :nullify
   add_foreign_key "atua_expenses", "tenants"
   add_foreign_key "atua_imports", "tenants"

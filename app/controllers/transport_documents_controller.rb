@@ -101,10 +101,11 @@ class TransportDocumentsController < BaseController
   end
 
   def load_expenses
-    expenses = @transport_document.expenses.active
+    allocations = @transport_document.expense_allocations.active
+    expenses = Atua::Expense.arel_table
 
-    @expenses = expenses.order(Atua::Expense.arel_table[:posted_at].desc.nulls_last, id: :desc)
+    @expense_allocations = allocations.preload(:expense).order(expenses[:posted_at].desc.nulls_last, expenses[:id].desc)
     @complements = @transport_document.complement_credits.order(:issued_at, :id)
-    @expenses_total = Money.from_cents(expenses.sum(:total_cents) - @complements.sum(:freight_cents)) + @transport_document.complement_transfer
+    @expenses_total = Money.from_cents(allocations.sum(:amount_cents) - @complements.sum(:freight_cents)) + @transport_document.complement_transfer
   end
 end

@@ -20,6 +20,6 @@ class ExpensesController < BaseController
   def show
     authorize!(:read, :expenses)
 
-    @expense = current_tenant.atua_expenses.active.preload(:cost_object).find(params.expect(:id))
+    @expense = current_tenant.atua_expenses.active.preload(:cost_object, allocations: :transport_document).find(params.expect(:id))
   end
 end

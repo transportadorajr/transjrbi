@@ -36,10 +36,12 @@ class TripExpenses
     end
 
     def expense_items(documents)
-      Atua::Expense.active.freight.where(cost_object_id: documents.select(:id)).preload(:cost_object)
-        .order(Atua::Expense.arel_table[:posted_at].desc.nulls_last, id: :desc).map do |expense|
-          Item.new(kind: :expense, record: expense, transport_document: expense.cost_object, posted_on: expense.posted_on,
-                   amount: Money.from_cents(expense.total_cents.to_i))
+      expenses = Atua::Expense.arel_table
+
+      Atua::ExpenseAllocation.active.where(transport_document_id: documents.select(:id)).preload(:expense, :transport_document)
+        .order(expenses[:posted_at].desc.nulls_last, expenses[:id].desc, :transport_document_id).map do |allocation|
+          Item.new(kind: :expense, record: allocation.expense, transport_document: allocation.transport_document,
+                   posted_on: allocation.expense.posted_on, amount: allocation.amount)
         end
     end
 
@@ -69,7 +71,7 @@ class TripExpenses
   end
 
   def duplicates_count
-    duplicate_groups.sum { |group| group.size - 1 }
+    duplicate_groups.sum { |group| group.map { |item| item.record.id }.uniq.size - 1 }
   end
 
   private
@@ -77,6 +79,6 @@ class TripExpenses
   def duplicate_groups
     @duplicate_groups ||= items.select { |item| item.kind == :expense && item.amount.positive? && item.record.document_number.present? }
       .group_by { |item| item.record.slice(*DUPLICATE_KEY).values }
-      .values.select { |group| group.size > 1 }
+      .values.select { |group| group.map { |item| item.record.id }.uniq.size > 1 }
   end
 end
