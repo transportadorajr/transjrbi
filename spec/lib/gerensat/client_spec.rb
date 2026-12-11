@@ -509,6 +509,182 @@ RSpec.describe Gerensat::Client do
     end
   end
 
+  describe 'event endpoints' do
+    let(:event) do
+      {
+        lat: -11.111, lng: -22.222, placa: 'AAA0A00', cliente: 'Gerensat', posicao: 'Exemplo Retorno - SP', ins_data: '2026-01-01 00:00:00',
+        cod_evento: 100, tipoevento: 'Porta do Motorista', cod_veiculo: 1, procedimento: nil, cod_rastreador: 1, cod_tipoevento: 3,
+        cod_procedimento: nil, tempo_tratamento_seg: 0
+      }
+    end
+
+    before { stub_request(:post, login_url).to_return(login_response('token-1')) }
+
+    describe '#events' do
+      it 'returns the events of the previous day with the fields mapped' do
+        stub_endpoint('/eventos/listar', status: true, result: [event])
+
+        expect(client.events.sole).to be_a(Gerensat::Event).and have_attributes(
+          code: 100, event_type_code: 3, event_type: 'Porta do Motorista', occurred_at: Time.zone.local(2026, 1, 1),
+          vehicle_code: 1, tracker_code: 1, plate: 'AAA0A00', customer: 'Gerensat', position: 'Exemplo Retorno - SP',
+          latitude: -11.111, longitude: -22.222, procedure_code: nil, procedure: nil, handling_seconds: 0
+        )
+        expect_requested('/eventos/listar', {})
+      end
+
+      it 'asks only for the events after the given code' do
+        stub_endpoint('/eventos/listar/99', status: true, result: [event])
+
+        expect(client.events(after: 99).map(&:code)).to eq([100])
+        expect_requested('/eventos/listar/99', {})
+      end
+
+      it 'waits longer for the API, which takes minutes to list a whole day' do
+        stub_endpoint('/eventos/listar', status: true, result: [])
+        allow(Net::HTTP).to receive(:start).and_call_original
+
+        expect(client.events).to eq([])
+        expect(Net::HTTP).to have_received(:start).with('gerensat.example.test', 443, hash_including(read_timeout: 180))
+        expect(Net::HTTP).to have_received(:start).with('gerensat.example.test', 443, hash_including(read_timeout: 30))
+      end
+
+      it 'raises an argument error for a code that is not a number' do
+        expect { client.events(after: 'abc') }.to raise_error(ArgumentError)
+        expect(WebMock).not_to have_requested(:post, login_url)
+      end
+    end
+
+    describe '#vehicle_events' do
+      it 'sends the vehicle and the period as dates and returns its events' do
+        stub_endpoint('/eventos/obter', status: true, result: [event])
+
+        events = client.vehicle_events(1, from: Date.new(2026, 1, 1), to: Date.new(2026, 1, 31))
+
+        expect(events).to contain_exactly(an_instance_of(Gerensat::Event).and(have_attributes(code: 100, vehicle_code: 1)))
+        expect_requested('/eventos/obter', { cod_veiculo: 1, di: '2026-01-01', df: '2026-01-31' })
+      end
+
+      it 'returns an empty list when the vehicle has no events in the period' do
+        stub_endpoint('/eventos/obter', status: true, result: [])
+
+        expect(client.vehicle_events(1, from: Date.new(2026, 1, 1), to: Date.new(2026, 1, 1))).to eq([])
+      end
+    end
+  end
+
+  describe 'position endpoints' do
+    let(:position) do
+      {
+        lat: -15.339755, lng: -46.123352, angulo: 143, status: 'M', ignicao: 'Ligado', posicao: 'Indefinido - ', datahora: '2026-05-22 01:16:44',
+        referencia: nil, velocidade: 117, cod_veiculo: 2610, placa: 'ABC0A01', cod_rastreador: 1, cliente: 'Gerensat', viagem: nil,
+        motorista: { id: 9241, nome: 'Fulano da Silva', celular: '(00) 9 0000-0000' }
+      }
+    end
+    let(:active_trip) do
+      {
+        cv: 'Carregado', id: 662_019, ins_data: '2026-12-11 05:08:31', itinerario: 'Cascavel – Toledo',
+        transittime: {
+          andamento: '34%', inicioViagem: '2026-12-11 05:08:31', distanciaTotal: 1_585_827, chegadaEstimada: '2026-12-13 08:58:03',
+          statusLogistico: 'No prazo', statusLogistico2: 'dentroDoPrazo', distanciaPercorrida: 545_242, inicioPercursoAtual: '2026-12-11 15:27:03',
+          chegadaInicialEstimada: '2026-12-13 09:01:23', distanciaRestanteMetros: 1_040_585, tempoTotalViagemSegundos: 149_460,
+          tempoRodagemRestanteEstimado: '18:34:54'
+        },
+        temperatura_faixa: { nome1: 'Indefinido', cod_faixa_temperatura1: 1 }
+      }
+    end
+
+    before { stub_request(:post, login_url).to_return(login_response('token-1')) }
+
+    describe '#last_positions' do
+      it 'returns the last position of each vehicle with its driver, without the trip by default' do
+        stub_endpoint('/posicoes/ultimas', status: true, result: [position.except(:viagem)])
+
+        last = client.last_positions.sole
+
+        expect(last).to be_a(Gerensat::Position).and have_attributes(
+          vehicle_code: 2610, plate: 'ABC0A01', tracker_code: 1, customer: 'Gerensat', recorded_at: Time.zone.local(2026, 5, 22, 1, 16, 44),
+          latitude: -15.339755, longitude: -46.123352, heading: 143, status: 'M', ignition: 'Ligado', position: 'Indefinido - ',
+          reference: nil, speed: 117, trip: nil
+        )
+        expect(last.driver).to have_attributes(code: 9241, name: 'Fulano da Silva', mobile: '(00) 9 0000-0000')
+        expect_requested('/posicoes/ultimas', { statusViagem: false })
+      end
+
+      it 'maps the active trip and its progress when asked for it' do
+        stub_endpoint('/posicoes/ultimas', status: true, result: [position.merge(viagem: active_trip), position])
+
+        first, second = client.last_positions(with_trip: true)
+
+        expect(first.trip).to have_attributes(
+          code: 662_019, itinerary: 'Cascavel – Toledo', load_status: :loaded, requested_at: Time.zone.local(2026, 12, 11, 5, 8, 31),
+        )
+        expect(first.trip.temperature_range).to have_attributes(code: 1, name: 'Indefinido')
+        expect(first.trip.progress).to have_attributes(
+          progress: '34%', started_at: Time.zone.local(2026, 12, 11, 5, 8, 31), current_leg_started_at: Time.zone.local(2026, 12, 11, 15, 27, 3),
+          estimated_arrival_at: Time.zone.local(2026, 12, 13, 8, 58, 3), initial_estimated_arrival_at: Time.zone.local(2026, 12, 13, 9, 1, 23),
+          logistic_status: 'No prazo', logistic_status_key: 'dentroDoPrazo', total_distance_meters: 1_585_827,
+          traveled_distance_meters: 545_242, remaining_distance_meters: 1_040_585, total_duration_seconds: 149_460,
+          estimated_remaining_driving_time: '18:34:54'
+        )
+        expect(second.trip).to be_nil
+        expect_requested('/posicoes/ultimas', { statusViagem: true })
+      end
+
+      it 'raises an argument error when with_trip is not a boolean' do
+        expect { client.last_positions(with_trip: 'yes') }.to raise_error(ArgumentError, 'with_trip takes true or false')
+        expect(WebMock).not_to have_requested(:post, login_url)
+      end
+    end
+
+    describe '#last_position' do
+      it 'returns the single position of the vehicle code' do
+        stub_endpoint('/posicoes/ultima/2610', status: true, result: position.merge(viagem: active_trip))
+
+        last = client.last_position(2610, with_trip: true)
+
+        expect(last).to be_a(Gerensat::Position).and have_attributes(vehicle_code: 2610, plate: 'ABC0A01')
+        expect(last.trip).to have_attributes(code: 662_019)
+        expect_requested('/posicoes/ultima/2610', { statusViagem: true })
+      end
+
+      it 'returns nil when the API finds no position' do
+        stub_endpoint('/posicoes/ultima/2610', status: true, result: [])
+
+        expect(client.last_position(2610)).to be_nil
+      end
+    end
+
+    describe '#position_history' do
+      it 'sends the vehicle and the period as dates and returns its records' do
+        stub_endpoint('/posicoes/historico', status: true, result: [{
+                        cod: 360_067_182, dh: '2026-06-02 00:02:01', pos: 'Av Sen Atilio Fontana, Toledo - PR', vel: 0, ign: 'Desligado',
+                        lat: -24.7498781, lng: -53.7339625, ref: 'em Brf - Toledo', distancia: 0, tempo: 240
+                      }])
+
+        record = client.position_history(32, from: Date.new(2026, 6, 2), to: Date.new(2026, 6, 3)).sole
+
+        expect(record).to be_a(Gerensat::PositionRecord).and have_attributes(
+          code: 360_067_182, recorded_at: Time.zone.local(2026, 6, 2, 0, 2, 1), position: 'Av Sen Atilio Fontana, Toledo - PR',
+          reference: 'em Brf - Toledo', speed: 0, ignition: 'Desligado', latitude: -24.7498781, longitude: -53.7339625,
+          distance_meters: 0, duration_seconds: 240
+        )
+        expect_requested('/posicoes/historico', { cod_veiculo: 32, di: '2026-06-02', df: '2026-06-03' })
+      end
+
+      it 'raises an argument error when the period starts after it ends' do
+        expect { client.position_history(32, from: Date.new(2026, 6, 3), to: Date.new(2026, 6, 2)) }
+          .to raise_error(ArgumentError, 'from must not be after to')
+        expect(WebMock).not_to have_requested(:post, login_url)
+      end
+
+      it 'raises an argument error when a date is missing or is not a date' do
+        expect { client.position_history(32, from: nil, to: Date.new(2026, 6, 2)) }.to raise_error(ArgumentError, 'from and to take dates')
+        expect { client.position_history(32, from: '2026-06-01', to: Date.new(2026, 6, 2)) }.to raise_error(ArgumentError, 'from and to take dates')
+        expect(WebMock).not_to have_requested(:post, login_url)
+      end
+    end
+  end
+
   describe '#create_monitoring_request' do
     let(:created) { { 'status' => true, 'result' => 'SM cadastrada com sucesso', 'id' => '5521' } }
     let(:markers) do

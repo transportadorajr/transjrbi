@@ -32,6 +32,11 @@ module Gerensat
     TRIP_TEMPERATURE_RANGE_UPDATE_PATH = '/viagens/temperatura/atualizarFaixa'.freeze
     MONITORING_REQUEST_CREATE_PATH = '/viagens/sm/manual'.freeze
     ROUTE_TEMPLATES_PATH = '/viagens/sm/modelos'.freeze
+    EVENTS_PATH = '/eventos/listar'.freeze
+    VEHICLE_EVENTS_PATH = '/eventos/obter'.freeze
+    LAST_POSITIONS_PATH = '/posicoes/ultimas'.freeze
+    LAST_POSITION_PATH = '/posicoes/ultima'.freeze
+    POSITION_HISTORY_PATH = '/posicoes/historico'.freeze
     VEHICLE_ATTRIBUTES = %i[plate brand_code model_code chassis renavam color year city state contract status notes].freeze
     VEHICLE_REQUIRED_ATTRIBUTES = (VEHICLE_ATTRIBUTES - %i[notes]).freeze
     VEHICLE_UPDATE_ATTRIBUTES = (VEHICLE_ATTRIBUTES - %i[plate]).freeze
@@ -51,6 +56,7 @@ module Gerensat
     UNAUTHORIZED = 401
     OPEN_TIMEOUT = 10
     READ_TIMEOUT = 30
+    EVENTS_READ_TIMEOUT = 180
     NETWORK_ERRORS = [
       Timeout::Error, Errno::ECONNREFUSED, Errno::ECONNRESET, Errno::EHOSTUNREACH, Errno::ENETUNREACH,
       Errno::ETIMEDOUT, EOFError, SocketError, OpenSSL::SSL::SSLError, Net::HTTPBadResponse
@@ -181,6 +187,28 @@ module Gerensat
       RouteTemplate.wrap_many(post(ROUTE_TEMPLATES_PATH)['result'])
     end
 
+    def events(after: nil)
+      path = after.nil? ? EVENTS_PATH : coded_path(EVENTS_PATH, after)
+      Event.wrap_many(post(path, read_timeout: EVENTS_READ_TIMEOUT)['result'])
+    end
+
+    def vehicle_events(vehicle_code, from:, to:)
+      Event.wrap_many(post(VEHICLE_EVENTS_PATH, vehicle_period(vehicle_code, from:, to:))['result'])
+    end
+
+    def last_positions(with_trip: false)
+      Position.wrap_many(post(LAST_POSITIONS_PATH, position_query(with_trip))['result'])
+    end
+
+    def last_position(vehicle_code, with_trip: false)
+      path = coded_path(LAST_POSITION_PATH, vehicle_code)
+      Position.cast(post(path, position_query(with_trip))['result'].presence)
+    end
+
+    def position_history(vehicle_code, from:, to:)
+      PositionRecord.wrap_many(post(POSITION_HISTORY_PATH, vehicle_period(vehicle_code, from:, to:))['result'])
+    end
+
     def inspect
       "#<#{self.class.name} url=#{url} password=[FILTERED]>"
     end
@@ -189,14 +217,14 @@ module Gerensat
 
     attr_reader :username, :password, :url
 
-    def post(path, body = {}, secrets: [])
+    def post(path, body = {}, secrets: [], read_timeout: READ_TIMEOUT)
       trace_id = SecureRandom.uuid
       secrets = secrets.compact_blank.map(&:to_s)
-      response = request(path, body, trace_id:, secrets:, token: cached_token || login(trace_id))
+      response = request(path, body, trace_id:, secrets:, read_timeout:, token: cached_token || login(trace_id))
 
       if response.code.to_i == UNAUTHORIZED
         Rails.cache.delete(TOKEN_CACHE_KEY)
-        response = request(path, body, trace_id:, secrets:, token: login(trace_id), attempt: 2)
+        response = request(path, body, trace_id:, secrets:, read_timeout:, token: login(trace_id), attempt: 2)
       end
 
       payload(response, path)
@@ -229,6 +257,19 @@ module Gerensat
 
     def keyword_names(keys, prefix)
       keys.map { |key| [prefix, key].compact.join('.') }.join(', ')
+    end
+
+    def vehicle_period(vehicle_code, from:, to:)
+      raise ArgumentError, 'from and to take dates' unless from.is_a?(Date) && to.is_a?(Date)
+      raise ArgumentError, 'from must not be after to' if from > to
+
+      Entity.serialize(VehiclePeriod.new(vehicle_code: Integer(vehicle_code), from:, to:))
+    end
+
+    def position_query(with_trip)
+      raise ArgumentError, 'with_trip takes true or false' unless [true, false].include?(with_trip)
+
+      Entity.serialize(PositionQuery.new(with_trip:))
     end
 
     def monitoring_request(attributes)
@@ -292,7 +333,7 @@ module Gerensat
       token
     end
 
-    def request(path, body, trace_id:, token: nil, attempt: 1, secrets: [])
+    def request(path, body, trace_id:, token: nil, attempt: 1, secrets: [], read_timeout: READ_TIMEOUT)
       uri = URI("#{url}#{path}")
       http_request = Net::HTTP::Post.new(uri, 'Content-Type' => 'application/json', 'Accept' => 'application/json')
       http_request['Authorization'] = "Bearer #{token}" if token
@@ -300,7 +341,7 @@ module Gerensat
 
       Admin::HttpRequests::RecordCommand.call(:gerensat, http_request, trace_id:, attempt:, secrets: [password, token, *secrets],
                                                                        response_secrets: ->(response) { returned_token(response) }) do
-        Net::HTTP.start(uri.host, uri.port, use_ssl: uri.scheme == 'https', open_timeout: OPEN_TIMEOUT, read_timeout: READ_TIMEOUT) do |http|
+        Net::HTTP.start(uri.host, uri.port, use_ssl: uri.scheme == 'https', open_timeout: OPEN_TIMEOUT, read_timeout:) do |http|
           http.request(http_request)
         end
       end
