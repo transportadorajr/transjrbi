@@ -2,7 +2,7 @@ module Admin
   class HttpRequest < ApplicationRecord
     RETENTION = 30.days
     MAX_BODY_SIZE = 1.megabyte
-    INTEGRATIONS = %i[atua tomtom].freeze
+    INTEGRATIONS = %i[atua tomtom gerensat].freeze
     STATUS_GROUPS = %w[success redirection client_error server_error failed].freeze
     FORM_CONTENT_TYPE = 'application/x-www-form-urlencoded'.freeze
     JSON_CONTENT_TYPE = /json/
