@@ -16,7 +16,7 @@ class NetFreight
         tarp_lining: Money.from_cents(FreightExpense.tarp_lining.where(transport_document_id: document_ids).sum(:amount_cents)),
         fuel: Money.from_cents(FreightExpense.fuel.where(transport_document_id: document_ids).sum(:amount_cents)),
         advance_icms: Money.from_cents(FreightExpense.advance_icms.where(transport_document_id: document_ids).sum(:amount_cents)),
-        expenses: Money.from_cents(Atua::Expense.active.freight.where(cost_object_id: document_ids).sum(:total_cents)),
+        expenses: Money.from_cents(Atua::ExpenseAllocation.active.where(transport_document_id: document_ids).sum(:amount_cents)),
         complement_credit: Money.from_cents(complements_of(document_ids).sum(:freight_cents)),
         complement_transfer: Money.from_cents(documents.where.not(complemented_transport_document_id: nil).sum(:freight_cents)),
         toll: Money.from_cents(documents.sum(Atua::TransportDocument.discounted_toll)),

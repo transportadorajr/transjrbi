@@ -161,6 +161,27 @@ RSpec.describe Atua::Expense do
       end
     end
 
+    context 'with an expense apportioned to the freights of two vehicles' do
+      let!(:truck) { create(:atua_vehicle, tenant:, code: 812, plate: 'EXU0F72') }
+      let!(:other_truck) { create(:atua_vehicle, tenant:, code: 900, plate: 'UAV4A05') }
+      let!(:freight) { create(:atua_transport_document, tenant:, vehicle_code: 812, plate: 'EXU0F72') }
+      let!(:other_freight) { create(:atua_transport_document, tenant:, vehicle_code: 900, plate: 'UAV4A05') }
+      let!(:toll) { create(:atua_expense, tenant:, total_cents: 30_000, transport_document_codes: [1, 2], cost_object: freight) }
+      let!(:single) { create(:atua_expense, tenant:, cost_object: freight) }
+
+      before { create(:atua_expense_allocation, expense: toll, transport_document: other_freight, amount_cents: 10_000) }
+
+      it 'finds the expense through every freight it was apportioned to' do
+        expect(described_class.by_vehicle(other_truck)).to eq([toll])
+        expect(described_class.by_plate('UAV4A05')).to eq([toll])
+        expect(described_class.by_vehicle(truck)).to contain_exactly(toll, single)
+      end
+
+      it 'tells an apportioned expense apart' do
+        expect([toll, single].map(&:split?)).to eq([true, false])
+      end
+    end
+
     context 'with expenses of the transport documents carried by a manifest' do
       let!(:manifest) { create(:atua_manifest, tenant:, code: 41_236) }
       let!(:other_manifest) { create(:atua_manifest, tenant:, code: 41_237) }

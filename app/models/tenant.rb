@@ -18,6 +18,7 @@ class Tenant < ApplicationRecord
   has_many :tonnage_rates, dependent: :delete_all
   has_many :insurance_rates, dependent: :delete_all
   has_one :own_fleet, dependent: :delete
+  has_many :atua_expense_allocations, class_name: 'Atua::ExpenseAllocation', dependent: :delete_all
   has_many :atua_transport_documents, class_name: 'Atua::TransportDocument', dependent: :delete_all
   has_many :atua_transport_document_manifests, class_name: 'Atua::TransportDocumentManifest', dependent: :delete_all
   has_many :atua_manifests, class_name: 'Atua::Manifest', dependent: :delete_all

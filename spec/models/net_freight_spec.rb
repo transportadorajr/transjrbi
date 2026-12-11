@@ -60,6 +60,21 @@ RSpec.describe NetFreight do
     expect(net_freight.net).to eq(Money.from_cents(976_018))
   end
 
+  context 'with an Atua expense apportioned between a transport document of the trip and another one' do
+    let!(:toll) { create(:atua_expense, tenant:, total_cents: 60_000, transport_document_codes: [1, 2]) }
+
+    before do
+      create(:atua_expense_allocation, expense: toll, transport_document: document, amount_cents: 40_000)
+      create(:atua_expense_allocation, expense: toll, transport_document: voucher_document, amount_cents: 20_000)
+    end
+
+    it 'subtracts only the share of the transport documents of the trip' do
+      net_freight = described_class.for(tenant.atua_transport_documents.where(id: document.id))
+
+      expect(net_freight.expenses).to eq(Money.from_cents(85_000))
+    end
+  end
+
   context 'with the advance ICMS of a guide still pending' do
     let!(:advance_icms) { create(:freight_expense, :advance_icms, tenant:, transport_document: document) }
 

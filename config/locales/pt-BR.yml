@@ -900,6 +900,7 @@ pt-BR:
         document_series: Série do documento
         trip_driver_code: Código do motorista da viagem
         transport_document_code: Código do CT-e
+        transport_document_codes: Códigos dos CT-es
         transport_document_number: Número do CT-e
         transport_document_series: Série do CT-e
       atua/device_registration:
@@ -2701,6 +2702,7 @@ pt-BR:
       complement_credit_html: 'Complemento de valores — CT-e %{number}'
       complement_transfer_html: 'Repassado como crédito ao CT-e %{number}'
       complement_kind: Crédito de complemento
+      split: 'Rateada de %{total}'
     freight_expenses:
       total: Total das despesas do frete
       national_insurance: Seguro nacional
@@ -5821,6 +5823,7 @@ pt-BR:
       total: Total de KM vazio
     expenses:
       freight_origin: 'CT-e %{number}'
+      split: Rateada
       totals:
         vehicle: Despesas diretas do veículo
         freight: Despesas dos fretes
@@ -5850,6 +5853,7 @@ pt-BR:
       document_data: Favorecido e documento
       trip_data: Viagem e veículo
       values: Valores
+      allocation_html: '%{number} — %{amount}'
   devise:
     failure:
       user:

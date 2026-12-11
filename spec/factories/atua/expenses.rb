@@ -13,5 +13,12 @@ FactoryBot.define do
     total_cents { 725_000 }
     raw_data { [] }
     imported_at { Time.current }
+    transport_document_codes { Array(transport_document_code) }
+
+    after(:create) do |expense|
+      next unless expense.cost_object.is_a?(Atua::TransportDocument)
+
+      Atua::ExpenseAllocation.create!(tenant: expense.tenant, expense:, transport_document: expense.cost_object, amount_cents: expense.total_cents.to_i)
+    end
   end
 end

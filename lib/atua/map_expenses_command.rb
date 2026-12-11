@@ -42,12 +42,11 @@ module Atua
       'nr_viagem' => %i[trip_number string],
       'dt_saida' => %i[trip_departure_on date],
       'dt_chegada' => %i[trip_arrival_on date],
-      'cd_ctrc' => %i[transport_document_code integer],
       'qt_rateio' => %i[apportionment_count integer],
       'qt_parcela' => %i[installment_count integer],
     }.freeze
     DOCUMENT_COLUMNS = { 'nr_cpf_cnpj_pessoa_favorecido' => :payee_document }.freeze
-    SPECIAL_COLUMNS = %w[nr_ctrc nm_motorista_viagem arquivo_anexo pr_credito_icms vl_credito_icms].freeze
+    SPECIAL_COLUMNS = %w[cd_ctrc nr_ctrc nm_motorista_viagem arquivo_anexo pr_credito_icms vl_credito_icms].freeze
     RAW_COLUMNS = %w[
       ds_sigla_uf_favorecido nm_pais_favorecido cd_pessoa_usuario nm_pessoa_usuario nm_atividade_principal_favorecido
       nm_logradouro_favorecido nm_bairro_favorecido nr_endereco_favorecido ds_complemento_favorecido nr_cep_favorecido
@@ -68,8 +67,8 @@ module Atua
 
     def map_expense(code, rows)
       row = rows.first
-      attributes = map_columns(row)
-      transport_document_number, transport_document_series = convert(row, 'nr_ctrc', :number_series)
+      attributes = map_columns(row).merge(map_transport_document_codes(row))
+      transport_document_number, transport_document_series = map_transport_document_number(row)
       trip_driver_code, trip_driver_name = convert(row, 'nm_motorista_viagem', :code_name)
       credits = rows.map { |credit_row| [convert(credit_row, 'vl_credito_icms', :cents), convert(credit_row, 'pr_credito_icms', :decimal)] }
 
@@ -83,6 +82,19 @@ module Atua
         attachment_at: yes_no(row, 'arquivo_anexo', key: code, attribute: :attachment_at),
         raw_data: rows,
       )
+    end
+
+    def map_transport_document_codes(row)
+      codes = convert(row, 'cd_ctrc', :list, of: :integer).uniq
+
+      { transport_document_code: codes.first, transport_document_codes: codes }
+    end
+
+    def map_transport_document_number(row)
+      number = convert(row, 'nr_ctrc', :list).first
+      return [nil, nil] if number.nil?
+
+      convert_value(number, :number_series, column: 'nr_ctrc')
     end
 
     def unloading_transport_document_number(attributes)

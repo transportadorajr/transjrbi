@@ -45,12 +45,13 @@ module Atua
       end
 
       def advance_icms_guide_total
-        expenses = Expense.arel_table
+        allocations = ExpenseAllocation.arel_table
 
-        Arel::Nodes::Grouping.new(
-          Expense.active.freight.advance_icms.where(expenses[:cost_object_id].eq(arel_table[:id]))
-            .select(sum_or_zero(expenses[:total_cents])).arel,
-        )
+        Arel::Nodes::Grouping.new(advance_icms_guides.select(sum_or_zero(allocations[:amount_cents])).arel)
+      end
+
+      def advance_icms_guides
+        ExpenseAllocation.active.advance_icms.where(ExpenseAllocation.arel_table[:transport_document_id].eq(arel_table[:id]))
       end
 
       def advance_icms_status
@@ -81,10 +82,7 @@ module Atua
       end
 
       def advance_icms_condition
-        expenses = Expense.arel_table
-        guide = Expense.active.freight.advance_icms.where(expenses[:cost_object_id].eq(arel_table[:id]))
-
-        arel_table[:cfop].in(ADVANCE_ICMS_CFOPS).and(arel_table[:icms_cents].gt(0)).or(guide.arel.exists)
+        arel_table[:cfop].in(ADVANCE_ICMS_CFOPS).and(arel_table[:icms_cents].gt(0)).or(advance_icms_guides.arel.exists)
       end
     end
 

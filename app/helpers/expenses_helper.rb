@@ -31,10 +31,27 @@ module ExpensesHelper
   end
 
   def expense_transport_document(expense)
+    return expense_transport_document_allocations(expense) if expense.split? && expense.allocations.any?
+
     number = expense.transport_document_number.presence || expense.transport_document_code
     return tax_value(number) unless expense.allocation == 'freight' && can?(:read, :transport_documents)
 
     link_to number, transport_document_path(expense.cost_object), class: 'fw-semibold text-decoration-none'
+  end
+
+  def expense_transport_document_allocations(expense)
+    items = expense.allocations.sort_by { |allocation| allocation.transport_document.number.to_i }.map do |allocation|
+      content_tag(:li, t('expenses.show.allocation_html', number: expense_allocation_document(allocation.transport_document),
+                                                          amount: tax_money(allocation.amount)))
+    end
+
+    content_tag(:ul, safe_join(items, "\n"), class: 'list-unstyled mb-0', id: 'expense_allocations')
+  end
+
+  def expense_allocation_document(transport_document)
+    return transport_document.number unless can?(:read, :transport_documents)
+
+    link_to transport_document.number, transport_document_path(transport_document), class: 'fw-semibold text-decoration-none'
   end
 
   def expense_link(expense)

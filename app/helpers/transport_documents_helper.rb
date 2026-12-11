@@ -112,18 +112,26 @@ module TransportDocumentsHelper
     content_tag(:div, render(partial: 'transport_documents/empty_leg', collection: empty_legs), class: 'd-flex flex-column gap-4')
   end
 
-  def transport_document_expenses(transport_document, expenses, complements, total)
-    return if expenses.nil?
+  def transport_document_expenses(transport_document, allocations, complements, total)
+    return if allocations.nil?
 
-    render 'transport_documents/expenses/card', transport_document:, expenses:, complements:, total:
+    render 'transport_documents/expenses/card', transport_document:, allocations:, complements:, total:
   end
 
-  def transport_document_expenses_table(transport_document, expenses, complements, total)
-    if expenses.none? && complements.none? && transport_document.complement_transfer.zero?
+  def transport_document_expenses_table(transport_document, allocations, complements, total)
+    if allocations.none? && complements.none? && transport_document.complement_transfer.zero?
       return content_tag(:p, t('transport_documents.show.no_expenses'), class: 'text-body-secondary mb-0')
     end
 
-    render 'transport_documents/expenses/table', transport_document:, expenses:, complements:, total:
+    render 'transport_documents/expenses/table', transport_document:, allocations:, complements:, total:
+  end
+
+  def transport_document_expense_amount(allocation)
+    amount = tax_money(allocation.amount)
+    return amount unless allocation.expense.split?
+
+    safe_join([content_tag(:div, status_badge(t('transport_documents.expenses.split', total: tax_money(allocation.expense.total)), kind: :info),
+                           class: 'mb-1'), amount])
   end
 
   def transport_document_complemented(transport_document)

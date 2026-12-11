@@ -10,14 +10,19 @@ module Atua
                COALESCE(CASE WHEN expenses.history_code IN (:unloading_history_codes) THEN documents.complemented_transport_document_id END,
                         documents.id, vehicles.id) AS cost_object_id
         FROM atua_expenses expenses
-        LEFT JOIN atua_transport_documents documents_by_code
-          ON documents_by_code.tenant_id = expenses.tenant_id
-         AND documents_by_code.code = expenses.transport_document_code
-         AND documents_by_code.removed_from_atua_at IS NULL
         LEFT JOIN LATERAL (
           SELECT candidates.id
           FROM atua_transport_documents candidates
-          WHERE expenses.transport_document_code IS NULL
+          WHERE candidates.tenant_id = expenses.tenant_id
+            AND candidates.code = ANY(expenses.transport_document_codes)
+            AND candidates.removed_from_atua_at IS NULL
+          ORDER BY array_position(expenses.transport_document_codes, candidates.code)
+          LIMIT 1
+        ) documents_by_code ON TRUE
+        LEFT JOIN LATERAL (
+          SELECT candidates.id
+          FROM atua_transport_documents candidates
+          WHERE cardinality(expenses.transport_document_codes) = 0
             AND candidates.tenant_id = expenses.tenant_id
             AND candidates.number = expenses.transport_document_number
             AND (expenses.transport_document_series IS NULL OR candidates.series = expenses.transport_document_series)
@@ -56,7 +61,7 @@ module Atua
     end
 
     def call
-      Expense.connection.exec_update(Expense.sanitize_sql_array([SQL, binds]))
+      Expense.connection.exec_update(Expense.sanitize_sql_array([SQL, binds])).tap { AllocateExpensesCommand.call(tenant) }
     end
 
     private

@@ -25,6 +25,7 @@ module Atua
                          optional: true, inverse_of: false
     belongs_to :payee, class_name: 'Atua::Customer', foreign_key: %i[tenant_id payee_code], primary_key: %i[tenant_id code],
                        optional: true, inverse_of: :expenses
+    has_many :allocations, class_name: 'Atua::ExpenseAllocation', inverse_of: :expense, dependent: :delete_all
 
     monetize :amount_cents, :discount_cents, :total_cents, :net_amount_cents, :pis_credit_cents, :cofins_credit_cents,
              :withholdings_cents, :paid_cents, :icms_cents, :icms_credit_cents, allow_nil: true
@@ -38,13 +39,13 @@ module Atua
     }
     scope :by_plate, ->(plate) {
       plate = normalize_plate(plate)
-      where(plate:).or(freight.where(cost_object_id: TransportDocument.by_plate(plate).select(:id)))
+      where(plate:).or(allocated_to(TransportDocument.by_plate(plate)))
     }
     scope :by_vehicle, ->(vehicle) {
-      where(cost_object: vehicle).or(freight.where(cost_object_id: TransportDocument.by_vehicle(vehicle).select(:id)))
+      where(cost_object: vehicle).or(allocated_to(TransportDocument.by_vehicle(vehicle)))
     }
     scope :by_manifest, ->(manifest) {
-      freight.where(cost_object_id: manifest.transport_documents.merge(ManifestDocument.active).select(TransportDocument.arel_table[:id]))
+      allocated_to(manifest.transport_documents.merge(ManifestDocument.active))
     }
     scope :by_period_start, ->(date) { by_period(date, nil) }
     scope :by_period_end, ->(date) { by_period(nil, date) }
@@ -60,6 +61,10 @@ module Atua
     scope :by_spent_period, ->(period) { where(spent_on.between(period)) }
 
     class << self
+      def allocated_to(transport_documents)
+        where(id: ExpenseAllocation.where(transport_document_id: transport_documents.select(TransportDocument.arel_table[:id])).select(:expense_id))
+      end
+
       def allocations
         ALLOCATION_TYPES.keys.index_by { |allocation| I18n.t("enums.atua/expense.allocation.#{allocation}") }
       end
@@ -77,6 +82,10 @@ module Atua
 
         UNLOADING_DOCUMENT_NUMBER.match(document_number.to_s)&.captures&.compact&.first&.to_i
       end
+    end
+
+    def split?
+      transport_document_codes.size > 1
     end
 
     def allocation
@@ -140,6 +149,7 @@ end
 #  spending_kind             :string
 #  total_cents               :bigint
 #  transport_document_code   :bigint
+#  transport_document_codes  :bigint           default([]), not null, is an Array
 #  transport_document_number :string
 #  transport_document_series :integer
 #  trip_arrival_on           :date

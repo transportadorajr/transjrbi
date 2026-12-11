@@ -43,7 +43,8 @@ module Atua
     has_many :manifest_documents, class_name: 'Atua::ManifestDocument',
                                   foreign_key: %i[tenant_id transport_document_number transport_document_series branch_name],
                                   primary_key: %i[tenant_id number series branch_name], inverse_of: :transport_document
-    has_many :expenses, class_name: 'Atua::Expense', as: :cost_object, inverse_of: :cost_object
+    has_many :expense_allocations, class_name: 'Atua::ExpenseAllocation', inverse_of: :transport_document, dependent: :delete_all
+    has_many :expenses, through: :expense_allocations
     has_many :empty_leg_transport_documents, foreign_key: %i[tenant_id transport_document_code], primary_key: %i[tenant_id code],
                                              inverse_of: :transport_document
     has_many :empty_legs, through: :empty_leg_transport_documents
@@ -307,8 +308,9 @@ module Atua
       end
 
       def expenses_total
-        Atua::Expense.active.freight.where(Atua::Expense.arel_table[:cost_object_id].eq(arel_table[:id]))
-          .select(sum_or_zero(Atua::Expense.arel_table[:total_cents]))
+        allocations = Atua::ExpenseAllocation.arel_table
+
+        Atua::ExpenseAllocation.active.where(allocations[:transport_document_id].eq(arel_table[:id])).select(sum_or_zero(allocations[:amount_cents]))
       end
 
       def customer_group_name

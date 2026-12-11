@@ -30,7 +30,7 @@ RSpec.describe Atua::MapExpensesCommand do
         pis_credit_cents: 0, cofins_credit_cents: 0, withholdings_cents: 0, paid_cents: nil, icms_cents: nil,
         plate: nil, vehicle_model: nil, trip_number: nil, trip_departure_on: nil, trip_arrival_on: nil,
         trip_driver_code: nil, trip_driver_name: nil,
-        transport_document_code: nil, transport_document_number: nil, transport_document_series: nil,
+        transport_document_code: nil, transport_document_codes: [], transport_document_number: nil, transport_document_series: nil,
         apportionment_count: 1, installment_count: nil,
         icms_credit_cents: nil, icms_credit_percentage: nil, attachment_at: nil
       )
@@ -57,7 +57,35 @@ RSpec.describe Atua::MapExpensesCommand do
     end
 
     it 'splits the transport document number and series' do
-      expect(expense_with(:transport_document_code, 80_750)).to include(transport_document_number: 74_071, transport_document_series: 1)
+      expect(expense_with(:transport_document_code, 80_750))
+        .to include(transport_document_codes: [80_750], transport_document_number: 74_071, transport_document_series: 1)
+    end
+
+    context 'when an expense is apportioned to more than one transport document' do
+      let(:spreadsheet) do
+        fixture = read_atua_fixture(:expenses)
+        row = fixture.rows.find { |fixture_row| fixture_row['cd_ctrc'].to_i == 80_750 }
+        atua_spreadsheet(headers: fixture.headers,
+                         rows: [row.merge('cd_ctrc' => '80750, 80751, 80750', 'nr_ctrc' => '74071/1, 74072/1')])
+      end
+
+      it 'maps every transport document code, keeping the first one as the main transport document' do
+        expect(expenses.sole).to include(
+          transport_document_code: 80_750, transport_document_codes: [80_750, 80_751],
+          transport_document_number: 74_071, transport_document_series: 1
+        )
+      end
+    end
+
+    context 'when a transport document code of an apportioned expense is not a number' do
+      let(:spreadsheet) do
+        fixture = read_atua_fixture(:expenses)
+        atua_spreadsheet(headers: fixture.headers, rows: [fixture.rows.first.merge('cd_ctrc' => '80750, abc')])
+      end
+
+      it 'raises a conversion error naming the column' do
+        expect { expenses }.to raise_error(Atua::ConversionError, /\AColuna cd_ctrc do relatório rel_caixa_detalhado/)
+      end
     end
 
     it 'reads the transport document number of an unloading expense from its document number' do

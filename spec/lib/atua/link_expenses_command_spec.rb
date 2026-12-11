@@ -167,6 +167,24 @@ RSpec.describe Atua::LinkExpensesCommand do
     end
   end
 
+  context 'with an expense apportioned to several freights' do
+    let!(:removed) { create(:atua_transport_document, tenant:, code: 80_510, removed_from_atua_at: Time.current) }
+    let!(:first_freight) { create(:atua_transport_document, tenant:, code: 80_511, freight_cents: 300_000) }
+    let!(:second_freight) { create(:atua_transport_document, tenant:, code: 80_512, freight_cents: 100_000) }
+    let!(:toll) do
+      create(:atua_expense, tenant:, total_cents: 100_000, transport_document_code: 80_510, transport_document_codes: [80_510, 80_511, 80_512])
+    end
+
+    it 'links the expense to its first freight still in Atua and apportions it between the freights' do
+      described_class.call(tenant)
+
+      expect(toll.reload.cost_object).to eq(first_freight)
+      expect(toll.allocations.order(:amount_cents).pluck(:transport_document_id, :amount_cents))
+        .to eq([[second_freight.id, 25_000], [first_freight.id, 75_000]])
+      expect(removed.expenses).to be_empty
+    end
+  end
+
   context 'with records of another tenant' do
     let!(:tire) { create(:atua_expense, tenant:, transport_document_code: 80_512, plate: 'EXU0F72') }
     let!(:stranger) { create(:atua_expense, tenant: other_tenant, plate: 'EXU0F72') }
