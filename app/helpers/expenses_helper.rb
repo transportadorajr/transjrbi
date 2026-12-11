@@ -45,7 +45,7 @@ module ExpensesHelper
                                                           amount: tax_money(allocation.amount)))
     end
 
-    content_tag(:ul, safe_join(items), class: 'list-unstyled mb-0', id: 'expense_allocations')
+    content_tag(:ul, safe_join(items, "\n"), class: 'list-unstyled mb-0', id: 'expense_allocations')
   end
 
   def expense_allocation_document(transport_document)

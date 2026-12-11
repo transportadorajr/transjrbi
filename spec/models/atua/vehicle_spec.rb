@@ -41,14 +41,23 @@ RSpec.describe Atua::Vehicle do
         expect(trailer.expenses).to eq([freight_expense])
         expect(Atua::Expense.count).to eq(3)
       end
+    end
 
-      it 'sums only the share of the freights it pulled from an apportioned expense' do
-        other_freight = create(:atua_transport_document, tenant:, vehicle_code: 900)
-        toll = create(:atua_expense, tenant:, total_cents: 90_000, transport_document_codes: [1, 2])
+    context 'with an expense apportioned between a freight of the vehicle and a freight of another one' do
+      let!(:truck) { create(:atua_vehicle, tenant:, code: 812, plate: 'EXU0F72') }
+      let!(:transport_document) { create(:atua_transport_document, tenant:, vehicle_code: 812) }
+      let!(:other_freight) { create(:atua_transport_document, tenant:, vehicle_code: 900) }
+      let!(:freight_expense) { create(:atua_expense, tenant:, total_cents: 725_000, cost_object: transport_document) }
+      let!(:toll) { create(:atua_expense, tenant:, total_cents: 90_000, transport_document_codes: [1, 2]) }
+
+      before do
         create(:atua_expense_allocation, expense: toll, transport_document:, amount_cents: 60_000)
         create(:atua_expense_allocation, expense: toll, transport_document: other_freight, amount_cents: 30_000)
+      end
 
+      it 'sums only the share of the freights it pulled' do
         expect(truck.freight_expenses_total).to eq(Money.from_cents(785_000))
+        expect(Atua::ExpenseAllocation.count).to eq(3)
       end
     end
   end

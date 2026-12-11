@@ -206,6 +206,17 @@ describe 'Expenses' do
         visit expense_path(toll)
 
         expect(Atua::ExpenseAllocation.where(expense: toll).count).to eq(2)
+        expect(dl_to_hash('#trip_data')).to eq(
+          'Placa' => '-',
+          'Modelo do veículo' => '-',
+          'Viagem' => '-',
+          'Motorista da viagem' => '-',
+          'Saída da viagem' => '-',
+          'Chegada da viagem' => '-',
+          'Despesa da viagem' => '-',
+          'CT-e' => '74512 — R$ 450,00 74513 — R$ 150,00',
+          'Alocação' => 'Frete',
+        )
         expect(all('#expense_allocations li').map(&:text)).to eq(['74512 — R$ 450,00', '74513 — R$ 150,00'])
         expect(page).to have_link('74513', href: transport_document_path(second_document))
       end

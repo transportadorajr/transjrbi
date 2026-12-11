@@ -130,7 +130,8 @@ module TransportDocumentsHelper
     amount = tax_money(allocation.amount)
     return amount unless allocation.expense.split?
 
-    safe_join([status_badge(t('transport_documents.expenses.split', total: tax_money(allocation.expense.total)), kind: :info), amount], ' ')
+    safe_join([content_tag(:div, status_badge(t('transport_documents.expenses.split', total: tax_money(allocation.expense.total)), kind: :info),
+                           class: 'mb-1'), amount])
   end
 
   def transport_document_complemented(transport_document)
