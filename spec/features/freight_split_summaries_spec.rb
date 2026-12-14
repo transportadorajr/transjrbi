@@ -45,7 +45,7 @@ describe 'Freight split summary' do
         visit root_path
         within('.sidebar-desktop') { click_on 'Exportações' }
 
-        expect(page).to have_css('.sidebar-desktop', text: 'Rateio de exportação')
+        expect(page).to have_css('.sidebar-desktop .nav-link', exact_text: 'Rateio')
         expect(page).to have_no_css('.sidebar-desktop a[href="/export_billing"]')
 
         visit '/export_billing'
@@ -83,7 +83,7 @@ describe 'Freight split summary' do
         visit root_path
         within('.sidebar-desktop') do
           click_on 'Exportações'
-          click_on 'Rateio de exportação'
+          click_on 'Rateio'
         end
 
         expect(page).to have_current_path(freight_split_summary_path)

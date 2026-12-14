@@ -25,7 +25,7 @@ describe 'Sidebar menu', flipper: %i[trips_dashboard export_summary maintenance]
       expect(sidebar_items).to eq(
         [
           'Inteligência', 'Faturamento', 'Viagens',
-          'Exportações', 'Rateio de exportação', 'Resumo da exportação',
+          'Exportações', 'Rateio', 'Resumo',
           'Metas e projeções', 'Histórico da projeção', 'Metas',
           'Fiscal', 'CT-es', 'Manifestos', 'Trechos de km',
           'Frota', 'Veículos', 'Grupos de caminhões', 'Frota própria', 'Disponibilidade da frota',

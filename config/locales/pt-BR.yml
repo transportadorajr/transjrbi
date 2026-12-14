@@ -5998,7 +5998,7 @@ pt-BR:
     driver_availability: Disponibilidade de motoristas
     freight_billing: Faturamento
     trips: Viagens
-    export_summary: Resumo da exportação
+    export_summary: Resumo
     fleet_productivity: Produtividade de frota
     revenue_projections: Metas e projeções
     revenue_projection_history: Histórico da projeção
@@ -6020,7 +6020,7 @@ pt-BR:
     expenses: Despesas
     commission_rules: Regras de comissão
     freight_split_rules: Regras de rateio
-    freight_split_summary: Rateio de exportação
+    freight_split_summary: Rateio
     export_plants: Plantas de exportação
     export_shortcuts: Atalhos da exportação
     tonnage_rates: Custos por tonelada

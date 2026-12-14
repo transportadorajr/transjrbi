@@ -80,7 +80,7 @@ describe 'Export summary', flipper: { export_summary: :tenant } do
         visit root_path
         within('.sidebar-desktop') do
           click_on 'Exportações'
-          click_on 'Resumo da exportação'
+          click_on 'Resumo'
         end
 
         expect(page).to have_current_path(export_summary_path)
