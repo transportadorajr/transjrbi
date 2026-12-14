@@ -22,21 +22,29 @@ RSpec.describe FreightSplits::CalculateCommand do
     let!(:other_payer) { create(:atua_transport_document, tenant:, number: '75146', weight_tons: 30, **ferrosider, payer_code: 502) }
     let!(:canceled) { create(:atua_transport_document, tenant:, number: '75147', weight_tons: 30, canceled_at: Time.current, **ferrosider) }
 
-    it 'gives the fleet the rate per ton and the international plate the rest of the freight' do
-      expect(described_class.call(tenant)).to eq(described_class::Result.new(saved: 2, removed: 0))
+    it 'gives the international plate the rate per ton and the fleet the rest of the freight' do
+      expect(described_class.call(tenant)).to eq(described_class::Result.new(saved: 3, removed: 0))
 
-      expect(FreightSplit.count).to eq(2)
+      expect(FreightSplit.count).to eq(3)
       expect(FreightSplit.order(:transport_document_id).map { |split| split_values(split) }).to eq(
         [
-          ['75139', BigDecimal('30'), 1_500_000, 1_800_000],
-          ['75140', BigDecimal('28.733'), 1_436_650, 1_563_350],
+          ['75139', BigDecimal('30'), 1_800_000, 1_500_000],
+          ['75140', BigDecimal('28.733'), 1_563_350, 1_436_650],
+          ['75141', BigDecimal('30'), 0, 1_000_000],
         ],
       )
       expect(FreightSplit.all).to all(have_attributes(tenant:, freight_split_rule: rule, rate_cents: 50_000, international_plate: 'INT6R01',
                                                       international_driver_code: 3, international_driver_name: 'JECI FERREIRA DE SOUZA JUNIOR'))
     end
 
-    it 'keeps the whole freight with the fleet when the rate per ton covers it' do
+    it 'gives the whole freight to the export when the rate per ton covers it' do
+      described_class.call(tenant)
+
+      expect(cheap.reload.freight_split).to have_attributes(fleet_amount_cents: 0, international_amount_cents: 1_000_000)
+    end
+
+    it 'does not split a transport document without freight' do
+      cheap.update!(freight_cents: 0)
       described_class.call(tenant)
 
       expect(cheap.reload.freight_split).to be_nil
@@ -63,9 +71,9 @@ RSpec.describe FreightSplits::CalculateCommand do
       it 'uses the rate valid in the month of each transport document' do
         described_class.call(tenant)
 
-        expect(full_freight.reload.freight_split).to have_attributes(rate_cents: 50_000, fleet_amount_cents: 1_500_000)
-        expect(january.reload.freight_split).to have_attributes(freight_split_rule: readjusted_rule, rate_cents: 60_000, fleet_amount_cents: 1_800_000,
-                                                                international_amount_cents: 1_500_000)
+        expect(full_freight.reload.freight_split).to have_attributes(rate_cents: 50_000, international_amount_cents: 1_500_000)
+        expect(january.reload.freight_split).to have_attributes(freight_split_rule: readjusted_rule, rate_cents: 60_000, fleet_amount_cents: 1_500_000,
+                                                                international_amount_cents: 1_800_000)
       end
     end
 
@@ -78,7 +86,7 @@ RSpec.describe FreightSplits::CalculateCommand do
       it 'applies the oldest rate to it' do
         described_class.call(tenant)
 
-        expect(november.reload.freight_split).to have_attributes(fleet_amount_cents: 1_500_000, international_amount_cents: 1_800_000)
+        expect(november.reload.freight_split).to have_attributes(fleet_amount_cents: 1_800_000, international_amount_cents: 1_500_000)
       end
     end
 
@@ -86,7 +94,7 @@ RSpec.describe FreightSplits::CalculateCommand do
       described_class.call(tenant)
       rule.update!(activated: false)
 
-      expect(described_class.call(tenant)).to eq(described_class::Result.new(saved: 0, removed: 2))
+      expect(described_class.call(tenant)).to eq(described_class::Result.new(saved: 0, removed: 3))
       expect(FreightSplit.count).to eq(0)
     end
 

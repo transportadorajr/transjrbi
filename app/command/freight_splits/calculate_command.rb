@@ -59,11 +59,11 @@ module FreightSplits
     end
 
     def split_attributes(rule, weight, freight_cents)
-      fleet_amount_cents = [rule.fleet_amount_cents(weight), freight_cents].min
+      international_amount_cents = [rule.international_amount_cents(weight), freight_cents].min
 
       {
-        freight_split_rule_id: rule.id, weight_tons: weight, rate_cents: rule.rate_cents, fleet_amount_cents:,
-        international_amount_cents: freight_cents - fleet_amount_cents, international_plate: rule.international_plate,
+        freight_split_rule_id: rule.id, weight_tons: weight, rate_cents: rule.rate_cents,
+        fleet_amount_cents: freight_cents - international_amount_cents, international_amount_cents:, international_plate: rule.international_plate,
         international_driver_code: rule.international_driver_code, international_driver_name: rule.international_driver_name
       }
     end

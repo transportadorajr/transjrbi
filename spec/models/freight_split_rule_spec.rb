@@ -30,9 +30,9 @@ RSpec.describe FreightSplitRule do
     end
   end
 
-  describe '#fleet_amount_cents' do
+  describe '#international_amount_cents' do
     it 'multiplies the weight by the rate per ton' do
-      expect(build(:freight_split_rule, rate_cents: 50_000).fleet_amount_cents(BigDecimal('28.733'))).to eq(1_436_650)
+      expect(build(:freight_split_rule, rate_cents: 50_000).international_amount_cents(BigDecimal('28.733'))).to eq(1_436_650)
     end
   end
 

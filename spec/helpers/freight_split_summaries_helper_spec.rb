@@ -16,17 +16,17 @@ RSpec.describe FreightSplitSummariesHelper do
       expect(items([])).to eq([arcelor, total])
     end
 
-    it 'explains the fleet rate, the plate and the driver of each rule before the Arcelor CEs' do
+    it 'explains the export rate, the plate and the driver of each rule before the Arcelor CEs' do
       ferrosider = build(:freight_split_rule)
       other = build(:freight_split_rule, name: 'Gerdau x Paraguai', rate_cents: 42_050, international_plate: 'INT6R02',
                                          international_driver_name: 'MARIA SOUZA')
 
       expect(items([ferrosider, other])).to eq(
         [
-          'Usiminas x Ferrosider: R$ 500,00 por tonelada ficam com a frota (caminhão e motorista do CT-e). O resto do frete vai ' \
-          'para a exportação (placa INT6R01, motorista JECI FERREIRA DE SOUZA JUNIOR).',
-          'Gerdau x Paraguai: R$ 420,50 por tonelada ficam com a frota (caminhão e motorista do CT-e). O resto do frete vai ' \
-          'para a exportação (placa INT6R02, motorista MARIA SOUZA).',
+          'Usiminas x Ferrosider: R$ 500,00 por tonelada vão para a exportação (placa INT6R01, motorista JECI FERREIRA DE SOUZA JUNIOR). ' \
+          'O resto do frete fica com a frota (caminhão e motorista do CT-e).',
+          'Gerdau x Paraguai: R$ 420,50 por tonelada vão para a exportação (placa INT6R02, motorista MARIA SOUZA). ' \
+          'O resto do frete fica com a frota (caminhão e motorista do CT-e).',
           arcelor,
           total,
         ],

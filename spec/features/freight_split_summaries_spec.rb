@@ -362,7 +362,7 @@ describe 'Freight split summary' do
       expect(FreightSplit.count).to eq(1)
       expect(page).to have_css('.counter-card', text: "CT-es rateados\n1")
       expect(page).to have_css('.counter-card', text: "CT-es sem rateio\n2")
-      expect(page).to have_css('.counter-card', text: "Total da exportação\nR$ 18.000,00")
+      expect(page).to have_css('.counter-card', text: "Total da exportação\nR$ 15.000,00")
       expect(page).to have_css('.counter-card', text: "Frete sem rateio\nR$ 45.000,00")
       expect(customers_rows).to eq(
         [
@@ -439,15 +439,15 @@ describe 'Freight split summary' do
         create(:freight_split_rule, tenant: other_tenant, name: 'Outra x Ferrosider', rate_cents: 90_000, international_plate: 'INT9Z99')
       end
 
-      scenario 'explains the fleet share of the rule in force in the month and the Arcelor CEs' do
+      scenario 'explains the export share of the rule in force in the month and the Arcelor CEs' do
         visit freight_split_summary_path(month: '2026-12')
 
         expect(FreightSplitRule.count).to eq(3)
         expect(page).to have_css('#freight_split_summary_explanation', text: 'Como funciona o rateio')
         expect(explanation_items).to eq(
           [
-            'Usiminas x Ferrosider: R$ 500,00 por tonelada ficam com a frota (caminhão e motorista do CT-e). O resto do frete vai ' \
-            'para a exportação (placa INT6R01, motorista JECI FERREIRA DE SOUZA JUNIOR).',
+            'Usiminas x Ferrosider: R$ 500,00 por tonelada vão para a exportação (placa INT6R01, motorista JECI FERREIRA DE SOUZA JUNIOR). ' \
+            'O resto do frete fica com a frota (caminhão e motorista do CT-e).',
             'Arcelor: o CT-e é o trecho nacional e todo o seu frete fica com a frota. O CE é o trecho internacional, conta como ' \
             'exportação e leva o peso da carga.',
             'O total da empresa não muda: o rateio só separa quanto é da frota e quanto é da exportação.',
@@ -458,7 +458,7 @@ describe 'Freight split summary' do
       scenario 'shows the readjusted rate in the month it is valid' do
         visit freight_split_summary_path(month: '2027-01')
 
-        expect(explanation_items.first).to start_with('Usiminas x Ferrosider: R$ 550,00 por tonelada ficam com a frota')
+        expect(explanation_items.first).to start_with('Usiminas x Ferrosider: R$ 550,00 por tonelada vão para a exportação')
         expect(page).to have_no_text('R$ 500,00 por tonelada')
         expect(page).to have_no_text('INT9Z99')
       end
@@ -534,7 +534,7 @@ describe 'Freight split summary' do
       visit freight_split_summary_path(month: '2026-10')
 
       expect(page).to have_link('Clientes de 10/2026')
-      expect(page).to have_css('#freight_split_summary_explanation', text: 'R$ 500,00 por tonelada ficam com a frota')
+      expect(page).to have_css('#freight_split_summary_explanation', text: 'R$ 500,00 por tonelada vão para a exportação')
       expect(page).to have_css('td', text: 'CT-e 75139')
       expect(page).to have_no_css('th', text: 'Peso')
       expect(page).to have_no_css('th', text: 'Frota')
