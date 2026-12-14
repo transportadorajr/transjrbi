@@ -276,19 +276,34 @@ describe 'Transport documents' do
           end
         end
 
-        scenario 'goes back to the same page and sort from the actions menu' do
-          create_list(:atua_transport_document, 10, tenant:, freight_cents: 10_000)
-          listing_path = transport_documents_path(direction: 'desc', page: 2, sort: 'gross')
+        context 'when the listing has more than one page' do
+          let!(:cheaper_documents) do
+            Array.new(8) do |index|
+              create(:atua_transport_document, tenant:, number: "7430#{index}", posted_on: Date.new(2026, 10, 14), plate: 'EXU0F72', taker_code: 7300,
+                                               taker_name: 'AVULSO', origin_city: 'Ipatinga', origin_state: 'MG', destination_city: 'Betim',
+                                               destination_state: 'MG', freight_cents: (index + 1) * 1_000)
+            end
+          end
+          let(:listing_path) { transport_documents_path(direction: 'desc', page: 2, sort: 'gross') }
+          let(:second_page_rows) do
+            [table_header, ['74300 - EXU0F72 Tipo do documento CT-e Dt Emissão 14/10/2026 Frete bruto R$ 10,00 Motorista - Grupo de clientes AVULSO Origem Ipatinga/MG Destino Betim/MG', 'EXU0F72', '14/10/2026', '-', 'Ipatinga/MG', 'Betim/MG', 'AVULSO', 'R$ 10,00', '']]
+          end
 
-          visit listing_path
-          numbers = all('tbody .table-identity a').map(&:text)
-          click_on 'Visualizar', match: :first
-          click_on 'Voltar para CT-es'
+          scenario 'goes back to the same page and sort from the actions menu' do
+            visit listing_path
 
-          expect(Atua::TransportDocument.count).to eq(14)
-          expect(page).to have_current_path(listing_path)
-          expect(numbers.size).to eq(3)
-          expect(all('tbody .table-identity a').map(&:text)).to eq(numbers)
+            expect(Atua::TransportDocument.count).to eq(12)
+            expect(html_table_to_rows).to eq(second_page_rows)
+
+            click_on 'Visualizar'
+
+            expect(page).to have_current_path(transport_document_path(cheaper_documents.first, return_to: listing_path))
+
+            click_on 'Voltar para CT-es'
+
+            expect(page).to have_current_path(listing_path)
+            expect(html_table_to_rows).to eq(second_page_rows)
+          end
         end
 
         scenario 'goes back to the whole listing when opened directly' do
@@ -1122,7 +1137,13 @@ describe 'Transport documents' do
       find('.btn-back').click
 
       expect(page).to have_current_path(transport_documents_path(plate: 'EXU0F72'))
-      expect(page).to have_css("#atua_transport_document_#{transport_document.id}")
+      expect(page).to have_css('h1.page-title', text: 'CT-es')
+      expect(page).to have_no_css('html[aria-busy], html[data-turbo-preview]')
+      expect(Atua::TransportDocument.count).to eq(1)
+      expect(html_table_to_rows).to eq(
+        [['NÚMERO', 'AÇÕES'],
+         ['74130 - EXU0F72 Tipo do documento CT-e Dt Emissão 01/10/2026 Frete bruto R$ 555,04 Motorista - Grupo de clientes - Origem - Destino -', '']],
+      )
     end
 
     context 'when the transport document is listed' do
