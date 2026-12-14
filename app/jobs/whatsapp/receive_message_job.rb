@@ -6,8 +6,8 @@ module Whatsapp
     queue_as :default
     after_discard { |_job, error| Rails.error.report(error, severity: :error) }
 
-    def perform(payload)
-      ReceiveMessageCommand.call(payload)
+    def perform(payload, client_id: nil)
+      ReceiveMessageCommand.call(payload, client_id:)
     end
   end
 end

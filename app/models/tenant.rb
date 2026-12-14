@@ -9,6 +9,7 @@ class Tenant < ApplicationRecord
   has_many :accesses, dependent: :restrict_with_error
   has_many :atua_imports, class_name: 'Atua::Import', dependent: :destroy
   has_many :atua_device_registrations, class_name: 'Atua::DeviceRegistration', dependent: :destroy
+  has_many :whatsapp_devices, class_name: 'Whatsapp::Device', dependent: :destroy
   has_many :freight_expenses, dependent: :delete_all
   has_many :commission_rules, dependent: :delete_all
   has_many :freight_splits, dependent: :delete_all

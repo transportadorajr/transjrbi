@@ -28,6 +28,32 @@ RSpec.describe Whatsapp::SendMessageCommand do
     end
   end
 
+  it 'sends through the device and records the sent message' do
+    device = create(:whatsapp_device, api_token: 'device-token')
+
+    freeze_time do
+      expect { described_class.call(phone: '11999999999', text: 'Olá!', device:) }.to change(Whatsapp::Message, :count).by(1)
+
+      expect(Whatsapp::Client).to have_received(:new).with(api_token: 'device-token')
+      expect(Whatsapp::Message.last).to have_attributes(device:, direction_type: 'sent', phone: '5511999999999', body: 'Olá!', sent_at: Time.current)
+    end
+  end
+
+  it 'does not record a message that was not sent' do
+    allow(client).to receive(:send_message).and_raise(Whatsapp::UnavailableError)
+
+    expect { expect { described_class.call(phone: '11999999999', text: 'Olá!') }.to raise_error(Whatsapp::UnavailableError) }
+      .not_to change(Whatsapp::Message, :count)
+  end
+
+  it 'refuses a disconnected device' do
+    device = create(:whatsapp_device, :disconnected)
+
+    expect { described_class.call(phone: '11999999999', text: 'Olá!', device:) }
+      .to raise_error(Whatsapp::DisconnectedDeviceError, 'O dispositivo do WhatsApp está desconectado.')
+    expect(client).not_to have_received(:send_message)
+  end
+
   it 'refuses a blank text' do
     expect { described_class.call(phone: '11999999999', text: ' ') }
       .to raise_error(Whatsapp::InvalidMessageError, 'A mensagem do WhatsApp não pode ficar em branco.')

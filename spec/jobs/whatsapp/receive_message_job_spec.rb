@@ -4,9 +4,9 @@ RSpec.describe Whatsapp::ReceiveMessageJob do
   it 'stores the received message' do
     allow(Whatsapp::ReceiveMessageCommand).to receive(:call)
 
-    described_class.perform_now({ 'id' => '1' })
+    described_class.perform_now({ 'id' => '1' }, client_id: 'client-1')
 
-    expect(Whatsapp::ReceiveMessageCommand).to have_received(:call).with({ 'id' => '1' })
+    expect(Whatsapp::ReceiveMessageCommand).to have_received(:call).with({ 'id' => '1' }, client_id: 'client-1')
   end
 
   it 'reports a message that could not be stored' do

@@ -12,6 +12,7 @@ module Whatsapp
 
   class ConfigurationError < Error; end
   class InvalidMessageError < Error; end
+  class DisconnectedDeviceError < Error; end
   class RequestError < Error; end
   class AuthenticationError < RequestError; end
   class UnavailableError < RequestError; end
@@ -27,6 +28,10 @@ module Whatsapp
 
     def webhook_token
       credential(:webhook_token) || raise(ConfigurationError, I18n.t('whatsapp.errors.missing_credential', key: :webhook_token))
+    end
+
+    def admin_token
+      credential(:admin_token) || raise(ConfigurationError, I18n.t('whatsapp.errors.missing_credential', key: :admin_token))
     end
 
     def url

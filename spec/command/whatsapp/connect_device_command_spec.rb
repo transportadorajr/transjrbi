@@ -1,0 +1,43 @@
+require 'rails_helper'
+
+RSpec.describe Whatsapp::ConnectDeviceCommand do
+  let!(:user) { create(:user) }
+  let(:registration) { Whatsapp::Registration.new(external_id: 'client-1', api_token: 'device-token') }
+  let(:client) { instance_double(Whatsapp::RegistrationsClient, create: registration, delete: nil) }
+
+  before { allow(Whatsapp::RegistrationsClient).to receive(:new).and_return(client) }
+
+  it 'registers the device of the user with the webhook of the app host' do
+    expect { described_class.call(user) }.to change(Whatsapp::Device, :count).by(1)
+
+    expect(Whatsapp::Device.last).to have_attributes(user:, tenant: user.tenant, external_id: 'client-1', api_token: 'device-token')
+    expect(client).to have_received(:create).with(name: "transjrbi-user-#{user.id}", webhook_url: 'http://app.localhost/webhooks/whatsapp').once
+  end
+
+  it 'keeps the registered device when it runs again' do
+    device = described_class.call(user)
+
+    expect { expect(described_class.call(user)).to eq(device) }.not_to change(Whatsapp::Device, :count)
+    expect(client).to have_received(:create).once
+  end
+
+  it 'reuses the device that was disconnected' do
+    device = create(:whatsapp_device, :disconnected, user:)
+
+    expect { described_class.call(user) }.not_to change(Whatsapp::Device, :count)
+    expect(device.reload).to have_attributes(external_id: 'client-1', api_token: 'device-token')
+  end
+
+  it 'removes the extra client when another request registered the device first' do
+    device = create(:whatsapp_device, :disconnected, user:)
+    allow(client).to receive(:create) do
+      Whatsapp::Device.find(device.id).update!(external_id: 'client-0', api_token: 'first-token')
+      registration
+    end
+
+    described_class.call(user)
+
+    expect(device.reload).to have_attributes(external_id: 'client-0', api_token: 'first-token')
+    expect(client).to have_received(:delete).with('client-1')
+  end
+end

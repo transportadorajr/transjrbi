@@ -23,6 +23,13 @@ describe 'WhatsApp webhook', :inline_jobs do
       expect(Whatsapp::Message.last).to have_attributes(external_id: '3EB0C767D26A1D8F5B4A', phone: '5511999999999', sender_name: 'Maria', body: 'Olá!')
     end
 
+    scenario 'stores the message in the device of the client' do
+      device = create(:whatsapp_device, external_id: 'client-1')
+
+      expect { deliver({ event: 'message', clientId: 'client-1', data: }) }.to change(Whatsapp::Message, :count).by(1)
+      expect(Whatsapp::Message.last).to have_attributes(device:, direction_type: 'received')
+    end
+
     scenario 'stores a media message without phone and text' do
       deliver({ event: 'message', data: data.merge(phone: nil, text: nil, type: 'audioMessage') })
 

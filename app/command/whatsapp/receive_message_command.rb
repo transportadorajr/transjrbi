@@ -1,17 +1,18 @@
 module Whatsapp
   class ReceiveMessageCommand
     class << self
-      def call(payload)
-        new(payload).call
+      def call(payload, client_id: nil)
+        new(payload, client_id:).call
       end
     end
 
-    def initialize(payload)
+    def initialize(payload, client_id: nil)
+      @client_id = client_id
       @incoming_message = IncomingMessage.cast(payload)
     end
 
     def call
-      Message.create_or_find_by!(sender: incoming_message.sender, external_id: incoming_message.external_id) do |message|
+      Message.create_or_find_by!(device:, sender: incoming_message.sender, external_id: incoming_message.external_id) do |message|
         message.assign_attributes(
           phone: incoming_message.phone,
           sender_name: incoming_message.sender_name,
@@ -24,6 +25,10 @@ module Whatsapp
 
     private
 
-    attr_reader :incoming_message
+    attr_reader :incoming_message, :client_id
+
+    def device
+      client_id.presence && Device.find_by(external_id: client_id)
+    end
   end
 end

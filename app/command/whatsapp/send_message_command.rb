@@ -1,5 +1,6 @@
 module Whatsapp
   class SendMessageCommand
+    CONTENT_TYPE = 'conversation'.freeze
     COUNTRY_CODE = '55'.freeze
     INTERNATIONAL_PREFIX = '+'.freeze
     NATIONAL_LENGTHS = (10..11)
@@ -7,12 +8,13 @@ module Whatsapp
     INTERNATIONAL_LENGTHS = (8..15)
 
     class << self
-      def call(phone:, text:)
-        new(phone:, text:).call
+      def call(phone:, text:, device: nil)
+        new(phone:, text:, device:).call
       end
     end
 
-    def initialize(phone:, text:)
+    def initialize(phone:, text:, device: nil)
+      @device = device
       @phone = phone.to_s.strip
       @text = text.to_s.strip
     end
@@ -20,12 +22,21 @@ module Whatsapp
     def call
       raise InvalidMessageError, I18n.t('whatsapp.errors.blank_text') if text.empty?
 
-      Client.new.send_message(phone: recipient, text:)
+      raise DisconnectedDeviceError, I18n.t('whatsapp.errors.disconnected_device') if device && !device.registered?
+
+      result = client.send_message(phone: recipient, text:)
+      Message.sent.create!(device:, phone: recipient, body: text, content_type: CONTENT_TYPE, sent_at: Time.current)
+
+      result
     end
 
     private
 
-    attr_reader :phone, :text
+    attr_reader :phone, :text, :device
+
+    def client
+      device ? Client.new(api_token: device.api_token) : Client.new
+    end
 
     def recipient
       return digits if phone.start_with?(INTERNATIONAL_PREFIX) && INTERNATIONAL_LENGTHS.cover?(digits.size)

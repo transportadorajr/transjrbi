@@ -8,7 +8,16 @@ RSpec.describe Whatsapp::SendMessageJob do
 
     described_class.perform_now(**arguments)
 
-    expect(Whatsapp::SendMessageCommand).to have_received(:call).with(**arguments)
+    expect(Whatsapp::SendMessageCommand).to have_received(:call).with(**arguments, device: nil)
+  end
+
+  it 'sends the message through the device' do
+    device = create(:whatsapp_device)
+    allow(Whatsapp::SendMessageCommand).to receive(:call)
+
+    described_class.perform_now(**arguments, device:)
+
+    expect(Whatsapp::SendMessageCommand).to have_received(:call).with(**arguments, device:)
   end
 
   it 'reports the error only after the last attempt' do
