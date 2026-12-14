@@ -22,6 +22,23 @@ RSpec.describe FleetProductivitiesHelper do
         expect(helper.fleet_productivity_routes_chart_card(dashboard)).to be_nil
       end
     end
+
+    context 'with more measured routes than fit in the minimum height' do
+      before do
+        destination = create(:location, lookup_key: '|IPATINGA|MG', city: 'IPATINGA', state: 'MG')
+        10.times do |index|
+          origin = create(:location, lookup_key: "|CIDADE #{index}|MG", city: "CIDADE #{index}", state: 'MG')
+          create(:empty_leg, tenant:, next_manifest_code: 50_000 + index, origin:, destination:, distance_km: 100 + index)
+        end
+      end
+
+      it 'lets the names go above the bars and reserves the height for them' do
+        card = helper.fleet_productivity_routes_chart_card(dashboard)
+
+        expect(card).to include('"stackedLabels":{"display":true}')
+        expect(card).to include('height: 560px')
+      end
+    end
   end
 
   describe '#fleet_productivity_legs_path' do

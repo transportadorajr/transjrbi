@@ -1,5 +1,6 @@
 import { Controller } from '@hotwired/stimulus';
 import { Chart } from 'chart.js';
+import { stackedRowOffset } from '../charts';
 
 export default class extends Controller {
   static values = { urls: Array };
@@ -28,7 +29,7 @@ export default class extends Controller {
 
     const { left, top } = canvas.getBoundingClientRect();
     const x = event.clientX - left;
-    const y = event.clientY - top;
+    const y = event.clientY - top + stackedRowOffset(chart);
     const { y: categories } = chart.scales;
     if (x > chart.chartArea.right || y < categories.top || y > categories.bottom) return null;
 

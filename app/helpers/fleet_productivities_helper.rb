@@ -83,11 +83,11 @@ module FleetProductivitiesHelper
 
   def fleet_productivity_routes_bar_chart(data)
     bar_chart(data.map { |serie| serie.merge(color: BRAND_BLUE, dataset: { backgroundColor: BRAND_BLUE, borderWidth: 0, borderRadius: 4, maxBarThickness: 28 }) },
-              height: "#{[data.first[:data].size * RANKING_BAR_HEIGHT, RANKING_MIN_HEIGHT].max}px",
+              height: "#{[data.first[:data].size * STACKED_RANKING_BAR_HEIGHT, RANKING_MIN_HEIGHT].max}px",
               legend: false,
               suffix: " #{t('fleet_productivities.km_unit')}",
               thousands: t('number.format.delimiter'),
               round: 0,
-              library: chart_bar_library(:y).deep_merge(plugins: { datalabels: RANKING_BAR_LABELS }))
+              library: chart_bar_library(:y).deep_merge(plugins: { datalabels: RANKING_BAR_LABELS, stackedLabels: { display: true } }))
   end
 end

@@ -5,9 +5,14 @@ import {
   barLabelColor,
   destroyChartsOnRender,
   drawGaugeNeedle,
+  drawStackedLabels,
   fitsInsideBar,
   formatBarLabel,
   gaugeNeedleAngle,
+  prepareStackedLabels,
+  stackedLabelLines,
+  stackedRowOffset,
+  stacksLabels,
 } from '../../app/javascript/charts';
 
 const contextWith = (value, barLength, textWidth = 60) => ({
@@ -165,5 +170,91 @@ describe('drawGaugeNeedle', () => {
     drawGaugeNeedle(chart, {}, {});
 
     expect(calls).toEqual([]);
+  });
+});
+
+describe('stacked labels', () => {
+  const LONG_ROUTE = 'SANTA ISABEL DO IVAI/PR → SAO JOSE DOS CAMPOS/SP';
+  const SHORT_ROUTE = 'ASSIS/SP → BAURU/SP';
+
+  const rankingChart = ({ width, labels = [LONG_ROUTE, SHORT_ROUTE], display = true }) => {
+    const written = [];
+    const config = { options: { scales: { y: { ticks: {} } } }, data: { labels, datasets: [{ maxBarThickness: 28 }] } };
+
+    return {
+      written,
+      width,
+      config,
+      data: config.data,
+      chartArea: { left: 10, right: width - 10 },
+      options: { font: { size: 10, lineHeight: 1.2 }, plugins: { stackedLabels: { display } } },
+      scales: { y: { options: { ticks: { color: '#52514e' } }, getPixelForTick: index => 50 + index * 56 } },
+      ctx: {
+        save() {},
+        restore() {},
+        measureText: text => ({ width: text.length * 6 }),
+        fillText: (...args) => written.push(args),
+      },
+    };
+  };
+
+  it('goes above the bars only when the longest name does not fit beside them', () => {
+    expect(stacksLabels(rankingChart({ width: 270 }))).toBe(true);
+    expect(stacksLabels(rankingChart({ width: 900 }))).toBe(false);
+    expect(stacksLabels(rankingChart({ width: 270, labels: [SHORT_ROUTE] }))).toBe(false);
+  });
+
+  it('leaves a chart that did not ask for it alone', () => {
+    const chart = rankingChart({ width: 270, display: false });
+
+    prepareStackedLabels(chart, {}, { display: false });
+    drawStackedLabels(chart);
+
+    expect(stacksLabels(chart)).toBe(false);
+    expect(stackedRowOffset(chart)).toBe(0);
+    expect(chart.config.options).toEqual({ scales: { y: { ticks: {} } } });
+    expect(chart.config.data.datasets).toEqual([{ maxBarThickness: 28 }]);
+    expect(chart.written).toEqual([]);
+  });
+
+  it('breaks after the arrow a name that does not fit in one line', () => {
+    const chart = rankingChart({ width: 270 });
+
+    expect(stackedLabelLines(chart, LONG_ROUTE)).toEqual(['SANTA ISABEL DO IVAI/PR →', 'SAO JOSE DOS CAMPOS/SP']);
+    expect(stackedLabelLines(chart, SHORT_ROUTE)).toEqual([SHORT_ROUTE]);
+  });
+
+  it('keeps in one line a long name without an arrow', () => {
+    const name = 'A'.repeat(80);
+
+    expect(stackedLabelLines(rankingChart({ width: 270 }), name)).toEqual([name]);
+  });
+
+  it('writes each name above its bar', () => {
+    const chart = rankingChart({ width: 270 });
+
+    drawStackedLabels(chart);
+
+    expect(chart.written).toEqual([
+      ['SAO JOSE DOS CAMPOS/SP', 10, 39],
+      ['SANTA ISABEL DO IVAI/PR →', 10, 27],
+      [SHORT_ROUTE, 10, 95],
+    ]);
+  });
+
+  it('follows the width of the chart when the phone is rotated', () => {
+    const chart = rankingChart({ width: 270 });
+    prepareStackedLabels(chart, {}, { display: true });
+    const { options, data } = chart.config;
+
+    expect(options.scales.y.ticks.display()).toBe(false);
+    expect(options.layout.padding()).toEqual({ top: 14 });
+    expect(data.datasets[0].maxBarThickness()).toBe(16);
+
+    chart.width = 900;
+
+    expect(options.scales.y.ticks.display()).toBe(true);
+    expect(options.layout.padding()).toEqual({ top: 0 });
+    expect(data.datasets[0].maxBarThickness()).toBe(28);
   });
 });
