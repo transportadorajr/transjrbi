@@ -28,14 +28,16 @@ RSpec.describe Whatsapp::SendMessageCommand do
     end
   end
 
-  it 'sends through the device and records the sent message' do
-    device = create(:whatsapp_device, api_token: 'device-token')
+  context 'with a registered device' do
+    let!(:device) { create(:whatsapp_device, api_token: 'device-token') }
 
-    freeze_time do
-      expect { described_class.call(phone: '11999999999', text: 'Olá!', device:) }.to change(Whatsapp::Message, :count).by(1)
+    it 'sends through the device and records the sent message' do
+      freeze_time do
+        expect { described_class.call(phone: '11999999999', text: 'Olá!', device:) }.to change(Whatsapp::Message, :count).by(1)
 
-      expect(Whatsapp::Client).to have_received(:new).with(api_token: 'device-token')
-      expect(Whatsapp::Message.last).to have_attributes(device:, direction_type: 'sent', phone: '5511999999999', body: 'Olá!', sent_at: Time.current)
+        expect(Whatsapp::Client).to have_received(:new).with(api_token: 'device-token')
+        expect(Whatsapp::Message.last).to have_attributes(device:, direction_type: 'sent', phone: '5511999999999', body: 'Olá!', sent_at: Time.current)
+      end
     end
   end
 
@@ -46,12 +48,14 @@ RSpec.describe Whatsapp::SendMessageCommand do
       .not_to change(Whatsapp::Message, :count)
   end
 
-  it 'refuses a disconnected device' do
-    device = create(:whatsapp_device, :disconnected)
+  context 'with a disconnected device' do
+    let!(:device) { create(:whatsapp_device, :disconnected) }
 
-    expect { described_class.call(phone: '11999999999', text: 'Olá!', device:) }
-      .to raise_error(Whatsapp::DisconnectedDeviceError, 'O dispositivo do WhatsApp está desconectado.')
-    expect(client).not_to have_received(:send_message)
+    it 'refuses to send the message' do
+      expect { described_class.call(phone: '11999999999', text: 'Olá!', device:) }
+        .to raise_error(Whatsapp::DisconnectedDeviceError, 'O dispositivo do WhatsApp está desconectado.')
+      expect(client).not_to have_received(:send_message)
+    end
   end
 
   it 'refuses a blank text' do

@@ -1,13 +1,12 @@
 module Whatsapp
   class ReceiveMessageCommand
     class << self
-      def call(payload, client_id: nil)
-        new(payload, client_id:).call
+      def call(payload)
+        new(payload).call
       end
     end
 
-    def initialize(payload, client_id: nil)
-      @client_id = client_id
+    def initialize(payload)
       @incoming_message = IncomingMessage.cast(payload)
     end
 
@@ -25,10 +24,10 @@ module Whatsapp
 
     private
 
-    attr_reader :incoming_message, :client_id
+    attr_reader :incoming_message
 
     def device
-      client_id.presence && Device.find_by(external_id: client_id)
+      Device.find_by(external_id: incoming_message.client_id) if incoming_message.client_id.present?
     end
   end
 end

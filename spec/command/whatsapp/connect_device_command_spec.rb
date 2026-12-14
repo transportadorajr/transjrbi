@@ -21,23 +21,24 @@ RSpec.describe Whatsapp::ConnectDeviceCommand do
     expect(client).to have_received(:create).once
   end
 
-  it 'reuses the device that was disconnected' do
-    device = create(:whatsapp_device, :disconnected, user:)
+  context 'with a disconnected device' do
+    let!(:device) { create(:whatsapp_device, :disconnected, user:) }
 
-    expect { described_class.call(user) }.not_to change(Whatsapp::Device, :count)
-    expect(device.reload).to have_attributes(external_id: 'client-1', api_token: 'device-token')
-  end
-
-  it 'removes the extra client when another request registered the device first' do
-    device = create(:whatsapp_device, :disconnected, user:)
-    allow(client).to receive(:create) do
-      Whatsapp::Device.find(device.id).update!(external_id: 'client-0', api_token: 'first-token')
-      registration
+    it 'reuses the device' do
+      expect { described_class.call(user) }.not_to change(Whatsapp::Device, :count)
+      expect(device.reload).to have_attributes(external_id: 'client-1', api_token: 'device-token')
     end
 
-    described_class.call(user)
+    it 'removes the extra client when another request registered the device first' do
+      allow(client).to receive(:create) do
+        Whatsapp::Device.find(device.id).update!(external_id: 'client-0', api_token: 'first-token')
+        registration
+      end
 
-    expect(device.reload).to have_attributes(external_id: 'client-0', api_token: 'first-token')
-    expect(client).to have_received(:delete).with('client-1')
+      described_class.call(user)
+
+      expect(device.reload).to have_attributes(external_id: 'client-0', api_token: 'first-token')
+      expect(client).to have_received(:delete).with('client-1')
+    end
   end
 end

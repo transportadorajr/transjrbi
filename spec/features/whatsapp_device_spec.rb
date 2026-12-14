@@ -37,10 +37,10 @@ describe 'WhatsApp device' do
       visit whatsapp_device_path
 
       expect(page).to have_text('todas as mensagens recebidas em conversas privadas deste número ficam gravadas')
-      click_on 'Conectar dispositivo'
-
-      expect(page).to have_css('img.whatsapp-qr-code')
-      expect(Whatsapp::Device.count).to eq(1)
+      expect do
+        click_on 'Conectar dispositivo'
+        expect(page).to have_css('img.whatsapp-qr-code')
+      end.to change(Whatsapp::Device, :count).by(1)
       expect(Whatsapp::Device.last).to have_attributes(user:, tenant:, external_id: 'client-1', api_token: 'device-token')
       expect(page.evaluate_script('document.documentElement.scrollWidth <= window.innerWidth')).to be(true)
 
@@ -56,7 +56,7 @@ describe 'WhatsApp device' do
       page.driver.submit :post, whatsapp_device_path, {}
 
       expect(page).to have_text('Não foi possível iniciar a conexão com o WhatsApp.')
-      expect(user.reload.whatsapp_device).to be_nil.or(have_attributes(registered?: false))
+      expect(user.reload.whatsapp_device).not_to be_registered
     end
 
     scenario 'does not call the API from the connection screen' do
@@ -138,15 +138,11 @@ describe 'WhatsApp device' do
     it_behaves_like 'a host with the device screen'
   end
 
-  context 'when on the maintenance host', :maintenance do
-    before { Flipper.enable(:maintenance) }
-
+  context 'when on the maintenance host', :maintenance, flipper: :maintenance do
     it_behaves_like 'a host with the device screen'
   end
 
-  context 'when on the HR host', :hr do
-    before { Flipper.enable(:hr) }
-
+  context 'when on the HR host', :hr, flipper: :hr do
     it_behaves_like 'a host with the device screen'
   end
 

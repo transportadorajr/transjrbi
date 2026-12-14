@@ -21,9 +21,11 @@ RSpec.describe Whatsapp::Device do
     expect(build(:whatsapp_device, api_token: nil)).not_to be_valid
   end
 
-  it 'deletes its messages when destroyed' do
-    create(:whatsapp_message, device:)
+  context 'with messages' do
+    before { create(:whatsapp_message, device:) }
 
-    expect { device.destroy! }.to change(Whatsapp::Message, :count).by(-1)
+    it 'deletes them when destroyed' do
+      expect { device.destroy! }.to change(Whatsapp::Message, :count).by(-1)
+    end
   end
 end

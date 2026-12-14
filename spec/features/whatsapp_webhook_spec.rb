@@ -23,11 +23,18 @@ describe 'WhatsApp webhook', :inline_jobs do
       expect(Whatsapp::Message.last).to have_attributes(external_id: '3EB0C767D26A1D8F5B4A', phone: '5511999999999', sender_name: 'Maria', body: 'Olá!')
     end
 
-    scenario 'stores the message in the device of the client' do
-      device = create(:whatsapp_device, external_id: 'client-1')
+    context 'with the device of the client' do
+      let!(:device) { create(:whatsapp_device, external_id: 'client-1') }
 
-      expect { deliver({ event: 'message', clientId: 'client-1', data: }) }.to change(Whatsapp::Message, :count).by(1)
-      expect(Whatsapp::Message.last).to have_attributes(device:, direction_type: 'received')
+      scenario 'stores the message in it' do
+        expect { deliver({ event: 'message', clientId: 'client-1', data: }) }.to change(Whatsapp::Message, :count).by(1)
+        expect(Whatsapp::Message.last).to have_attributes(device:, direction_type: 'received')
+      end
+
+      scenario 'enqueues a single argument, so the version before the deploy can perform the job', inline_jobs: false do
+        expect { deliver({ event: 'message', clientId: 'client-1', data: }) }
+          .to have_enqueued_job(Whatsapp::ReceiveMessageJob).with(hash_including('clientId' => 'client-1', 'id' => data[:id]))
+      end
     end
 
     scenario 'stores a media message without phone and text' do
