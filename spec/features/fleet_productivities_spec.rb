@@ -208,7 +208,7 @@ describe 'Fleet productivity' do
             click_route('IPATINGA/MG → BELO HORIZONTE/MG')
 
             expect(page).to have_css('#fleet_productivity_route_legs_modal.show td', text: 'RVR2C34')
-            within('#fleet_productivity_route_legs_modal') { click_on '30003' }
+            within_modal('#fleet_productivity_route_legs_modal') { click_on '30003' }
 
             expect(page).to have_current_path(manifest_path(manifest))
             expect(page).to have_no_text('Content missing')
@@ -252,13 +252,30 @@ describe 'Fleet productivity' do
           end
         end
 
-        scenario 'opens the trips of the route when its name is touched on a phone screen' do
-          use_mobile_screen(width: 360)
-          visit fleet_productivity_path(october)
-          click_route('BELO HORIZONTE/MG → IPATINGA/MG', above: 20)
+        context 'when the name of the route is above its bar on a phone screen' do
+          before do
+            create(:atua_manifest, tenant:, code: 40_001, number: 30_001, plate: 'RVR2C34', trip_started_at: Time.zone.local(2026, 9, 30, 8))
+            Atua::Manifest.find_by!(tenant:, code: 41_001).update!(number: 31_001)
+            EmptyLeg.find_by!(tenant:, next_manifest_code: 41_001).update!(previous_manifest_code: 40_001)
+          end
 
-          expect(page).to have_css('#fleet_productivity_route_legs_modal.show .modal-title', text: 'BELO HORIZONTE/MG → IPATINGA/MG')
-          expect(EmptyLeg.where(tenant:).count).to eq(5)
+          scenario 'opens the trips of the route when its name is touched' do
+            use_mobile_screen(width: 360)
+            visit fleet_productivity_path(october)
+            click_route('BELO HORIZONTE/MG → IPATINGA/MG', above: 20)
+
+            expect(page).to have_css('#fleet_productivity_route_legs_modal.show .modal-title', text: 'BELO HORIZONTE/MG → IPATINGA/MG')
+            within('#fleet_productivity_route_legs_modal') do
+              expect(html_table_to_rows).to eq(
+                [
+                  ['PLACA', 'SAÍDA (ÚLTIMA ENTREGA)', 'CHEGADA (COLETA)', 'KM VAZIO'],
+                  ['RVR2C34 02/10/2026', 'BELO HORIZONTE/MG 30001', 'IPATINGA/MG 31001', '80 km'],
+                  ['1 viagem vazia', '', '', '80 km'],
+                ],
+              )
+            end
+            expect(EmptyLeg.where(tenant:).count).to eq(5)
+          end
         end
 
         scenario 'fits the trips of the route on a phone screen' do
@@ -358,6 +375,14 @@ describe 'Fleet productivity' do
           visit fleet_productivity_path(october)
 
           expect(EmptyLeg.count).to eq(7)
+          expect(html_table_to_rows(table: find('#fleet_productivity_routes table'))).to eq(
+            [
+              ['TRECHO', 'TRECHOS', 'KM VAZIO'],
+              ['SANTA ISABEL DO IVAI/PR → SAO JOSE DOS CAMPOS/SP', '1', '900 km'],
+              ['IPATINGA/MG → BELO HORIZONTE/MG', '2', '310 km'],
+              ['BELO HORIZONTE/MG → IPATINGA/MG', '1', '80 km'],
+            ],
+          )
           expect(drawn_route_names).to eq([['SAO JOSE DOS CAMPOS/SP', true], ['SANTA ISABEL DO IVAI/PR →', true],
                                            ['IPATINGA/MG → BELO HORIZONTE/MG', true], ['BELO HORIZONTE/MG → IPATINGA/MG', true]])
           expect(page.evaluate_script('document.documentElement.scrollWidth <= window.innerWidth')).to be(true)
@@ -367,6 +392,14 @@ describe 'Fleet productivity' do
           visit fleet_productivity_path(october)
 
           expect(EmptyLeg.count).to eq(7)
+          expect(html_table_to_rows(table: find('#fleet_productivity_routes table'))).to eq(
+            [
+              ['TRECHO', 'TRECHOS', 'KM MÉDIO', 'KM VAZIO'],
+              ['SANTA ISABEL DO IVAI/PR → SAO JOSE DOS CAMPOS/SP', '1', '900 km', '900 km'],
+              ['IPATINGA/MG → BELO HORIZONTE/MG', '2', '155 km', '310 km'],
+              ['BELO HORIZONTE/MG → IPATINGA/MG', '1', '80 km', '80 km'],
+            ],
+          )
           expect(drawn_route_names).to eq([['SANTA ISABEL DO IVAI/PR → SAO JOSE DOS CAMPOS/SP', true],
                                            ['IPATINGA/MG → BELO HORIZONTE/MG', true], ['BELO HORIZONTE/MG → IPATINGA/MG', true]])
         end
