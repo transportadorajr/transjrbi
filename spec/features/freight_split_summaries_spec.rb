@@ -354,6 +354,7 @@ describe 'Freight split summary' do
     scenario 'hides the customer shares in a month without documents' do
       visit freight_split_summary_path(month: '2026-09')
 
+      expect(Atua::TransportDocument.count).to eq(5)
       expect(page).to have_css('.page-title', text: 'Rateio de exportação')
       expect(page).to have_no_css('#freight_split_summary_customers')
     end
@@ -362,6 +363,7 @@ describe 'Freight split summary' do
       use_mobile_screen
       visit freight_split_summary_path(month: '2026-11')
 
+      expect(Atua::TransportDocument.count).to eq(5)
       expect(page).to have_css('#freight_split_summary_customers .counter-card', count: 6)
       lefts = page.evaluate_script(
         'Array.from(document.querySelectorAll("#freight_split_summary_customers .counter-card")).map((card) => card.getBoundingClientRect().left)',
