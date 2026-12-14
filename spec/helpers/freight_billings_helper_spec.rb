@@ -14,12 +14,34 @@ RSpec.describe FreightBillingsHelper do
       expect(helper.freight_billing_empty_share(freight_row(empty_share: BigDecimal('15.4'), awaiting_manifest: true))).to eq('15,4%')
     end
 
-    it 'shows that the row awaits its MDF-e when no trip was measured' do
-      expect(helper.freight_billing_empty_share(freight_row(empty_share: nil, awaiting_manifest: true))).to eq('Aguardando MDF-e')
+    it 'shows that the row has no MDF-e when no trip was measured' do
+      expect(helper.freight_billing_empty_share(freight_row(empty_share: nil, awaiting_manifest: true))).to eq('Sem MDF-e')
     end
 
     it 'shows a dash for a row that never gets an MDF-e' do
       expect(helper.freight_billing_empty_share(freight_row(empty_share: nil, awaiting_manifest: false))).to eq('-')
+    end
+  end
+
+  describe '#freight_billing_awaiting_manifest_note' do
+    let(:measured) { freight_row(empty_share: BigDecimal('15.4'), awaiting_manifest: false) }
+    let(:awaiting) { freight_row(empty_share: nil, awaiting_manifest: true) }
+
+    def note(total, rows)
+      helper.freight_billing_awaiting_manifest_note(instance_double(Dashboard::Freight, total:), rows)
+    end
+
+    it 'shows nothing when every row was measured' do
+      expect(note(measured, [measured])).to be_nil
+    end
+
+    it 'shows the note only next to the column, hidden on a phone, when just a row has no MDF-e' do
+      expect(note(measured, [measured, awaiting])).to include('Sem MDF-e: o CT-e ainda não está em um MDF-e', 'd-none d-lg-block')
+    end
+
+    it 'shows the note on every screen when the total card has no MDF-e' do
+      expect(note(awaiting, [awaiting])).to include('Sem MDF-e: o CT-e ainda não está em um MDF-e')
+      expect(note(awaiting, [awaiting])).not_to include('d-none')
     end
   end
 

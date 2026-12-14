@@ -5283,7 +5283,7 @@ pt-BR:
       net_per_hour: Líquido/hora
   freight_billings:
     km: '%{distance} km'
-    awaiting_manifest: Aguardando MDF-e
+    awaiting_manifest: Sem MDF-e
     detail:
       row_not_found: Esta linha não está mais disponível. Confira os dados atualizados.
       sections:
@@ -5374,6 +5374,9 @@ pt-BR:
           com km rodado (%{excluded_gross} bruto e %{excluded_net} líquido).
       empty_km: KM vazio
       empty_share: Vazio no percurso
+      awaiting_manifest_note: >-
+        Sem MDF-e: o CT-e ainda não está em um MDF-e importado da Atua. O KM vazio é calculado a partir da viagem do MDF-e e aparece quando
+        ele for importado.
       ranking_title: Frete por %{dimension}
       ranking_subtitle: Os 15 maiores pelo frete bruto, pela data de emissão do CT-e
       comparison_ranking_title:

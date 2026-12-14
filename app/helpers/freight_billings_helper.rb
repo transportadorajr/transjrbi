@@ -171,6 +171,14 @@ module FreightBillingsHelper
     t('freight_billings.awaiting_manifest')
   end
 
+  def freight_billing_awaiting_manifest_note(dashboard, rows)
+    total_awaiting = dashboard.total.awaiting_manifest?
+    return unless total_awaiting || rows.any?(&:awaiting_manifest?)
+
+    content_tag(:p, t('freight_billings.show.awaiting_manifest_note'),
+                class: class_names('small text-body-secondary mb-4', 'd-none d-lg-block': !total_awaiting), id: 'awaiting_manifest_note')
+  end
+
   def freight_billing_per_km_base(dashboard)
     base = dashboard.per_km_base
     return unless base.excluded?
