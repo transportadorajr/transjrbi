@@ -6,3 +6,5 @@
 Rails.application.config.filter_parameters += %i[
   passw email secret token _key crypt salt certificate otp ssn cvv cvc
 ]
+
+Rails.application.config.filter_parameters += %w[data.from data.phone data.pushName data.text]

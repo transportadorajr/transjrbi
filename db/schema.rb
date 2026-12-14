@@ -10,13 +10,13 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_11_200407) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_14_114123) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
   # Custom types defined in this database.
   # Note that some types may not work with other database engines. Be careful if changing database.
-  create_enum "admin_http_request_integration_type", ["atua", "tomtom", "gerensat"]
+  create_enum "admin_http_request_integration_type", ["atua", "tomtom", "gerensat", "whatsapp"]
   create_enum "atua_customer_country_type", ["argentina", "paraguay", "uruguay", "chile", "bolivia", "other", "united_states", "italy"]
   create_enum "atua_device_registration_status_type", ["code_sent", "confirmed", "failed"]
   create_enum "atua_import_error_type", ["configuration", "authentication", "device_verification", "session", "download", "spreadsheet", "layout", "conversion", "unexpected"]
@@ -1722,6 +1722,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_200407) do
     t.index ["created_by_id"], name: "index_vehicle_component_changes_on_created_by_id"
     t.index ["tenant_id", "plate", "component_type", "changed_on"], name: "idx_on_tenant_id_plate_component_type_changed_on_5d56fe75f1"
     t.index ["tenant_id"], name: "index_vehicle_component_changes_on_tenant_id"
+  end
+
+  create_table "whatsapp_messages", force: :cascade do |t|
+    t.string "external_id", null: false
+    t.string "sender", null: false
+    t.string "phone"
+    t.string "sender_name"
+    t.string "content_type", null: false
+    t.text "body"
+    t.datetime "sent_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["phone"], name: "index_whatsapp_messages_on_phone"
+    t.index ["sender", "external_id"], name: "index_whatsapp_messages_on_sender_and_external_id", unique: true
+    t.index ["sent_at"], name: "index_whatsapp_messages_on_sent_at"
   end
 
   create_table "work_schedule_days", force: :cascade do |t|

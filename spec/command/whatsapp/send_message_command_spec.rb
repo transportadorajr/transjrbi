@@ -1,0 +1,36 @@
+require 'rails_helper'
+
+RSpec.describe Whatsapp::SendMessageCommand do
+  let(:client) { instance_double(Whatsapp::Client, send_message: true) }
+
+  before { allow(Whatsapp::Client).to receive(:new).and_return(client) }
+
+  {
+    '(11) 99999-9999' => '5511999999999',
+    '(11) 3333-4444' => '551133334444',
+    '(55) 99999-9999' => '5555999999999',
+    '5511999999999' => '5511999999999',
+    '+55 11 99999-9999' => '5511999999999',
+    '+54 9 11 1234-5678' => '5491112345678',
+  }.each do |phone, recipient|
+    it "sends the message for #{phone} to #{recipient}" do
+      described_class.call(phone:, text: ' Olá! ')
+
+      expect(client).to have_received(:send_message).with(phone: recipient, text: 'Olá!')
+    end
+  end
+
+  [nil, '', '99999-9999', '4911123456789', '+123'].each do |phone|
+    it "refuses the phone #{phone.inspect}" do
+      expect { described_class.call(phone:, text: 'Olá!') }
+        .to raise_error(Whatsapp::InvalidMessageError, 'O telefone informado não é válido para o WhatsApp.')
+      expect(client).not_to have_received(:send_message)
+    end
+  end
+
+  it 'refuses a blank text' do
+    expect { described_class.call(phone: '11999999999', text: ' ') }
+      .to raise_error(Whatsapp::InvalidMessageError, 'A mensagem do WhatsApp não pode ficar em branco.')
+    expect(client).not_to have_received(:send_message)
+  end
+end

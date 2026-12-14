@@ -1,0 +1,32 @@
+require 'rails_helper'
+
+RSpec.describe Whatsapp::ReceiveMessageCommand do
+  let(:payload) do
+    {
+      'id' => '3EB0C767D26A1D8F5B4A', 'from' => '5511999999999@s.whatsapp.net', 'phone' => '5511999999999',
+      'pushName' => 'Maria', 'type' => 'conversation', 'text' => 'Olá!', 'timestamp' => 1_765_459_200
+    }
+  end
+
+  it 'stores the message' do
+    expect { described_class.call(payload) }.to change(Whatsapp::Message, :count).by(1)
+    expect(Whatsapp::Message.last).to have_attributes(
+      external_id: '3EB0C767D26A1D8F5B4A', sender: '5511999999999@s.whatsapp.net', phone: '5511999999999',
+      sender_name: 'Maria', content_type: 'conversation', body: 'Olá!', sent_at: Time.zone.at(1_765_459_200)
+    )
+  end
+
+  it 'returns the stored message when the same one is received again' do
+    message = described_class.call(payload)
+
+    expect { expect(described_class.call(payload)).to eq(message) }.not_to change(Whatsapp::Message, :count)
+  end
+
+  it 'stores a media message without phone, text and timestamp' do
+    freeze_time do
+      message = described_class.call(payload.merge('from' => '123@lid', 'phone' => nil, 'type' => 'audioMessage', 'text' => nil, 'timestamp' => nil))
+
+      expect(message).to have_attributes(sender: '123@lid', phone: nil, content_type: 'audioMessage', body: nil, sent_at: Time.current)
+    end
+  end
+end
