@@ -8,8 +8,8 @@ class VehicleAvailabilitiesController < BaseController
   def index
     authorize!(:read, :vehicle_availability)
 
-    fleet = current_tenant.atua_vehicles.active.own_fleet
-    @vehicles = listing_page(apply_sort(apply_scopes(fleet), Atua::Vehicle.in_maintenance_first, :plate, :id))
+    fleet = apply_scopes(current_tenant.atua_vehicles.active.own_fleet)
+    @vehicles = listing_page(apply_sort(fleet, Atua::Vehicle.in_maintenance_first, :plate, :id))
     @pending_orders = pending_orders_by_plate(@vehicles.map(&:plate))
     @total_count = fleet.count
     @in_maintenance_count = fleet.in_maintenance.count
