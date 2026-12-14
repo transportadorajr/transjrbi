@@ -1,4 +1,6 @@
 class TransportDocumentDistancesController < BaseController
+  include ReturnPath
+
   before_action :set_transport_document
 
   def edit
@@ -13,7 +15,7 @@ class TransportDocumentDistancesController < BaseController
     @transport_document_distance_form = TransportDocumentDistanceForm.new(transport_document: @transport_document, **distance_params)
 
     if @transport_document_distance_form.save
-      redirect_to transport_document_path(@transport_document), notice: t('.success')
+      redirect_to transport_document_path(@transport_document, return_to: return_origin), notice: t('.success')
     else
       flash.now[:alert] = @transport_document_distance_form.errors.full_messages.to_sentence
       render :edit, status: :unprocessable_content

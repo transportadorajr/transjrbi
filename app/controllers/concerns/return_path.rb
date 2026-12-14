@@ -2,13 +2,17 @@ module ReturnPath
   extend ActiveSupport::Concern
 
   included do
-    helper_method :return_path
+    helper_method :return_path, :return_origin
   end
 
   private
 
   def return_path(fallback)
-    safe_return_path(params[:return_to]) || fallback
+    return_origin || fallback
+  end
+
+  def return_origin
+    safe_return_path(params[:return_to])
   end
 
   def referer_return_path

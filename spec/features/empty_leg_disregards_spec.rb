@@ -47,6 +47,21 @@ describe 'Disregard a trip for the empty leg' do
       end
     end
 
+    scenario 'keeps the filters of the CT-e listing after disregarding and considering a CE' do
+      listing_path = transport_documents_path(plate: 'RHJ4E07')
+
+      visit transport_document_path(ce, return_to: listing_path)
+      click_on 'Desconsiderar no KM vazio'
+
+      expect(page).to have_current_path(transport_document_path(ce, return_to: listing_path))
+      expect(ce.reload.empty_leg_disregarded?).to be(true)
+
+      click_on 'Considerar no KM vazio'
+
+      expect(page).to have_link(href: listing_path, class: 'btn-back')
+      expect(ce.reload.empty_leg_disregarded?).to be(false)
+    end
+
     scenario 'disregards a CE for the empty leg and considers it again' do
       travel_to Time.zone.local(2026, 12, 4, 11) do
         visit transport_document_path(ce)
