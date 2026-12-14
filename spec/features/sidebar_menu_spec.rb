@@ -1,12 +1,12 @@
 require 'rails_helper'
 
-describe 'Sidebar menu', flipper: %i[trips_dashboard maintenance] do
+describe 'Sidebar menu', flipper: %i[trips_dashboard export_summary maintenance] do
   let!(:tenant) { create(:tenant) }
   let!(:resources) do
     %w[
       freight_billing trips revenue_projection goals transport_documents manifests route_distances customers customer_groups product_groups
       macro_regions cities truck_groups revenue_goals excluded_issuers holidays drivers vehicles expenses commission_rules tonnage_rates
-      insurance_rates freight_expenses company users vehicle_availability own_fleet
+      insurance_rates freight_expenses company users vehicle_availability own_fleet export_summary freight_split_summary
     ].index_with { |slug| create(:resource, slug:) }
   end
 
@@ -24,7 +24,9 @@ describe 'Sidebar menu', flipper: %i[trips_dashboard maintenance] do
 
       expect(sidebar_items).to eq(
         [
-          'Inteligência', 'Faturamento', 'Viagens', 'Metas e projeções', 'Histórico da projeção', 'Metas',
+          'Inteligência', 'Faturamento', 'Viagens',
+          'Exportações', 'Rateio de exportação', 'Resumo da exportação',
+          'Metas e projeções', 'Histórico da projeção', 'Metas',
           'Fiscal', 'CT-es', 'Manifestos', 'Trechos de km',
           'Frota', 'Veículos', 'Grupos de caminhões', 'Frota própria', 'Disponibilidade da frota',
           'Cadastros', 'Clientes', 'Grupos de clientes', 'Grupos de produtos', 'Macro regiões', 'Cidades',

@@ -14,12 +14,6 @@ shared:
           feature: trips_dashboard
           controllers:
             - trips
-        - name: export_summary
-          resource: export_summary
-          url: /export_summary
-          feature: export_summary
-          controllers:
-            - export_summaries
         - name: fleet_productivity
           resource: fleet_productivity
           url: /fleet_productivity
@@ -33,6 +27,12 @@ shared:
           url: /freight_split_summary
           controllers:
             - freight_split_summaries
+        - name: export_summary
+          resource: export_summary
+          url: /export_summary
+          feature: export_summary
+          controllers:
+            - export_summaries
     - name: revenue_projections
       icon: bar-chart-line
       menus:
