@@ -103,6 +103,37 @@ module FreightSplitSummariesHelper
     tag.li(safe_join([tag.span(label, class: 'fw-semibold'), text], ' '))
   end
 
+  def freight_split_summary_customer_shares(rows)
+    return if rows.empty?
+
+    tag.div(id: 'freight_split_summary_customers') do
+      safe_join(rows.map { |row| freight_split_summary_customer_share(row) })
+    end
+  end
+
+  def freight_split_summary_customer_share(row)
+    tag.section(class: 'mb-4') do
+      safe_join([tag.h2(row.customer, class: 'h5 fw-semibold mb-3 text-break'),
+                 tag.div(freight_split_summary_customer_cards(row), class: 'row g-3')])
+    end
+  end
+
+  def freight_split_summary_customer_cards(row)
+    safe_join([
+      counter_card(:teal, freight_split_summary_share_label(:fleet, row.fleet_percentage), tax_money(row.fleet), icon: :truck),
+      counter_card(:orange, freight_split_summary_share_label(:international, row.international_percentage), tax_money(row.international),
+                   icon: :'globe-americas'),
+      counter_card(:primary, t('freight_split_summaries.customer_shares.freight'), tax_money(row.freight)),
+    ])
+  end
+
+  def freight_split_summary_share_label(share, percentage)
+    label = t(share, scope: 'freight_split_summaries.customer_shares')
+    return label if percentage.nil?
+
+    t('freight_split_summaries.customer_shares.label', label:, percentage: number_to_percentage(percentage, precision: 0))
+  end
+
   def freight_split_summary_counter_cards(totals)
     col_class = 'col-12 col-md-6 col-xl-3'
 

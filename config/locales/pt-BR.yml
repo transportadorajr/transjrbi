@@ -3200,6 +3200,11 @@ pt-BR:
   freight_split_summaries:
     tons: '%{value} t'
     document_number: '%{kind} %{number}'
+    customer_shares:
+      fleet: Frota
+      international: Exportação
+      freight: Frete total
+      label: '%{label} (%{percentage})'
     show:
       title: Rateio de exportação
       subtitle: >-
