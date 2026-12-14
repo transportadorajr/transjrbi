@@ -197,7 +197,7 @@ describe 'Freight billing' do
       end
     end
 
-    context 'when no CT-e of the period is in an MDF-e' do
+    context 'when a regular CT-e and a value complement are not in an MDF-e' do
       let(:note) { 'Sem MDF-e: o CT-e ainda não está em um MDF-e importado da Atua.' }
 
       before do
@@ -215,6 +215,13 @@ describe 'Freight billing' do
         )
         expect(all('.counter-card').last.text.squish).to eq('Vazio no percurso Sem MDF-e')
         expect(find_by_id('awaiting_manifest_note')).to have_text(note)
+      end
+
+      scenario 'exports the missing MDF-e to the PDF' do
+        visit freight_billing_path(october_by_truck.merge(format: :pdf))
+
+        expect(page.response_headers['Content-Type']).to include('application/pdf')
+        expect(PDF::Inspector::Text.analyze(page.body).strings.join).to include('Sem MDF-e')
       end
 
       scenario 'shows the explanation on a phone', :js do
@@ -246,6 +253,7 @@ describe 'Freight billing' do
         scenario 'shows no explanation when every row was measured' do
           visit freight_billing_path(october_by_truck.merge(plate: 'RVR3A11'))
 
+          expect(Atua::TransportDocument.count).to eq(3)
           expect(html_table_to_rows(table: find('.freight-billing-table')).map { |row| row.values_at(0, 4) }).to eq(
             [['Veículo', 'Vazio no percurso'], ['RVR3A11', '20,0%'], ['Total', '20,0%']],
           )

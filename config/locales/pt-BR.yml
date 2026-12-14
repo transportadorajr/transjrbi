@@ -5374,10 +5374,10 @@ pt-BR:
           com km rodado (%{excluded_gross} bruto e %{excluded_net} líquido).
       empty_km: KM vazio
       empty_share: Vazio no percurso
-      ranking_title: Frete por %{dimension}
       awaiting_manifest_note: >-
         Sem MDF-e: o CT-e ainda não está em um MDF-e importado da Atua. O KM vazio é calculado a partir da viagem do MDF-e e aparece quando
         ele for importado.
+      ranking_title: Frete por %{dimension}
       ranking_subtitle: Os 15 maiores pelo frete bruto, pela data de emissão do CT-e
       comparison_ranking_title:
         week: 'Frete bruto por %{dimension}: semana atual x semana passada'
