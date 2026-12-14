@@ -58,6 +58,8 @@ bundle exec rails g migration ...
 
 - Every Gerensat endpoint the client calls is documented in `lib/gerensat/endpoints.yml` (path, parameters and fictitious request/response examples), read by `Gerensat::Endpoint` and shown on the `app` host at `/gerensat_docs`; descriptions and group names live under `gerensat_docs.*` in the locale. A new `*_PATH` in `Gerensat::Client` needs its entry there: `spec/lib/gerensat/endpoint_spec.rb` fails while the catalog and the client disagree. Never put real credentials, tokens or tracking data in the examples.
 
+- The WhatsApp API (river-whatsapp) is reached through `Whatsapp::Client` (`lib/whatsapp/`). Credentials live in `Rails.application.credentials.whatsapp` (`api_token`, `webhook_token`, optional `url`), never in code, specs or docs. Send messages with `Whatsapp::SendMessageJob.perform_later(phone:, text:)`: it adds the country code 55 to national numbers and retries only an `UnavailableError`, raised when the message was certainly not delivered; a read timeout is not retried, since the message may have been sent. Incoming messages arrive at `POST /webhooks/whatsapp` on the `app` host, authenticated by the webhook token, and are stored once in `Whatsapp::Message` by `Whatsapp::ReceiveMessageCommand`. The API delivers each webhook a single time with a 10s timeout, so the controller only enqueues. Never send a real message from a spec, or from a console without agreeing first.
+
 ### Commands
 
 - Every class that executes a task — anything that is not a model, a form object or an API client — is a **Command**. Do not create service classes (`app/services`, `*Service`); we use commands instead.

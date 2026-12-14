@@ -2078,6 +2078,7 @@ pt-BR:
         atua: Atua
         tomtom: TomTom
         gerensat: Gerensat
+        whatsapp: WhatsApp
     atua/customer:
       country_type:
         argentina: Argentina
@@ -6421,6 +6422,14 @@ pt-BR:
       rate_limited: O TomTom recusou a requisição por excesso de consultas (HTTP 429).
       unexpected_status: O TomTom respondeu HTTP %{status}.
       request_failed: 'A requisição para o TomTom em %{path} falhou: %{reason}.'
+  whatsapp:
+    errors:
+      missing_credential: 'Configuração do WhatsApp incompleta: falta whatsapp.%{key} nos credentials.'
+      unauthorized: A API do WhatsApp recusou o token de acesso (HTTP 401).
+      rejected: 'A API do WhatsApp recusou a requisição em %{path} (HTTP %{status}): %{message}'
+      request_failed: 'A requisição para a API do WhatsApp em %{path} falhou: %{reason}.'
+      blank_text: A mensagem do WhatsApp não pode ficar em branco.
+      invalid_phone: O telefone informado não é válido para o WhatsApp.
   rack_attack:
     blocked: Acesso bloqueado temporariamente por excesso de requisições. Tente novamente mais tarde.
     throttled: Muitas requisições em pouco tempo. Seu acesso foi bloqueado temporariamente.

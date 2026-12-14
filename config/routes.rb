@@ -119,6 +119,10 @@ Rails.application.routes.draw do
     resource :gerensat_docs, only: :show do
       post ':endpoint/execute', action: :execute, as: :execute
     end
+
+    namespace :webhooks do
+      resource :whatsapp, only: :create, controller: :whatsapp
+    end
   end
 
   constraints subdomain: [Transjrbi::APP_SUBDOMAIN, Transjrbi::LOGISTICS_SUBDOMAIN] do

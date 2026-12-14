@@ -1,0 +1,56 @@
+require 'rails_helper'
+
+describe 'WhatsApp webhook', :inline_jobs do
+  let(:data) do
+    {
+      id: '3EB0C767D26A1D8F5B4A', from: '5511999999999@s.whatsapp.net', phone: '5511999999999',
+      pushName: 'Maria', type: 'conversation', text: 'Olá!', timestamp: 1_765_459_200
+    }
+  end
+
+  before { allow(Whatsapp).to receive(:webhook_token).and_return('webhook-token') }
+
+  def deliver(payload, token: 'webhook-token')
+    page.driver.header('Authorization', "Bearer #{token}") if token
+    page.driver.post("#{Capybara.app_host}/webhooks/whatsapp", payload.to_json, { 'CONTENT_TYPE' => 'application/json' })
+  end
+
+  context 'when on the app host', :app do
+    scenario 'stores the message once, even when it is delivered twice' do
+      expect { 2.times { deliver({ event: 'message', clientId: 'client', data: }) } }.to change(Whatsapp::Message, :count).by(1)
+
+      expect(page.status_code).to eq(200)
+      expect(Whatsapp::Message.last).to have_attributes(external_id: '3EB0C767D26A1D8F5B4A', phone: '5511999999999', sender_name: 'Maria', body: 'Olá!')
+    end
+
+    scenario 'stores a media message without phone and text' do
+      deliver({ event: 'message', data: data.merge(phone: nil, text: nil, type: 'audioMessage') })
+
+      expect(page.status_code).to eq(200)
+      expect(Whatsapp::Message.last).to have_attributes(phone: nil, body: nil, content_type: 'audioMessage')
+    end
+
+    scenario 'ignores other events' do
+      expect { deliver({ event: 'other', data: }) }.not_to change(Whatsapp::Message, :count)
+
+      expect(page.status_code).to eq(200)
+    end
+
+    scenario 'refuses a wrong or missing token' do
+      ['wrong-token', '', nil].each do |token|
+        page.driver.header('Authorization', nil)
+
+        expect { deliver({ event: 'message', data: }, token:) }.not_to change(Whatsapp::Message, :count)
+        expect(page.status_code).to eq(401)
+      end
+    end
+  end
+
+  context 'when on another host' do
+    scenario 'does not expose the webhook' do
+      expect { deliver({ event: 'message', data: }) }.not_to change(Whatsapp::Message, :count)
+
+      expect(page.status_code).to eq(404)
+    end
+  end
+end
