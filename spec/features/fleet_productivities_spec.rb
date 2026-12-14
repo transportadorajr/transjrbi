@@ -156,15 +156,15 @@ describe 'Fleet productivity' do
       end
 
       context 'when clicking on a bar of the empty km chart', :js do
-        def click_route(label)
+        def click_route(label, above: 0)
           expect(page).to have_css('#fleet_productivity_routes_chart [data-controller="ranking-chart"] canvas')
 
-          page.execute_script(<<~JS, label)
-            const [label] = arguments;
+          page.execute_script(<<~JS, label, above)
+            const [label, above] = arguments;
             const chart = Object.values(Chartkick.charts)[0].getChartObject();
             const rect = chart.canvas.getBoundingClientRect();
             const y = chart.scales.y.getPixelForValue(chart.data.labels.indexOf(label));
-            chart.canvas.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: rect.left + chart.chartArea.left + 10, clientY: rect.top + y }));
+            chart.canvas.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: rect.left + chart.chartArea.left + 10, clientY: rect.top + y - above }));
           JS
         end
 
@@ -208,7 +208,7 @@ describe 'Fleet productivity' do
             click_route('IPATINGA/MG → BELO HORIZONTE/MG')
 
             expect(page).to have_css('#fleet_productivity_route_legs_modal.show td', text: 'RVR2C34')
-            within('#fleet_productivity_route_legs_modal') { click_on '30003' }
+            within_modal('#fleet_productivity_route_legs_modal') { click_on '30003' }
 
             expect(page).to have_current_path(manifest_path(manifest))
             expect(page).to have_no_text('Content missing')
@@ -249,6 +249,32 @@ describe 'Fleet productivity' do
             end
             expect(EmptyLeg.where(tenant:).count).to eq(30)
             expect(page).to have_current_path(fleet_productivity_path(october))
+          end
+        end
+
+        context 'when the name of the route is above its bar on a phone screen' do
+          before do
+            create(:atua_manifest, tenant:, code: 40_001, number: 30_001, plate: 'RVR2C34', trip_started_at: Time.zone.local(2026, 9, 30, 8))
+            Atua::Manifest.find_by!(tenant:, code: 41_001).update!(number: 31_001)
+            EmptyLeg.find_by!(tenant:, next_manifest_code: 41_001).update!(previous_manifest_code: 40_001)
+          end
+
+          scenario 'opens the trips of the route when its name is touched' do
+            use_mobile_screen(width: 360)
+            visit fleet_productivity_path(october)
+            click_route('BELO HORIZONTE/MG → IPATINGA/MG', above: 20)
+
+            expect(page).to have_css('#fleet_productivity_route_legs_modal.show .modal-title', text: 'BELO HORIZONTE/MG → IPATINGA/MG')
+            within('#fleet_productivity_route_legs_modal') do
+              expect(html_table_to_rows).to eq(
+                [
+                  ['PLACA', 'SAÍDA (ÚLTIMA ENTREGA)', 'CHEGADA (COLETA)', 'KM VAZIO'],
+                  ['RVR2C34 02/10/2026', 'BELO HORIZONTE/MG 30001', 'IPATINGA/MG 31001', '80 km'],
+                  ['1 viagem vazia', '', '', '80 km'],
+                ],
+              )
+            end
+            expect(EmptyLeg.where(tenant:).count).to eq(5)
           end
         end
 
@@ -311,6 +337,72 @@ describe 'Fleet productivity' do
           [{ 'Região da descarga' => 'VALE DO AÇO/MG', 'Trechos' => 2, 'KM médio' => 155, 'KM vazio' => 310 },
            { 'Região da descarga' => 'Sem macro região', 'Trechos' => 1, 'KM médio' => 80, 'KM vazio' => 80 }],
         )
+      end
+
+      context 'when the names of the routes are longer than half of a phone screen', :js do
+        let!(:santa_isabel) { create(:location, lookup_key: '|SANTA ISABEL DO IVAI|PR', city: 'SANTA ISABEL DO IVAI', state: 'PR') }
+        let!(:sao_jose) { create(:location, lookup_key: '|SAO JOSE DOS CAMPOS|SP', city: 'SAO JOSE DOS CAMPOS', state: 'SP') }
+
+        before do
+          create(:atua_manifest, tenant:, code: 41_006, plate: 'RVR2C34', trip_started_at: Time.zone.local(2026, 10, 27, 6))
+          create(:empty_leg, tenant:, plate: 'RVR2C34', next_manifest_code: 41_006, origin: santa_isabel, destination: sao_jose, distance_km: 900)
+        end
+
+        def drawn_route_names
+          expect(page).to have_css('#fleet_productivity_routes_chart canvas')
+
+          page.evaluate_script(<<~JS)
+            (() => {
+              const chart = Object.values(Chartkick.charts)[0].getChartObject();
+              const { ctx } = chart;
+              const names = [];
+              const fillText = ctx.fillText;
+              ctx.fillText = (text, x, y) => {
+                const width = ctx.measureText(text).width;
+                const { e, a } = ctx.getTransform();
+                const start = (ctx.textAlign === 'right' ? x - width : x) + e / a;
+                if (/[A-Z]/.test(text)) names.push([text, start >= 0 && start + width <= chart.width]);
+              };
+              chart.draw();
+              ctx.fillText = fillText;
+              return names;
+            })()
+          JS
+        end
+
+        scenario 'writes the whole name of the cities above the bars on a phone screen' do
+          use_mobile_screen(width: 360)
+          visit fleet_productivity_path(october)
+
+          expect(EmptyLeg.count).to eq(7)
+          expect(html_table_to_rows(table: find('#fleet_productivity_routes table'))).to eq(
+            [
+              ['TRECHO', 'TRECHOS', 'KM VAZIO'],
+              ['SANTA ISABEL DO IVAI/PR → SAO JOSE DOS CAMPOS/SP', '1', '900 km'],
+              ['IPATINGA/MG → BELO HORIZONTE/MG', '2', '310 km'],
+              ['BELO HORIZONTE/MG → IPATINGA/MG', '1', '80 km'],
+            ],
+          )
+          expect(drawn_route_names).to eq([['SAO JOSE DOS CAMPOS/SP', true], ['SANTA ISABEL DO IVAI/PR →', true],
+                                           ['IPATINGA/MG → BELO HORIZONTE/MG', true], ['BELO HORIZONTE/MG → IPATINGA/MG', true]])
+          expect(page.evaluate_script('document.documentElement.scrollWidth <= window.innerWidth')).to be(true)
+        end
+
+        scenario 'keeps the name of the cities beside the bars on a large screen' do
+          visit fleet_productivity_path(october)
+
+          expect(EmptyLeg.count).to eq(7)
+          expect(html_table_to_rows(table: find('#fleet_productivity_routes table'))).to eq(
+            [
+              ['TRECHO', 'TRECHOS', 'KM MÉDIO', 'KM VAZIO'],
+              ['SANTA ISABEL DO IVAI/PR → SAO JOSE DOS CAMPOS/SP', '1', '900 km', '900 km'],
+              ['IPATINGA/MG → BELO HORIZONTE/MG', '2', '155 km', '310 km'],
+              ['BELO HORIZONTE/MG → IPATINGA/MG', '1', '80 km', '80 km'],
+            ],
+          )
+          expect(drawn_route_names).to eq([['SANTA ISABEL DO IVAI/PR → SAO JOSE DOS CAMPOS/SP', true],
+                                           ['IPATINGA/MG → BELO HORIZONTE/MG', true], ['BELO HORIZONTE/MG → IPATINGA/MG', true]])
+        end
       end
 
       scenario 'keeps the tables inside a phone screen', :js do

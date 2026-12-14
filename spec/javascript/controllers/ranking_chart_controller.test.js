@@ -62,6 +62,19 @@ describe('RankingChartController', () => {
     expect(followed).toEqual([['/freights?key=A', 'true']]);
   });
 
+  it('follows the url of the row whose name is written above the bar', () => {
+    getChart.mockReturnValue({
+      ...fakeChart,
+      width: 100,
+      data: { labels: ['A', 'B'] },
+      ctx: { save() {}, restore() {}, measureText: () => ({ width: 90 }) },
+      options: { font: { size: 12, lineHeight: 1 }, plugins: { stackedLabels: { display: true } } },
+    });
+    fire('click', 10, 40);
+
+    expect(followed).toEqual([['/freights?key=B', 'true']]);
+  });
+
   it('leaves no link behind', () => {
     fire('click', 200, 75);
 

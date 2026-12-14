@@ -8,6 +8,12 @@ const INSIDE_LABEL_COLOR = '#ffffff';
 const NEEDLE_LENGTH = 0.9;
 const NEEDLE_WIDTH = 3;
 const NEEDLE_HUB_RADIUS = 6;
+const AXIS_LABEL_GUTTER = 16;
+const STACKED_LABEL_SEPARATOR = '→';
+const STACKED_LABEL_GAP = 3;
+const STACKED_LABEL_LINES = 2;
+const STACKED_BAR_THICKNESS = 16;
+const STACKED_TOP_PADDING = 14;
 
 const valueAxisOf = chart => (chart.options.indexAxis === 'y' ? 'x' : 'y');
 
@@ -73,6 +79,83 @@ export function drawGaugeNeedle(chart, _args, options) {
 
 export const goalGaugePlugin = { id: 'goalGauge', afterDatasetsDraw: drawGaugeNeedle };
 
+const axisLabelFont = chart => toFont(chart.options.font);
+
+function measureLabel(chart, label) {
+  const { ctx } = chart;
+
+  ctx.save();
+  ctx.font = axisLabelFont(chart).string;
+  const { width } = ctx.measureText(label);
+  ctx.restore();
+
+  return width;
+}
+
+export function stacksLabels(chart) {
+  if (!chart.options?.plugins?.stackedLabels?.display) return false;
+
+  const available = chart.width / 2 - AXIS_LABEL_GUTTER;
+
+  return chart.data.labels.some(label => measureLabel(chart, label) > available);
+}
+
+export function stackedLabelLines(chart, label) {
+  const { left, right } = chart.chartArea;
+  const separatorEnd = label.indexOf(STACKED_LABEL_SEPARATOR) + STACKED_LABEL_SEPARATOR.length;
+  if (separatorEnd < STACKED_LABEL_SEPARATOR.length || measureLabel(chart, label) <= right - left) return [label];
+
+  return [label.slice(0, separatorEnd), label.slice(separatorEnd).trim()];
+}
+
+export function stackedRowOffset(chart) {
+  if (!stacksLabels(chart)) return 0;
+
+  return (STACKED_LABEL_GAP + STACKED_LABEL_LINES * axisLabelFont(chart).lineHeight) / 2;
+}
+
+export function prepareStackedLabels(chart, _args, options) {
+  if (!options?.display) return;
+
+  const { options: chartOptions, data } = chart.config;
+  chartOptions.scales.y.ticks.display = () => !stacksLabels(chart);
+  chartOptions.layout = {
+    ...chartOptions.layout,
+    padding: () => ({ top: stacksLabels(chart) ? STACKED_TOP_PADDING : 0 }),
+  };
+  data.datasets.forEach(dataset => {
+    const { maxBarThickness } = dataset;
+    dataset.maxBarThickness = () => (stacksLabels(chart) ? STACKED_BAR_THICKNESS : maxBarThickness);
+  });
+}
+
+export function drawStackedLabels(chart) {
+  if (!stacksLabels(chart)) return;
+
+  const { ctx, chartArea, scales } = chart;
+  const font = axisLabelFont(chart);
+
+  ctx.save();
+  ctx.font = font.string;
+  ctx.fillStyle = scales.y.options.ticks.color;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'bottom';
+  chart.data.labels.forEach((label, index) => {
+    const bottom = scales.y.getPixelForTick(index) - STACKED_BAR_THICKNESS / 2 - STACKED_LABEL_GAP;
+    stackedLabelLines(chart, label)
+      .reverse()
+      .forEach((line, position) => ctx.fillText(line, chartArea.left, bottom - position * font.lineHeight));
+  });
+  ctx.restore();
+}
+
+export const stackedLabelsPlugin = {
+  id: 'stackedLabels',
+  beforeInit: prepareStackedLabels,
+  afterDatasetsDraw: drawStackedLabels,
+  defaults: { display: false },
+};
+
 export function destroyChartsOnRender(event) {
   const { render } = event.detail;
   if (!render) return;
@@ -86,7 +169,7 @@ export function destroyChartsOnRender(event) {
 Chartkick.config.autoDestroy = false;
 document.addEventListener('turbo:before-render', destroyChartsOnRender);
 
-Chart.register(ChartDataLabels, goalGaugePlugin);
+Chart.register(ChartDataLabels, goalGaugePlugin, stackedLabelsPlugin);
 
 Chart.defaults.plugins.datalabels.display = false;
 Chart.defaults.plugins.datalabels.formatter = formatBarLabel;

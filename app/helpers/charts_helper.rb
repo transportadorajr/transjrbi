@@ -9,6 +9,7 @@ module ChartsHelper
   CHART_TEXT_COLOR = '#52514e'.freeze
   CHART_HEIGHT = '320px'.freeze
   RANKING_BAR_HEIGHT = 44
+  STACKED_RANKING_BAR_HEIGHT = 56
   RANKING_MIN_HEIGHT = 320
   RANKING_BAR_LABELS = { display: true, anchor: 'end', clamp: true, padding: { top: 0, right: 4, bottom: 0, left: 4 },
                          font: { size: 11, weight: 600 } }.freeze
