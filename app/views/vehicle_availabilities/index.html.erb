@@ -24,7 +24,7 @@
       <% if @vehicles.any? %>
         <%= render 'table', collection: @vehicles, pending_orders: @pending_orders %>
       <% else %>
-        <%= render 'shared/no_content' %>
+        <%= render 'shared/no_content', message: t('shared.no_content.analytics_message') %>
       <% end %>
     </div>
   </div>

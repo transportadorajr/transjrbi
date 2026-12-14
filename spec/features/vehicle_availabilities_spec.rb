@@ -170,6 +170,47 @@ describe 'Vehicle availability' do
         expect(page.status_code).to eq(404)
       end
 
+      scenario 'counts only the vehicle of the filtered plate' do
+        visit vehicle_availabilities_path
+        within('#filtersModal') do
+          fill_in 'Placa', with: 'exu1a23'
+          click_on 'Aplicar'
+        end
+
+        expect(html_table_to_rows.drop(1).map(&:first)).to eq(['EXU1A23 Cavalo'])
+        expect(page).to have_css('.counter-card', text: "Cavalos e carretas\n1")
+        expect(page).to have_css('.counter-card', text: "Disponíveis\n0")
+        expect(page).to have_css('.counter-card', text: "Em manutenção\n1")
+      end
+
+      scenario 'counts only the vehicles of the filtered kind' do
+        visit vehicle_availabilities_path(kind: 'trailer')
+
+        expect(html_table_to_rows.drop(1).map(&:first)).to eq(['BEV4G50 Carreta', 'AAB1C23 Carreta'])
+        expect(page).to have_css('.counter-card', text: "Cavalos e carretas\n2")
+        expect(page).to have_css('.counter-card', text: "Disponíveis\n1")
+        expect(page).to have_css('.counter-card', text: "Em manutenção\n1")
+      end
+
+      scenario 'counts only the vehicles of the filtered availability' do
+        visit vehicle_availabilities_path(availability: 'available')
+
+        expect(html_table_to_rows.drop(1).map(&:first)).to eq(['AAB1C23 Carreta', 'GKT4567 Cavalo'])
+        expect(page).to have_css('.counter-card', text: "Cavalos e carretas\n2")
+        expect(page).to have_css('.counter-card', text: "Disponíveis\n2")
+        expect(page).to have_css('.counter-card', text: "Em manutenção\n0")
+      end
+
+      scenario 'zeroes the counters and suggests changing the filters when no vehicle matches' do
+        visit vehicle_availabilities_path(plate: 'ZZZ0Z00')
+
+        expect(page).to have_css('.counter-card', text: "Cavalos e carretas\n0")
+        expect(page).to have_css('.counter-card', text: "Disponíveis\n0")
+        expect(page).to have_css('.counter-card', text: "Em manutenção\n0")
+        expect(page).to have_text('Tente ajustar ou limpar os filtros. Se esperava dados aqui, confira a última sincronização com a Atua.')
+        expect(page).to have_no_text('crie um novo registro')
+      end
+
       scenario 'sorts the vehicles by plate' do
         visit vehicle_availabilities_path
         within('thead') { click_on 'Placa' }
