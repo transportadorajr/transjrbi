@@ -40,6 +40,40 @@ describe 'Transport document distance' do
       expect(transport_document.distance_edited_at).to be_present
     end
 
+    context 'when the transport document was opened from the filtered listing' do
+      let(:listing_path) { transport_documents_path(plate: 'EXU0F72') }
+
+      before { visit transport_document_path(transport_document, return_to: listing_path) }
+
+      scenario 'keeps the filters of the listing after an invalid and a valid distance' do
+        click_on 'Alterar KM'
+        fill_in 'KM considerado', with: '0'
+        click_on 'Salvar KM'
+
+        expect(page).to have_text('KM considerado deve ser maior que 0')
+
+        fill_in 'KM considerado', with: '300'
+        expect { click_on 'Salvar KM' }.not_to change(Atua::TransportDocument, :count)
+
+        expect(page).to have_current_path(transport_document_path(transport_document, return_to: listing_path))
+        expect(page).to have_link(href: listing_path, class: 'btn-back')
+        expect(transport_document.reload.distance_km).to eq(BigDecimal('300'))
+      end
+
+      scenario 'keeps the filters of the listing when the change is given up' do
+        click_on 'Alterar KM'
+        find('.btn-back').click
+
+        expect(page).to have_link(href: listing_path, class: 'btn-back')
+
+        click_on 'Alterar KM'
+        click_on 'Cancelar'
+
+        expect(page).to have_link(href: listing_path, class: 'btn-back')
+        expect(transport_document.reload).to have_attributes(distance_km: BigDecimal('230.5'), distance_edited_at: nil)
+      end
+    end
+
     scenario 'changes the distance on a phone', :js do
       use_mobile_screen
       visit transport_document_path(transport_document)

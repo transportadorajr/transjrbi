@@ -1,5 +1,6 @@
 class TransportDocumentsController < BaseController
   include CustomerOptions
+  include ReturnPath
 
   has_scope :by_number, as: :number
   has_scope :by_document_kind, as: :document_kind
@@ -48,9 +49,9 @@ class TransportDocumentsController < BaseController
 
     if Atua.enabled?(current_tenant) && issued_on
       Atua::ImportReportJob.perform_later(current_tenant.id, 'transport_documents', issued_on, issued_on)
-      redirect_to transport_document_path(transport_document), notice: t('.success', date: l(issued_on))
+      redirect_to transport_document_path(transport_document, return_to: return_origin), notice: t('.success', date: l(issued_on))
     else
-      redirect_to transport_document_path(transport_document), alert: t('.unavailable')
+      redirect_to transport_document_path(transport_document, return_to: return_origin), alert: t('.unavailable')
     end
   end
 
@@ -72,9 +73,9 @@ class TransportDocumentsController < BaseController
 
   def redirect_after_empty_leg_change(transport_document, changed)
     if changed
-      redirect_to transport_document_path(transport_document), notice: t('.success')
+      redirect_to transport_document_path(transport_document, return_to: return_origin), notice: t('.success')
     else
-      redirect_to transport_document_path(transport_document), alert: transport_document.errors.full_messages.to_sentence
+      redirect_to transport_document_path(transport_document, return_to: return_origin), alert: transport_document.errors.full_messages.to_sentence
     end
   end
 

@@ -3,7 +3,7 @@
     <p class="form-card-title"><%= t('transport_document_distances.form.distance_data') %></p>
     <p class="form-card-subtitle"><%= t('transport_document_distances.form.distance_data_text') %></p>
   </div>
-  <%= simple_form_for(transport_document_distance_form, url: transport_document_distance_path(transport_document_distance_form.transport_document),
+  <%= simple_form_for(transport_document_distance_form, url: transport_document_distance_path(transport_document_distance_form.transport_document, return_to: return_origin),
                                                         method: :patch) do |f| %>
     <div class="form-card-body">
       <div class="row g-3">
@@ -17,7 +17,7 @@
 
     <div class="form-card-footer">
       <%= f.button :submit, t('helpers.submit.transport_document_distance.update'), class: 'btn btn-primary btn-primary-action px-4 btn-round' %>
-      <%= link_to t('helpers.links.cancel'), transport_document_path(transport_document_distance_form.transport_document),
+      <%= link_to t('helpers.links.cancel'), transport_document_path(transport_document_distance_form.transport_document, return_to: return_origin),
                   class: 'btn btn-outline-secondary px-4 btn-round' %>
     </div>
   <% end %>

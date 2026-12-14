@@ -1,6 +1,10 @@
 module TransportDocumentsHelper
   TOLL_BADGE_KINDS = { in_freight: :primary, outside_freight: :info, none: :secondary }.freeze
 
+  def transport_document_return_path(transport_document)
+    transport_document_path(transport_document, return_to: request.fullpath)
+  end
+
   def transport_documents_menu(transport_document)
     menus = []
 
@@ -21,7 +25,7 @@ module TransportDocumentsHelper
   def transport_document_edit_distance_button(transport_document)
     return unless can?(:update, :transport_documents)
 
-    link_to edit_transport_document_distance_path(transport_document), class: 'btn btn-outline-secondary btn-round' do
+    link_to edit_transport_document_distance_path(transport_document, return_to: return_origin), class: 'btn btn-outline-secondary btn-round' do
       concat icon(:pencil, class: 'me-2')
       concat t('transport_documents.show.edit_distance')
     end
@@ -30,16 +34,17 @@ module TransportDocumentsHelper
   def transport_document_empty_leg_button(transport_document, ce_trip)
     return unless ce_trip
 
-    empty_leg_toggle_button(transport_document, disregard: disregard_empty_leg_transport_document_path(transport_document),
-                                                regard: regard_empty_leg_transport_document_path(transport_document))
+    empty_leg_toggle_button(transport_document, disregard: disregard_empty_leg_transport_document_path(transport_document, return_to: return_origin),
+                                                regard: regard_empty_leg_transport_document_path(transport_document, return_to: return_origin))
   end
 
   def transport_document_resync_button(transport_document)
     return unless can?(:update, :transport_documents) && Atua.enabled?(current_user.tenant) && transport_document.issued_at
 
     date = l(transport_document.issued_at.to_date)
-    button_to resync_transport_document_path(transport_document), class: 'btn btn-outline-primary btn-round', form_class: 'd-inline-block',
-                                                                  data: { turbo_confirm: t('transport_documents.show.confirm_resync', date:) } do
+    button_to resync_transport_document_path(transport_document, return_to: return_origin),
+              class: 'btn btn-outline-primary btn-round', form_class: 'd-inline-block',
+              data: { turbo_confirm: t('transport_documents.show.confirm_resync', date:) } do
       concat icon(:'arrow-repeat', class: 'me-2')
       concat t('transport_documents.show.resync')
     end
@@ -208,6 +213,6 @@ module TransportDocumentsHelper
   private
 
   def transport_document_show_menu(transport_document)
-    Menu.new(name: :show, record: transport_document, url: transport_document_path(transport_document), icon: :eye)
+    Menu.new(name: :show, record: transport_document, url: transport_document_return_path(transport_document), icon: :eye)
   end
 end

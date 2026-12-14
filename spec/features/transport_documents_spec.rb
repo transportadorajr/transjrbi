@@ -66,7 +66,7 @@ describe 'Transport documents' do
         )
         expect(all('.counter-card').map { |card| card.text.squish }).to eq(['CT-es válidos 1'])
         expect(page).to have_text('1 registro')
-        expect(page).to have_link(href: transport_document_path(authorized), title: 'Visualizar')
+        expect(page).to have_link(href: transport_document_path(authorized, return_to: transport_documents_path), title: 'Visualizar')
         expect(page).to have_no_text('74131')
         expect(page).to have_no_text('74132')
         expect(page).to have_no_text('74133')
@@ -244,6 +244,66 @@ describe 'Transport documents' do
         expect(page).to have_no_css('#listing_groups')
       end
 
+      context 'when a transport document is opened from the filtered listing' do
+        let!(:filtered) { Atua::TransportDocument.find_by!(tenant:, number: '74202') }
+
+        scenario 'goes back to the same day, vehicle and grouping' do
+          travel_to(Time.zone.local(2026, 10, 20, 12)) do
+            visit transport_documents_path
+            click_on 'Hoje'
+            within('.dashboard-segmented', text: 'Veículo') { click_on 'Veículo' }
+            within('#listing_groups') { click_on 'RHJ4E07' }
+            listing_path = transport_documents_path(dimension: 'vehicle', end_date: '2026-10-20', plate: 'RHJ4E07', start_date: '2026-10-20')
+            listing_rows = html_table_to_rows(table: documents_table)
+
+            expect(Atua::TransportDocument.count).to eq(4)
+            expect(page).to have_current_path(listing_path)
+            expect(listing_rows).to eq(
+              [table_header, ['74202 - RHJ4E07 Tipo do documento CT-e Dt Emissão 20/10/2026 Frete bruto R$ 3.000,00 Motorista - Grupo de clientes AVULSO Origem Ipatinga/MG Destino Betim/MG', 'RHJ4E07', '20/10/2026', '-', 'Ipatinga/MG', 'Betim/MG', 'AVULSO', 'R$ 3.000,00', '']],
+            )
+
+            click_on '74202 - RHJ4E07'
+
+            expect(page).to have_current_path(transport_document_path(filtered, return_to: listing_path))
+
+            click_on 'Voltar para CT-es'
+
+            expect(page).to have_current_path(listing_path)
+            expect(html_table_to_rows(table: groups_table)).to eq(
+              [['Veículo', 'CT-es', 'Frete bruto'], ['RHJ4E07', '1', 'R$ 3.000,00'], ['Total', '1', 'R$ 3.000,00']],
+            )
+            expect(html_table_to_rows(table: documents_table)).to eq(listing_rows)
+          end
+        end
+
+        scenario 'goes back to the same page and sort from the actions menu' do
+          create_list(:atua_transport_document, 10, tenant:, freight_cents: 10_000)
+          listing_path = transport_documents_path(direction: 'desc', page: 2, sort: 'gross')
+
+          visit listing_path
+          numbers = all('tbody .table-identity a').map(&:text)
+          click_on 'Visualizar', match: :first
+          click_on 'Voltar para CT-es'
+
+          expect(Atua::TransportDocument.count).to eq(14)
+          expect(page).to have_current_path(listing_path)
+          expect(numbers.size).to eq(3)
+          expect(all('tbody .table-identity a').map(&:text)).to eq(numbers)
+        end
+
+        scenario 'goes back to the whole listing when opened directly' do
+          visit transport_document_path(filtered)
+
+          expect(page).to have_link(href: transport_documents_path, class: 'btn-back')
+        end
+
+        scenario 'ignores an origin outside the app' do
+          visit transport_document_path(filtered, return_to: '//evil.example.com/ctes')
+
+          expect(page).to have_link(href: transport_documents_path, class: 'btn-back')
+        end
+      end
+
       context 'with access to the freight expenses' do
         let!(:freight_expenses_resource) { create(:resource, name: 'Despesas de frete', slug: 'freight_expenses', writable: false) }
 
@@ -285,6 +345,16 @@ describe 'Transport documents' do
 
           expect(page).to have_current_path(transport_document_path(transport_document))
           expect(page).to have_text('Sincronização dos CT-es emitidos em 01/10/2026 enfileirada. Ela roda em segundo plano.')
+        end
+
+        scenario 'keeps the filters of the listing after the resync' do
+          listing_path = transport_documents_path(plate: transport_document.plate)
+
+          visit transport_document_path(transport_document, return_to: listing_path)
+          expect { click_on 'Sincronizar o dia' }.to have_enqueued_job(Atua::ImportReportJob)
+
+          expect(page).to have_current_path(transport_document_path(transport_document, return_to: listing_path))
+          expect(page).to have_link(href: listing_path, class: 'btn-back')
         end
 
         scenario 'cannot resync a transport document of another tenant' do
@@ -547,7 +617,7 @@ describe 'Transport documents' do
         visit transport_documents_path
         click_on '74130'
 
-        expect(page).to have_current_path(transport_document_path(transport_document))
+        expect(page).to have_current_path(transport_document_path(transport_document, return_to: transport_documents_path))
         expect(page).to have_css('h1.page-title', text: 'CT-e 74130')
         expect(dl_to_hash('#document_data')).to eq(
           'Número' => '74130',
@@ -980,7 +1050,7 @@ describe 'Transport documents' do
 
         click_on '74130'
 
-        expect(page).to have_current_path(transport_document_path(transport_document))
+        expect(page).to have_current_path(transport_document_path(transport_document, return_to: transport_documents_path))
       end
 
       context 'when the transport document has a manifest' do
@@ -1040,6 +1110,19 @@ describe 'Transport documents' do
     before do
       login_as(owner, scope: :user)
       use_mobile_screen
+    end
+
+    scenario 'goes back to the filtered listing' do
+      visit transport_documents_path(plate: 'EXU0F72')
+      click_on '74130 - EXU0F72'
+
+      expect(page).to have_css('h1.page-title', text: 'CT-e 74130')
+      expect(page.evaluate_script('document.documentElement.scrollWidth <= window.innerWidth')).to be(true)
+
+      find('.btn-back').click
+
+      expect(page).to have_current_path(transport_documents_path(plate: 'EXU0F72'))
+      expect(page).to have_css("#atua_transport_document_#{transport_document.id}")
     end
 
     context 'when the transport document is listed' do
@@ -1109,8 +1192,8 @@ describe 'Transport documents' do
         click_on 'Aplicar Filtros'
 
         expect(page).to have_current_path(/driver_code=20&customer_group_id=\d+/)
-        expect(page).to have_link(href: transport_document_path(maria_trip))
-        expect(page).to have_no_link(href: transport_document_path(jose_trip))
+        expect(page).to have_css("#atua_transport_document_#{maria_trip.id}")
+        expect(page).to have_no_css("#atua_transport_document_#{jose_trip.id}")
         expect(page).to have_css('#driver_code_select .select2-single-value', text: 'MARIA SOUZA', visible: :all)
         expect(page).to have_css('#customer_group_id_select .select2-single-value', text: 'USIMINAS', visible: :all)
       end
@@ -1143,7 +1226,7 @@ describe 'Transport documents' do
           click_on 'Aplicar Filtros'
 
           expect(page).to have_current_path(/customer_code=7200/)
-          expect(page).to have_no_link(href: transport_document_path(branch_trip))
+          expect(page).to have_no_css("#atua_transport_document_#{branch_trip.id}")
         end
 
         scenario 'lists only the customers of the selected group and drops a customer outside of it' do
@@ -1173,8 +1256,8 @@ describe 'Transport documents' do
           find(:link, href: '#filtersModal').click
 
           expect(page).to have_css('#customer_code_select .select2-single-value', text: 'USIMINAS CUBATAO', visible: :all)
-          expect(page).to have_link(href: transport_document_path(branch_trip))
-          expect(page).to have_no_link(href: transport_document_path(maria_trip))
+          expect(page).to have_css("#atua_transport_document_#{branch_trip.id}")
+          expect(page).to have_no_css("#atua_transport_document_#{maria_trip.id}")
         end
       end
     end
