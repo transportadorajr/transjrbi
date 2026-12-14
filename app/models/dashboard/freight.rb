@@ -24,11 +24,11 @@ module Dashboard
     COLUMNS = %i[id manifest_code issued_at loaded_km empty_km freight_cents freight_expenses_cents expenses_cents
                  toll_cents undiscounted_toll_cents plate driver_code driver_name customer_group_id product_group_id product_subgroup_id origin_city
                  origin_state origin_macro_region_id export_origin document_kind fleet_amount_cents international_plate international_driver_code
-                 international_driver_name].freeze
+                 international_driver_name issue_kind].freeze
     SPLIT_MONEY_COLUMNS = %i[freight_expenses_cents expenses_cents toll_cents undiscounted_toll_cents].freeze
     ENTRY_ATTRIBUTES = %i[document_ids manifest_code weight loaded_km empty_km freight_cents freight_expenses_cents expenses_cents toll_cents
                           undiscounted_toll_cents plate driver_code driver_name customer_group_id product_group_id product_subgroup_id origin_city origin_state
-                          origin_macro_region_id export_origin document_kind].freeze
+                          origin_macro_region_id export_origin document_kind issue_kind].freeze
 
     Fact = Data.define(*COLUMNS) do
       def trip?
@@ -54,8 +54,12 @@ module Dashboard
       end
 
       def awaiting_manifest?
-        !trip? && document_kind == Atua::MapTransportDocumentsCommand::DOCUMENT_KINDS['CTRC'] && plate.present? &&
+        !trip? && !value_complement? && document_kind == Atua::MapTransportDocumentsCommand::DOCUMENT_KINDS['CTRC'] && plate.present? &&
           OwnFleet::INTERNATIONAL_BILLING_PLATES.exclude?(plate)
+      end
+
+      def value_complement?
+        issue_kind == Atua::TransportDocument::VALUE_COMPLEMENT
       end
 
       def net_cents
@@ -502,7 +506,7 @@ module Dashboard
         plate: fact.plate, driver_code: fact.driver_code, driver_name: fact.driver_name, customer_group_id: fact.customer_group_id,
         product_group_id: fact.product_group_id, product_subgroup_id: fact.product_subgroup_id, origin_city: fact.origin_city,
         origin_state: fact.origin_state, origin_macro_region_id: fact.origin_macro_region_id, export_origin: fact.export_origin,
-        document_kind: fact.document_kind
+        document_kind: fact.document_kind, issue_kind: fact.issue_kind
       }
     end
 
@@ -576,6 +580,7 @@ module Dashboard
         FreightSplit.arel_table[:international_plate],
         FreightSplit.arel_table[:international_driver_code],
         FreightSplit.arel_table[:international_driver_name],
+        table[:issue_kind],
       ]
     end
 

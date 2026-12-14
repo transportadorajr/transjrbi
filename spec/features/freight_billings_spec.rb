@@ -197,6 +197,63 @@ describe 'Freight billing' do
       end
     end
 
+    context 'when no CT-e of the period is in an MDF-e' do
+      let(:note) { 'Sem MDF-e: o CT-e ainda não está em um MDF-e importado da Atua.' }
+
+      before do
+        create(:atua_transport_document, tenant:, number: '76004', freight_cents: 300_000, plate: 'RVR5A33')
+        create(:atua_transport_document, tenant:, number: '76006', issue_kind: Atua::TransportDocument::VALUE_COMPLEMENT, complemented_number: '76001',
+                                         freight_cents: 100_000, plate: 'RVR6A44')
+      end
+
+      scenario 'explains the missing MDF-e and leaves the value complement out of it' do
+        visit freight_billing_path(october_by_truck)
+
+        expect(Atua::TransportDocument.count).to eq(2)
+        expect(html_table_to_rows(table: find('.freight-billing-table')).map { |row| row.values_at(0, 4) }).to eq(
+          [['Veículo', 'Vazio no percurso'], ['RVR5A33', 'Sem MDF-e'], ['RVR6A44', '-'], ['Total', 'Sem MDF-e']],
+        )
+        expect(all('.counter-card').last.text.squish).to eq('Vazio no percurso Sem MDF-e')
+        expect(find_by_id('awaiting_manifest_note')).to have_text(note)
+      end
+
+      scenario 'shows the explanation on a phone', :js do
+        use_mobile_screen(width: 360)
+        visit freight_billing_path(october_by_truck)
+
+        expect(page).to have_css('.counter-card', text: 'Sem MDF-e')
+        expect(page).to have_css('#awaiting_manifest_note', text: note)
+        expect(page.evaluate_script('document.documentElement.scrollWidth <= window.innerWidth')).to be(true)
+      end
+
+      context 'when another truck has a measured trip' do
+        before do
+          create(:atua_manifest, tenant:, code: 43_001, plate: 'RVR3A11', trip_started_at: Time.zone.local(2026, 10, 5, 6))
+          create(:atua_transport_document, tenant:, number: '76001', freight_cents: 500_000, plate: 'RVR3A11')
+          create(:atua_manifest_document, tenant:, manifest_code: 43_001, transport_document_number: '76001', calculated_distance_km: 400)
+          create(:empty_leg, tenant:, plate: 'RVR3A11', next_manifest_code: 43_001, distance_km: 100)
+        end
+
+        scenario 'hides the explanation on a phone, where the column is hidden', :js do
+          visit freight_billing_path(october_by_truck)
+          expect(page).to have_css('#awaiting_manifest_note', text: note)
+
+          use_mobile_screen(width: 360)
+          expect(page).to have_css('.counter-card', text: '20,0%')
+          expect(page).to have_no_css('#awaiting_manifest_note')
+        end
+
+        scenario 'shows no explanation when every row was measured' do
+          visit freight_billing_path(october_by_truck.merge(plate: 'RVR3A11'))
+
+          expect(html_table_to_rows(table: find('.freight-billing-table')).map { |row| row.values_at(0, 4) }).to eq(
+            [['Veículo', 'Vazio no percurso'], ['RVR3A11', '20,0%'], ['Total', '20,0%']],
+          )
+          expect(page).to have_no_css('#awaiting_manifest_note')
+        end
+      end
+    end
+
     context 'when there are trips and complements' do
       def ranking_bar_labels
         expect(page).to have_css('.chart-card canvas', minimum: 2)

@@ -511,6 +511,31 @@ RSpec.describe Dashboard::Freight do
       expect(dashboard.row_for('RVR5A33')).to be_awaiting_manifest
     end
 
+    context 'with a value complement' do
+      before do
+        create(:atua_transport_document, tenant:, number: '76006', issue_kind: Atua::TransportDocument::VALUE_COMPLEMENT, complemented_number: '76001',
+                                         freight_cents: 100_000, plate:)
+      end
+
+      context 'when it is the only CT-e of the row' do
+        let(:plate) { 'RVR6A44' }
+
+        it 'does not mark the row, since a value complement never gets an MDF-e' do
+          expect(dashboard.row_for('RVR6A44')).to have_attributes(trips_count: 0, empty_share: nil, gross: Money.from_cents(100_000))
+          expect(dashboard.row_for('RVR6A44')).not_to be_awaiting_manifest
+        end
+      end
+
+      context 'when the row also has a regular CT-e without an MDF-e' do
+        let(:plate) { 'RVR5A33' }
+
+        it 'keeps the row marked' do
+          expect(dashboard.row_for('RVR5A33')).to have_attributes(gross: Money.from_cents(400_000))
+          expect(dashboard.row_for('RVR5A33')).to be_awaiting_manifest
+        end
+      end
+    end
+
     it 'does not mark the international CE, which never gets an MDF-e, as awaiting it' do
       expect(dashboard.row_for('INT6R00')).to have_attributes(trips_count: 0, empty_share: nil)
       expect(dashboard.row_for('INT6R00')).not_to be_awaiting_manifest
