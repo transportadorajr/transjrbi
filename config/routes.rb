@@ -53,6 +53,8 @@ Rails.application.routes.draw do
 
     resource :password_change, only: %i[edit update]
     resource :account_password, only: %i[edit update]
+    resource :whatsapp_device, only: %i[show create destroy]
+    resource :whatsapp_connection, only: :show
   end
 
   constraints subdomain: [Transjrbi::APP_SUBDOMAIN, Transjrbi::LOGISTICS_SUBDOMAIN, Transjrbi::MAINTENANCE_SUBDOMAIN] do

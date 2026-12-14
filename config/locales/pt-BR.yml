@@ -1854,6 +1854,10 @@ pt-BR:
               same_as_current: deve ser diferente da senha atual
   enums:
   enums:
+    whatsapp/message:
+      direction_type:
+        received: Recebida
+        sent: Enviada
     vehicle_component_change:
       component_type:
         oil: Óleo
@@ -5899,6 +5903,7 @@ pt-BR:
       toggle_sidebar: Recolher menu lateral
       options: Opções
       change_password: Alterar senha
+      whatsapp: Conectar WhatsApp
       logout: Sair
   pwa:
     manifest:
@@ -6430,6 +6435,45 @@ pt-BR:
       request_failed: 'A requisição para a API do WhatsApp em %{path} falhou: %{reason}.'
       blank_text: A mensagem do WhatsApp não pode ficar em branco.
       invalid_phone: O telefone informado não é válido para o WhatsApp.
+      disconnected_device: O dispositivo do WhatsApp está desconectado.
+  whatsapp_devices:
+    show:
+      title: Conectar WhatsApp
+      subtitle: Vincule o seu número ao sistema para enviar e receber mensagens.
+    introduction:
+      heading: Nenhum dispositivo conectado
+      text: Ao conectar, um QR Code aparece nesta tela para você ler com o WhatsApp do seu celular.
+      connect: Conectar dispositivo
+    privacy:
+      heading: Antes de conectar, saiba o que será registrado
+      text: Enquanto o dispositivo estiver conectado, todas as mensagens recebidas em conversas privadas deste número ficam gravadas no sistema, inclusive as pessoais. Mensagens de grupos não são gravadas.
+    connection:
+      expired: O QR Code expirou
+      expired_text: Gere um novo código quando estiver com o celular em mãos.
+      renew: Gerar novo código
+      disconnect: Desconectar dispositivo
+      confirm_destroy: Deseja desconectar este dispositivo? Para voltar a usar, será preciso ler um novo QR Code.
+    create:
+      failure: Não foi possível iniciar a conexão com o WhatsApp. Tente novamente em alguns minutos.
+    destroy:
+      success: Dispositivo desconectado com sucesso.
+      failure: Não foi possível desconectar o dispositivo. Tente novamente em alguns minutos.
+  whatsapp_connections:
+    connecting:
+      text: Conectando ao WhatsApp…
+    qr_code:
+      image: QR Code para conectar o WhatsApp
+      heading: Leia o QR Code com o seu celular
+      open_app: Abra o WhatsApp no celular.
+      open_devices: Toque em Aparelhos conectados e depois em Conectar um aparelho.
+      scan: Aponte a câmera para o código desta tela.
+    open:
+      status: Conectado
+      text: O seu WhatsApp está conectado ao sistema.
+    failed:
+      status: Conexão indisponível
+      text: Não foi possível consultar a conexão. Se o problema continuar, desconecte o dispositivo e conecte novamente.
+      retry: Tentar novamente
   rack_attack:
     blocked: Acesso bloqueado temporariamente por excesso de requisições. Tente novamente mais tarde.
     throttled: Muitas requisições em pouco tempo. Seu acesso foi bloqueado temporariamente.

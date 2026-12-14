@@ -11,7 +11,7 @@ module Whatsapp
     end
 
     def call
-      Message.create_or_find_by!(sender: incoming_message.sender, external_id: incoming_message.external_id) do |message|
+      Message.create_or_find_by!(device:, sender: incoming_message.sender, external_id: incoming_message.external_id) do |message|
         message.assign_attributes(
           phone: incoming_message.phone,
           sender_name: incoming_message.sender_name,
@@ -25,5 +25,9 @@ module Whatsapp
     private
 
     attr_reader :incoming_message
+
+    def device
+      Device.find_by(external_id: incoming_message.client_id) if incoming_message.client_id.present?
+    end
   end
 end

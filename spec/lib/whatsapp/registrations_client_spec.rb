@@ -1,0 +1,49 @@
+require 'rails_helper'
+
+RSpec.describe Whatsapp::RegistrationsClient do
+  let(:client) { described_class.new(api_token: 'admin-token', url: 'https://whatsapp.example.test') }
+  let(:clients_url) { 'https://whatsapp.example.test/clients' }
+
+  describe '#create' do
+    before do
+      stub_request(:post, clients_url).to_return(status: 201, body: { id: 'client-1', name: 'user', apiToken: 'new-token' }.to_json)
+    end
+
+    it 'registers a client with its webhook and returns the token' do
+      registration = client.create(name: 'user', webhook_url: 'https://app.example.test/webhooks/whatsapp', webhook_token: 'webhook-token')
+
+      expect(registration).to have_attributes(external_id: 'client-1', api_token: 'new-token')
+      expect(WebMock).to have_requested(:post, clients_url)
+        .with(body: { name: 'user', webhookUrl: 'https://app.example.test/webhooks/whatsapp', webhookToken: 'webhook-token' },
+              headers: { 'Authorization' => 'Bearer admin-token' }).once
+    end
+
+    it 'records the request without any of the tokens' do
+      client.create(name: 'user', webhook_url: 'https://app.example.test/webhooks/whatsapp', webhook_token: 'webhook-token')
+
+      expect(Admin::HttpRequest.last.attributes.to_json).not_to match(/admin-token|webhook-token|new-token/)
+    end
+  end
+
+  describe '#delete' do
+    it 'removes the client' do
+      stub_request(:delete, "#{clients_url}/client-1").to_return(status: 204)
+
+      client.delete('client-1')
+
+      expect(WebMock).to have_requested(:delete, "#{clients_url}/client-1").once
+    end
+
+    it 'accepts a client that no longer exists' do
+      stub_request(:delete, "#{clients_url}/client-1").to_return(status: 404, body: { error: 'Client not found' }.to_json)
+
+      expect { client.delete('client-1') }.not_to raise_error
+    end
+
+    it 'raises the other errors' do
+      stub_request(:delete, "#{clients_url}/client-1").to_return(status: 503, body: { error: 'Admin API disabled' }.to_json)
+
+      expect { client.delete('client-1') }.to raise_error(Whatsapp::UnavailableError, /Admin API disabled/)
+    end
+  end
+end

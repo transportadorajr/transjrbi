@@ -1,5 +1,6 @@
 module Whatsapp
   class IncomingMessage < Entity
+    attribute :client_id, field: 'clientId', type: :string
     attribute :external_id, field: 'id', type: :string
     attribute :sender, field: 'from', type: :string
     attribute :phone, type: :string

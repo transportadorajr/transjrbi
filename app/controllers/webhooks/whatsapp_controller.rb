@@ -9,7 +9,7 @@ module Webhooks
     before_action :authenticate
 
     def create
-      ::Whatsapp::ReceiveMessageJob.perform_later(message_params.to_h) if params[:event] == MESSAGE_EVENT
+      ::Whatsapp::ReceiveMessageJob.perform_later(message_params.to_h.merge(clientId: params[:clientId].to_s)) if params[:event] == MESSAGE_EVENT
 
       head :ok
     end

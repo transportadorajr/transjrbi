@@ -11,4 +11,11 @@ RSpec.describe Whatsapp::Message do
     expect(message).not_to be_valid
     expect(message.errors.attribute_names).to contain_exactly(:external_id, :sender, :content_type, :sent_at)
   end
+
+  it 'requires the recipient and the text of a sent message' do
+    message = described_class.new(direction_type: :sent)
+
+    expect(message).not_to be_valid
+    expect(message.errors.attribute_names).to contain_exactly(:phone, :body, :content_type, :sent_at)
+  end
 end

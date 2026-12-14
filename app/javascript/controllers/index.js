@@ -66,3 +66,6 @@ application.register('pagination', PaginationController);
 
 import ToggleFieldsController from './toggle_fields_controller';
 application.register('toggle-fields', ToggleFieldsController);
+
+import FramePollingController from './frame_polling_controller';
+application.register('frame-polling', FramePollingController);

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_14_114123) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_14_180355) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -57,6 +57,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_114123) do
   create_enum "user_type", ["owner", "admin", "operator", "tv"]
   create_enum "vehicle_component_change_component_type", ["oil", "battery", "arla_filter"]
   create_enum "weekday_type", ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday"]
+  create_enum "whatsapp_message_direction_type", ["received", "sent"]
   create_enum "work_schedule_day_kind_type", ["day_off", "leave"]
   create_enum "work_schedule_day_leave_reason_type", ["medical_appointment", "medical_certificate"]
   create_enum "workshop_employee_role_type", ["mechanic", "supervisor"]
@@ -1724,9 +1725,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_114123) do
     t.index ["tenant_id"], name: "index_vehicle_component_changes_on_tenant_id"
   end
 
+  create_table "whatsapp_devices", force: :cascade do |t|
+    t.bigint "tenant_id", null: false
+    t.bigint "user_id", null: false
+    t.string "external_id"
+    t.text "api_token"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["external_id"], name: "index_whatsapp_devices_on_external_id", unique: true
+    t.index ["tenant_id"], name: "index_whatsapp_devices_on_tenant_id"
+    t.index ["user_id"], name: "index_whatsapp_devices_on_user_id", unique: true
+  end
+
   create_table "whatsapp_messages", force: :cascade do |t|
-    t.string "external_id", null: false
-    t.string "sender", null: false
+    t.string "external_id"
+    t.string "sender"
     t.string "phone"
     t.string "sender_name"
     t.string "content_type", null: false
@@ -1734,8 +1747,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_114123) do
     t.datetime "sent_at", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "device_id"
+    t.enum "direction_type", default: "received", null: false, enum_type: "whatsapp_message_direction_type"
+    t.index ["device_id", "sender", "external_id"], name: "index_whatsapp_messages_on_device_sender_and_external_id", unique: true, where: "(external_id IS NOT NULL)", nulls_not_distinct: true
+    t.index ["device_id"], name: "index_whatsapp_messages_on_device_id"
     t.index ["phone"], name: "index_whatsapp_messages_on_phone"
-    t.index ["sender", "external_id"], name: "index_whatsapp_messages_on_sender_and_external_id", unique: true
     t.index ["sent_at"], name: "index_whatsapp_messages_on_sent_at"
   end
 
@@ -1916,6 +1932,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_114123) do
   add_foreign_key "vacations", "tenants"
   add_foreign_key "vehicle_component_changes", "tenants"
   add_foreign_key "vehicle_component_changes", "users", column: "created_by_id"
+  add_foreign_key "whatsapp_devices", "tenants"
+  add_foreign_key "whatsapp_devices", "users"
+  add_foreign_key "whatsapp_messages", "whatsapp_devices", column: "device_id"
   add_foreign_key "work_schedule_days", "cities", on_delete: :nullify
   add_foreign_key "work_schedule_days", "employees"
   add_foreign_key "work_schedule_days", "tenants"

@@ -22,6 +22,16 @@ RSpec.describe Whatsapp::ReceiveMessageCommand do
     expect { expect(described_class.call(payload)).to eq(message) }.not_to change(Whatsapp::Message, :count)
   end
 
+  context 'with registered devices' do
+    let!(:devices) { create_list(:whatsapp_device, 2) }
+
+    it 'stores the message in the device that received it' do
+      expect { devices.each { |device| described_class.call(payload.merge('clientId' => device.external_id)) } }
+        .to change(Whatsapp::Message.received, :count).by(2)
+      expect(Whatsapp::Message.order(:id).map(&:device)).to eq(devices)
+    end
+  end
+
   it 'stores a media message without phone, text and timestamp' do
     freeze_time do
       message = described_class.call(payload.merge('from' => '123@lid', 'phone' => nil, 'type' => 'audioMessage', 'text' => nil, 'timestamp' => nil))

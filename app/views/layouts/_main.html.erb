@@ -48,6 +48,12 @@
             <% end %>
           </li>
           <li>
+            <%= link_to whatsapp_device_path, class: 'dropdown-item navbar-dropdown-item' do %>
+              <span class="dropdown-item-icon"><%= icon :whatsapp %></span>
+              <%= t('layouts.main.whatsapp') %>
+            <% end %>
+          </li>
+          <li>
             <%= link_to destroy_user_session_path, class: 'dropdown-item navbar-dropdown-item', data: { turbo_method: :delete } do %>
               <span class="dropdown-item-icon"><%= icon :'box-arrow-right' %></span>
               <%= t('layouts.main.logout') %>

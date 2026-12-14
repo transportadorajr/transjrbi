@@ -94,3 +94,5 @@ gem 'sentry-ruby', '~> 7.2'
 gem 'sentry-rails', '~> 7.2'
 
 gem 'rack-attack', '~> 6.8'
+
+gem 'rqrcode', '~> 3.2'
