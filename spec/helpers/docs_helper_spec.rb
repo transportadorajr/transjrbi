@@ -10,10 +10,16 @@ describe DocsHelper do
   end
 
   describe '#docs_options_menu_item' do
-    it 'links to the docs host from another host' do
+    it 'links to the docs host telling the module the user came from' do
       helper.request.host = Rails.application.config.x.logistics_host
 
-      expect(helper.docs_options_menu_item).to include("href=\"http://#{Rails.application.config.x.docs_host}/\"")
+      expect(helper.docs_options_menu_item).to include("href=\"http://#{Rails.application.config.x.docs_host}/?from=logistica\"")
+    end
+
+    it 'tells the maintenance module when the user comes from it' do
+      helper.request.host = Rails.application.config.x.maintenance_host
+
+      expect(helper.docs_options_menu_item).to include("href=\"http://#{Rails.application.config.x.docs_host}/?from=manutencao\"")
     end
 
     it 'is hidden on the docs host' do

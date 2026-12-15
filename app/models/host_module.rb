@@ -31,4 +31,12 @@ HostModule = Data.define(:key, :subdomain, :resources, :feature, :access) do
   def access_required?
     access.present?
   end
+
+  def host
+    "#{subdomain}.#{Rails.application.config.x.domain}"
+  end
+
+  def return_target?
+    key != :docs
+  end
 end

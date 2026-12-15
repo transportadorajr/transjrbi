@@ -18,7 +18,7 @@ module DocsHelper
     return if request.subdomain == Transjrbi::DOCS_SUBDOMAIN
 
     content_tag(:li) do
-      link_to docs_root_url(host: Rails.application.config.x.docs_host), class: 'dropdown-item navbar-dropdown-item' do
+      link_to docs_root_url(host: Rails.application.config.x.docs_host, from: request.subdomain), class: 'dropdown-item navbar-dropdown-item' do
         concat content_tag(:span, icon(:book), class: 'dropdown-item-icon')
         concat t('layouts.main.docs')
       end
@@ -84,7 +84,7 @@ module DocsHelper
   end
 
   def docs_back_item
-    docs_nav_item(t('docs.navigation.back_to_system'), root_url(host: Rails.application.config.x.logistics_host), :'box-arrow-left', false)
+    docs_nav_item(t('docs.navigation.back_to_system'), root_url(host: origin_host), :'box-arrow-left', false)
   end
 
   def docs_nav_item(title, url, icon_name, active)

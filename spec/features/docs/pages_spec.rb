@@ -11,6 +11,10 @@ describe 'User documentation pages', :docs do
     )
   end
 
+  def back_to_system_host
+    URI.parse(within('#sidebar') { find_link('Voltar ao sistema')[:href] }).host
+  end
+
   def sidebar_items
     within('#sidebar') { all('.nav-link').map { |link| link.text.squish } }
   end
@@ -35,6 +39,16 @@ describe 'User documentation pages', :docs do
 
       expect(page).to have_current_path('/')
       expect(page).to have_css('.page-header h1.page-title', text: 'Como usar a documentação')
+    end
+
+    scenario 'links back to the module the user came from before signing in' do
+      visit docs_root_path(from: 'manutencao')
+      fill_in 'E-mail', with: user.email
+      fill_in 'Senha', with: 'Senha123!'
+      click_on 'Entrar'
+
+      expect(page).to have_current_path('/')
+      expect(back_to_system_host).to eq(Rails.application.config.x.maintenance_host)
     end
   end
 
@@ -64,10 +78,35 @@ describe 'User documentation pages', :docs do
       expect(page).to have_no_css('.docs-content script', visible: :all)
     end
 
-    scenario 'links back to the system' do
+    scenario 'links back to the logistics system when the origin is unknown' do
       visit docs_root_path
 
-      expect(URI.parse(within('#sidebar') { find_link('Voltar ao sistema')[:href] }).host).to eq(Rails.application.config.x.logistics_host)
+      expect(back_to_system_host).to eq(Rails.application.config.x.logistics_host)
+    end
+
+    scenario 'links back to the module the user came from on every page' do
+      visit docs_root_path(from: 'rh')
+
+      expect(back_to_system_host).to eq(Rails.application.config.x.hr_host)
+
+      within('#sidebar') { click_on 'Ranking de fretes' }
+
+      expect(back_to_system_host).to eq(Rails.application.config.x.hr_host)
+    end
+
+    scenario 'keeps the last module the user came from' do
+      visit docs_root_path(from: 'manutencao')
+      visit docs_root_path(from: 'app')
+
+      expect(back_to_system_host).to eq(Rails.application.config.x.app_host)
+    end
+
+    scenario 'ignores an origin that is not a module of the system' do
+      visit docs_root_path(from: 'manutencao')
+      visit docs_root_path(from: 'admin')
+      visit docs_root_path(from: 'docs')
+
+      expect(back_to_system_host).to eq(Rails.application.config.x.maintenance_host)
     end
 
     scenario 'answers 404 for a page that does not exist' do

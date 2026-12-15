@@ -98,4 +98,16 @@ describe HostModule do
       expect(host_module.enabled?(tenant)).to be(true)
     end
   end
+
+  describe '#host' do
+    it 'joins the subdomain with the domain of the application' do
+      expect(described_class.find_by_subdomain('manutencao').host).to eq(Rails.application.config.x.maintenance_host)
+    end
+  end
+
+  describe '#return_target?' do
+    it 'accepts every module but the documentation' do
+      expect(described_class.all.select(&:return_target?).map(&:key)).to eq(%i[app logistics maintenance hr])
+    end
+  end
 end
