@@ -4,6 +4,7 @@ require 'capybara/cuprite'
 Capybara.server = :puma, { Silent: true }
 Capybara.javascript_driver = :cuprite
 Capybara.default_max_wait_time = 10
+Capybara.disable_animation = true
 Capybara.save_path = 'tmp'
 Capybara.app_host = "http://#{Rails.application.config.x.logistics_host}"
 Capybara.always_include_port = true
@@ -30,6 +31,7 @@ module AdminHelpers
     fill_in 'E-mail', with: admin_user.email
     fill_in 'Senha', with: password
     click_on 'Entrar'
+    expect(page).to have_css('[role="alert"]')
   end
 end
 
