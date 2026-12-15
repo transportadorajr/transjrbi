@@ -51,7 +51,7 @@ describe 'Freight split rules' do
         expect(FreightSplitRule.count).to eq(4)
         expect(html_table_to_rows).to eq(
           [
-            ['Nome', 'Grupo do pagador', 'Origem', 'Vigência', 'Valor da frota por tonelada', 'Placa internacional', 'Status', 'Ações'],
+            ['Nome', 'Grupo do pagador', 'Origem', 'Vigência', 'Valor da exportação por tonelada', 'Placa internacional', 'Status', 'Ações'],
             ['Usiminas x Ferrosider', 'USIMINAS', 'Ipatinga/MG', '01/2027', 'R$ 550,00', 'INT6R01', 'Ativo',
              'Opções Visualizar Alterar Inativar Excluir'],
             ['Usiminas x Ferrosider', 'USIMINAS', 'Ipatinga/MG', '12/2026', 'R$ 500,00', 'INT6R01', 'Ativo',
@@ -76,7 +76,7 @@ describe 'Freight split rules' do
 
         expect(html_table_to_rows).to eq(
           [
-            ['Nome', 'Grupo do pagador', 'Origem', 'Vigência', 'Valor da frota por tonelada', 'Placa internacional', 'Status', 'Ações'],
+            ['Nome', 'Grupo do pagador', 'Origem', 'Vigência', 'Valor da exportação por tonelada', 'Placa internacional', 'Status', 'Ações'],
             ['Usiminas x Paraguai', 'USIMINAS', 'Ipatinga/MG', '12/2026', 'R$ 500,00', 'INT6R01', 'Inativo',
              'Opções Visualizar Alterar Ativar Excluir'],
           ],
@@ -99,7 +99,7 @@ describe 'Freight split rules' do
             'Origem' => 'Ipatinga/MG',
             'Destinatários' => 'FERROSIDER',
             'Vigência' => '12/2026',
-            'Valor da frota por tonelada' => 'R$ 500,00',
+            'Valor da exportação por tonelada' => 'R$ 500,00',
             'Placa internacional' => 'INT6R01 · JECI FERREIRA DE SOUZA JUNIOR',
             'Status' => 'Ativo',
             'CT-es rateados' => '2',
@@ -139,7 +139,7 @@ describe 'Freight split rules' do
         fill_in 'UF de origem', with: 'mg'
         fill_in 'Destinatários', with: 'FERROSIDER'
         fill_in 'Vigência', with: '2026-12'
-        fill_in 'Valor da frota por tonelada', with: '500,00'
+        fill_in 'Valor da exportação por tonelada', with: '500,00'
         fill_in 'Placa internacional', with: 'INT6R01'
         fill_in 'Motorista internacional', with: 'JECI FERREIRA DE SOUZA JUNIOR'
 
@@ -170,7 +170,7 @@ describe 'Freight split rules' do
       scenario 'updates the rate and recalculates the splits' do
         visit freight_split_rule_path(rule)
         click_on 'Alterar'
-        fill_in 'Valor da frota por tonelada', with: '520,00'
+        fill_in 'Valor da exportação por tonelada', with: '520,00'
 
         expect { click_on 'Salvar Alterações' }.to have_enqueued_job(FreightExpenses::CalculateJob).with(tenant.id)
 

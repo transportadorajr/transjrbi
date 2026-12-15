@@ -55,7 +55,7 @@ class FreightSplitRule < ApplicationRecord
     TonnageRate.origin_key(origin_city, origin_state)
   end
 
-  def fleet_amount_cents(weight_tons)
+  def international_amount_cents(weight_tons)
     (weight_tons.to_d * rate_cents).round(0, BigDecimal::ROUND_HALF_UP).to_i
   end
 end

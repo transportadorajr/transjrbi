@@ -23,7 +23,7 @@ RSpec.describe Dashboard::FreightSplitMonth do
 
   context 'with split and unsplit CT-es of the customers with a split rule' do
     let!(:split) { create(:atua_transport_document, tenant:, number: '75139', freight_cents: 3_300_000, **ferrosider) }
-    let!(:cheap) { create(:atua_transport_document, tenant:, number: '75141', freight_cents: 1_000_000, **ferrosider) }
+    let!(:without_freight) { create(:atua_transport_document, tenant:, number: '75141', freight_cents: 0, **ferrosider) }
     let!(:without_weight) { create(:atua_transport_document, tenant:, number: '75142', **ferrosider, weight_tons: nil, weight_kg: nil) }
     let!(:other_recipient) do
       create(:atua_transport_document, tenant:, number: '75145', freight_cents: 2_500_000, **ferrosider, recipient_name: 'ACINDAR')
@@ -42,8 +42,8 @@ RSpec.describe Dashboard::FreightSplitMonth do
     it 'sums the split and the unsplit CT-es of each customer from the largest freight' do
       expect(dashboard.customer_rows.map(&:to_h)).to eq(
         [
-          { customer: 'USIMINAS IPATINGA', split_count: 1, unsplit_count: 3, split_freight_cents: 3_300_000, unsplit_freight_cents: 3_555_504,
-            international_cents: 1_800_000 },
+          { customer: 'USIMINAS IPATINGA', split_count: 1, unsplit_count: 3, split_freight_cents: 3_300_000, unsplit_freight_cents: 2_555_504,
+            international_cents: 1_500_000 },
           { customer: 'USIMINAS CUBATAO', split_count: 0, unsplit_count: 1, split_freight_cents: 0, unsplit_freight_cents: 2_000_000,
             international_cents: 0 },
         ],
@@ -62,17 +62,17 @@ RSpec.describe Dashboard::FreightSplitMonth do
 
     it 'sums every customer of the month' do
       expect(dashboard.totals).to have_attributes(split_count: 1, unsplit_count: 4, documents_count: 5, split_freight: Money.from_cents(3_300_000),
-                                                  unsplit_freight: Money.from_cents(5_555_504), international: Money.from_cents(1_800_000),
-                                                  total_freight: Money.from_cents(8_855_504))
+                                                  unsplit_freight: Money.from_cents(4_555_504), international: Money.from_cents(1_500_000),
+                                                  total_freight: Money.from_cents(7_855_504))
     end
 
     it 'lists only the unsplit CT-es' do
-      expect(dashboard.unsplit_documents).to contain_exactly(cheap, without_weight, other_recipient, other_origin)
+      expect(dashboard.unsplit_documents).to contain_exactly(without_freight, without_weight, other_recipient, other_origin)
     end
 
     it 'tells why each CT-e was not split' do
       expect(dashboard.unsplit_documents.index_by(&:number).transform_values { |document| dashboard.unsplit_reason(document) }).to eq(
-        '75141' => :no_export_share, '75142' => :no_weight, '75144' => :origin, '75145' => :recipient,
+        '75141' => :no_freight, '75142' => :no_weight, '75144' => :origin, '75145' => :recipient,
       )
     end
   end
@@ -99,7 +99,7 @@ RSpec.describe Dashboard::FreightSplitMonth do
       expect(dashboard.customer_rows.map(&:to_h)).to eq(
         [
           { customer: 'USIMINAS IPATINGA', split_count: 1, unsplit_count: 1, split_freight_cents: 3_300_000, unsplit_freight_cents: 2_500_000,
-            international_cents: 1_800_000 },
+            international_cents: 1_500_000 },
           { customer: 'ARCELORMITTAL BRASIL S.A.', split_count: 2, unsplit_count: 0, split_freight_cents: 3_000_000, unsplit_freight_cents: 0,
             international_cents: 3_000_000 },
         ],

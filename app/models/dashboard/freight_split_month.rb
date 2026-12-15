@@ -62,7 +62,7 @@ module Dashboard
       return :origin if origin_rules.empty?
       return :recipient if origin_rules.none? { |rule| rule.serves_recipient?(document.recipient_name) }
 
-      :no_export_share
+      :no_freight
     end
 
     private
