@@ -175,7 +175,9 @@ jobs:
           RAILS_ENV: test
           DATABASE_URL: postgres://postgres:postgres@localhost:5432
           PARALLEL_TEST_PROCESSORS: ${{ matrix.processors }}
-        run: bin/rails parallel:create parallel:load_schema
+        run: |
+          bin/rails runner 'Rails.application.secret_key_base'
+          bin/rails parallel:create parallel:load_schema
 
       - name: Run tests
         env:
