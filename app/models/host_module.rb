@@ -7,6 +7,7 @@ HostModule = Data.define(:key, :subdomain, :resources, :feature, :access) do
         new(key: :maintenance, subdomain: Transjrbi::MAINTENANCE_SUBDOMAIN, resources: Ability::MAINTENANCE_RESOURCES, feature: MaintenanceOrder::FEATURE,
             access: :maintenance),
         new(key: :hr, subdomain: Transjrbi::HR_SUBDOMAIN, resources: Ability::HR_RESOURCES, feature: Hr::FEATURE, access: :hr),
+        new(key: :docs, subdomain: Transjrbi::DOCS_SUBDOMAIN, resources: [], feature: nil, access: nil),
       ]
     end
 
@@ -29,5 +30,13 @@ HostModule = Data.define(:key, :subdomain, :resources, :feature, :access) do
 
   def access_required?
     access.present?
+  end
+
+  def host
+    "#{subdomain}.#{Rails.application.config.x.domain}"
+  end
+
+  def return_target?
+    key != :docs
   end
 end

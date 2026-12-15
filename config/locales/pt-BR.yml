@@ -1057,10 +1057,17 @@ pt-BR:
     removed_from_atua_at: Removido da Atua em
   activemodel:
     models:
+      docs/changelog_entry: Novidade
       user_confirmation_form: Confirmação de conta
       password_change_form: Troca de senha
       account_password_form: Alteração de senha
     attributes:
+      docs/changelog_entry:
+        title: Título
+        date: Data
+        pages: Páginas
+        reason: Por quê
+        body: O que mudou
       vehicle_component_change_form:
         plate: Placa
         component_type: Item
@@ -1463,6 +1470,14 @@ pt-BR:
         active: Ativo
     errors:
       models:
+        docs/changelog_entry:
+          attributes:
+            base:
+              invalid_file_name: 'O nome do arquivo deve seguir o padrão AAAA-MM-DD-titulo.md'
+            date:
+              file_name_mismatch: deve ser a mesma data do nome do arquivo
+            pages:
+              not_found: 'não encontradas: %{pages}'
         gerensat_request_form:
           attributes:
             base:
@@ -5868,6 +5883,23 @@ pt-BR:
       trip_data: Viagem e veículo
       values: Valores
       allocation_html: '%{number} — %{amount}'
+  docs:
+    navigation:
+      changelog: Novidades
+      back_to_system: Voltar ao sistema
+    pages:
+      show:
+        subtitle: Documentação da JR
+    changelog_entries:
+      index:
+        title: Novidades
+        subtitle: O que mudou no sistema e por quê
+        empty: Nenhuma novidade publicada ainda.
+      show:
+        back: Voltar para as novidades
+        what_changed: O que mudou
+        why: Por quê
+        related_pages: Páginas relacionadas
   devise:
     failure:
       user:
@@ -5912,6 +5944,7 @@ pt-BR:
       options: Opções
       change_password: Alterar senha
       whatsapp: Conectar WhatsApp
+      docs: Documentação
       logout: Sair
   pwa:
     manifest:

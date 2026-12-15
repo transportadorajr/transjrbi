@@ -36,6 +36,15 @@ describe HostModule do
       expect(host_module).not_to be_access_required
     end
 
+    it 'finds the docs module open to every signed in user without screens of other modules' do
+      host_module = described_class.find_by_subdomain('docs')
+
+      expect(host_module.key).to eq(:docs)
+      expect(host_module.allowed_resources).to eq([])
+      expect(host_module.feature).to be_nil
+      expect(host_module).not_to be_access_required
+    end
+
     it 'returns nil for an unknown subdomain' do
       expect(described_class.find_by_subdomain('www')).to be_nil
     end
@@ -87,6 +96,18 @@ describe HostModule do
       Flipper.enable_actor(:hr, tenant)
 
       expect(host_module.enabled?(tenant)).to be(true)
+    end
+  end
+
+  describe '#host' do
+    it 'joins the subdomain with the domain of the application' do
+      expect(described_class.find_by_subdomain('manutencao').host).to eq(Rails.application.config.x.maintenance_host)
+    end
+  end
+
+  describe '#return_target?' do
+    it 'accepts every module but the documentation' do
+      expect(described_class.all.select(&:return_target?).map(&:key)).to eq(%i[app logistics maintenance hr])
     end
   end
 end

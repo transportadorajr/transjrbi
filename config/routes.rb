@@ -44,7 +44,8 @@ Rails.application.routes.draw do
   get 'manifest' => 'rails/pwa#manifest', as: :pwa_manifest
   get 'service-worker' => 'rails/pwa#service_worker', as: :pwa_service_worker
 
-  constraints subdomain: [Transjrbi::APP_SUBDOMAIN, Transjrbi::LOGISTICS_SUBDOMAIN, Transjrbi::MAINTENANCE_SUBDOMAIN, Transjrbi::HR_SUBDOMAIN] do
+  constraints subdomain: [Transjrbi::APP_SUBDOMAIN, Transjrbi::LOGISTICS_SUBDOMAIN, Transjrbi::MAINTENANCE_SUBDOMAIN, Transjrbi::HR_SUBDOMAIN,
+                          Transjrbi::DOCS_SUBDOMAIN] do
     devise_for :users, controllers: { confirmations: 'users/confirmations', sessions: 'users/sessions' }
 
     devise_scope :user do
@@ -115,6 +116,14 @@ Rails.application.routes.draw do
 
   constraints subdomain: Transjrbi::HR_SUBDOMAIN do
     root 'hr_home#index', as: :hr_root
+  end
+
+  constraints subdomain: Transjrbi::DOCS_SUBDOMAIN do
+    scope module: :docs, as: :docs do
+      resources :changelog_entries, only: %i[index show], path: 'novidades'
+      get '*path', to: 'pages#show', as: :page, format: false, constraints: { path: %r{[a-z0-9_\-/]+} }
+      root 'pages#index'
+    end
   end
 
   constraints subdomain: Transjrbi::APP_SUBDOMAIN do

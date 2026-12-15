@@ -1,0 +1,19 @@
+<% content_for :title, @changelog_entry.title %>
+
+<div class="page-shell">
+  <%= page_header_tag @changelog_entry.title, back_path: docs_changelog_entries_path, back_title: t('.back') %>
+
+  <div class="card">
+    <div class="card-body">
+      <p class="docs-entry-date text-muted"><%= icon(:calendar3, class: 'me-2') %><%= l(@changelog_entry.date, format: :long) %></p>
+
+      <h2 class="docs-section-title"><%= t('.what_changed') %></h2>
+      <%= docs_markdown(@changelog_entry.body_html) %>
+
+      <h2 class="docs-section-title"><%= t('.why') %></h2>
+      <%= docs_markdown(@changelog_entry.reason_html) %>
+
+      <%= docs_related_pages(@changelog_entry) %>
+    </div>
+  </div>
+</div>
