@@ -28,15 +28,17 @@ RSpec.describe RevenueGoal::Targets do
     expect(targets.options(:regions)).to eq(region.id.to_s => 'VALE DO AÇO/MG')
   end
 
-  it 'names only the inactive customer groups and regions among the given keys' do
-    radri = create(:customer_group, tenant:, name: 'RADRI', activated_at: nil)
-    closed_region = create(:macro_region, tenant:, name: 'NORTE/MG', activated_at: nil)
-    create(:customer_group, tenant:, name: 'SERRA DOURADA', activated_at: nil)
+  context 'with inactive customer groups and regions' do
+    let!(:radri) { create(:customer_group, tenant:, name: 'RADRI', activated_at: nil) }
+    let!(:closed_region) { create(:macro_region, tenant:, name: 'NORTE/MG', activated_at: nil) }
+    let!(:serra_dourada) { create(:customer_group, tenant:, name: 'SERRA DOURADA', activated_at: nil) }
 
-    expect(targets.inactive_options(:customer_groups, [usiminas.id.to_s, radri.id.to_s, ''])).to eq(radri.id.to_s => 'RADRI')
-    expect(targets.inactive_options(:regions, [region.id, closed_region.id])).to eq(closed_region.id.to_s => 'NORTE/MG')
-    expect(targets.inactive_options(:vehicles, %w[XYZ9K87])).to eq({})
-    expect(targets.options(:customer_groups)).to eq(usiminas.id.to_s => 'USIMINAS')
+    it 'names only the inactive customer groups and regions among the given keys' do
+      expect(targets.inactive_options(:customer_groups, [usiminas.id.to_s, radri.id.to_s, ''])).to eq(radri.id.to_s => 'RADRI')
+      expect(targets.inactive_options(:regions, [region.id, closed_region.id])).to eq(closed_region.id.to_s => 'NORTE/MG')
+      expect(targets.inactive_options(:vehicles, %w[XYZ9K87])).to eq({})
+      expect(targets.options(:customer_groups)).to eq(usiminas.id.to_s => 'USIMINAS')
+    end
   end
 
   it 'sums the billing of the previous month by target' do

@@ -149,7 +149,12 @@ describe 'Manifests' do
           find('.btn-back').click
 
           expect(page).to have_current_path(manifests_path(plate: 'RHJ4E07', sort: 'number', direction: 'desc'))
-          expect(html_table_to_rows.drop(1).map(&:second)).to eq(%w[RHJ4E07])
+          expect(html_table_to_rows).to eq(
+            [
+              ['MDF-e', 'Placa', 'Motorista', 'Origem', 'Destino', 'Peso (kg)', 'Grupo de clientes', 'KM rodado', 'Total dos CT-es', 'Bruto/km', 'Duração', 'Ações'],
+              ['40772 - RHJ4E07 KM rodado - Total dos CT-es R$ 555,04 Bruto/km - Grupo de clientes - Origem - Destino -', 'RHJ4E07', '-', '-', '-', '-', '-', '-', 'R$ 555,04', '-', '-', ''],
+            ],
+          )
           expect(Atua::Manifest.where(tenant:).count).to eq(5)
         end
       end
@@ -767,22 +772,30 @@ describe 'Manifests' do
         expect(page).to have_current_path(transport_document_path(transport_document, return_to: manifest_path(manifest)))
       end
 
-      scenario 'goes back from the transport document to the manifest and then to the filtered listing' do
-        create(:atua_manifest, :with_transport_document, tenant:, number: '40773', issued_on: Date.new(2026, 10, 6), plate: 'EXU0F72')
+      context 'with a manifest of another plate' do
+        let!(:other_plate) { create(:atua_manifest, :with_transport_document, tenant:, number: '40773', issued_on: Date.new(2026, 10, 6), plate: 'EXU0F72') }
 
-        visit manifests_path(plate: 'RHJ4E07')
-        click_on '40772'
-        click_on '74130'
+        scenario 'goes back from the transport document to the manifest and then to the filtered listing' do
+          visit manifests_path(plate: 'RHJ4E07')
+          click_on '40772'
+          click_on '74130'
 
-        expect(page).to have_css('h1.page-title', text: '74130')
-        find('.btn-back').click
+          expect(page).to have_css('h1.page-title', text: '74130')
+          find('.btn-back').click
 
-        expect(page).to have_current_path(manifest_path(manifest, return_to: manifests_path(plate: 'RHJ4E07')))
-        find('.btn-back').click
+          expect(page).to have_current_path(manifest_path(manifest, return_to: manifests_path(plate: 'RHJ4E07')))
+          find('.btn-back').click
 
-        expect(page).to have_current_path(manifests_path(plate: 'RHJ4E07'))
-        expect(html_table_to_rows.drop(1).map(&:second)).to eq(%w[RHJ4E07])
-        expect(Atua::Manifest.where(tenant:).count).to eq(2)
+          expect(page).to have_current_path(manifests_path(plate: 'RHJ4E07'))
+          expect(html_table_to_rows).to eq(
+            [
+              ['MDF-e', 'Placa', 'Motorista', 'Origem', 'Destino', 'Peso (kg)', 'Grupo de clientes', 'KM rodado', 'Total dos CT-es', 'Bruto/km', 'Duração', 'Ações'],
+              ['40772 - RHJ4E07 KM rodado 200,00 km Total dos CT-es R$ 555,04 Bruto/km R$ 2,78 Grupo de clientes USIMINAS Origem Ipatinga/MG Destino Betim/MG',
+               'RHJ4E07', '-', 'Ipatinga/MG', 'Betim/MG', '19.170,00', 'USIMINAS', '200,00 km', 'R$ 555,04', 'R$ 2,78', '1 dia e 12 horas', ''],
+            ],
+          )
+          expect(Atua::Manifest.where(tenant:).count).to eq(2)
+        end
       end
 
       context 'with access to the freight expenses' do

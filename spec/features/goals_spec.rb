@@ -102,12 +102,13 @@ describe 'Goals panel' do
           visit goals_path
 
           expect(all('#goal_company_cards .counter-card').first(2).map { it.text.squish }).to eq(['Meta do mês R$ 100.000,00', 'Faturado no mês R$ 22.166,11'])
-          expect(html_table_to_rows(table: find_by_id('goal_customer_groups_table')).drop(1).map { it.first(3) }).to eq(
+          expect(html_table_to_rows(table: find_by_id('goal_customer_groups_table'))).to eq(
             [
-              ['USIMINAS', 'R$ 60.000,00', 'R$ 9.000,00'],
-              ['SERRA DOURADA Inativo', 'Sem meta', 'R$ 6.666,11'],
-              ['ARCELOR', 'Sem meta', 'R$ 4.000,00'],
-              ['Sem grupo de clientes', 'Sem meta', 'R$ 2.500,00'],
+              ['Grupo de clientes', 'Meta', 'Faturado', 'Atingimento', 'Meta da semana', 'Faturado na semana', 'Atingimento na semana', 'Situação', 'Projeções'],
+              ['USIMINAS', 'R$ 60.000,00', 'R$ 9.000,00', '15,0%', 'R$ 14.400,00', 'R$ 0,00', '0,0%', 'Abaixo da meta', ''],
+              ['SERRA DOURADA Inativo', 'Sem meta', 'R$ 6.666,11', 'Sem meta', 'Sem meta', 'R$ 0,00', 'Sem meta', 'Sem meta', ''],
+              ['ARCELOR', 'Sem meta', 'R$ 4.000,00', 'Sem meta', 'Sem meta', 'R$ 4.000,00', 'Sem meta', 'Sem meta', ''],
+              ['Sem grupo de clientes', 'Sem meta', 'R$ 2.500,00', 'Sem meta', 'Sem meta', 'R$ 0,00', 'Sem meta', 'Sem meta', ''],
             ],
           )
           expect(page).to have_css('#goal_customer_groups_table .badge', text: 'Inativo', count: 1)
