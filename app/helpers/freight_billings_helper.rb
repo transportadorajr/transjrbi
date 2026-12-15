@@ -95,7 +95,7 @@ module FreightBillingsHelper
   end
 
   def freight_billing_comparison_ranking_subtitle(dashboard)
-    period = dashboard.period
+    period = dashboard.compared_period
     previous = dashboard.previous_period
     subtitle = t('freight_billings.show.comparison_ranking_subtitle', from: l(period.first), to: l(period.last),
                                                                       previous_from: l(previous.first), previous_to: l(previous.last))
@@ -445,10 +445,9 @@ module FreightBillingsHelper
   end
 
   def freight_billing_comparison_in_progress(dashboard)
-    period = dashboard.period
-    return unless period.cover?(Date.current) && period.last > Date.current
+    return unless dashboard.in_progress?
 
-    t(dashboard.comparison_unit, scope: 'freight_billings.show.comparison_in_progress', today: l(Date.current))
+    t(dashboard.comparison_unit, scope: 'freight_billings.show.comparison_in_progress', today: l(dashboard.today))
   end
 
   def freight_billing_previous_gross_label(dashboard)
