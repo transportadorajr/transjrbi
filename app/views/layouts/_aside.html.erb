@@ -1,3 +1,5 @@
+<%# locals: (navigation: 'layouts/sidebar_navigation') %>
+
 <div class="sidebar sidebar-offcanvas d-md-none offcanvas-md offcanvas-start"
      id="sidebarOffcanvas"
      tabindex="-1"
@@ -18,7 +20,7 @@
   <div class="offcanvas-body p-0">
     <div class="sidebar-wrapper">
       <ul class="nav">
-        <%= render 'shared/menu', menus: sidebar_menus %>
+        <%= render navigation %>
       </ul>
     </div>
   </div>
@@ -35,7 +37,7 @@
 
   <div class="sidebar-wrapper">
     <ul class="nav">
-      <%= render 'shared/menu', menus: sidebar_menus %>
+      <%= render navigation %>
     </ul>
   </div>
 </div>

@@ -395,10 +395,11 @@ The application is served from two subdomains, both derived from `config.x.domai
 
 - `Transjrbi::MAINTENANCE_SUBDOMAIN` (`manutencao`) — the workshop's maintenance module, reachable at `config.x.maintenance_host`.
 - `Transjrbi::HR_SUBDOMAIN` (`rh`) — the HR module, reachable at `config.x.hr_host`.
+- `Transjrbi::DOCS_SUBDOMAIN` (`docs`) — the user documentation portal, reachable at `config.x.docs_host`.
 
 Each subdomain gets its own `constraints subdomain: ...` block in `config/routes.rb`, and the admin block wraps a `namespace :admin, path: '/'` so the back office lives at the root of its own subdomain (`admin.<domain>/`, `admin.<domain>/login`, …). Both hosts are whitelisted in `config.hosts` (`config/environments/production.rb`); locally they resolve through `app.localhost` / `logistica.localhost` / `admin.localhost` with no extra setup.
 
-On the VPS every host is served by Traefik (`deploy/compose.yaml`): the `web` service's router matches `app`, `logistica`, `admin`, `manutencao` and `rh` under `${APP_DOMAIN}` and Traefik issues a Let's Encrypt certificate for each one. A new subdomain needs its DNS record pointing at the VPS and its own `Host(...)` in that router rule; any other host gets Traefik's 404.
+On the VPS every host is served by Traefik (`deploy/compose.yaml`): the `web` service's router matches `app`, `logistica`, `admin`, `manutencao`, `rh` and `docs` under `${APP_DOMAIN}` and Traefik issues a Let's Encrypt certificate for each one. A new subdomain needs its DNS record pointing at the VPS and its own `Host(...)` in that router rule; any other host gets Traefik's 404.
 
 ### Maintenance Subdomain
 
@@ -428,6 +429,15 @@ A new module subdomain needs its constant and host in `config/application.rb`, a
 ### HR Subdomain
 
 The HR subdomain (`rh`) serves only the HR module. It shares the `User` login, the `application` layout and the styles with the app. Its root (`HrHomeController`) redirects to the first HR screen the user can read, or shows a welcome page when there is none. Add a resource to `Ability::HR_RESOURCES` and a menu entry under the `hr` key of `config/menu.yml` before exposing a new screen on it. The module is behind the `hr` Flipper flag and the `hr` resource. Tag a feature spec with the `:hr` metadata so it runs against the HR host.
+
+### User Documentation (docs subdomain)
+
+The `docs` subdomain serves the documentation written for our customers' users: how to use each screen and a changelog of what changed and why. It shares the `User` login and the styles with the app, and every signed-in user reaches it (no resource and no Flipper flag). The `HostModule` entry has no resources, so no screen of another module is linked from it.
+
+- The content lives in Markdown under `docs/usuarios/`, written in Portuguese for the business user — never credentials, infrastructure, class names or other technical details, which stay in the other folders of `docs/` and are never published. A file becomes a page (`Docs::Page`); its first `#` heading is the title, a numeric prefix (`01-inicio.md`) only orders the sidebar, and a subfolder is a sidebar group whose title comes from its `index.md`. Link to another page by its portal path (`/inicio`).
+- Every change to a page needs a new changelog entry in `docs/usuarios/changelog/`, named `YYYY-MM-DD-title.md`, with a YAML front matter (`title`, `date` equal to the file name, `pages` with the slugs of the pages it touches and `reason` with why it changed) and a body with what changed (`Docs::ChangelogEntry`). `script/check_docs_changelog` (run by `script/build` and by CI) fails while a page changes without a new entry, and `spec/models/docs/changelog_entry_spec.rb` validates every real entry.
+- Markdown is rendered by `Docs::Markdown` (Commonmarker, raw HTML escaped) and sanitized again by `docs_markdown` (`DocsHelper`) before it reaches a view.
+- The screens live in `app/controllers/docs/` and inherit from `Docs::BaseController`, which uses the `docs` layout (the app layout with the pages in the sidebar). The other hosts link to the portal from the options menu. Tag a feature spec with `:docs` so it runs against the docs host.
 
 ### Naming Convention
 

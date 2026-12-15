@@ -1,0 +1,35 @@
+#!/bin/sh
+
+set -eu
+
+base_ref=${1:-origin/main}
+docs_path=docs/usuarios
+changelog_path=$docs_path/changelog
+
+if ! base=$(git merge-base HEAD "$base_ref" 2>/dev/null); then
+  echo "check_docs_changelog: $base_ref not found, skipping."
+  exit 0
+fi
+
+changed_pages=$(
+  {
+    git diff --name-only "$base" -- "$docs_path" ":(exclude)$changelog_path"
+    git ls-files --others --exclude-standard -- "$docs_path" ":(exclude)$changelog_path"
+  } | sort -u
+)
+
+[ -z "$changed_pages" ] && exit 0
+
+new_entries=$(
+  {
+    git diff --name-only --diff-filter=A "$base" -- "$changelog_path"
+    git ls-files --others --exclude-standard -- "$changelog_path"
+  } | sort -u
+)
+
+[ -n "$new_entries" ] && exit 0
+
+echo "The user documentation changed without a new changelog entry in $changelog_path:"
+echo "$changed_pages" | sed 's/^/  /'
+echo "Add a file named YYYY-MM-DD-title.md describing what changed and why."
+exit 1

@@ -1,0 +1,11 @@
+<% content_for :title, @page.title %>
+
+<div class="page-shell">
+  <%= page_header_tag @page.title, subtitle: t('.subtitle') %>
+
+  <div class="card">
+    <div class="card-body">
+      <%= docs_markdown(@page.body_html) %>
+    </div>
+  </div>
+</div>

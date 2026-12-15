@@ -48,6 +48,17 @@ jobs:
       - name: Lint code for consistent style
         run: bin/rubocop -f github
 
+  docs_changelog:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Require a changelog entry when the user documentation changes
+        run: script/check_docs_changelog "origin/${{ github.base_ref }}"
+
   xlsx_export:
     runs-on: ubuntu-latest
     defaults:

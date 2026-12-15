@@ -1,0 +1,21 @@
+<div class="table-responsive">
+  <table class="table app-table align-middle mb-0">
+    <thead>
+      <tr>
+        <th><%= Docs::ChangelogEntry.human_attribute_name(:title) %></th>
+        <th class="d-none d-md-table-cell"><%= Docs::ChangelogEntry.human_attribute_name(:date) %></th>
+        <th class="d-none d-lg-table-cell"><%= Docs::ChangelogEntry.human_attribute_name(:pages) %></th>
+        <th class="text-end"><%= t('shared.actions') %></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% collection.each do |item| %>
+        <%= render 'row', item: %>
+      <% end %>
+    </tbody>
+  </table>
+</div>
+
+<div class="table-pagination">
+  <%= paginate collection %>
+</div>
