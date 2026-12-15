@@ -25,6 +25,8 @@ script/build  # Runs all linters and tests
 # Testing
 bundle exec rspec spec/path/to/spec.rb              # Run single spec
 bundle exec rspec spec/path/to/spec.rb:42           # Run spec at line
+bin/rails parallel:create parallel:load_schema      # Create one test database per process (transjrbi_test, transjrbi_test2, …)
+bundle exec parallel_rspec -- -t ~js -- spec        # Run the suite in parallel, as the CI does
 
 # Linting
 bundle exec rubocop                    # Ruby linting
@@ -128,6 +130,7 @@ bundle exec rails g migration ...
   - **Unit specs** (`spec/models/`, `spec/forms/`, `spec/command/`, `spec/helpers/`, `spec/lib/`, `spec/mailers/`, `spec/db/`, `spec/migrations/`): a single class in isolation — validations, scopes, calculations, state transitions and error messages. Every model, form object and command must be covered by one — an abstract base class through the specs of its subclasses.
   - **JavaScript unit specs** (`spec/javascript/`, `*.test.js`): a Stimulus controller or a plain JS module in isolation, run by `bun test` on top of happy-dom (`bunfig.toml` preloads `spec/javascript/setup.js`). Mount the controller on a fixture DOM, drive it through clicks and value changes, and stub the Turbo/network edges (`window.Turbo`, `turbo:frame-load`) instead of reaching Rails.
   - **Regression specs**: every bug fix ships with a spec that fails without the fix, written as an end-to-end spec when the bug is visible on a screen and as a unit spec when it lives inside a class. Name the example after the behaviour that broke, never after the ticket.
+- The CI runs the suite with `parallel_rspec`, one database per process (`TEST_ENV_NUMBER`), and splits the files by the runtime recorded in `tmp/parallel_runtime_rspec.log` (`.rspec_parallel`). A spec must not depend on the order of the files or share state with another process: write temporary files under a unique name and let the server bind a free port.
 - Behaviour that has no visible control on a screen (a status code, a redirect, a turbo stream, a route that must not exist) is still covered end-to-end from a feature spec, using the Capybara driver directly instead of a request spec:
   ```ruby
   page.driver.submit :delete, customer_path(customer), {}      # non-GET actions

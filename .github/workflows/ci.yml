@@ -76,8 +76,12 @@ jobs:
         include:
           - suite: rack
             rspec_tags: --tag ~js
+            spec_paths: spec
+            processors: 4
           - suite: js
             rspec_tags: --tag js
+            spec_paths: spec/features
+            processors: 3
 
     services:
       postgres:
@@ -147,13 +151,36 @@ jobs:
           cargo build --release --locked --manifest-path xlsx_export/Cargo.toml
           cp xlsx_export/target/release/xlsx_export bin/xlsx_export
 
+      - name: Restore the spec runtime log
+        uses: actions/cache/restore@v4
+        with:
+          path: tmp/parallel_runtime_rspec.log
+          key: parallel-runtime-${{ matrix.suite }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            parallel-runtime-${{ matrix.suite }}-
+
+      - name: Prepare the test databases
+        env:
+          RAILS_ENV: test
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432
+          PARALLEL_TEST_PROCESSORS: ${{ matrix.processors }}
+        run: bin/rails parallel:create parallel:load_schema
+
       - name: Run tests
         env:
           RAILS_ENV: test
           DATABASE_URL: postgres://postgres:postgres@localhost:5432
+          PARALLEL_TEST_PROCESSORS: ${{ matrix.processors }}
           # RAILS_MASTER_KEY: ${{ secrets.RAILS_MASTER_KEY }}
           # REDIS_URL: redis://localhost:6379/0
-        run: bin/rails db:test:prepare && bundle exec rspec ${{ matrix.rspec_tags }}
+        run: bundle exec parallel_rspec -- ${{ matrix.rspec_tags }} -- ${{ matrix.spec_paths }}
+
+      - name: Save the spec runtime log
+        if: always() && hashFiles('tmp/parallel_runtime_rspec.log') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: tmp/parallel_runtime_rspec.log
+          key: parallel-runtime-${{ matrix.suite }}-${{ github.run_id }}-${{ github.run_attempt }}
 
   test:
     if: always()
