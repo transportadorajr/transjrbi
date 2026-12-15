@@ -31,6 +31,16 @@ RSpec.describe WorkSchedules::FixWeekdayDaysOffCommand do
           [tenant, 'ADMINISTRATIVO MARIA', wednesday, 'day_off', 'Ipatinga'],
         ],
       )
+      expect(WorkScheduleDay.all).to all(be_fixed)
+    end
+  end
+
+  context 'when the week is already under way' do
+    before { create(:employee, tenant:, name: 'MECÂNICO PEDRO', legal_id: nil, job_position: workshop, fixed_day_off_type: 'monday') }
+
+    it 'enters only the days off from the given date on' do
+      expect { described_class.call(tenant, sunday, from: Date.new(2026, 12, 8)) }.to change(WorkScheduleDay, :count).by(1)
+      expect(entry_rows).to eq([[tenant, 'MECÂNICO JOÃO', saturday, 'day_off', 'Ipatinga']])
     end
   end
 

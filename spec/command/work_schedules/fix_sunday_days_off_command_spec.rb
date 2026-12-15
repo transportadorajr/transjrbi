@@ -29,6 +29,7 @@ RSpec.describe WorkSchedules::FixSundayDaysOffCommand do
           [tenant, 'ADMINISTRATIVO MARIA', sunday, 'day_off', 'Ipatinga', nil],
         ],
       )
+      expect(WorkScheduleDay.all).to all(be_fixed)
     end
   end
 

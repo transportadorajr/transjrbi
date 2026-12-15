@@ -9,6 +9,8 @@ class WorkScheduleDay < ApplicationRecord
   enum :kind_type, KINDS.index_with(&:to_s), validate: true
   enum :leave_reason_type, LEAVE_REASONS.index_with(&:to_s), validate: { allow_nil: true }
 
+  time_based_flag :fixed, scheduled: false
+
   validates :date, presence: true, uniqueness: { scope: :employee_id }
   validates :leave_reason_type, presence: true, if: :leave?
   validates :leave_reason_type, absence: true, unless: :leave?
@@ -23,6 +25,7 @@ end
 #
 #  id                :bigint           not null, primary key
 #  date              :date             not null
+#  fixed_at          :datetime
 #  kind_type         :enum             not null
 #  leave_reason_type :enum
 #  notes             :text

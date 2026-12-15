@@ -36,9 +36,17 @@ class JobPositionForm < BaseForm
 
   def submit
     job_position.update!(name:, area_type:, fixed_day_off_type:, activated: active)
+
+    recalculate_fixed_days_off
   end
 
   private
+
+  def recalculate_fixed_days_off
+    return unless job_position.saved_change_to_fixed_day_off_type?
+
+    WorkSchedules::RecalculateFixedDaysOffJob.perform_later(tenant.id)
+  end
 
   def normalize_fields
     self.name = name.to_s.squish.upcase

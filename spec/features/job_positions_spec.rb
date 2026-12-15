@@ -153,6 +153,49 @@ describe 'Job positions', :hr do
       end
     end
 
+    context 'when a job position with employees gets a fixed day off', :inline_jobs do
+      let!(:base_city) { create(:city, tenant:, name: 'Ipatinga', state: 'MG', base: true) }
+      let!(:truck_driver) { create(:job_position, tenant:, name: 'MOTORISTA', area_type: 'driver') }
+      let!(:employee) { create(:employee, tenant:, name: 'JOSE SILVA', legal_id: '52998224725', job_position: truck_driver) }
+
+      around { |example| travel_to(Time.zone.local(2026, 12, 8, 10)) { example.run } }
+
+      scenario 'moves the fixed day off on the schedule of the current and the coming week' do
+        visit edit_job_position_path(truck_driver)
+        select 'Segunda-feira', from: 'Folga fixa'
+
+        expect { click_on 'Salvar Alterações' }.to change(WorkScheduleDay, :count).by(1)
+
+        expect(page).to have_text('Cargo atualizado com sucesso.')
+
+        visit edit_job_position_path(truck_driver)
+        select 'Quarta-feira', from: 'Folga fixa'
+
+        expect { click_on 'Salvar Alterações' }.to change(WorkScheduleDay, :count).by(1)
+
+        expect(WorkScheduleDay.order(:date).map { |day| [day.employee, day.date, day.kind_type, day.city] }).to eq(
+          [
+            [employee, Date.new(2026, 12, 9), 'day_off', base_city],
+            [employee, Date.new(2026, 12, 16), 'day_off', base_city],
+          ],
+        )
+      end
+
+      scenario 'removes the upcoming fixed days off when the fixed day off is removed' do
+        visit edit_job_position_path(truck_driver)
+        select 'Segunda-feira', from: 'Folga fixa'
+        click_on 'Salvar Alterações'
+
+        visit edit_job_position_path(truck_driver)
+        select 'Sem folga fixa', from: 'Folga fixa'
+
+        expect { click_on 'Salvar Alterações' }.to change(WorkScheduleDay, :count).by(-1)
+
+        expect(page).to have_text('Cargo atualizado com sucesso.')
+        expect(truck_driver.reload.fixed_day_off_type).to be_nil
+      end
+    end
+
     scenario 'creates a job position' do
       visit job_positions_path
       click_on 'Novo Cargo'
