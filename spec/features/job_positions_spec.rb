@@ -171,8 +171,10 @@ describe 'Job positions', :hr do
         visit edit_job_position_path(truck_driver)
         select 'Quarta-feira', from: 'Folga fixa'
 
-        expect { click_on 'Salvar Alterações' }.to change(WorkScheduleDay, :count).by(1)
+        expect { click_on 'Salvar Alterações' }.to change(WorkScheduleDay, :count).by(1).and not_change(JobPosition, :count)
 
+        expect(page).to have_text('Cargo atualizado com sucesso.')
+        expect(truck_driver.reload.fixed_day_off_type).to eq('wednesday')
         expect(WorkScheduleDay.order(:date).map { |day| [day.employee, day.date, day.kind_type, day.city] }).to eq(
           [
             [employee, Date.new(2026, 12, 9), 'day_off', base_city],
@@ -189,7 +191,7 @@ describe 'Job positions', :hr do
         visit edit_job_position_path(truck_driver)
         select 'Sem folga fixa', from: 'Folga fixa'
 
-        expect { click_on 'Salvar Alterações' }.to change(WorkScheduleDay, :count).by(-1)
+        expect { click_on 'Salvar Alterações' }.to change(WorkScheduleDay, :count).by(-1).and not_change(JobPosition, :count)
 
         expect(page).to have_text('Cargo atualizado com sucesso.')
         expect(truck_driver.reload.fixed_day_off_type).to be_nil

@@ -104,25 +104,29 @@ RSpec.describe JobPositionForm do
         expect(job_position.reload.fixed_day_off_type).to eq('friday')
       end
 
+      it 'deactivates the job position' do
+        expect(described_class.for_job_position(job_position).save_activation(false)).to be(true)
+        expect(job_position.reload).not_to be_activated
+      end
+    end
+
+    context 'when the edited job position has a fixed day off' do
+      let!(:job_position) { create(:job_position, tenant:, name: 'MOTORISTA', fixed_day_off_type: 'friday') }
+
       it 'recalculates the days off when the fixed day off is removed' do
-        job_position.update!(fixed_day_off_type: 'friday')
         form = described_class.for_job_position(job_position)
         form.assign_attributes(fixed_day_off_type: '')
 
         expect { expect(form.save).to be(true) }.to have_enqueued_job(WorkSchedules::RecalculateFixedDaysOffJob).with(tenant.id)
+        expect(job_position.reload.fixed_day_off_type).to be_nil
       end
 
       it 'does not recalculate the days off when the fixed day off is kept' do
-        job_position.update!(fixed_day_off_type: 'friday')
         form = described_class.for_job_position(job_position)
         form.assign_attributes(name: 'Motorista Carreteiro')
 
         expect { expect(form.save).to be(true) }.not_to have_enqueued_job(WorkSchedules::RecalculateFixedDaysOffJob)
-      end
-
-      it 'deactivates the job position' do
-        expect(described_class.for_job_position(job_position).save_activation(false)).to be(true)
-        expect(job_position.reload).not_to be_activated
+        expect(job_position.reload).to have_attributes(name: 'MOTORISTA CARRETEIRO', fixed_day_off_type: 'friday')
       end
     end
   end

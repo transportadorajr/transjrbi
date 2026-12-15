@@ -192,31 +192,6 @@ RSpec.describe EmployeeForm do
         expect(employee.reload.fixed_day_off_type).to eq('tuesday')
       end
 
-      it 'recalculates the days off when the employee moves to a job position with a fixed day off' do
-        workshop = create(:job_position, tenant:, name: 'MECÂNICO', fixed_day_off_type: 'saturday')
-        form = described_class.for_employee(employee)
-        form.assign_attributes(job_position_id: workshop.id)
-
-        expect { expect(form.save).to be(true) }.to have_enqueued_job(WorkSchedules::RecalculateFixedDaysOffJob).with(tenant.id)
-      end
-
-      it 'recalculates the days off when the employee loses the fixed day off' do
-        employee.update!(fixed_day_off_type: 'tuesday')
-        form = described_class.for_employee(employee)
-        form.assign_attributes(fixed_day_off_type: '')
-
-        expect { expect(form.save).to be(true) }.to have_enqueued_job(WorkSchedules::RecalculateFixedDaysOffJob).with(tenant.id)
-      end
-
-      it 'does not recalculate the days off when the own fixed day off matches the one of the job position' do
-        workshop = create(:job_position, tenant:, name: 'MECÂNICO', fixed_day_off_type: 'saturday')
-        employee.update!(job_position: workshop)
-        form = described_class.for_employee(employee)
-        form.assign_attributes(fixed_day_off_type: 'saturday')
-
-        expect { expect(form.save).to be(true) }.not_to have_enqueued_job(WorkSchedules::RecalculateFixedDaysOffJob)
-      end
-
       it 'does not recalculate the days off when the fixed day off is unchanged' do
         form = described_class.for_employee(employee)
         form.assign_attributes(name: 'José Novo')
@@ -227,6 +202,44 @@ RSpec.describe EmployeeForm do
       it 'deactivates the employee' do
         expect(described_class.for_employee(employee).save_activation(false)).to be(true)
         expect(employee.reload).not_to be_activated
+      end
+    end
+
+    context 'when the tenant has a job position with a fixed day off' do
+      let!(:workshop) { create(:job_position, tenant:, name: 'MECÂNICO', fixed_day_off_type: 'saturday') }
+      let!(:employee) { create(:employee, tenant:, legal_id: '52998224725', job_position:) }
+
+      it 'recalculates the days off when the employee moves to that job position' do
+        form = described_class.for_employee(employee)
+        form.assign_attributes(job_position_id: workshop.id)
+
+        expect { expect(form.save).to be(true) }.to have_enqueued_job(WorkSchedules::RecalculateFixedDaysOffJob).with(tenant.id)
+        expect(employee.reload.job_position).to eq(workshop)
+      end
+    end
+
+    context 'when the employee is in a job position with a fixed day off' do
+      let!(:workshop) { create(:job_position, tenant:, name: 'MECÂNICO', fixed_day_off_type: 'saturday') }
+      let!(:employee) { create(:employee, tenant:, legal_id: '52998224725', job_position: workshop) }
+
+      it 'does not recalculate the days off when the own fixed day off matches the one of the job position' do
+        form = described_class.for_employee(employee)
+        form.assign_attributes(fixed_day_off_type: 'saturday')
+
+        expect { expect(form.save).to be(true) }.not_to have_enqueued_job(WorkSchedules::RecalculateFixedDaysOffJob)
+        expect(employee.reload.fixed_day_off_type).to eq('saturday')
+      end
+    end
+
+    context 'when the employee has a fixed day off of their own' do
+      let!(:employee) { create(:employee, tenant:, legal_id: '52998224725', job_position:, fixed_day_off_type: 'tuesday') }
+
+      it 'recalculates the days off when the employee loses the fixed day off' do
+        form = described_class.for_employee(employee)
+        form.assign_attributes(fixed_day_off_type: '')
+
+        expect { expect(form.save).to be(true) }.to have_enqueued_job(WorkSchedules::RecalculateFixedDaysOffJob).with(tenant.id)
+        expect(employee.reload.fixed_day_off_type).to be_nil
       end
     end
   end
