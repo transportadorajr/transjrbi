@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_14_180355) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_15_173627) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -1765,6 +1765,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_180355) do
     t.text "notes"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "fixed_at"
     t.index ["city_id"], name: "index_work_schedule_days_on_city_id"
     t.index ["employee_id", "date"], name: "index_work_schedule_days_on_employee_id_and_date", unique: true
     t.index ["tenant_id", "date"], name: "index_work_schedule_days_on_tenant_id_and_date"

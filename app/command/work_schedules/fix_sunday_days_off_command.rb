@@ -15,7 +15,7 @@ module WorkSchedules
       employees.filter_map do |employee|
         next if taken_ids.include?(employee.id)
 
-        tenant.work_schedule_days.create!(employee:, date: sunday, kind_type: :day_off, city: city_for(employee))
+        tenant.work_schedule_days.create!(employee:, date: sunday, kind_type: :day_off, city: city_for(employee), fixed: true)
       end
     end
 

@@ -1,14 +1,15 @@
 module WorkSchedules
   class FixWeekdayDaysOffCommand
     class << self
-      def call(tenant, sunday)
-        new(tenant, sunday).call
+      def call(tenant, sunday, from: nil)
+        new(tenant, sunday, from:).call
       end
     end
 
-    def initialize(tenant, sunday)
+    def initialize(tenant, sunday, from: nil)
       @tenant = tenant
       @sunday = sunday
+      @from = from
     end
 
     def call
@@ -16,13 +17,13 @@ module WorkSchedules
         date = employee.fixed_day_off_on(sunday)
         next unless free_day?(employee, date)
 
-        tenant.work_schedule_days.create!(employee:, date:, kind_type: :day_off, city: city_for(employee))
+        tenant.work_schedule_days.create!(employee:, date:, kind_type: :day_off, city: city_for(employee), fixed: true)
       end
     end
 
     private
 
-    attr_reader :tenant, :sunday
+    attr_reader :tenant, :sunday, :from
 
     def week
       sunday..(sunday + (Dashboard::WorkSchedule::WEEK_LENGTH - 1))
@@ -33,6 +34,7 @@ module WorkSchedules
     end
 
     def free_day?(employee, date)
+      return false if from && date < from
       return false if employee.admitted_on && employee.admitted_on > date
       return false if entries.include?([employee.id, date])
       return false if days_off_count[employee.id] >= Dashboard::WorkSchedule::DAYS_OFF_PER_WEEK

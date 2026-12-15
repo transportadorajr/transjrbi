@@ -78,6 +78,8 @@ class EmployeeForm < BaseForm
   end
 
   def submit
+    previous_fixed_day_off_type = employee.effective_fixed_day_off_type
+
     transaction do
       employee.update!(
         name:, nickname:, legal_id:, company_type:, registration:, job_position_id:, cost_center:, gender_type:, born_on:,
@@ -85,9 +87,17 @@ class EmployeeForm < BaseForm
       )
       Employees::LinkDriverCommand.call(employee) unless activation_only?
     end
+
+    recalculate_fixed_days_off(previous_fixed_day_off_type)
   end
 
   private
+
+  def recalculate_fixed_days_off(previous_fixed_day_off_type)
+    return if employee.effective_fixed_day_off_type == previous_fixed_day_off_type
+
+    WorkSchedules::RecalculateFixedDaysOffJob.perform_later(tenant.id)
+  end
 
   def normalize_fields
     self.name = name.to_s.squish.upcase
