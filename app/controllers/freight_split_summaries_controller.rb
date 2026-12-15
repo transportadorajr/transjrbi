@@ -5,6 +5,7 @@ class FreightSplitSummariesController < BaseController
     @month = Dashboard::FreightSplitSummary.month(params[:month])
     @dashboard = Dashboard::FreightSplitSummary.new(month_documents)
     @totals = @dashboard.totals
+    @customer_rows = @dashboard.customer_rows
     @split_rules = month_rules
     @comparison = Dashboard::FreightSplitComparison.new(month: @month, current: month_documents, previous: month_documents(@month.prev_month))
     @documents = listing_page(apply_sort(@dashboard.document_rows, Atua::TransportDocument.arel_table[:issued_at].desc, id: :desc),

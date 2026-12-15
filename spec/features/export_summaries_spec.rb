@@ -76,11 +76,11 @@ describe 'Export summary', flipper: { export_summary: :tenant } do
                        ])
       end
 
-      scenario 'shows the tons of the month by plant and country from the intelligence menu' do
+      scenario 'shows the tons of the month by plant and country from the exports menu' do
         visit root_path
         within('.sidebar-desktop') do
-          click_on 'Inteligência'
-          click_on 'Resumo da exportação'
+          click_on 'Exportações'
+          click_on 'Resumo'
         end
 
         expect(page).to have_current_path(export_summary_path)

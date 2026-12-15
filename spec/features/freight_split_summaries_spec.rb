@@ -45,7 +45,7 @@ describe 'Freight split summary' do
         visit root_path
         within('.sidebar-desktop') { click_on 'Exportações' }
 
-        expect(page).to have_css('.sidebar-desktop', text: 'Rateio de exportação')
+        expect(page).to have_css('.sidebar-desktop .nav-link', exact_text: 'Rateio')
         expect(page).to have_no_css('.sidebar-desktop a[href="/export_billing"]')
 
         visit '/export_billing'
@@ -83,7 +83,7 @@ describe 'Freight split summary' do
         visit root_path
         within('.sidebar-desktop') do
           click_on 'Exportações'
-          click_on 'Rateio de exportação'
+          click_on 'Rateio'
         end
 
         expect(page).to have_current_path(freight_split_summary_path)
@@ -302,6 +302,74 @@ describe 'Freight split summary' do
       )
       expect(page.evaluate_script('Object.values(Chartkick.charts)[0].getChartObject().data.datasets.map((dataset) => dataset.backgroundColor)'))
         .to eq([ChartsHelper::BRAND_BLUE, ChartsHelper::LIGHT_BLUE])
+    end
+  end
+
+  context 'when the owner reads how much of each customer went to the fleet and to the export' do
+    let!(:owner) { create(:user, tenant:, user_type: :owner) }
+    let(:arcelor) { { taker_code: 502, taker_name: 'ARCELORMITTAL BRASIL S.A.' } }
+    let(:arcelor_ce) { { **arcelor, document_kind: 'ce', plate: 'INT6R00' } }
+
+    def customer_shares
+      all('#freight_split_summary_customers section').map do |section|
+        [section.find('h2').text, *section.all('.counter-card').map { |card| [card.find('.counter-label').text, card.find('.counter-value').text] }]
+      end
+    end
+
+    before do
+      create(:atua_customer, tenant:, code: 501, customer_group: create(:customer_group, tenant:, name: 'USIMINAS', terms: ['USIMINAS']))
+      create(:atua_customer, tenant:, code: 502, customer_group: create(:customer_group, tenant:, name: 'ARCELOR', terms: ['ARCELOR']))
+      usiminas_cte = create(:atua_transport_document, tenant:, taker_code: 501, taker_name: 'USIMINAS IPATINGA', freight_cents: 3_000_000,
+                                                      issued_at: Time.zone.local(2026, 11, 5, 9))
+      create(:freight_split, tenant:, transport_document: usiminas_cte, fleet_amount_cents: 1_500_000, international_amount_cents: 1_500_000)
+      create(:atua_transport_document, tenant:, **arcelor, cargo_destination_type: 'export', freight_cents: 4_000_000,
+                                       issued_at: Time.zone.local(2026, 11, 10, 9))
+      create(:atua_transport_document, tenant:, **arcelor_ce, freight_cents: 2_000_000, issued_at: Time.zone.local(2026, 11, 12, 9))
+      create(:atua_transport_document, tenant:, **arcelor_ce, freight_cents: 1_000_000, issued_at: Time.zone.local(2026, 10, 12, 9))
+      create(:atua_transport_document, tenant: other_tenant, **arcelor_ce, freight_cents: 900_000, issued_at: Time.zone.local(2026, 11, 12, 9))
+      login_as(owner, scope: :user)
+    end
+
+    scenario 'shows the fleet and the export shares of each customer in the filtered month' do
+      visit freight_split_summary_path(month: '2026-11')
+
+      expect(Atua::TransportDocument.count).to eq(5)
+      expect(customer_shares).to eq(
+        [
+          ['ARCELOR', ['Frota (67%)', 'R$ 40.000,00'], ['Exportação (33%)', 'R$ 20.000,00'], ['Frete total', 'R$ 60.000,00']],
+          ['USIMINAS', ['Frota (50%)', 'R$ 15.000,00'], ['Exportação (50%)', 'R$ 15.000,00'], ['Frete total', 'R$ 30.000,00']],
+        ],
+      )
+
+      within('#filtersModal') do
+        fill_in 'Mês de emissão', with: '2026-10'
+        click_on 'Aplicar Filtros'
+      end
+
+      expect(customer_shares).to eq(
+        [['ARCELOR', ['Frota (0%)', 'R$ 0,00'], ['Exportação (100%)', 'R$ 10.000,00'], ['Frete total', 'R$ 10.000,00']]],
+      )
+    end
+
+    scenario 'hides the customer shares in a month without documents' do
+      visit freight_split_summary_path(month: '2026-09')
+
+      expect(Atua::TransportDocument.count).to eq(5)
+      expect(page).to have_css('.page-title', text: 'Rateio de exportação')
+      expect(page).to have_no_css('#freight_split_summary_customers')
+    end
+
+    scenario 'stacks the shares of each customer on a phone without scrolling sideways', :js do
+      use_mobile_screen
+      visit freight_split_summary_path(month: '2026-11')
+
+      expect(Atua::TransportDocument.count).to eq(5)
+      expect(page).to have_css('#freight_split_summary_customers .counter-card', count: 6)
+      lefts = page.evaluate_script(
+        'Array.from(document.querySelectorAll("#freight_split_summary_customers .counter-card")).map((card) => card.getBoundingClientRect().left)',
+      )
+      expect(lefts.uniq.size).to eq(1)
+      expect(page.evaluate_script('document.documentElement.scrollWidth <= window.innerWidth')).to be(true)
     end
   end
 

@@ -118,6 +118,50 @@ RSpec.describe Dashboard::FreightSplitSummary do
     end
   end
 
+  context 'with documents of more than one customer' do
+    def rows
+      dashboard.customer_rows.map { |row| [row.customer, row.fleet_cents, row.international_cents, row.fleet_percentage, row.international_percentage] }
+    end
+
+    let(:arcelor) { { taker_code: 502, taker_name: 'ARCELORMITTAL BRASIL S.A.' } }
+
+    before do
+      create(:atua_customer, tenant:, code: 501, customer_group: create(:customer_group, tenant:, name: 'USIMINAS', terms: ['USIMINAS']))
+      create(:atua_customer, tenant:, code: 502, customer_group: create(:customer_group, tenant:, name: 'ARCELOR', terms: ['ARCELOR']))
+      [['USIMINAS IPATINGA', 1_500_000, 1_800_000], ['USIMINAS CUBATAO', 500_000, 200_000]].each do |taker_name, fleet_cents, international_cents|
+        document = create(:atua_transport_document, tenant:, taker_code: 501, taker_name:, freight_cents: fleet_cents + international_cents)
+        create(:freight_split, tenant:, transport_document: document, fleet_amount_cents: fleet_cents, international_amount_cents: international_cents)
+      end
+      create(:atua_transport_document, tenant:, **arcelor, cargo_destination_type: 'export', freight_cents: 4_000_000)
+      create(:atua_transport_document, tenant:, **arcelor, document_kind: 'ce', plate: 'INT6R00', freight_cents: 2_000_000)
+      create(:atua_transport_document, tenant: other_tenant, **arcelor, document_kind: 'ce', plate: 'INT6R00', freight_cents: 900_000)
+    end
+
+    it 'splits the freight of each customer group between the fleet and the export, from the highest freight' do
+      expect(rows).to eq([['ARCELOR', 4_000_000, 2_000_000, 67, 33], ['USIMINAS', 2_000_000, 2_000_000, 50, 50]])
+    end
+
+    it 'adds up to the totals of the month' do
+      expect(dashboard.customer_rows.sum(&:fleet)).to eq(dashboard.totals.fleet)
+      expect(dashboard.customer_rows.sum(&:international)).to eq(dashboard.totals.international)
+      expect(dashboard.customer_rows.sum(&:freight)).to eq(dashboard.totals.freight)
+    end
+  end
+
+  context 'with customers out of the groups' do
+    before do
+      export_ce = { document_kind: 'ce', plate: 'INT6R00' }
+      create(:atua_transport_document, tenant:, **export_ce, taker_name: 'ARCELORMITTAL BRASIL S.A.', freight_cents: 0)
+      create(:atua_transport_document, tenant:, **export_ce, taker_name: nil, freight_cents: 100_000)
+      create(:atua_transport_document, tenant:, **export_ce, taker_name: '', freight_cents: 50_000)
+    end
+
+    it 'names them after the taker, joins the ones without a taker and has no percentage without freight' do
+      expect(dashboard.customer_rows.map { |row| [row.customer, row.international_cents, row.fleet_percentage, row.international_percentage] })
+        .to eq([[I18n.t('dashboards.freight_split.no_customer'), 150_000, 0, 100], ['ARCELORMITTAL BRASIL S.A.', 0, nil, nil]])
+    end
+  end
+
   describe '.month' do
     it 'reads the month of the filter' do
       expect(described_class.month('2026-10')).to eq(Date.new(2026, 10, 1))
@@ -132,9 +176,10 @@ RSpec.describe Dashboard::FreightSplitSummary do
   end
 
   context 'without split CT-es' do
-    it 'has zeroed totals' do
+    it 'has zeroed totals and no customer' do
       expect(dashboard.totals).to have_attributes(documents_count: 0, weight_tons: 0, fleet: Money.from_cents(0),
                                                   international: Money.from_cents(0), freight: Money.from_cents(0))
+      expect(dashboard.customer_rows).to eq([])
     end
   end
 end

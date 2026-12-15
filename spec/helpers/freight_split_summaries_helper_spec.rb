@@ -1,6 +1,31 @@
 require 'rails_helper'
 
 RSpec.describe FreightSplitSummariesHelper do
+  describe '#freight_split_summary_customer_shares' do
+    def cards(**)
+      row = Dashboard::FreightSplitSummary::CustomerRow.new(customer: 'ARCELOR', **)
+
+      Capybara.string(helper.freight_split_summary_customer_shares([row])).all('.counter-card')
+        .map { |card| [card.find('.counter-label').text, card.find('.counter-value').text] }
+    end
+
+    it 'shows the value and the percentage of each share' do
+      expect(cards(fleet_cents: 4_000_000, international_cents: 2_000_000)).to eq(
+        [['Frota (67%)', 'R$ 40.000,00'], ['Exportação (33%)', 'R$ 20.000,00'], ['Frete total', 'R$ 60.000,00']],
+      )
+    end
+
+    it 'leaves the percentages out without freight' do
+      expect(cards(fleet_cents: 0, international_cents: 0)).to eq(
+        [['Frota', 'R$ 0,00'], ['Exportação', 'R$ 0,00'], ['Frete total', 'R$ 0,00']],
+      )
+    end
+
+    it 'shows nothing without customers' do
+      expect(helper.freight_split_summary_customer_shares([])).to be_nil
+    end
+  end
+
   describe '#freight_split_summary_explanation' do
     def items(rules)
       Capybara.string(helper.freight_split_summary_explanation(rules)).all('li').map(&:text)
