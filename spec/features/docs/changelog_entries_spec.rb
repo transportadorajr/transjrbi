@@ -48,6 +48,18 @@ describe 'User documentation changelog', :docs do
       expect(page).to have_current_path('/fretes')
     end
 
+    scenario 'lists the entries on a phone with the date under the title', :js do
+      use_mobile_screen
+      visit docs_changelog_entries_path
+
+      expect(html_table_to_rows).to eq([
+                                         %w[TÍTULO AÇÕES],
+                                         ['Portal de documentação 15/12/2026', ''],
+                                         ['Ranking de fretes 30/11/2026', ''],
+                                       ])
+      expect(page.evaluate_script('document.documentElement.scrollWidth <= window.innerWidth')).to be(true)
+    end
+
     scenario 'answers 404 for an entry that does not exist' do
       visit docs_changelog_entry_path('2026-01-01-desconhecida')
 

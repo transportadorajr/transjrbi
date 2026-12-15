@@ -60,7 +60,7 @@ module DocsHelper
     link_to "##{collapse_id}", class: ['nav-link sidebar-submenu-toggle', docs_active_class(active)].compact.join(' '),
                                data: { bs_toggle: 'collapse' }, aria: { expanded: active, controls: collapse_id }, role: :button do
       concat icon(:folder2, class: 'sidebar-icon')
-      concat content_tag(:p, safe_join([section.title, icon('chevron-down', class: ['sidebar-chevron', ('rotated' if active)].compact.join(' '))], ' '))
+      concat content_tag(:p, safe_join([section.title, icon(:'chevron-down', class: ['sidebar-chevron', ('rotated' if active)].compact.join(' '))], ' '))
     end
   end
 
