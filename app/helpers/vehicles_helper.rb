@@ -95,7 +95,7 @@ module VehiclesHelper
     return expense.allocation_name unless expense.allocation == 'freight'
 
     label = t('vehicles.expenses.freight_origin', number: expense.cost_object.number)
-    label = link_to label, transport_document_path(expense.cost_object), class: 'fw-semibold text-decoration-none' if can?(:read, :transport_documents)
+    label = link_to label, transport_document_return_path(expense.cost_object), class: 'fw-semibold text-decoration-none' if can?(:read, :transport_documents)
     return label unless expense.split?
 
     safe_join([label, status_badge(t('vehicles.expenses.split'), kind: :info)], ' ')

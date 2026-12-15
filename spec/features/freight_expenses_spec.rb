@@ -111,7 +111,7 @@ describe 'Freight expenses' do
           ],
         )
         expect(dl_to_hash('#freight_expenses_totals')).to eq('Total das despesas' => 'R$ 436,00')
-        expect(page).to have_link(href: transport_document_path(to_rosario), title: 'Visualizar')
+        expect(page).to have_link(href: transport_document_path(to_rosario, return_to: freight_expenses_path), title: 'Visualizar')
         expect(page).to have_no_text('99999')
       end
 
@@ -120,7 +120,7 @@ describe 'Freight expenses' do
 
         within('#unmatched_foreign_documents') do
           expect(page).to have_text('1 CT-e com destino no exterior sem regra de comissão')
-          expect(page).to have_link('74003', href: transport_document_path(to_santiago))
+          expect(page).to have_link('74003', href: transport_document_path(to_santiago, return_to: freight_expenses_path))
           expect(page).to have_text('SANTIAGO/EX')
         end
       end
@@ -146,7 +146,7 @@ describe 'Freight expenses' do
         visit freight_expenses_path
         click_on '74001'
 
-        expect(page).to have_current_path(transport_document_path(to_minas))
+        expect(page).to have_current_path(transport_document_path(to_minas), ignore_query: true)
       end
 
       scenario 'enqueues the recalculation of every commission' do

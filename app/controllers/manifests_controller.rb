@@ -1,6 +1,7 @@
 class ManifestsController < BaseController
   include CustomerOptions
   include ProductOptions
+  include ReturnPath
 
   has_scope :by_number, as: :number
   has_scope :by_plate, as: :plate
@@ -68,9 +69,9 @@ class ManifestsController < BaseController
 
   def redirect_after_empty_leg_change(manifest, changed)
     if changed
-      redirect_to manifest_path(manifest), notice: t('.success')
+      redirect_to manifest_path(manifest, return_to: return_origin), notice: t('.success')
     else
-      redirect_to manifest_path(manifest), alert: manifest.errors.full_messages.to_sentence
+      redirect_to manifest_path(manifest, return_to: return_origin), alert: manifest.errors.full_messages.to_sentence
     end
   end
 

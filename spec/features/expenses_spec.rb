@@ -218,7 +218,7 @@ describe 'Expenses' do
           'Alocação' => 'Frete',
         )
         expect(all('#expense_allocations li').map(&:text)).to eq(['74512 — R$ 450,00', '74513 — R$ 150,00'])
-        expect(page).to have_link('74513', href: transport_document_path(second_document))
+        expect(page).to have_link('74513', href: transport_document_path(second_document, return_to: expense_path(toll)))
       end
     end
 
@@ -313,7 +313,7 @@ describe 'Expenses' do
         expect(page).to have_link('POSTO TREVO LTDA', href: customer_path(payee))
         expect(page).to have_link('EXU0F72', href: vehicle_path(vehicle, return_to: expense_path(expense)))
         expect(page).to have_link('JOSE DA SILVA', href: driver_path(760))
-        expect(page).to have_link('74512', href: transport_document_path(transport_document))
+        expect(page).to have_link('74512', href: transport_document_path(transport_document, return_to: expense_path(expense)))
       end
     end
   end

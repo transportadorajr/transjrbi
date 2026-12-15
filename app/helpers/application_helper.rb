@@ -4,6 +4,15 @@ module ApplicationHelper
   AUTO_REFRESH_INTERVAL = 5.minutes
   TV_AUTO_REFRESH_ACTIONS = %w[index show].freeze
 
+  def current_return_path
+    return request.fullpath unless request.format.turbo_stream? || request.headers['Turbo-Frame'].present?
+
+    referer = URI.parse(request.referer.to_s)
+    referer.request_uri if referer.host == request.host
+  rescue URI::InvalidURIError
+    nil
+  end
+
   def icon(name, options = {})
     tag.i(**options, class: ['bi', "bi-#{name}", options[:class]], aria: { hidden: true })
   end

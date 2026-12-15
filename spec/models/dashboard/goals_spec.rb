@@ -182,6 +182,41 @@ RSpec.describe Dashboard::Goals do
         .to have_attributes(label: 'Sem macro região', realized_cents: 1_650_000, cut: { macro_region_id: MacroRegion::OTHERS })
     end
 
+    context 'with an inactive customer group and an inactive region that billed in the month' do
+      let(:serra_dourada) { create(:customer_group, tenant:, name: 'SERRA DOURADA', activated_at: nil) }
+      let(:serra_dourada_customer) { create(:atua_customer, tenant:, name: 'SERRA DOURADA LTDA', customer_group: serra_dourada) }
+      let(:closed_region) { create(:macro_region, tenant:, name: 'NORTE/MG', activated_at: nil) }
+
+      before do
+        create(:customer_group, tenant:, name: 'RADRI', activated_at: nil)
+        create(:macro_region, tenant:, name: 'SUL/BA', activated_at: nil)
+        freight('RHJ5A50', 66_611, taker_code: serra_dourada_customer.code, origin_macro_region: closed_region)
+      end
+
+      it 'lists the inactive customer group with billing so the rows add up to the company billing' do
+        dashboard = dashboard_with_breakdowns
+        rows = dashboard.breakdown_rows(:customer_groups)
+
+        expect(rows.map { [it.label, it.realized_cents, it.inactive?, it.cut] }).to eq(
+          [
+            ['USIMINAS', 700_000, false, { customer_group_id: usiminas.id }],
+            ['ARCELOR', 100_000, false, { customer_group_id: arcelor.id }],
+            ['SERRA DOURADA', 66_611, true, { customer_group_id: serra_dourada.id }],
+            ['GERDAU', 0, false, { customer_group_id: gerdau.id }],
+          ],
+        )
+        expect(rows.sum(&:realized_cents) + dashboard.breakdown_extra_row(:customer_groups).realized_cents).to eq(dashboard.company.realized_cents)
+      end
+
+      it 'lists the inactive region with billing so the rows add up to the company billing' do
+        dashboard = dashboard_with_breakdowns
+        rows = dashboard.breakdown_rows(:regions)
+
+        expect(rows.map { [it.label, it.realized_cents, it.inactive?] }).to eq([['VALE DO AÇO/MG', 700_000, false], ['NORTE/MG', 66_611, true]])
+        expect(rows.sum(&:realized_cents) + dashboard.breakdown_extra_row(:regions).realized_cents).to eq(dashboard.company.realized_cents)
+      end
+    end
+
     it 'sums the company billing of the week against the week goal' do
       company = dashboard_with_breakdowns.company
 

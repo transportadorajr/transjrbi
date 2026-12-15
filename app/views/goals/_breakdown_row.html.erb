@@ -1,7 +1,7 @@
 <%# locals: (row:, month:) %>
 
 <tr>
-  <td class="fw-semibold"><%= row.label %></td>
+  <td class="fw-semibold"><%= goal_breakdown_label(row) %></td>
   <td class="text-end text-nowrap d-none d-md-table-cell"><%= goal_money(row.goal_cents) %></td>
   <td class="text-end text-nowrap d-none d-md-table-cell"><%= goal_money(row.realized_cents) %></td>
   <td class="text-end text-nowrap"><%= goal_ratio(row.ratio) %></td>

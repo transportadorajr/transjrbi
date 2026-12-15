@@ -5032,6 +5032,7 @@ pt-BR:
       required_daily: Ritmo necessário por dia útil
       missing_goal: A meta da transportadora deste mês ainda não foi cadastrada.
       register_goals: Cadastrar metas
+      inactive: Inativo
       group_by: Agrupar por
       dimension_titles:
         customer_groups: Metas por grupo de clientes
@@ -5040,12 +5041,13 @@ pt-BR:
       dimension_subtitles:
         customer_groups: >-
           Faturamento bruto de cada grupo de clientes, pelo tomador do CT-e, no mês e na semana. Os CT-es de tomadores sem grupo
-          são somados na linha Sem grupo de clientes.
+          são somados na linha Sem grupo de clientes, e um grupo inativo que fatura no mês aparece com a etiqueta Inativo.
         vehicles: >-
           Faturamento bruto de cada placa da frota própria no mês. As placas fora da frota própria são somadas na linha Terceiro.
         regions: >-
           Faturamento bruto de cada macro região de origem do CT-e no mês e na semana. As regiões aparecem quando têm meta ou
-          faturamento no mês, e os CT-es sem macro região são somados na linha Sem macro região.
+          faturamento no mês, uma região inativa que fatura aparece com a etiqueta Inativo, e os CT-es sem macro região são
+          somados na linha Sem macro região.
       chart_title: Faturado x previsto no mês
       chart_subtitle: >-
         Faturado acumulado dia a dia comparado com o previsto para chegar à meta, distribuída pelos dias úteis do mês.

@@ -2,7 +2,7 @@ module TransportDocumentsHelper
   TOLL_BADGE_KINDS = { in_freight: :primary, outside_freight: :info, none: :secondary }.freeze
 
   def transport_document_return_path(transport_document)
-    transport_document_path(transport_document, return_to: request.fullpath)
+    transport_document_path(transport_document, return_to: current_return_path)
   end
 
   def transport_documents_menu(transport_document)
@@ -179,7 +179,7 @@ module TransportDocumentsHelper
   def transport_document_manifest_number(manifest)
     return manifest.number unless can?(:read, :manifests)
 
-    link_to manifest.number, manifest_path(manifest), class: 'fw-semibold text-decoration-none'
+    link_to manifest.number, manifest_return_path(manifest), class: 'fw-semibold text-decoration-none'
   end
 
   def transport_documents_pdf_report(transport_documents)

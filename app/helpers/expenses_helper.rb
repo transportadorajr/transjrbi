@@ -36,7 +36,7 @@ module ExpensesHelper
     number = expense.transport_document_number.presence || expense.transport_document_code
     return tax_value(number) unless expense.allocation == 'freight' && can?(:read, :transport_documents)
 
-    link_to number, transport_document_path(expense.cost_object), class: 'fw-semibold text-decoration-none'
+    link_to number, transport_document_return_path(expense.cost_object), class: 'fw-semibold text-decoration-none'
   end
 
   def expense_transport_document_allocations(expense)
@@ -51,7 +51,7 @@ module ExpensesHelper
   def expense_allocation_document(transport_document)
     return transport_document.number unless can?(:read, :transport_documents)
 
-    link_to transport_document.number, transport_document_path(transport_document), class: 'fw-semibold text-decoration-none'
+    link_to transport_document.number, transport_document_return_path(transport_document), class: 'fw-semibold text-decoration-none'
   end
 
   def expense_link(expense)

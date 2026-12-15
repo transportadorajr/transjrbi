@@ -91,6 +91,6 @@ module DriverAvailabilitiesHelper
   end
 
   def driver_availability_manifest_menu(manifest)
-    Menu.new(name: :show_manifest, record: manifest, url: manifest_path(manifest), icon: :'file-earmark-text')
+    Menu.new(name: :show_manifest, record: manifest, url: manifest_return_path(manifest), icon: :'file-earmark-text')
   end
 end

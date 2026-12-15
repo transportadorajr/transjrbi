@@ -1,6 +1,7 @@
 class RevenueGoal
   class Targets
     SECTIONS = { vehicles: 'vehicle', truck_groups: 'truck_group', trailers: 'trailer', customer_groups: 'customer_group', regions: 'region' }.freeze
+    INACTIVE_RELATIONS = { customer_groups: :customer_groups, regions: :macro_regions }.freeze
 
     def initialize(tenant, month)
       @tenant = tenant
@@ -16,6 +17,13 @@ class RevenueGoal
     def options(section)
       @options ||= {}
       @options[section] ||= send(:"#{section}_options")
+    end
+
+    def inactive_options(section, keys)
+      ids = keys.map(&:to_s).compact_blank - options(section).keys
+      return {} unless INACTIVE_RELATIONS.key?(section) && ids.any?
+
+      tenant.public_send(INACTIVE_RELATIONS.fetch(section)).where(id: ids).order(:name, :id).to_h { |record| [record.id.to_s, record.name] }
     end
 
     def reference_cents(section)

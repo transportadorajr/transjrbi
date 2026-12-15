@@ -1,4 +1,8 @@
 module ManifestsHelper
+  def manifest_return_path(manifest)
+    manifest_path(manifest, return_to: current_return_path)
+  end
+
   def manifests_menu(manifest)
     menus = []
 
@@ -130,7 +134,7 @@ module ManifestsHelper
     transport_document = document.transport_document
     return document.transport_document_number unless transport_document&.active? && can?(:read, :transport_documents)
 
-    link_to document.transport_document_number, transport_document_path(transport_document), class: 'fw-semibold text-decoration-none'
+    link_to document.transport_document_number, transport_document_return_path(transport_document), class: 'fw-semibold text-decoration-none'
   end
 
   def manifest_empty_leg_details(manifest)
@@ -143,7 +147,8 @@ module ManifestsHelper
   def manifest_empty_leg_button(manifest)
     return unless manifest.trip?
 
-    empty_leg_toggle_button(manifest, disregard: disregard_empty_leg_manifest_path(manifest), regard: regard_empty_leg_manifest_path(manifest))
+    empty_leg_toggle_button(manifest, disregard: disregard_empty_leg_manifest_path(manifest, return_to: return_origin),
+                                      regard: regard_empty_leg_manifest_path(manifest, return_to: return_origin))
   end
 
   def manifest_expenses(trip_expenses)
@@ -252,6 +257,6 @@ module ManifestsHelper
   end
 
   def manifest_show_menu(manifest)
-    Menu.new(name: :show, record: manifest, url: manifest_path(manifest), icon: :eye)
+    Menu.new(name: :show, record: manifest, url: manifest_return_path(manifest), icon: :eye)
   end
 end

@@ -43,7 +43,7 @@ module DriversHelper
   def driver_transport_document_number(transport_document)
     return transport_document.number unless can?(:read, :transport_documents)
 
-    link_to transport_document.number, transport_document_path(transport_document), class: 'fw-semibold text-decoration-none'
+    link_to transport_document.number, transport_document_return_path(transport_document), class: 'fw-semibold text-decoration-none'
   end
 
   def drivers_pdf_report(drivers)

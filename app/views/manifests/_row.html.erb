@@ -1,7 +1,7 @@
 <tr id="<%= dom_id(item) %>">
   <td>
     <div class="table-identity">
-      <%= link_to tax_identity(item.number, item.plate), manifest_path(item), class: 'fw-semibold text-decoration-none text-body text-nowrap' %>
+      <%= link_to tax_identity(item.number, item.plate), manifest_return_path(item), class: 'fw-semibold text-decoration-none text-body text-nowrap' %>
       <%= render 'mobile_details', item: %>
     </div>
   </td>
