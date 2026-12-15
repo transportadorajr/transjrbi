@@ -26,7 +26,7 @@ script/build  # Runs all linters and tests
 bundle exec rspec spec/path/to/spec.rb              # Run single spec
 bundle exec rspec spec/path/to/spec.rb:42           # Run spec at line
 bin/rails parallel:create parallel:load_schema      # Create one test database per process (transjrbi_test, transjrbi_test2, …)
-bundle exec parallel_rspec -- -t ~js -- spec        # Run the suite in parallel, as the CI does
+bundle exec parallel_rspec -- -t '~js' -- spec      # Run the suite in parallel, as the CI does
 
 # Linting
 bundle exec rubocop                    # Ruby linting
