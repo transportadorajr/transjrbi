@@ -115,10 +115,10 @@ module TripsHelper
     base = dashboard.per_km_base
     return unless base.excluded?
 
-    content_tag(:p, t('trips.index.per_km_base', count: base.excluded_count, gross: tax_money(base.gross), net: tax_money(base.net),
-                                                 distance: trips_km(base.loaded_km), excluded_gross: tax_money(base.excluded_gross),
-                                                 excluded_net: tax_money(base.excluded_net)),
-                class: 'small text-body-secondary mb-4', id: 'per_km_base')
+    content_tag(:div, t('trips.index.per_km_base', count: base.excluded_count, gross: tax_money(base.gross), net: tax_money(base.net),
+                                                   distance: trips_km(base.loaded_km), excluded_gross: tax_money(base.excluded_gross),
+                                                   excluded_net: tax_money(base.excluded_net)),
+                class: 'alert alert-warning small mb-4', id: 'per_km_base', role: 'alert')
   end
 
   def trips_unmeasured_alert(trips)

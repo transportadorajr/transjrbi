@@ -96,6 +96,30 @@ module EmptyLegsHelper
     options_for_select(customer_groups.map { |customer_group| [customer_group.name, customer_group.id] }, params[:customer_group_id])
   end
 
+  def empty_legs_average_base(dashboard)
+    return if dashboard.legs_count.zero?
+
+    content_tag(:p, t('empty_legs.index.average_base', count: dashboard.measured_count, zero_km: dashboard.zero_km_count),
+                class: 'small text-body-secondary mb-4', id: 'empty_legs_average_base')
+  end
+
+  def empty_leg_plate(empty_leg)
+    return empty_leg.plate unless empty_leg.repeated_documents?
+
+    safe_join([empty_leg.plate, status_badge(t('empty_legs.review.badge'), kind: :warning)], ' ')
+  end
+
+  def empty_leg_repeated_documents_alert(manifests)
+    return if manifests.empty?
+
+    links = safe_join(manifests.map { |manifest| empty_leg_manifest_link(manifest, manifest.code) }, ', ')
+
+    content_tag(:div, class: 'alert alert-warning mb-4', id: 'empty_leg_review', role: 'alert') do
+      concat content_tag(:p, t('empty_legs.review.title'), class: 'fw-semibold mb-1')
+      concat content_tag(:p, safe_join([t('empty_legs.review.text'), links], ' '), class: 'mb-0')
+    end
+  end
+
   def empty_leg_distance(empty_leg)
     return empty_leg.status_type_name unless empty_leg.calculated?
 

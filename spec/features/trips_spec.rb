@@ -153,6 +153,7 @@ describe 'Trips', flipper: { trips_dashboard: :tenant } do
         visit trips_path(october)
 
         expect(Atua::Manifest.count).to eq(4)
+        expect(page).to have_css('#per_km_base.alert.alert-warning')
         expect(find_by_id('per_km_base').text.squish).to eq(
           'O R$/km considera R$ 9.000,00 de frete bruto e R$ 8.000,00 de frete líquido em 650 km. ' \
           'Fica de fora 1 MDF-e sem km ou com km inválido (R$ 2.000,00 bruto e R$ 2.000,00 líquido).',

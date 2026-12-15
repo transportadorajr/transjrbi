@@ -71,8 +71,16 @@ module Dashboard
     HistoryRow = Data.define(:period, :label, :gross, :net)
 
     Row = Data.define(:key, :label, :trips_count, :loaded_km, :empty_km, :empty_share, :gross, :freight_expenses, :expenses, :toll, :undiscounted_toll, :net, :gross_per_km,
-                      :net_per_km, :share, :previous_gross, :awaiting_manifest) do
+                      :net_per_km, :share, :previous_gross, :awaiting_manifest, :empty_base_km, :empty_unmeasured_trips, :empty_unmeasured_km) do
       extend ActiveModel::Naming
+
+      def initialize(empty_base_km: nil, empty_unmeasured_trips: 0, empty_unmeasured_km: BigDecimal('0'), **)
+        super
+      end
+
+      def empty_excluded?
+        empty_unmeasured_trips.positive?
+      end
 
       def toll_total
         toll + undiscounted_toll
@@ -615,6 +623,8 @@ module Dashboard
       loaded_km = grouped.sum(BigDecimal('0'), &:loaded_km)
       empty_measured = grouped.select(&:empty_measured?)
       empty_km = empty_measured.sum(BigDecimal('0'), &:empty_km) if empty_measured.any?
+      empty_base_km = empty_measured.sum(BigDecimal('0'), &:loaded_km)
+      empty_unmeasured = measured.reject(&:empty_measured?)
 
       Row.new(
         key:,
@@ -622,7 +632,10 @@ module Dashboard
         trips_count: grouped.sum(BigDecimal('0'), &:weight).round(2),
         loaded_km: loaded_km.round(2),
         empty_km: empty_km&.round(2),
-        empty_share: empty_share_of(empty_km, empty_measured.sum(BigDecimal('0'), &:loaded_km)),
+        empty_share: empty_share_of(empty_km, empty_base_km),
+        empty_base_km: (empty_base_km.round(2) if empty_km),
+        empty_unmeasured_trips: empty_unmeasured.map(&:manifest_code).uniq.size,
+        empty_unmeasured_km: empty_unmeasured.sum(BigDecimal('0'), &:loaded_km).round(2),
         gross: Money.from_cents(gross_cents),
         freight_expenses: Money.from_cents(freight_expenses_cents),
         expenses: Money.from_cents(expenses_cents),

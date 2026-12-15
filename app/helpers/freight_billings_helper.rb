@@ -183,10 +183,10 @@ module FreightBillingsHelper
     base = dashboard.per_km_base
     return unless base.excluded?
 
-    content_tag(:p, t('freight_billings.show.per_km_base', count: base.excluded_count, gross: tax_money(base.gross), net: tax_money(base.net),
-                                                           distance: freight_billing_km(base.loaded_km), excluded_gross: tax_money(base.excluded_gross),
-                                                           excluded_net: tax_money(base.excluded_net)),
-                class: 'small text-body-secondary mb-4', id: 'per_km_base')
+    content_tag(:div, t('freight_billings.show.per_km_base', count: base.excluded_count, gross: tax_money(base.gross), net: tax_money(base.net),
+                                                             distance: freight_billing_km(base.loaded_km), excluded_gross: tax_money(base.excluded_gross),
+                                                             excluded_net: tax_money(base.excluded_net)),
+                class: 'alert alert-warning small mb-4', id: 'per_km_base', role: 'alert')
   end
 
   def freight_billing_trips(count)
@@ -261,8 +261,24 @@ module FreightBillingsHelper
       trip: { trips: freight_billing_trips(row.trips_count), loaded_km: freight_billing_km(row.loaded_km) },
       values: { gross: tax_money(row.gross), freight_expenses: tax_money(row.freight_expenses), expenses: tax_money(row.expenses),
                 **freight_billing_detail_tolls(row), net: tax_money(row.net) },
+      empty: freight_billing_detail_empty(row),
       indicators: { gross_per_km: tax_money(row.gross_per_km), net_per_km: tax_money(row.net_per_km), share: freight_billing_share(row.share) },
     }
+  end
+
+  def freight_billing_detail_empty(row)
+    { empty_km: freight_billing_km(row.empty_km), empty_base_km: freight_billing_km(row.empty_base_km),
+      empty_unmeasured_trips: freight_billing_trips(row.empty_unmeasured_trips), empty_unmeasured_km: freight_billing_km(row.empty_unmeasured_km),
+      empty_share: freight_billing_empty_share(row) }
+  end
+
+  def freight_billing_empty_share_base(dashboard)
+    total = dashboard.total
+    return unless total.empty_km && total.empty_excluded?
+
+    content_tag(:p, t('freight_billings.show.empty_share_base', count: total.empty_unmeasured_trips, base: freight_billing_km(total.empty_base_km),
+                                                                excluded: freight_billing_km(total.empty_unmeasured_km)),
+                class: 'small text-body-secondary mb-4', id: 'empty_share_base')
   end
 
   def freight_billing_ranking_chart(dashboard)

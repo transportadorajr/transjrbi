@@ -8,12 +8,16 @@
 
   <%= render 'filters' %>
 
-  <div class="row g-3 mb-4" id="empty_legs_counters">
-    <%= counter_card(:dark, t('.legs_count'), @dashboard.legs_count, col_class: 'col-6 col-xl-3') %>
-    <%= counter_card(:primary, t('.total_km'), empty_leg_total(@dashboard.total_km), col_class: 'col-6 col-xl-3') %>
-    <%= counter_card(:primary, t('.average_km'), empty_leg_average(@dashboard.average_km), col_class: 'col-6 col-xl-3') %>
-    <%= counter_card(:warning, t('.unmeasured_count'), @dashboard.unmeasured_count, col_class: 'col-6 col-xl-3') %>
+  <div class="row g-3 mb-3" id="empty_legs_counters">
+    <%= counter_card(:dark, t('.legs_count'), @dashboard.legs_count, col_class: 'col-6 col-md-4 col-xl-2') %>
+    <%= counter_card(:primary, t('.total_km'), empty_leg_total(@dashboard.total_km), col_class: 'col-6 col-md-4 col-xl-2') %>
+    <%= counter_card(:primary, t('.average_km'), empty_leg_average(@dashboard.average_km), col_class: 'col-6 col-md-4 col-xl-2') %>
+    <%= counter_card(:dark, t('.zero_km_count'), @dashboard.zero_km_count, col_class: 'col-6 col-md-4 col-xl-2') %>
+    <%= counter_card(:warning, t('.unmeasured_count'), @dashboard.unmeasured_count, col_class: 'col-6 col-md-4 col-xl-2') %>
+    <%= counter_card(:warning, t('.review_count'), @dashboard.review_count, col_class: 'col-6 col-md-4 col-xl-2') %>
   </div>
+
+  <%= empty_legs_average_base(@dashboard) %>
 
   <div class="card table-card mb-4">
     <div class="table-card-header">

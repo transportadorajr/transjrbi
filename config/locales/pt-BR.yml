@@ -601,6 +601,7 @@ pt-BR:
         precision_type: Precisão
         status_type: Situação
         calculated_at: Calculado em
+        repeated_documents: A conferir
       atua/transport_document:
         empty_leg_disregarded_at: KM vazio desconsiderado em
         advance_icms_guide: Guia de ICMS
@@ -2864,8 +2865,20 @@ pt-BR:
       subtitle: Viagens que mais rodaram vazias até o ponto de carga e as regiões onde isso mais acontece.
       legs_count: Viagens com KM vazio
       total_km: KM vazio total
-      average_km: Média de KM vazio
+      average_km: Média das viagens com KM vazio
+      zero_km_count: Viagens sem KM vazio
       unmeasured_count: Viagens sem KM calculado
+      review_count: Viagens a conferir
+      average_base:
+        zero: >-
+          A média considera só as viagens que rodaram vazias. %{zero_km} viagens com 0 km, que carregaram onde descarregaram, ficam
+          fora da média e continuam no total.
+        one: >-
+          A média considera 1 viagem que rodou vazia. %{zero_km} viagens com 0 km, que carregaram onde descarregaram, ficam fora da
+          média e continuam no total.
+        other: >-
+          A média considera as %{count} viagens que rodaram vazias. %{zero_km} viagens com 0 km, que carregaram onde descarregaram,
+          ficam fora da média e continuam no total.
       legs_title: Viagens com mais deslocamento vazio
       regions_title: Regiões com mais deslocamento vazio
       regions_subtitle: KM rodado vazio até a carga, por macro região de origem do frete.
@@ -2879,8 +2892,17 @@ pt-BR:
     regions:
       name: Região da carga
       legs_count: Viagens
-      average_km: Média de KM vazio
+      average_km: Média das viagens com KM vazio
       total_km: KM vazio total
+    review:
+      badge: Conferir
+      title: Viagem a conferir
+      text: >-
+        O MDF-e desta viagem repete CT-e de outro MDF-e. Confira com a logística se houve uma nova coleta antes de considerar este KM
+        vazio. O valor continua no total até que a viagem seja desconsiderada. Outros MDF-es com os mesmos CT-es:
+    review_values:
+      'true': Sim
+      'false': Não
     filters:
       start_date: Viagens a partir de
       end_date: Viagens até
@@ -2888,6 +2910,7 @@ pt-BR:
       macro_region_id: Região da carga
       customer_group_id: Grupo de clientes
       min_distance: KM vazio mínimo
+      review: Somente as viagens a conferir
   customers:
     index:
       title: Clientes
@@ -5309,6 +5332,7 @@ pt-BR:
       sections:
         trip: Viagem
         values: Valores
+        empty: KM vazio
         indicators: Indicadores
     toll_legend:
       toll: Pedágio pago pela JR, descontado do frete líquido
@@ -5361,6 +5385,9 @@ pt-BR:
       share: Participação
       empty_km: KM vazio
       empty_share: Vazio no percurso
+      empty_base_km: KM carregado no % de vazio
+      empty_unmeasured_trips: MDF-es sem deslocamento calculado
+      empty_unmeasured_km: KM carregado fora do % de vazio
       previous_gross:
         week: Bruto semana passada
         month: Bruto mês passado
@@ -5394,6 +5421,13 @@ pt-BR:
           com km rodado (%{excluded_gross} bruto e %{excluded_net} líquido).
       empty_km: KM vazio
       empty_share: Vazio no percurso
+      empty_share_base:
+        one: >-
+          O vazio no percurso compara o KM vazio com %{base} carregados das viagens com deslocamento calculado. Fica de fora 1 MDF-e
+          sem deslocamento calculado (%{excluded} carregados).
+        other: >-
+          O vazio no percurso compara o KM vazio com %{base} carregados das viagens com deslocamento calculado. Ficam de fora
+          %{count} MDF-es sem deslocamento calculado (%{excluded} carregados).
       awaiting_manifest_note: >-
         Sem MDF-e: o CT-e ainda não está em um MDF-e importado da Atua. O KM vazio é calculado a partir da viagem do MDF-e e aparece quando
         ele for importado.

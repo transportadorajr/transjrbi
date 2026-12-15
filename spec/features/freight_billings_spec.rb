@@ -388,6 +388,7 @@ describe 'Freight billing' do
         visit freight_billing_path(october_by_truck)
 
         expect(Atua::TransportDocument.count).to eq(5)
+        expect(page).to have_css('#per_km_base.alert.alert-warning')
         expect(find_by_id('per_km_base').text.squish).to eq(
           'O R$/km considera R$ 19.000,00 de frete bruto e R$ 18.100,00 de frete líquido em 720 km. ' \
           'Fica de fora 1 CT-e sem viagem com km rodado (R$ 1.000,00 bruto e R$ 1.000,00 líquido).',
@@ -791,8 +792,9 @@ describe 'Freight billing' do
           expect(page).to have_no_css('#freight_billing_detail_modal', visible: :all)
           expect(row_detail('RVR2C34')).to eq(
             'Viagens' => '1', 'KM rodado' => '520 km', 'Frete bruto' => 'R$ 15.000,00', 'Despesas de frete' => 'R$ 500,00',
-            'Despesas' => 'R$ 150,00', 'Pedágio pago pela JR' => 'R$ 250,00', 'Frete líquido' => 'R$ 14.100,00', 'Bruto/km' => 'R$ 28,85',
-            'Líquido/km' => 'R$ 27,12', 'Participação' => '75,0%'
+            'Despesas' => 'R$ 150,00', 'Pedágio pago pela JR' => 'R$ 250,00', 'Frete líquido' => 'R$ 14.100,00', 'KM vazio' => '80 km',
+            'KM carregado no % de vazio' => '520 km', 'MDF-es sem deslocamento calculado' => '0', 'KM carregado fora do % de vazio' => '0 km',
+            'Vazio no percurso' => '13,3%', 'Bruto/km' => 'R$ 28,85', 'Líquido/km' => 'R$ 27,12', 'Participação' => '75,0%'
           )
           expect(page).to have_css('#remote-container #freight_billing_detail_modal')
           expect(page).to have_current_path(freight_billing_path(october_by_truck))
@@ -813,8 +815,18 @@ describe 'Freight billing' do
 
           expect(row_detail('Total')).to eq(
             'Viagens' => '2', 'KM rodado' => '720 km', 'Frete bruto' => 'R$ 20.000,00', 'Despesas de frete' => 'R$ 500,00',
-            'Despesas' => 'R$ 150,00', 'Pedágio pago pela JR' => 'R$ 250,00', 'Frete líquido' => 'R$ 19.100,00', 'Bruto/km' => 'R$ 26,39',
-            'Líquido/km' => 'R$ 25,14', 'Participação' => '100,0%'
+            'Despesas' => 'R$ 150,00', 'Pedágio pago pela JR' => 'R$ 250,00', 'Frete líquido' => 'R$ 19.100,00', 'KM vazio' => '80 km',
+            'KM carregado no % de vazio' => '520 km', 'MDF-es sem deslocamento calculado' => '1', 'KM carregado fora do % de vazio' => '200 km',
+            'Vazio no percurso' => '13,3%', 'Bruto/km' => 'R$ 26,39', 'Líquido/km' => 'R$ 25,14', 'Participação' => '100,0%'
+          )
+        end
+
+        scenario 'explains the loaded km behind the empty share and the trips left out of it' do
+          visit freight_billing_path(october)
+
+          expect(find_by_id('empty_share_base').text.squish).to eq(
+            'O vazio no percurso compara o KM vazio com 520 km carregados das viagens com deslocamento calculado. ' \
+            'Fica de fora 1 MDF-e sem deslocamento calculado (200 km carregados).',
           )
         end
 

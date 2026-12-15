@@ -38,6 +38,13 @@
         <%= f.number_field :min_distance, value: params[:min_distance], class: 'form-control bg-light', min: 0, step: 1, inputmode: :numeric,
                                           placeholder: t('empty_legs.filters.min_distance') %>
       </div>
+
+      <div class="col-12">
+        <div class="form-check">
+          <%= f.check_box :review, { checked: params[:review] == '1', class: 'form-check-input' }, '1', nil %>
+          <%= f.label :review, t('empty_legs.filters.review'), class: 'form-check-label fw-medium' %>
+        </div>
+      </div>
     </div>
 
     <div class="d-flex flex-column gap-2 mt-4">
