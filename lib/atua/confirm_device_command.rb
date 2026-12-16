@@ -19,7 +19,8 @@ module Atua
       device = client.confirm_device(registration.session, code)
 
       DeviceRegistration.transaction do
-        registration.tenant.update!(atua_device_hash: device.device_hash, atua_device_token: device.device_cookie || registration.tenant.atua_device_token)
+        account = Account.find_or_initialize_by(tenant: registration.tenant)
+        account.update!(device_hash: device.device_hash, device_cookie: device.device_cookie || account.device_cookie)
         registration.confirm!
       end
 

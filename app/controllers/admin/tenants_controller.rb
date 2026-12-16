@@ -46,8 +46,7 @@ module Admin
     end
 
     def tenant_params
-      params.expect(admin_tenant: %i[name trade_name legal_id atua_url atua_device_token atua_device_hash
-                                     owner_name owner_email owner_password owner_password_confirmation])
+      params.expect(admin_tenant: %i[name trade_name legal_id owner_name owner_email owner_password owner_password_confirmation])
     end
   end
 end

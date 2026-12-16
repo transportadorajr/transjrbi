@@ -4,8 +4,10 @@ module Whatsapp
     QR_CODE_PATH = '/qr-code'.freeze
     SEND_MESSAGE_PATH = '/send-message'.freeze
 
-    def initialize(api_token: Whatsapp.api_token, **)
-      super
+    class << self
+      def for(tenant, device: nil)
+        new(api_token: device ? device.api_token : Whatsapp.api_token(tenant), url: Whatsapp.url(tenant))
+      end
     end
 
     def connection

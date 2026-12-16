@@ -1,0 +1,5 @@
+<%= render layout: 'integrations/account_form', locals: { account_form: @account_form, url: integrations_tomtom_account_path, key: :tomtom } do |f| %>
+  <div class="col-12 col-lg-6">
+    <%= integration_secret_input(f, :api_key) %>
+  </div>
+<% end %>

@@ -5,7 +5,7 @@ RSpec.describe Whatsapp::ConnectDeviceCommand do
   let(:registration) { Whatsapp::Registration.new(external_id: 'client-1', api_token: 'device-token') }
   let(:client) { instance_double(Whatsapp::RegistrationsClient, create: registration, delete: nil) }
 
-  before { allow(Whatsapp::RegistrationsClient).to receive(:new).and_return(client) }
+  before { allow(Whatsapp::RegistrationsClient).to receive(:for).with(user.tenant).and_return(client) }
 
   it 'registers the device of the user with the webhook of the app host' do
     expect { described_class.call(user) }.to change(Whatsapp::Device, :count).by(1)

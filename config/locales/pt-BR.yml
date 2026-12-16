@@ -904,6 +904,19 @@ pt-BR:
         transport_document_codes: Códigos dos CT-es
         transport_document_number: Número do CT-e
         transport_document_series: Série do CT-e
+      atua/account:
+        url: URL da Atua
+        username: Usuário
+        password: Senha
+        device_cookie: Token do dispositivo
+        device_hash: Hash do dispositivo
+      whatsapp/account:
+        url: URL da API
+        api_token: Token da API
+        webhook_token: Token do webhook
+        admin_token: Token de administração
+      tomtom/account:
+        api_key: Chave da API
       atua/device_registration:
         tenant: Empresa
         status_type: Situação
@@ -962,9 +975,6 @@ pt-BR:
         name: Razão social
         legal_id: CNPJ
         trade_name: Nome fantasia
-        atua_url: URL da Atua
-        atua_device_token: Token do dispositivo na Atua
-        atua_device_hash: Hash do dispositivo na Atua
         users: Usuários
         owner: Usuário administrador
       user:
@@ -1156,9 +1166,19 @@ pt-BR:
         name: Razão social
         trade_name: Nome fantasia
         legal_id: CNPJ
-        atua_url: URL da Atua
-        atua_device_token: Token do dispositivo na Atua
-        atua_device_hash: Hash do dispositivo na Atua
+      atua/account_form:
+        url: URL da Atua
+        username: Usuário
+        password: Senha
+        device_cookie: Token do dispositivo
+        device_hash: Hash do dispositivo
+      whatsapp/account_form:
+        url: URL da API
+        api_token: Token da API
+        webhook_token: Token do webhook
+        admin_token: Token de administração
+      tomtom/account_form:
+        api_key: Chave da API
       user_confirmation_form:
         password: Senha
         password_confirmation: Confirme a senha
@@ -2525,11 +2545,8 @@ pt-BR:
   companies:
     show:
       title: Dados da empresa
-      subtitle: Dados cadastrais da empresa e o acesso usado para importar os relatórios da Atua.
+      subtitle: Dados cadastrais da empresa.
       company_data: Dados cadastrais
-      atua_data: Integração com a Atua
-      configured: Configurado
-      not_configured: Não configurado
       edit: Alterar
     edit:
       title: Alterar dados da empresa
@@ -2539,10 +2556,41 @@ pt-BR:
     form:
       company_data: Dados cadastrais
       company_data_text: Razão social, nome fantasia e CNPJ como constam no cadastro da empresa na Atua.
-      atua_data: Integração com a Atua
-      atua_data_text: Endereço e dispositivo autorizado usados para baixar os relatórios da Atua desta empresa.
-      atua_url_hint: 'Ex.: https://suaempresa.atua.com.br. Deixe em branco para usar o endereço padrão.'
-      secret_hint: Por segurança o valor atual não é exibido. Deixe em branco para mantê-lo.
+  integrations:
+    names:
+      atua: Atua
+      whatsapp: WhatsApp
+      tomtom: TomTom
+    descriptions:
+      atua: Endereço, usuário e dispositivo autorizado usados para baixar os relatórios da Atua desta empresa.
+      whatsapp: Tokens da API de WhatsApp da River usados para conectar os números dos usuários e enviar mensagens.
+      tomtom: Chave da API usada para calcular as distâncias e os trechos vazios das viagens.
+    status:
+      configured: Configurada
+      not_configured: Não configurada
+    index:
+      title: Integrações
+      subtitle: Configure o acesso aos sistemas externos usados por esta empresa.
+      updated_at: Alterada em %{time}
+      edit: Configurar
+    accounts:
+      edit:
+        title: Integração com %{integration}
+        back: Voltar para as integrações
+        submit: Salvar Integração
+        atua_url_hint: 'Ex.: https://suaempresa.atua.com.br/adm'
+        whatsapp_url_hint: Deixe em branco para usar %{url}.
+        secret_stored_hint: Por segurança o valor atual não é exibido. Deixe em branco para mantê-lo.
+        secret_missing_hint: Ainda não configurado.
+    atua_accounts:
+      update:
+        success: Integração com %{integration} salva com sucesso.
+    whatsapp_accounts:
+      update:
+        success: Integração com %{integration} salva com sucesso.
+    tomtom_accounts:
+      update:
+        success: Integração com %{integration} salva com sucesso.
   users:
     index:
       title: Usuários
@@ -6030,6 +6078,7 @@ pt-BR:
       hour_minute: '%H:%M'
   menus:
     gerensat_docs: Gerensat (API)
+    integration_accounts: Configurações
     hr_module: RH
     integrations: Integrações
     maintenance_module: Manutenção
@@ -6347,7 +6396,7 @@ pt-BR:
         automatic_retries: Erros de login e de configuração não são tentados de novo automaticamente. Confira a causa antes de disparar a importação outra vez.
         action: Abrir as importações
     errors:
-      missing_configuration: 'Configuração da Atua incompleta: falta %{keys}.'
+      missing_configuration: 'Configuração da Atua incompleta: falta %{keys}. Configure a integração na aba Integrações.'
       invalid_base_url: A URL base da Atua não é uma URL http/https válida.
       remote_host_blocked: Fora de produção a integração com a Atua só acessa o mock local (host recebido %{host}). Defina ATUA_BASE_URL apontando para o mock, ou ligue a flag atua_production_access no painel administrativo para importar da Atua de produção.
       unknown_report: Relatório da Atua desconhecido %{type}.
@@ -6505,14 +6554,14 @@ pt-BR:
       position_history: Lista o histórico de posições de um veículo entre duas datas.
   tomtom:
     errors:
-      missing_api_key: 'Configuração do TomTom incompleta: falta tomtom.api_key nos credentials.'
+      missing_api_key: 'Configuração do TomTom incompleta: falta a chave da API. Configure a integração na aba Integrações.'
       no_route: O TomTom não encontrou rota entre os dois pontos.
       rate_limited: O TomTom recusou a requisição por excesso de consultas (HTTP 429).
       unexpected_status: O TomTom respondeu HTTP %{status}.
       request_failed: 'A requisição para o TomTom em %{path} falhou: %{reason}.'
   whatsapp:
     errors:
-      missing_credential: 'Configuração do WhatsApp incompleta: falta whatsapp.%{key} nos credentials.'
+      missing_credential: 'Configuração do WhatsApp incompleta: falta %{key}. Configure a integração na aba Integrações.'
       unauthorized: A API do WhatsApp recusou o token de acesso (HTTP 401).
       rejected: 'A API do WhatsApp recusou a requisição em %{path} (HTTP %{status}): %{message}'
       request_failed: 'A requisição para a API do WhatsApp em %{path} falhou: %{reason}.'

@@ -1,24 +1,17 @@
 require 'rails_helper'
 
 RSpec.describe Tenant do
-  describe 'atua_url validation' do
-    it 'accepts a blank url' do
-      expect(build(:tenant, atua_url: nil)).to be_valid
-    end
+  describe 'integration accounts' do
+    it 'removes the accounts of the integrations with the tenant' do
+      tenant = create(:tenant)
+      create(:atua_account, tenant:)
+      create(:whatsapp_account, tenant:)
+      create(:tomtom_account, tenant:)
 
-    it 'accepts an https url' do
-      expect(build(:tenant, atua_url: 'https://transportadora.atua.com.br/adm')).to be_valid
-    end
-
-    it 'accepts a local http url' do
-      expect(build(:tenant, atua_url: 'http://localhost:4567/adm')).to be_valid
-    end
-
-    it 'rejects a value that is not an http url' do
-      tenant = build(:tenant, atua_url: 'transportadora.atua.com.br')
-
-      expect(tenant).not_to be_valid
-      expect(tenant.errors.full_messages).to eq(['URL da Atua não é válido'])
+      expect { tenant.destroy! }
+        .to change(Atua::Account, :count).by(-1)
+        .and change(Whatsapp::Account, :count).by(-1)
+        .and change(Tomtom::Account, :count).by(-1)
     end
   end
 

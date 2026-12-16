@@ -9,7 +9,7 @@ module Whatsapp
     end
 
     def initialize(device)
-      @client = Client.new(api_token: device.api_token)
+      @client = Client.for(device.tenant, device:)
     end
 
     def call

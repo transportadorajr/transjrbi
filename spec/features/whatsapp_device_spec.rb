@@ -6,10 +6,9 @@ describe 'WhatsApp device' do
   let!(:user) { create(:user, tenant:, user_type: 'owner') }
   let!(:other_user) { create(:user, tenant:, user_type: 'operator') }
 
-  before do
-    allow(Whatsapp).to receive_messages(url: api_url, admin_token: 'admin-token', webhook_token: 'webhook-token')
-    login_as(user, scope: :user)
-  end
+  let!(:account) { create(:whatsapp_account, tenant:, url: api_url) }
+
+  before { login_as(user, scope: :user) }
 
   def stub_connection(status, qr: nil)
     stub_request(:get, "#{api_url}/status").to_return(body: { status: 'ok', connection: status }.to_json)

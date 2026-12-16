@@ -108,20 +108,30 @@ RSpec.describe Tomtom::Client do
     expect(client.inspect).not_to include('test-key')
   end
 
-  describe 'Tomtom.configured?' do
-    it 'tells whether the api key is in the credentials' do
-      allow(Rails.application.credentials).to receive(:dig).with(:tomtom, :api_key).and_return('test-key', nil)
+  describe '.for' do
+    it 'reads the key of the account of the tenant only on the first request' do
+      account = create(:tomtom_account, api_key: 'tenant-key')
+      stub_request(:get, geocode_url).to_return(status: 200, body: geocode_body)
 
-      expect(Tomtom.configured?).to be(true)
-      expect(Tomtom.configured?).to be(false)
+      described_class.for(account.tenant).geocode('Betim, MG')
+
+      expect(WebMock).to have_requested(:get, geocode_url).with(query: hash_including(key: 'tenant-key')).once
+    end
+
+    it 'raises a configuration error on the first request when the tenant has no account' do
+      client = described_class.for(create(:tenant))
+
+      expect { client.geocode('Betim, MG') }.to raise_error(Tomtom::ConfigurationError, /falta a chave da API/)
     end
   end
 
-  describe 'Tomtom.api_key' do
-    it 'raises a configuration error without the key in the credentials' do
-      allow(Rails.application.credentials).to receive(:dig).with(:tomtom, :api_key).and_return(nil)
+  describe 'Tomtom.configured?' do
+    it 'tells whether the tenant has an api key' do
+      account = create(:tomtom_account)
 
-      expect { Tomtom.api_key }.to raise_error(Tomtom::ConfigurationError, /falta tomtom\.api_key/)
+      expect(Tomtom.configured?(account.tenant)).to be(true)
+      expect(Tomtom.configured?(create(:tenant))).to be(false)
+      expect(Tomtom.configured?(nil)).to be(false)
     end
   end
 end

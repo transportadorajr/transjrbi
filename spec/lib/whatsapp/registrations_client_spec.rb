@@ -1,7 +1,7 @@
 require 'rails_helper'
 
 RSpec.describe Whatsapp::RegistrationsClient do
-  let(:client) { described_class.new(api_token: 'admin-token', url: 'https://whatsapp.example.test') }
+  let(:client) { described_class.new(api_token: 'admin-token', url: 'https://whatsapp.example.test', webhook_token: 'webhook-token') }
   let(:clients_url) { 'https://whatsapp.example.test/clients' }
 
   describe '#create' do
@@ -10,7 +10,7 @@ RSpec.describe Whatsapp::RegistrationsClient do
     end
 
     it 'registers a client with its webhook and returns the token' do
-      registration = client.create(name: 'user', webhook_url: 'https://app.example.test/webhooks/whatsapp', webhook_token: 'webhook-token')
+      registration = client.create(name: 'user', webhook_url: 'https://app.example.test/webhooks/whatsapp')
 
       expect(registration).to have_attributes(external_id: 'client-1', api_token: 'new-token')
       expect(WebMock).to have_requested(:post, clients_url)
@@ -19,9 +19,25 @@ RSpec.describe Whatsapp::RegistrationsClient do
     end
 
     it 'records the request without any of the tokens' do
-      client.create(name: 'user', webhook_url: 'https://app.example.test/webhooks/whatsapp', webhook_token: 'webhook-token')
+      client.create(name: 'user', webhook_url: 'https://app.example.test/webhooks/whatsapp')
 
       expect(Admin::HttpRequest.last.attributes.to_json).not_to match(/admin-token|webhook-token|new-token/)
+    end
+  end
+
+  describe '.for' do
+    it 'uses the tokens and the URL of the account of the tenant' do
+      account = create(:whatsapp_account, url: 'https://whatsapp.example.test')
+      stub_request(:post, clients_url).to_return(status: 201, body: { id: 'client-1', name: 'user', apiToken: 'new-token' }.to_json)
+
+      described_class.for(account.tenant).create(name: 'user', webhook_url: 'https://app.example.test/webhooks/whatsapp')
+
+      expect(WebMock).to have_requested(:post, clients_url)
+        .with(body: hash_including(webhookToken: 'webhook-token'), headers: { 'Authorization' => 'Bearer admin-token' }).once
+    end
+
+    it 'raises a configuration error when the tenant has no account' do
+      expect { described_class.for(create(:tenant)) }.to raise_error(Whatsapp::ConfigurationError)
     end
   end
 

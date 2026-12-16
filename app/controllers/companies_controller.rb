@@ -28,6 +28,6 @@ class CompaniesController < BaseController
   private
 
   def company_params
-    params.expect(company: %i[name trade_name legal_id atua_url atua_device_token atua_device_hash])
+    params.expect(company: %i[name trade_name legal_id])
   end
 end

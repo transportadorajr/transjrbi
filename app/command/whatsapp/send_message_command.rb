@@ -8,13 +8,14 @@ module Whatsapp
     INTERNATIONAL_LENGTHS = (8..15)
 
     class << self
-      def call(phone:, text:, device: nil)
-        new(phone:, text:, device:).call
+      def call(phone:, text:, device: nil, tenant: nil)
+        new(phone:, text:, device:, tenant:).call
       end
     end
 
-    def initialize(phone:, text:, device: nil)
+    def initialize(phone:, text:, device: nil, tenant: nil)
       @device = device
+      @tenant = device&.tenant || tenant
       @phone = phone.to_s.strip
       @text = text.to_s.strip
     end
@@ -32,10 +33,10 @@ module Whatsapp
 
     private
 
-    attr_reader :phone, :text, :device
+    attr_reader :phone, :text, :device, :tenant
 
     def client
-      device ? Client.new(api_token: device.api_token) : Client.new
+      Client.for(tenant, device:)
     end
 
     def recipient

@@ -9,7 +9,7 @@ module EmptyLegs
     def initialize(tenant, start_date: nil, client: nil)
       @tenant = tenant
       @start_date = start_date
-      @client = client
+      @client = client || Tomtom::Client.for(tenant)
     end
 
     def call

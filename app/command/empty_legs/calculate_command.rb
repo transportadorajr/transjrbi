@@ -8,7 +8,7 @@ module EmptyLegs
 
     def initialize(trip, client: nil)
       @trip = trip
-      @client = client
+      @client = client || Tomtom::Client.for(trip.tenant)
     end
 
     def call

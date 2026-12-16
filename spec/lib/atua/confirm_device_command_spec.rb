@@ -1,7 +1,7 @@
 require 'rails_helper'
 
 RSpec.describe Atua::ConfirmDeviceCommand do
-  let(:tenant) { create(:tenant, atua_device_hash: nil, atua_device_token: nil) }
+  let(:tenant) { create(:tenant) }
   let(:registration) { create(:atua_device_registration, tenant:) }
   let(:client) { instance_double(Atua::Client) }
   let(:device) { Atua::Client::Device.new(device_hash: 'a' * 64, device_cookie: "c_ds_dispositivo_transjr_9430=#{'a' * 64}") }
@@ -9,23 +9,23 @@ RSpec.describe Atua::ConfirmDeviceCommand do
   context 'with the right code' do
     before { allow(client).to receive(:confirm_device).and_return(device) }
 
-    it 'stores the device in the tenant and confirms the registration' do
+    it 'stores the device in the Atua account of the tenant and confirms the registration' do
       session = registration.session
 
-      described_class.call(registration, 'abc123', client:)
+      expect { described_class.call(registration, 'abc123', client:) }.to change(Atua::Account, :count).by(1)
 
       expect(client).to have_received(:confirm_device).with(session, 'abc123')
-      expect(tenant.reload).to have_attributes(atua_device_hash: 'a' * 64, atua_device_token: "c_ds_dispositivo_transjr_9430=#{'a' * 64}")
+      expect(tenant.reload.atua_account).to have_attributes(device_hash: 'a' * 64, device_cookie: "c_ds_dispositivo_transjr_9430=#{'a' * 64}")
       expect(registration.reload).to have_attributes(status_type: 'confirmed', session_state: nil)
     end
 
     it 'keeps the stored cookie when the Atua does not send a new one' do
-      tenant.update!(atua_device_token: 'c_ds_dispositivo_transjr_9430=old')
+      account = create(:atua_account, tenant:, device_cookie: 'c_ds_dispositivo_transjr_9430=old')
       allow(client).to receive(:confirm_device).and_return(device.with(device_cookie: nil))
 
-      described_class.call(registration, 'abc123', client:)
+      expect { described_class.call(registration, 'abc123', client:) }.not_to change(Atua::Account, :count)
 
-      expect(tenant.reload).to have_attributes(atua_device_hash: 'a' * 64, atua_device_token: 'c_ds_dispositivo_transjr_9430=old')
+      expect(account.reload).to have_attributes(device_hash: 'a' * 64, device_cookie: 'c_ds_dispositivo_transjr_9430=old', username: 'transjr')
     end
 
     it 'does nothing when the registration is already confirmed' do
@@ -43,7 +43,7 @@ RSpec.describe Atua::ConfirmDeviceCommand do
       expect { described_class.call(registration, 'wrong1', client:) }.to raise_error(Atua::DeviceVerificationError, 'Código inválido.')
 
       expect(registration.reload).to have_attributes(status_type: 'code_sent')
-      expect(tenant.reload.atua_device_hash).to be_nil
+      expect(tenant.reload.atua_account).to be_nil
     end
   end
 

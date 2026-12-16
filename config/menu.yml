@@ -364,6 +364,14 @@ shared:
     - name: integrations
       icon: plug
       menus:
+        - name: integration_accounts
+          resource: integrations
+          url: /integrations
+          controllers:
+            - integrations
+            - integrations/atua_accounts
+            - integrations/whatsapp_accounts
+            - integrations/tomtom_accounts
         - name: gerensat_docs
           resource: gerensat_docs
           url: /gerensat_docs

@@ -74,6 +74,7 @@ end
   'time_cards' => { name: 'Cartão ponto', writable: true },
   'disciplinary_actions' => { name: 'Advertências e suspensões', writable: true },
   'gerensat_docs' => { name: 'Documentação Gerensat', writable: false },
+  'integrations' => { name: 'Integrações', writable: true },
 }.each do |slug, attributes|
   Resource.find_or_create_by!(slug:) do |resource|
     resource.assign_attributes(attributes)
@@ -87,9 +88,8 @@ Flipper.add(MaintenanceOrder::FEATURE)
 Flipper.add(Hr::FEATURE)
 Flipper.add(ExportPlant::FEATURE)
 
-Tenant.find_each { |tenant| EmptyLegs::CalculateAllCommand.call(tenant) } if Tomtom.configured?
-
 Tenant.find_each do |tenant|
+  EmptyLegs::CalculateAllCommand.call(tenant) if Tomtom.configured?(tenant)
   CustomerGroups::BackfillCommand.call(tenant)
   FreightSplitRules::SeedCommand.call(tenant)
   FreightExpenses::CalculateTarpLiningCommand.call(tenant)

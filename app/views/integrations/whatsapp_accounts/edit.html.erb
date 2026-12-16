@@ -1,0 +1,15 @@
+<%= render layout: 'integrations/account_form', locals: { account_form: @account_form, url: integrations_whatsapp_account_path, key: :whatsapp } do |f| %>
+  <div class="col-12">
+    <%= f.input :url, as: :url, required: false, hint: t('integrations.accounts.edit.whatsapp_url_hint', url: Whatsapp::DEFAULT_URL),
+                      input_html: { class: 'form-control', autocomplete: 'off' } %>
+  </div>
+  <div class="col-12 col-lg-6">
+    <%= integration_secret_input(f, :api_token) %>
+  </div>
+  <div class="col-12 col-lg-6">
+    <%= integration_secret_input(f, :webhook_token) %>
+  </div>
+  <div class="col-12 col-lg-6">
+    <%= integration_secret_input(f, :admin_token, required: false) %>
+  </div>
+<% end %>

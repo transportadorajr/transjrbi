@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_16_140152) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_16_143931) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -167,6 +167,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_140152) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["email"], name: "index_admin_users_on_email", unique: true
+  end
+
+  create_table "atua_accounts", force: :cascade do |t|
+    t.bigint "tenant_id", null: false
+    t.string "url"
+    t.string "username"
+    t.text "password"
+    t.text "device_cookie"
+    t.text "device_hash"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["tenant_id"], name: "index_atua_accounts_on_tenant_id", unique: true
   end
 
   create_table "atua_customers", force: :cascade do |t|
@@ -1620,6 +1632,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_140152) do
     t.index ["tenant_id"], name: "index_time_cards_on_tenant_id"
   end
 
+  create_table "tomtom_accounts", force: :cascade do |t|
+    t.bigint "tenant_id", null: false
+    t.text "api_key"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["tenant_id"], name: "index_tomtom_accounts_on_tenant_id", unique: true
+  end
+
   create_table "tonnage_rates", force: :cascade do |t|
     t.bigint "tenant_id", null: false
     t.bigint "customer_group_id", null: false
@@ -1725,6 +1745,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_140152) do
     t.index ["tenant_id"], name: "index_vehicle_component_changes_on_tenant_id"
   end
 
+  create_table "whatsapp_accounts", force: :cascade do |t|
+    t.bigint "tenant_id", null: false
+    t.string "url"
+    t.text "api_token"
+    t.text "webhook_token"
+    t.text "admin_token"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["tenant_id"], name: "index_whatsapp_accounts_on_tenant_id", unique: true
+  end
+
   create_table "whatsapp_devices", force: :cascade do |t|
     t.bigint "tenant_id", null: false
     t.bigint "user_id", null: false
@@ -1791,6 +1822,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_140152) do
   add_foreign_key "admin_http_requests", "atua_imports", on_delete: :nullify
   add_foreign_key "admin_http_requests", "tenants", on_delete: :nullify
   add_foreign_key "admin_sessions", "admin_users", column: "user_id"
+  add_foreign_key "atua_accounts", "tenants"
   add_foreign_key "atua_customers", "atua_imports", on_delete: :nullify
   add_foreign_key "atua_customers", "customer_groups"
   add_foreign_key "atua_customers", "tenants"
@@ -1923,6 +1955,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_140152) do
   add_foreign_key "time_card_days", "time_cards", on_delete: :cascade
   add_foreign_key "time_cards", "employees"
   add_foreign_key "time_cards", "tenants"
+  add_foreign_key "tomtom_accounts", "tenants"
   add_foreign_key "tonnage_rates", "customer_groups"
   add_foreign_key "tonnage_rates", "tenants"
   add_foreign_key "tonnage_rates", "tonnage_rates", column: "copied_from_id"
@@ -1933,6 +1966,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_140152) do
   add_foreign_key "vacations", "tenants"
   add_foreign_key "vehicle_component_changes", "tenants"
   add_foreign_key "vehicle_component_changes", "users", column: "created_by_id"
+  add_foreign_key "whatsapp_accounts", "tenants"
   add_foreign_key "whatsapp_devices", "tenants"
   add_foreign_key "whatsapp_devices", "users"
   add_foreign_key "whatsapp_messages", "whatsapp_devices", column: "device_id"

@@ -3,7 +3,7 @@ require 'rails_helper'
 RSpec.describe Whatsapp::DisconnectDeviceCommand do
   let(:client) { instance_double(Whatsapp::RegistrationsClient, delete: nil) }
 
-  before { allow(Whatsapp::RegistrationsClient).to receive(:new).and_return(client) }
+  before { allow(Whatsapp::RegistrationsClient).to receive(:for).and_return(client) }
 
   context 'with a registered device' do
     let!(:device) { create(:whatsapp_device, external_id: 'client-1') }
@@ -12,6 +12,7 @@ RSpec.describe Whatsapp::DisconnectDeviceCommand do
     it 'removes the client from the API and keeps the messages' do
       described_class.call(device)
 
+      expect(Whatsapp::RegistrationsClient).to have_received(:for).with(device.tenant)
       expect(client).to have_received(:delete).with('client-1').once
       expect(device.reload).to have_attributes(external_id: nil, api_token: nil)
       expect(message.reload.device).to eq(device)

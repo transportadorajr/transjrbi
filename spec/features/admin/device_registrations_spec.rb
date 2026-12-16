@@ -3,13 +3,12 @@ require Rails.root.join('mock/atua_server')
 
 describe 'Admin Atua device registration', :admin do
   let!(:admin_user) { create(:admin_user) }
-  let!(:tenant) { create(:tenant, trade_name: 'TransJR', atua_device_hash: nil, atua_device_token: nil) }
-  let(:credentials) { { base_url: 'http://localhost:4567/adm', username: 'transjr', password: 'secret-password' } }
+  let!(:tenant) { create(:tenant, trade_name: 'TransJR') }
+  let!(:account) { create(:atua_account, tenant:, url: 'http://localhost:4567/adm', username: 'transjr', password: 'secret-password') }
 
   around { |example| ClimateControl.modify(ATUA_MOCK_DEVICE_VERIFICATION: 'true', ATUA_MOCK_DEVICE_CODE: 'XYZ789') { example.run } }
 
   before do
-    allow(Rails.application.credentials).to receive(:atua).and_return(credentials)
     allow_any_instance_of(Atua::Client).to receive(:pause)
     AtuaServer.set(:trusted_devices, Set.new)
     AtuaServer.set(:pending_codes, {})
@@ -41,8 +40,8 @@ describe 'Admin Atua device registration', :admin do
       expect(page).to have_css("#atua_device_tenant_#{tenant.id}", text: 'Registrado')
       expect(Atua::DeviceRegistration.count).to eq(1)
       expect(Atua::DeviceRegistration.last).to have_attributes(tenant_id: tenant.id, status_type: 'confirmed', session_state: nil)
-      expect(tenant.reload.atua_device_hash).to match(/\A\h{64}\z/)
-      expect(tenant.atua_device_token).to eq("c_ds_dispositivo_mock_9430=#{tenant.atua_device_hash}")
+      expect(account.reload.device_hash).to match(/\A\h{64}\z/)
+      expect(account.device_cookie).to eq("c_ds_dispositivo_mock_9430=#{account.device_hash}")
     end
 
     scenario 'fits the code modal on a phone' do
@@ -70,10 +69,8 @@ describe 'Admin Atua device registration', :admin do
   end
 
   context 'when the Atua refuses the credentials' do
-    let(:credentials) { { base_url: 'http://localhost:4567/adm', username: 'transjr', password: '' } }
-
     scenario 'shows the error of the login' do
-      allow(Rails.application.credentials).to receive(:atua).and_return(credentials.merge(password: 'x'))
+      account.update!(password: 'x')
       stub_request(:post, 'http://localhost:4567/adm/login.php').to_return(status: 200, body: '<form><input name="f_ds_senha"></form>')
 
       visit admin_imports_path

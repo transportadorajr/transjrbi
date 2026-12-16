@@ -18,24 +18,24 @@ module Whatsapp
   class UnavailableError < RequestError; end
 
   class << self
-    def configured?
-      credential(:api_token).present? && credential(:webhook_token).present?
+    def configured?(tenant)
+      tenant&.whatsapp_account&.configured? || false
     end
 
-    def api_token
-      credential(:api_token) || raise(ConfigurationError, I18n.t('whatsapp.errors.missing_credential', key: :api_token))
+    def url(tenant)
+      tenant&.whatsapp_account&.api_url || DEFAULT_URL
     end
 
-    def webhook_token
-      credential(:webhook_token) || raise(ConfigurationError, I18n.t('whatsapp.errors.missing_credential', key: :webhook_token))
+    def api_token(tenant)
+      credential(tenant, :api_token)
     end
 
-    def admin_token
-      credential(:admin_token) || raise(ConfigurationError, I18n.t('whatsapp.errors.missing_credential', key: :admin_token))
+    def webhook_token(tenant)
+      credential(tenant, :webhook_token)
     end
 
-    def url
-      credential(:url) || DEFAULT_URL
+    def admin_token(tenant)
+      credential(tenant, :admin_token)
     end
 
     def table_name_prefix
@@ -44,8 +44,9 @@ module Whatsapp
 
     private
 
-    def credential(key)
-      Rails.application.credentials.dig(:whatsapp, key).presence
+    def credential(tenant, key)
+      tenant&.whatsapp_account&.public_send(key).presence ||
+        raise(ConfigurationError, I18n.t('whatsapp.errors.missing_credential', key: Account.human_attribute_name(key)))
     end
   end
 end
