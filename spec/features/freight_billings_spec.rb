@@ -1016,7 +1016,7 @@ describe 'Freight billing' do
             open_freights('RVR2C34')
             within('#freight_billing_freights_modal') { click_link '74001' }
 
-            expect(page).to have_current_path(transport_document_path(steel))
+            expect(page).to have_current_path(transport_document_path(steel), ignore_query: true)
             expect(page).to have_no_css('.modal-backdrop')
           end
         end

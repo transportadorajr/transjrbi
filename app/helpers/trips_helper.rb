@@ -128,7 +128,7 @@ module TripsHelper
   end
 
   def trips_unmeasured_item(trip)
-    number = can?(:read, :manifests) ? link_to(trip.number, manifest_path(trip.id), class: 'fw-semibold') : trip.number
+    number = can?(:read, :manifests) ? link_to(trip.number, manifest_path(trip.id, return_to: current_return_path), class: 'fw-semibold') : trip.number
 
     safe_join([number, content_tag(:span, t('trips.unmeasured_alert.item', plate: trip.plate, date: l(trip.trip_on), distance: trips_km(trip.loaded_km)),
                                    class: 'text-body-secondary')], ' ')

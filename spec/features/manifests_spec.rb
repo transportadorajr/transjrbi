@@ -70,7 +70,7 @@ describe 'Manifests' do
         )
         expect(all('.counter-card').map { |card| card.text.squish }).to eq(['Manifestos válidos 1'])
         expect(page).to have_text('1 registro')
-        expect(page).to have_link(href: manifest_path(closed), title: 'Visualizar')
+        expect(page).to have_link(href: manifest_path(closed, return_to: manifests_path), title: 'Visualizar')
         expect(page).to have_no_text('40780')
         expect(page).to have_no_text('40785')
         expect(page).to have_no_text('40790')
@@ -136,6 +136,27 @@ describe 'Manifests' do
           ],
         )
         expect(all('.counter-card').map { |card| card.text.squish }).to eq(['Manifestos válidos 1'])
+      end
+
+      context 'with a manifest of another plate' do
+        let!(:other_plate) { create(:atua_manifest, :with_transport_document, tenant:, number: '40773', issued_on: Date.new(2026, 10, 6), plate: 'EXU0F72') }
+
+        scenario 'keeps the filters of the listing when going back from the manifest details' do
+          visit manifests_path(plate: 'RHJ4E07', sort: 'number', direction: 'desc')
+          click_on '40772 - RHJ4E07'
+
+          expect(page).to have_current_path(manifest_path(closed), ignore_query: true)
+          find('.btn-back').click
+
+          expect(page).to have_current_path(manifests_path(plate: 'RHJ4E07', sort: 'number', direction: 'desc'))
+          expect(html_table_to_rows).to eq(
+            [
+              ['MDF-e', 'Placa', 'Motorista', 'Origem', 'Destino', 'Peso (kg)', 'Grupo de clientes', 'KM rodado', 'Total dos CT-es', 'Bruto/km', 'Duração', 'Ações'],
+              ['40772 - RHJ4E07 KM rodado - Total dos CT-es R$ 555,04 Bruto/km - Grupo de clientes - Origem - Destino -', 'RHJ4E07', '-', '-', '-', '-', '-', '-', 'R$ 555,04', '-', '-', ''],
+            ],
+          )
+          expect(Atua::Manifest.where(tenant:).count).to eq(5)
+        end
       end
 
       scenario 'ignores a canceled situation left in the address' do
@@ -717,7 +738,7 @@ describe 'Manifests' do
         visit manifests_path
         click_on '40772'
 
-        expect(page).to have_current_path(manifest_path(manifest))
+        expect(page).to have_current_path(manifest_path(manifest, return_to: manifests_path))
         expect(page).to have_css('h1.page-title', text: 'Manifesto 40772')
         expect(dl_to_hash('#manifest_data')).to eq(
           'MDF-e' => '40772',
@@ -748,7 +769,33 @@ describe 'Manifests' do
         visit manifest_path(manifest)
         click_on '74130'
 
-        expect(page).to have_current_path(transport_document_path(transport_document))
+        expect(page).to have_current_path(transport_document_path(transport_document, return_to: manifest_path(manifest)))
+      end
+
+      context 'with a manifest of another plate' do
+        let!(:other_plate) { create(:atua_manifest, :with_transport_document, tenant:, number: '40773', issued_on: Date.new(2026, 10, 6), plate: 'EXU0F72') }
+
+        scenario 'goes back from the transport document to the manifest and then to the filtered listing' do
+          visit manifests_path(plate: 'RHJ4E07')
+          click_on '40772'
+          click_on '74130'
+
+          expect(page).to have_css('h1.page-title', text: '74130')
+          find('.btn-back').click
+
+          expect(page).to have_current_path(manifest_path(manifest, return_to: manifests_path(plate: 'RHJ4E07')))
+          find('.btn-back').click
+
+          expect(page).to have_current_path(manifests_path(plate: 'RHJ4E07'))
+          expect(html_table_to_rows).to eq(
+            [
+              ['MDF-e', 'Placa', 'Motorista', 'Origem', 'Destino', 'Peso (kg)', 'Grupo de clientes', 'KM rodado', 'Total dos CT-es', 'Bruto/km', 'Duração', 'Ações'],
+              ['40772 - RHJ4E07 KM rodado 200,00 km Total dos CT-es R$ 555,04 Bruto/km R$ 2,78 Grupo de clientes USIMINAS Origem Ipatinga/MG Destino Betim/MG',
+               'RHJ4E07', '-', 'Ipatinga/MG', 'Betim/MG', '19.170,00', 'USIMINAS', '200,00 km', 'R$ 555,04', 'R$ 2,78', '1 dia e 12 horas', ''],
+            ],
+          )
+          expect(Atua::Manifest.where(tenant:).count).to eq(2)
+        end
       end
 
       context 'with access to the freight expenses' do
@@ -941,7 +988,7 @@ describe 'Manifests' do
             visit manifest_path(manifest)
             within('#manifest_expenses') { click_on '74131' }
 
-            expect(page).to have_current_path(transport_document_path(other_transport_document))
+            expect(page).to have_current_path(transport_document_path(other_transport_document, return_to: manifest_path(manifest)))
           end
         end
 
@@ -1002,7 +1049,7 @@ describe 'Manifests' do
 
         click_on '40700'
 
-        expect(page).to have_current_path(manifest_path(previous_manifest))
+        expect(page).to have_current_path(manifest_path(previous_manifest), ignore_query: true)
         expect(page).to have_text('Sem KM vazio, porque não há viagem anterior desta placa.')
       end
 
@@ -1066,7 +1113,7 @@ describe 'Manifests' do
 
         click_on '40772'
 
-        expect(page).to have_current_path(manifest_path(manifest))
+        expect(page).to have_current_path(manifest_path(manifest), ignore_query: true)
       end
 
       context 'when the manifest has a transport document' do

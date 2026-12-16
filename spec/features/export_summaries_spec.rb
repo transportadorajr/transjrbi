@@ -168,7 +168,7 @@ describe 'Export summary', flipper: { export_summary: :tenant } do
 
         click_on '74001'
 
-        expect(page).to have_current_path(transport_document_path(Atua::TransportDocument.find_by!(tenant:, number: '74001')))
+        expect(page).to have_current_path(transport_document_path(Atua::TransportDocument.find_by!(tenant:, number: '74001')), ignore_query: true)
       end
 
       scenario 'opens the documents through a turbo stream' do

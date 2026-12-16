@@ -159,7 +159,7 @@ describe 'Advance ICMS' do
 
         click_on '75830'
 
-        expect(page).to have_current_path(transport_document_path(paid))
+        expect(page).to have_current_path(transport_document_path(paid), ignore_query: true)
       end
 
       scenario 'filters the CT-es by the status of the guide keeping the totals of the filtered CT-es' do

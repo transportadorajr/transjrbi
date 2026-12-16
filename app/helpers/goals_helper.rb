@@ -346,6 +346,12 @@ module GoalsHelper
     render 'goals/vehicle_row', row:, position: '', month:
   end
 
+  def goal_breakdown_label(row)
+    return row.label unless row.inactive?
+
+    safe_join([row.label, status_badge(t('goals.show.inactive'), kind: :secondary)], ' ')
+  end
+
   def goal_breakdown_extra_row(row, month)
     return unless row
 

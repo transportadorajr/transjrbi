@@ -15,7 +15,7 @@ module AdvanceIcmsHelper
   def advance_icms_transport_document(transport_document)
     return transport_document.number unless can?(:read, :transport_documents)
 
-    link_to transport_document.number, transport_document_path(transport_document), class: 'fw-semibold text-decoration-none'
+    link_to transport_document.number, transport_document_return_path(transport_document), class: 'fw-semibold text-decoration-none'
   end
 
   def advance_icms_status_name(transport_document)
@@ -127,6 +127,6 @@ module AdvanceIcmsHelper
   end
 
   def advance_icms_transport_document_menu(transport_document)
-    Menu.new(name: :show, record: transport_document, url: transport_document_path(transport_document), icon: :eye)
+    Menu.new(name: :show, record: transport_document, url: transport_document_return_path(transport_document), icon: :eye)
   end
 end

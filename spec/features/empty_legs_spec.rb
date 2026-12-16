@@ -262,7 +262,7 @@ describe 'Empty legs' do
         )
         click_on 'CE 4633'
 
-        expect(page).to have_current_path(transport_document_path(ce))
+        expect(page).to have_current_path(transport_document_path(ce), ignore_query: true)
       end
     end
 

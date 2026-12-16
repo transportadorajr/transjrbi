@@ -8,7 +8,7 @@
         <li class="breadcrumb-item active" aria-current="page"><%= @manifest.number %></li>
       </ol>
     </nav>
-    <%= page_header_tag t('.title', number: @manifest.number), back_path: manifests_path, back_title: t('.back'), wrapper_class: 'mb-0' do %>
+    <%= page_header_tag t('.title', number: @manifest.number), back_path: return_path(manifests_path), back_title: t('.back'), wrapper_class: 'mb-0' do %>
       <%= manifest_empty_leg_button(@manifest) %>
     <% end %>
   </div>

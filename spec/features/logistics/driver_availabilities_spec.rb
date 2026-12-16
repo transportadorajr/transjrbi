@@ -94,7 +94,7 @@ describe 'Driver availability' do
       expect(page).to have_css('.counter-card', text: "Motoristas\n5")
       expect(page).to have_css('.counter-card', text: "Disponíveis\n1")
       expect(page).to have_css('.counter-card', text: "Em viagem\n1")
-      expect(page).to have_link('Ver MDF-e', href: manifest_path(trip))
+      expect(page).to have_link('Ver MDF-e', href: manifest_path(trip, return_to: logistics_driver_availabilities_path))
       expect(page).to have_text('1 motorista em viagem não tem cadastro de funcionário e não aparece na lista.')
     end
 
@@ -102,7 +102,7 @@ describe 'Driver availability' do
       visit logistics_driver_availabilities_path
       within("#employee_#{traveling.id}") { click_on 'Ver MDF-e' }
 
-      expect(page).to have_current_path(manifest_path(trip))
+      expect(page).to have_current_path(manifest_path(trip), ignore_query: true)
     end
 
     scenario 'filters the drivers by situation keeping the counters of every driver' do

@@ -563,7 +563,7 @@ describe 'Vehicles' do
         scenario 'opens the expense and the freight of the expense' do
           visit vehicle_path(vehicle)
 
-          expect(page).to have_link('CT-e 74512', href: transport_document_path(transport_document))
+          expect(page).to have_link('CT-e 74512', href: transport_document_path(transport_document, return_to: vehicle_path(vehicle)))
 
           click_on 'PNEUS'
 

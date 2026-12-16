@@ -92,6 +92,31 @@ describe 'Goals panel' do
         expect(CustomerGroup.where(tenant:).count).to eq(3)
       end
 
+      context 'with an inactive customer group that billed in the month' do
+        before do
+          serra_dourada = create(:customer_group, tenant:, name: 'SERRA DOURADA', activated_at: nil)
+          freight(tenant, 'RHJ5A50', 666_611, taker: taker(tenant, serra_dourada))
+        end
+
+        scenario 'lists the inactive customer group marked as inactive so the groups add up to the billing of the month' do
+          visit goals_path
+
+          expect(all('#goal_company_cards .counter-card').first(2).map { it.text.squish }).to eq(['Meta do mês R$ 100.000,00', 'Faturado no mês R$ 22.166,11'])
+          expect(html_table_to_rows(table: find_by_id('goal_customer_groups_table'))).to eq(
+            [
+              ['Grupo de clientes', 'Meta', 'Faturado', 'Atingimento', 'Meta da semana', 'Faturado na semana', 'Atingimento na semana', 'Situação', 'Projeções'],
+              ['USIMINAS', 'R$ 60.000,00', 'R$ 9.000,00', '15,0%', 'R$ 14.400,00', 'R$ 0,00', '0,0%', 'Abaixo da meta', ''],
+              ['SERRA DOURADA Inativo', 'Sem meta', 'R$ 6.666,11', 'Sem meta', 'Sem meta', 'R$ 0,00', 'Sem meta', 'Sem meta', ''],
+              ['ARCELOR', 'Sem meta', 'R$ 4.000,00', 'Sem meta', 'Sem meta', 'R$ 4.000,00', 'Sem meta', 'Sem meta', ''],
+              ['Sem grupo de clientes', 'Sem meta', 'R$ 2.500,00', 'Sem meta', 'Sem meta', 'R$ 0,00', 'Sem meta', 'Sem meta', ''],
+            ],
+          )
+          expect(page).to have_css('#goal_customer_groups_table .badge', text: 'Inativo', count: 1)
+          expect(page).to have_no_text('GERDAU')
+          expect(CustomerGroup.where(tenant:).count).to eq(4)
+        end
+      end
+
       scenario 'shows the gauges of the month, of the week and of each customer group with a goal' do
         visit goals_path
 

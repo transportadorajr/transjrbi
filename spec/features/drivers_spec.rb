@@ -270,7 +270,7 @@ describe 'Drivers' do
         visit driver_path(760)
         click_on '74130'
 
-        expect(page).to have_current_path(transport_document_path(latest_document))
+        expect(page).to have_current_path(transport_document_path(latest_document), ignore_query: true)
       end
     end
 

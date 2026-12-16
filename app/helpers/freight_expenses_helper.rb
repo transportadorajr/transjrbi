@@ -10,7 +10,7 @@ module FreightExpensesHelper
   def freight_expense_transport_document(transport_document)
     return transport_document.number unless can?(:read, :transport_documents)
 
-    link_to transport_document.number, transport_document_path(transport_document), class: 'fw-semibold text-decoration-none'
+    link_to transport_document.number, transport_document_return_path(transport_document), class: 'fw-semibold text-decoration-none'
   end
 
   def freight_expense_detail(freight_expense)
@@ -172,6 +172,6 @@ module FreightExpensesHelper
 
   def freight_expense_transport_document_menu(freight_expense)
     Menu.new(name: :show, record: freight_expense.transport_document,
-             url: transport_document_path(freight_expense.transport_document), icon: :eye)
+             url: transport_document_return_path(freight_expense.transport_document), icon: :eye)
   end
 end

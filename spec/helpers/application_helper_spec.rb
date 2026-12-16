@@ -39,6 +39,40 @@ RSpec.describe ApplicationHelper do
     end
   end
 
+  describe '#current_return_path' do
+    before { controller.request.host = 'logistica.example.com' }
+
+    it 'returns the address of the screen' do
+      controller.request.path = '/manifests'
+      controller.request.query_string = 'plate=RHJ4E07&page=2'
+
+      expect(helper.current_return_path).to eq('/manifests?plate=RHJ4E07&page=2')
+    end
+
+    it 'returns the screen behind the modal when the links are rendered by a turbo stream' do
+      controller.request.path = '/fleet_productivity/legs'
+      controller.request.format = :turbo_stream
+      controller.request.headers['Referer'] = 'http://logistica.example.com/fleet_productivity?start_date=2026-10-01'
+
+      expect(helper.current_return_path).to eq('/fleet_productivity?start_date=2026-10-01')
+    end
+
+    it 'returns the screen around the frame when the links are rendered inside a turbo frame' do
+      controller.request.path = '/freight_billing/freights'
+      controller.request.headers['Turbo-Frame'] = 'freights'
+      controller.request.headers['Referer'] = 'http://logistica.example.com/freight_billing?dimension=vehicle'
+
+      expect(helper.current_return_path).to eq('/freight_billing?dimension=vehicle')
+    end
+
+    it 'returns nothing for a turbo stream coming from another host' do
+      controller.request.format = :turbo_stream
+      controller.request.headers['Referer'] = 'http://evil.example.org/manifests'
+
+      expect(helper.current_return_path).to be_nil
+    end
+  end
+
   describe '#auto_refresh_data' do
     it 'adds the reload of the screen for other users' do
       sign_in_as(operator)

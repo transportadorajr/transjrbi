@@ -199,7 +199,7 @@ module ExportSummariesHelper
   def export_summary_document_number(fact)
     return fact.number unless can?(:read, :transport_documents)
 
-    link_to fact.number, transport_document_path(fact.document_id), class: 'fw-semibold', data: { turbo_frame: '_top' }
+    link_to fact.number, transport_document_path(fact.document_id, return_to: current_return_path), class: 'fw-semibold', data: { turbo_frame: '_top' }
   end
 
   def export_summary_document_origin(fact)

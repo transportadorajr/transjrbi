@@ -17,11 +17,15 @@ module Dashboard
     }.freeze
 
     Row = Data.define(:key, :label, :goal_cents, :realized_cents, :projected_cents, :cut, :week_goal_cents, :week_realized_cents,
-                      :week_months_without_goal) do
+                      :week_months_without_goal, :inactive) do
       extend ActiveModel::Naming
 
-      def initialize(cut: nil, week_goal_cents: nil, week_realized_cents: nil, week_months_without_goal: [], **)
+      def initialize(cut: nil, week_goal_cents: nil, week_realized_cents: nil, week_months_without_goal: [], inactive: false, **)
         super
+      end
+
+      def inactive?
+        inactive
       end
 
       def confirmation_name
@@ -228,16 +232,26 @@ module Dashboard
     end
 
     def breakdown_keys(section)
-      options = targets.options(section)
+      options = breakdown_options(section)
       return options.keys if BREAKDOWNS.fetch(section)[:list_all]
 
       options.keys.select { |key| targets.goal_amounts(section).key?(key) || breakdown_realized(section).fetch(key, 0).positive? }
     end
 
+    def breakdown_options(section)
+      @breakdown_options ||= {}
+      @breakdown_options[section] ||= targets.options(section).merge(inactive_options(section))
+    end
+
+    def inactive_options(section)
+      @inactive_options ||= {}
+      @inactive_options[section] ||= targets.inactive_options(section, breakdown_realized(section).select { |_key, cents| cents.positive? }.keys)
+    end
+
     def breakdown_row(section, key)
       cut = BREAKDOWNS.fetch(section)[:cut]
-      build_row(key, targets.options(section).fetch(key), targets.goal_amounts(section)[key], breakdown_realized(section).fetch(key, 0),
-                cut: ({ cut => key.to_i } if cut), **breakdown_week(section, key))
+      build_row(key, breakdown_options(section).fetch(key), targets.goal_amounts(section)[key], breakdown_realized(section).fetch(key, 0),
+                cut: ({ cut => key.to_i } if cut), inactive: inactive_options(section).key?(key), **breakdown_week(section, key))
     end
 
     def breakdown_week(section, key)

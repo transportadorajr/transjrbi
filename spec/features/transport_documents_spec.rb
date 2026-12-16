@@ -686,7 +686,7 @@ describe 'Transport documents' do
         visit transport_document_path(transport_document)
         click_on '40798'
 
-        expect(page).to have_current_path(manifest_path(manifest))
+        expect(page).to have_current_path(manifest_path(manifest), ignore_query: true)
       end
 
       context 'when a later manifest only lists the transport document in the MDF-e report' do
@@ -714,7 +714,7 @@ describe 'Transport documents' do
 
           click_on '41365'
 
-          expect(page).to have_current_path(manifest_path(later_manifest))
+          expect(page).to have_current_path(manifest_path(later_manifest), ignore_query: true)
         end
       end
 
@@ -949,7 +949,7 @@ describe 'Transport documents' do
             visit transport_document_path(transport_document)
             within('#transport_document_expenses') { click_on '74150' }
 
-            expect(page).to have_current_path(transport_document_path(complement))
+            expect(page).to have_current_path(transport_document_path(complement), ignore_query: true)
             expect(dl_to_hash('#document_data')['CT-e complementado']).to eq('74130')
             expect(html_table_to_rows(table: find_by_id('transport_document_expenses'))).to eq(
               [

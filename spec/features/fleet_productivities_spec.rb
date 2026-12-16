@@ -210,7 +210,7 @@ describe 'Fleet productivity' do
             expect(page).to have_css('#fleet_productivity_route_legs_modal.show td', text: 'RVR2C34')
             within_modal('#fleet_productivity_route_legs_modal') { click_on '30003' }
 
-            expect(page).to have_current_path(manifest_path(manifest))
+            expect(page).to have_current_path(manifest_path(manifest), ignore_query: true)
             expect(page).to have_no_text('Content missing')
           end
         end

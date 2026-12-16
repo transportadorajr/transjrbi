@@ -173,7 +173,7 @@ describe 'Trips', flipper: { trips_dashboard: :tenant } do
             click_on '41002'
           end
 
-          expect(page).to have_current_path(manifest_path(Atua::Manifest.find_by!(code: 41_002)))
+          expect(page).to have_current_path(manifest_path(Atua::Manifest.find_by!(code: 41_002)), ignore_query: true)
         end
 
         scenario 'sorts the vehicles from the worst net per km' do
