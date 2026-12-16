@@ -1,4 +1,7 @@
 <%# locals: (report:, plain_header: false) %>
+#[
+#set table.cell(breakable: false)
+<%= typst_table_text_size(report) %>
 #table(
   columns: <%= typst_columns(report.columns) %>,
   align: <%= typst_alignments(report.columns) %>,
@@ -14,3 +17,4 @@
 
   <%= typst_table_footer(report.totals) %>
 )
+]

@@ -5310,6 +5310,9 @@ pt-BR:
         trip: Viagem
         values: Valores
         indicators: Indicadores
+    pdf_columns:
+      toll: Pedágio JR
+      undiscounted_toll: Pedágio do cliente
     toll_legend:
       toll: Pedágio pago pela JR, descontado do frete líquido
       undiscounted_toll: Pedágio pago ou recobrado do cliente, não descontado do frete líquido

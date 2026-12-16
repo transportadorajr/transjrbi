@@ -23,6 +23,28 @@ RSpec.describe FreightBillingsHelper do
     end
   end
 
+  describe '#freight_billing_pdf_report' do
+    let(:row) do
+      freight_row(empty_share: nil, awaiting_manifest: false).with(gross: Money.from_cents(123_456_789), toll: Money.from_cents(10_411_963),
+                                                                   undiscounted_toll: Money.from_cents(14_388_849), loaded_km: BigDecimal('123456'))
+    end
+    let(:dashboard) { instance_double(Dashboard::Freight, dimension: 'vehicle', comparison?: false, lists_freights?: false) }
+
+    it 'gives every value column the same width and leaves the name column the widest one' do
+      expect(helper.freight_billing_pdf_columns(dashboard).map { |column| [column.label, column.width] }).to eq(
+        [['Veículo', '2.6fr'], ['Viagens', '1fr'], ['KM rodado', '1fr'], ['Frete bruto', '1fr'], ['Frete líquido', '1fr'], ['KM vazio', '1fr'],
+         ['Vazio no percurso', '1fr'], ['Pedágio JR', '1fr'], ['Pedágio do cliente', '1fr'], ['Bruto/km', '1fr'], ['Líquido/km', '1fr'],
+         ['Participação', '1fr']],
+      )
+    end
+
+    it 'splits the toll by payer and keeps each value on a single line' do
+      expect(helper.freight_billing_pdf_row(row, dashboard)).to eq(
+        ['RVR5A33', '0', "123.456\u00A0km", "R$\u00A01.234.567,89", "R$\u00A00,00", '-', '-', "R$\u00A0104.119,63", "R$\u00A0143.888,49", '-', '-', '0,0%'],
+      )
+    end
+  end
+
   describe '#freight_billing_awaiting_manifest_note' do
     let(:measured) { freight_row(empty_share: BigDecimal('15.4'), awaiting_manifest: false) }
     let(:awaiting) { freight_row(empty_share: nil, awaiting_manifest: true) }

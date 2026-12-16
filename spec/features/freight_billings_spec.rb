@@ -769,6 +769,28 @@ describe 'Freight billing' do
         end
       end
 
+      context 'with a toll charged apart from the gross freight in the PDF' do
+        before do
+          create(:atua_transport_document, tenant:, number: '74009', freight_cents: 600_000, weight_freight_cents: 600_000, toll_cents: 40_000,
+                                           icms_cents: 0, plate: 'RVR8J90', driver_code: 20, driver_name: 'MARIA SOUZA')
+          create(:atua_manifest_document, tenant:, manifest_code: 41_002, transport_document_number: '74009')
+        end
+
+        scenario 'separates the toll paid by JR from the toll charged to the customer in the PDF' do
+          visit freight_billing_path(october_by_truck.merge(format: :pdf))
+
+          strings = PDF::Inspector::Text.analyze(page.body).strings.map { |string| string.tr("\u00A0", ' ') }
+          tolls = ->(label) { strings[strings.index(label) + 7, 2] }
+
+          expect(Atua::TransportDocument.count).to eq(6)
+          expect(strings.join(' ').squish).to include('Pedágio JR', 'Pedágio do cliente')
+          expect(strings).not_to include('Pedágio')
+          expect(tolls.call('RVR2C34')).to eq(['R$ 250,00', 'R$ 0,00'])
+          expect(tolls.call('RVR8J90')).to eq(['R$ 0,00', 'R$ 400,00'])
+          expect(tolls.call('Total')).to eq(['R$ 250,00', 'R$ 400,00'])
+        end
+      end
+
       context 'when opening the detail of a row', :js do
         def row_detail(label)
           within('.freight-billing-table tr', text: label) { find(:link, title: 'Visualizar').click }
@@ -1857,7 +1879,7 @@ describe 'Freight billing' do
         scenario 'lists the empty km and the empty share in the PDF' do
           visit freight_billing_path(october_by_truck.merge(format: :pdf))
 
-          text = PDF::Inspector::Text.analyze(page.body).strings.join
+          text = PDF::Inspector::Text.analyze(page.body).strings.join.tr("\u00A0", ' ')
           expect(text).to include('KM vazio', 'Vazio no percurso', '240 km', '27,9%')
         end
       end
@@ -1865,14 +1887,14 @@ describe 'Freight billing' do
       scenario 'names every applied filter in the header of the PDF' do
         visit freight_billing_path(october.merge(plate: 'rvr2c34', customer_group_id: usiminas.id, driver_code: 10, dimension: 'product_group', format: :pdf))
 
-        text = PDF::Inspector::Text.analyze(page.body).strings.join
+        text = PDF::Inspector::Text.analyze(page.body).strings.join.tr("\u00A0", ' ')
         expect(text).to include('Filtros: Placa: RVR2C34 · Motorista: JOSE SILVA · Grupo de clientes: USIMINAS')
       end
 
       scenario 'leaves the filters out of the PDF header when no filter is applied' do
         visit freight_billing_path(october.merge(format: :pdf))
 
-        text = PDF::Inspector::Text.analyze(page.body).strings.join
+        text = PDF::Inspector::Text.analyze(page.body).strings.join.tr("\u00A0", ' ')
         expect(text).not_to include('Filtros:')
       end
 
@@ -2240,14 +2262,14 @@ describe 'Freight billing' do
     scenario 'lists the previous gross and the variation in the PDF' do
       visit freight_billing_path(november.merge(format: :pdf))
 
-      text = PDF::Inspector::Text.analyze(page.body).strings.join
+      text = PDF::Inspector::Text.analyze(page.body).strings.join.tr("\u00A0", ' ')
       expect(text).to include('Bruto mês passado', 'Variação', 'R$ 25.100,00', '+29,0%', '-100,0%')
     end
 
     scenario 'names the previous gross after the week in the PDF' do
       visit freight_billing_path(start_date: '2026-11-01', end_date: '2026-11-07', format: :pdf)
 
-      text = PDF::Inspector::Text.analyze(page.body).strings.join
+      text = PDF::Inspector::Text.analyze(page.body).strings.join.tr("\u00A0", ' ')
       expect(text).to include('Bruto semana passada', 'R$ 25.100,00', '+29,0%')
       expect(text).not_to include('Bruto mês passado')
     end
