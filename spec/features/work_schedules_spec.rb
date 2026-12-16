@@ -445,7 +445,7 @@ describe 'Work schedules', :hr do
 
       expect(page).to have_css('td', text: 'PEDRO ALVES')
       expect(Employee.count).to eq(3)
-      expect(all('tbody tr td:first-child').map(&:text)).to eq(['ANA PAULA', 'PEDRO ALVES'])
+      expect(html_table_to_rows.drop(1).map(&:first)).to eq(['ANA PAULA', 'PEDRO ALVES'])
       expect(page).to have_no_css('td', text: 'JOSE SILVA')
     end
 

@@ -192,7 +192,7 @@ describe 'HR pendencies', :hr do
         expect(page).to have_no_css('td', text: 'EDSON ROCHA')
         expect(page).to have_css('tbody tr', count: 2)
         expect(Employee.count).to eq(6)
-        expect(all('tbody tr td:first-child').map(&:text)).to eq(['BRUNO COSTA', 'CARLOS LIMA'])
+        expect(html_table_to_rows.drop(1).map(&:first)).to eq(['BRUNO COSTA', 'CARLOS LIMA'])
       end
     end
 

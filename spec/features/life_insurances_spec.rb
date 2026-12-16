@@ -248,7 +248,7 @@ describe 'Life insurances', :hr do
       within('.table-card-header') { click_on 'Capital segurado' }
 
       expect(page).to have_current_path(life_insurances_path(sort: :capital, direction: :desc))
-      expect(all('tbody tr td:first-child').map(&:text)).to eq(['ANA PAULA', 'JOSE SILVA'])
+      expect(html_table_to_rows.drop(1).map(&:first)).to eq(['ANA PAULA', 'JOSE SILVA'])
       expect(page.evaluate_script('document.documentElement.scrollWidth <= window.innerWidth')).to be(true)
     end
 
