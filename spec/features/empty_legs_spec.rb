@@ -91,7 +91,7 @@ describe 'Empty legs' do
         expect(page).to have_text('3 registros')
         expect(html_table_to_rows(table: find_by_id('empty_leg_regions'))).to eq(
           [
-            ['Região da carga', 'Viagens', 'Média de KM vazio', 'KM vazio total'],
+            ['Região da carga', 'Viagens', 'Média das viagens com KM vazio', 'KM vazio total'],
             ['OESTE PARANA', '1', '612,50 km', '612,50 km'],
             ['VALE DO AÇO/MG', '1', '217,44 km', '217,44 km'],
             ['Outras', '1', '48,20 km', '48,20 km'],
@@ -100,8 +100,99 @@ describe 'Empty legs' do
         within('#empty_legs_counters') do
           expect(page).to have_css('.counter-card', text: 'Viagens com KM vazio 3', normalize_ws: true)
           expect(page).to have_css('.counter-card', text: 'KM vazio total 878,14 km', normalize_ws: true)
-          expect(page).to have_css('.counter-card', text: 'Média de KM vazio 292,71 km', normalize_ws: true)
+          expect(page).to have_css('.counter-card', text: 'Média das viagens com KM vazio 292,71 km', normalize_ws: true)
+          expect(page).to have_css('.counter-card', text: 'Viagens sem KM vazio 0', normalize_ws: true)
           expect(page).to have_css('.counter-card', text: 'Viagens sem KM calculado 1', normalize_ws: true)
+          expect(page).to have_css('.counter-card', text: 'Viagens a conferir 0', normalize_ws: true)
+        end
+        expect(find_by_id('empty_legs_average_base').text.squish).to eq(
+          'A média considera as 3 viagens que rodaram vazias. 0 viagens com 0 km, que carregaram onde descarregaram, ficam fora da média e ' \
+          'continuam no total.',
+        )
+      end
+
+      context 'with a trip that loaded where the previous one unloaded and a manifest that repeats the CT-e of another one' do
+        let!(:repeated_document) { create(:atua_transport_document, tenant:, number: '76387') }
+        let!(:first_trip) { create(:atua_manifest, tenant:, code: 41_150, number: '42121', plate: 'RHJ4A05', trip_started_at: Time.zone.local(2026, 10, 17, 8)) }
+        let!(:zero_km_leg) do
+          create(:empty_leg, tenant:, plate: 'QWE1A23', next_manifest_code: 41_700, origin: cascavel, destination: cascavel, distance_km: BigDecimal('0'))
+        end
+        let!(:repeated_leg) { EmptyLeg.find_by!(tenant:, next_manifest_code: 41_400) }
+
+        before do
+          create(:atua_manifest, tenant:, code: 41_700, number: '50700', plate: 'QWE1A23', trip_started_at: Time.zone.local(2026, 10, 16, 6))
+          [first_trip.code, 41_400].each do |code|
+            create(:atua_manifest_document, tenant:, manifest_code: code, transport_document_number: repeated_document.number,
+                                            transport_document_series: repeated_document.series, branch_name: repeated_document.branch_name)
+          end
+        end
+
+        scenario 'averages only the trips that ran empty and marks the trip to check without changing its km' do
+          visit empty_legs_path
+
+          expect(EmptyLeg.count).to eq(7)
+          expect(html_table_to_rows(table: find_by_id('empty_legs'))).to eq(
+            [
+              ['Dt. Viagem', 'Placa', 'Região da carga', 'KM vazio', 'Ações'],
+              ['15/10/2026', 'QWE1A23', 'OESTE PARANA', '612,50 km', ''],
+              ['03/10/2026', 'EXU0F72', 'VALE DO AÇO/MG', '217,44 km', ''],
+              ['18/10/2026', 'EXU0F72 Conferir', 'Outras', '48,20 km', ''],
+              ['16/10/2026', 'QWE1A23', 'Outras', '0,00 km', ''],
+            ],
+          )
+          within('#empty_legs_counters') do
+            expect(page).to have_css('.counter-card', text: 'Viagens com KM vazio 4', normalize_ws: true)
+            expect(page).to have_css('.counter-card', text: 'KM vazio total 878,14 km', normalize_ws: true)
+            expect(page).to have_css('.counter-card', text: 'Média das viagens com KM vazio 292,71 km', normalize_ws: true)
+            expect(page).to have_css('.counter-card', text: 'Viagens sem KM vazio 1', normalize_ws: true)
+            expect(page).to have_css('.counter-card', text: 'Viagens a conferir 1', normalize_ws: true)
+          end
+          expect(find_by_id('empty_legs_average_base').text.squish).to eq(
+            'A média considera as 3 viagens que rodaram vazias. 1 viagens com 0 km, que carregaram onde descarregaram, ficam fora da média e ' \
+            'continuam no total.',
+          )
+        end
+
+        scenario 'lists only the trips to check and names the other manifest with the same CT-e on the details' do
+          visit empty_legs_path
+
+          within('#filtersModal') do
+            check 'Somente as viagens a conferir'
+            click_on 'Aplicar Filtros'
+          end
+
+          expect(page).to have_current_path(%r{\A/empty_legs\?.*review=1})
+          expect(html_table_to_rows(table: find_by_id('empty_legs'))).to eq(
+            [
+              ['Dt. Viagem', 'Placa', 'Região da carga', 'KM vazio', 'Ações'],
+              ['18/10/2026', 'EXU0F72 Conferir', 'Outras', '48,20 km', ''],
+            ],
+          )
+
+          within("#empty_leg_#{repeated_leg.id}") { click_on 'Visualizar', match: :first }
+
+          expect(find_by_id('empty_leg_review').text.squish).to eq(
+            'Viagem a conferir O MDF-e desta viagem repete CT-e de outro MDF-e. Confira com a logística se houve uma nova coleta antes de ' \
+            'considerar este KM vazio. O valor continua no total até que a viagem seja desconsiderada. Outros MDF-es com os mesmos CT-es: 42121',
+          )
+          expect(dl_to_hash('#empty_leg_trip')).to eq(
+            'Dt. Viagem' => '18/10/2026', 'Placa' => 'EXU0F72', 'Próxima viagem' => '50400',
+            'Viagem anterior' => repeated_leg.previous_manifest_code.to_s, 'Região da carga' => 'Outras'
+          )
+          expect(dl_to_hash('#empty_leg_data')).to eq(
+            'Saída (última entrega)' => 'IPATINGA/MG', 'Chegada (coleta)' => 'CONTAGEM/MG', 'KM vazio' => '48,20 km', 'Precisão' => 'Centro da cidade',
+            'Situação' => 'Calculado', 'Calculado em' => '20/10/2026 10:00'
+          )
+        end
+
+        scenario 'keeps the counters and the trip to check readable on a phone', :js do
+          visit empty_legs_path
+          use_mobile_screen
+
+          expect(page).to have_css('#empty_legs_counters .counter-card', count: 6)
+          expect(page).to have_css("#empty_leg_#{repeated_leg.id} .badge", text: 'Conferir')
+          expect(page).to have_no_css('#empty_legs th', text: 'REGIÃO DA CARGA')
+          expect(page.evaluate_script('document.documentElement.scrollWidth <= window.innerWidth')).to be(true)
         end
       end
 
@@ -158,7 +249,7 @@ describe 'Empty legs' do
         )
         expect(html_table_to_rows(table: find_by_id('empty_leg_regions'))).to eq(
           [
-            ['Região da carga', 'Viagens', 'Média de KM vazio', 'KM vazio total'],
+            ['Região da carga', 'Viagens', 'Média das viagens com KM vazio', 'KM vazio total'],
             ['VALE DO AÇO/MG', '1', '217,44 km', '217,44 km'],
           ],
         )
@@ -321,7 +412,8 @@ describe 'Empty legs' do
           [
             {
               'Placa' => 'EXU0F72', 'De' => 'BETIM/MG', 'Para' => 'IPATINGA/MG', 'KM vazio' => 217.44, 'Precisão' => 'Centro da cidade',
-              'Dt. Viagem' => Date.new(2026, 10, 3), 'Próxima viagem' => '50200', 'Região da carga' => 'VALE DO AÇO/MG'
+              'Dt. Viagem' => Date.new(2026, 10, 3), 'Próxima viagem' => '50200', 'Região da carga' => 'VALE DO AÇO/MG',
+              'A conferir' => 'Não'
             },
           ],
         )

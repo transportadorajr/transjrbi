@@ -255,12 +255,13 @@ RSpec.describe Dashboard::Freight do
             empty_share: BigDecimal('13.3'), gross: Money.from_cents(1_500_000),
             freight_expenses: Money.from_cents(50_000), expenses: Money.from_cents(15_000), toll: Money.from_cents(0), undiscounted_toll: Money.from_cents(0),
             net: Money.from_cents(1_435_000), gross_per_km: Money.from_cents(2_885), net_per_km: Money.from_cents(2_760),
-            share: BigDecimal('33.4'), previous_gross: nil, awaiting_manifest: false },
+            share: BigDecimal('33.4'), previous_gross: nil, awaiting_manifest: false, empty_base_km: BigDecimal('520'), empty_unmeasured_trips: 0,
+            empty_unmeasured_km: BigDecimal('0') },
           { key: 'RVR8J90', label: 'RVR8J90', trips_count: 1, loaded_km: BigDecimal('200'), empty_km: nil,
             empty_share: nil, gross: Money.from_cents(500_000),
             freight_expenses: Money.from_cents(0), expenses: Money.from_cents(0), toll: Money.from_cents(0), undiscounted_toll: Money.from_cents(0), net: Money.from_cents(500_000),
             gross_per_km: Money.from_cents(2_000), net_per_km: Money.from_cents(2_000), share: BigDecimal('11.1'), previous_gross: nil,
-            awaiting_manifest: false },
+            awaiting_manifest: false, empty_base_km: nil, empty_unmeasured_trips: 1, empty_unmeasured_km: BigDecimal('200') },
         ],
       )
     end

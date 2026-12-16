@@ -189,10 +189,10 @@ describe 'HR pendencies', :hr do
         end
         click_on 'Aplicar Filtros'
 
-        expect(page).to have_css('td', text: 'CARLOS LIMA')
+        expect(page).to have_no_css('td', text: 'EDSON ROCHA')
+        expect(page).to have_css('tbody tr', count: 2)
         expect(Employee.count).to eq(6)
         expect(all('tbody tr td:first-child').map(&:text)).to eq(['BRUNO COSTA', 'CARLOS LIMA'])
-        expect(page).to have_no_css('td', text: 'EDSON ROCHA')
       end
     end
 

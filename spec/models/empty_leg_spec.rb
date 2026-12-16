@@ -150,4 +150,45 @@ RSpec.describe EmptyLeg do
     expect(leg.status_type_name).to eq('Rota não encontrada')
     expect(leg.precision_type_name).to eq('Centro da cidade')
   end
+
+  describe 'transport documents repeated in another manifest' do
+    let!(:repeated_document) { create(:atua_transport_document, tenant:, number: '76387') }
+    let!(:own_document) { create(:atua_transport_document, tenant:, number: '76500') }
+    let!(:first_trip) { create(:atua_manifest, tenant:, code: 42_121, number: '42121', plate: 'RHJ4A05') }
+    let!(:repeated_trip) { create(:atua_manifest, tenant:, code: 42_159, number: '42159', plate: 'RHJ4A05') }
+    let!(:other_plate_trip) { create(:atua_manifest, tenant:, code: 42_115, number: '42115', plate: 'RHQ5D12') }
+    let!(:canceled_trip) { create(:atua_manifest, tenant:, code: 42_200, number: '42200', plate: 'RHJ2C11', status: 'Cancelado') }
+    let!(:new_trip) { create(:atua_manifest, tenant:, code: 42_300, number: '42300', plate: 'RHJ4A05') }
+    let!(:repeated_leg) { create(:empty_leg, tenant:, plate: 'RHJ4A05', next_manifest_code: 42_159, distance_km: BigDecimal('1338.12')) }
+    let!(:new_leg) { create(:empty_leg, tenant:, plate: 'RHJ4A05', next_manifest_code: 42_300) }
+    let!(:canceled_only_leg) { create(:empty_leg, tenant:, plate: 'RHQ5D12', next_manifest_code: 42_115) }
+
+    def link(manifest, document)
+      create(:atua_manifest_document, tenant:, manifest_code: manifest.code, transport_document_number: document.number,
+                                      transport_document_series: document.series, branch_name: document.branch_name)
+    end
+
+    before do
+      link(first_trip, repeated_document)
+      link(repeated_trip, repeated_document)
+      link(new_trip, own_document)
+      link(other_plate_trip, create(:atua_transport_document, tenant:, number: '76004'))
+      link(canceled_trip, Atua::TransportDocument.find_by!(tenant:, number: '76004'))
+    end
+
+    it 'marks only the legs whose manifest repeats a transport document of another valid manifest' do
+      expect(described_class.with_repeated_documents).to contain_exactly(repeated_leg)
+      expect(described_class.by_review('1')).to contain_exactly(repeated_leg)
+      expect(described_class.by_review('0')).to contain_exactly(repeated_leg, new_leg, canceled_only_leg)
+    end
+
+    it 'flags each listed leg and names the other manifests with the same transport documents' do
+      flags = described_class.select(described_class.arel_table[Arel.star]).with_review_flag.order(:id).map(&:repeated_documents?)
+
+      expect(flags).to eq([true, false, false])
+      expect(repeated_leg.repeated_manifests).to eq([first_trip])
+      expect(new_leg.repeated_manifests).to be_empty
+      expect(canceled_only_leg.repeated_manifests).to be_empty
+    end
+  end
 end

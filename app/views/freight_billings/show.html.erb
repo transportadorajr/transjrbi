@@ -48,6 +48,7 @@
   </div>
 
   <%= freight_billing_per_km_base(@dashboard) %>
+  <%= freight_billing_empty_share_base(@dashboard) %>
   <%= freight_billing_awaiting_manifest_note(@dashboard, @rows) %>
 
   <%= render freight_billing_content_partial(@dashboard), dashboard: @dashboard %>

@@ -37,6 +37,7 @@ class EmptyLeg < ApplicationRecord
   export_field(:origin) { |empty_leg| empty_leg.origin && [empty_leg.origin.city, empty_leg.origin.state].join('/') }
   export_field(:destination) { |empty_leg| empty_leg.destination && [empty_leg.destination.city, empty_leg.destination.state].join('/') }
   export_field(:loading_macro_region) { |empty_leg| empty_leg[:loading_macro_region_name] }
+  export_field(:repeated_documents) { |empty_leg| I18n.t(empty_leg.repeated_documents?.to_s, scope: 'empty_legs.review_values') }
 
   sortable :plate
   sortable :distance_km, -> { arel_table[:distance_km] }
@@ -66,9 +67,34 @@ class EmptyLeg < ApplicationRecord
     where(EmptyLegTransportDocument.joins(:transport_document).merge(Atua::TransportDocument.by_customer_group(customer_group_id))
       .where(links[:empty_leg_id].eq(arel_table[:id])).arel.exists)
   }
+  scope :with_repeated_documents, -> { where(repeated_documents_exists) }
+  scope :by_review, ->(value) { value.to_s == '1' ? with_repeated_documents : all }
+  scope :with_review_flag, -> { select(repeated_documents_exists.as('repeated_documents')) }
   scope :with_loading_macro_region, -> { select(arel_table[Arel.star], loading_macro_region_name.as('loading_macro_region_name')) }
 
   class << self
+    def repeated_documents_exists
+      own = Atua::ManifestDocument.arel_table
+      other = own.alias('other_documents')
+
+      Atua::ManifestDocument.active.joins(repeated_documents_join(own, other))
+        .where(own[:tenant_id].eq(arel_table[:tenant_id])).where(own[:manifest_code].eq(arel_table[:next_manifest_code]))
+        .where(valid_manifest_of(other)).arel.exists
+    end
+
+    def repeated_documents_join(own, other)
+      same_document = %i[tenant_id branch_name transport_document_number transport_document_series].map { |column| other[column].eq(own[column]) }
+      condition = same_document.reduce(:and).and(other[:manifest_code].not_eq(own[:manifest_code])).and(other[:removed_from_atua_at].eq(nil))
+
+      own.join(other).on(condition).join_sources
+    end
+
+    def valid_manifest_of(document)
+      manifests = Atua::Manifest.arel_table
+
+      Atua::Manifest.trips.where(manifests[:tenant_id].eq(document[:tenant_id])).where(manifests[:code].eq(document[:manifest_code])).arel.exists
+    end
+
     def trip_on
       Arel::Nodes::NamedFunction.new('COALESCE', [Arel.sql(Atua::Manifest.trip_on_sql), Arel.sql(Atua::TransportDocument.issued_on_sql)])
     end
@@ -88,6 +114,22 @@ class EmptyLeg < ApplicationRecord
 
   def trip_on
     next_manifest&.trip_on || next_transport_document&.issued_at&.to_date
+  end
+
+  def repeated_documents?
+    self[:repeated_documents] == true
+  end
+
+  def repeated_manifests
+    documents = next_manifest&.documents&.active.to_a
+    return Atua::Manifest.none if documents.empty?
+
+    keys = documents.map { |document| [document.transport_document_number, document.transport_document_series, document.branch_name] }
+    codes = Atua::ManifestDocument.active.where(tenant_id:, transport_document_number: keys.map(&:first)).where.not(manifest_code: next_manifest_code)
+      .select { |document| keys.include?([document.transport_document_number, document.transport_document_series, document.branch_name]) }
+      .map(&:manifest_code)
+
+    Atua::Manifest.trips.where(tenant_id:, code: codes).order(:issued_on, :number)
   end
 
   def next_trip_label

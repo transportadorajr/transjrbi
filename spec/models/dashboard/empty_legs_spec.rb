@@ -31,12 +31,25 @@ RSpec.describe Dashboard::EmptyLegs do
       expect(dashboard.unmeasured_count).to eq(1)
     end
 
+    context 'with a leg that loaded where the previous trip unloaded' do
+      before { create(:empty_leg, tenant:, next_manifest_code: 41_800, distance_km: BigDecimal('0')) }
+
+      it 'averages only the legs that ran empty and keeps the leg without km in the totals' do
+        expect(dashboard.legs_count).to eq(5)
+        expect(dashboard.measured_count).to eq(4)
+        expect(dashboard.zero_km_count).to eq(1)
+        expect(dashboard.total_km).to eq(BigDecimal('690.5'))
+        expect(dashboard.average_km).to eq(BigDecimal('172.63'))
+        expect(dashboard.regions.last).to have_attributes(name: 'Outras', legs_count: 2, measured_count: 1, average_km: BigDecimal('40'))
+      end
+    end
+
     it 'ranks the loading macro regions by the empty km' do
       expect(dashboard.regions.map(&:to_h)).to eq(
         [
-          { name: 'OESTE PARANA', legs_count: 2, total_km: BigDecimal('550.5') },
-          { name: 'VALE DO AÇO/MG', legs_count: 1, total_km: BigDecimal('100') },
-          { name: 'Outras', legs_count: 1, total_km: BigDecimal('40') },
+          { name: 'OESTE PARANA', legs_count: 2, measured_count: 2, total_km: BigDecimal('550.5') },
+          { name: 'VALE DO AÇO/MG', legs_count: 1, measured_count: 1, total_km: BigDecimal('100') },
+          { name: 'Outras', legs_count: 1, measured_count: 1, total_km: BigDecimal('40') },
         ],
       )
       expect(dashboard.regions.first.average_km).to eq(BigDecimal('275.25'))
