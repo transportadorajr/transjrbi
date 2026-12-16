@@ -49,6 +49,14 @@ FactoryBot.define do
       amount_cents { 120_000 }
     end
 
+    trait :third_party_freight do
+      commission_rule { nil }
+      kind_type { 'third_party_freight' }
+      base_cents { 390_000 }
+      percentage { nil }
+      amount_cents { 113_067 }
+    end
+
     trait :fuel do
       commission_rule { nil }
       truck_group { tenant.truck_groups.first || association(:truck_group, tenant:) }

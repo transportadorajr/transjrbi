@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_15_173627) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_16_140152) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -32,7 +32,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_173627) do
   create_enum "employee_gender_type", ["female", "male"]
   create_enum "employee_work_schedule_type", ["five_two", "not_scheduled"]
   create_enum "empty_leg_status_type", ["calculated", "unlocated", "unrouted"]
-  create_enum "freight_expense_kind_type", ["commission", "tonnage", "insurance", "tarp_lining", "fuel", "advance_icms"]
+  create_enum "freight_expense_kind_type", ["commission", "tonnage", "insurance", "tarp_lining", "fuel", "advance_icms", "third_party_freight"]
   create_enum "holiday_kind_type", ["holiday", "bridge_day", "optional"]
   create_enum "holiday_scope_type", ["national", "state", "municipal"]
   create_enum "job_position_area_type", ["driver", "mechanic", "administrative"]

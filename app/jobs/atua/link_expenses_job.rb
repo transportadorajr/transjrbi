@@ -12,6 +12,7 @@ module Atua
 
       LinkExpensesCommand.call(tenant)
       FreightExpenses::CalculateAdvanceIcmsCommand.call(tenant)
+      FreightExpenses::CalculateThirdPartyFreightCommand.call(tenant)
     end
   end
 end
