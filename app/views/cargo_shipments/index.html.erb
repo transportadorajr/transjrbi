@@ -11,13 +11,14 @@
   <%= render 'filters' %>
 
   <div class="row g-3 mb-4">
-    <%= counter_card(:dark, t('.counters.total'), @counts[:total], col_class: 'col-6 col-lg-3') %>
-    <%= counter_card(:warning, t('.counters.open'), @counts[:open], col_class: 'col-6 col-lg-3') %>
-    <%= counter_card(:success, t('.counters.forwarded'), @counts[:forwarded], col_class: 'col-6 col-lg-3') %>
-    <%= counter_card(:danger, t('.counters.canceled'), @counts[:canceled], col_class: 'col-6 col-lg-3') %>
+    <%= counter_card(:dark, t('.counters.total'), @counts[:total], col_class: 'col-6 col-md-4 col-xl') %>
+    <%= counter_card(:warning, t('.counters.open'), @counts[:open], col_class: 'col-6 col-md-4 col-xl') %>
+    <%= counter_card(:success, t('.counters.forwarded'), @counts[:forwarded], col_class: 'col-6 col-md-4 col-xl') %>
+    <%= counter_card(:danger, t('.counters.canceled'), @counts[:canceled], col_class: 'col-6 col-md-6 col-xl') %>
+    <%= counter_card(:warning, t('.counters.to_allocate'), @supply.to_allocate_count, col_class: 'col-12 col-md-6 col-xl', icon: 'truck') %>
   </div>
 
-  <div class="card table-card">
+  <div class="card table-card" id="cargo_shipments_listing">
     <div class="table-card-header">
       <div class="table-card-heading">
         <p class="table-card-title"><%= t('.title') %></p>
@@ -27,6 +28,22 @@
     <div class="table-card-body">
       <% if @cargo_shipments.any? %>
         <%= render 'table', collection: @cargo_shipments %>
+      <% else %>
+        <%= render 'shared/no_content' %>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="card table-card mt-4" id="cargo_supply">
+    <div class="table-card-header">
+      <div class="table-card-heading">
+        <p class="table-card-title"><%= t('cargo_shipments.supply.title') %></p>
+        <p class="table-card-subtitle"><%= cargo_supply_subtitle(@supply) %></p>
+      </div>
+    </div>
+    <div class="table-card-body">
+      <% if @trucks.any? %>
+        <%= render 'truck_table', collection: @trucks %>
       <% else %>
         <%= render 'shared/no_content' %>
       <% end %>

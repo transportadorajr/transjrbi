@@ -1,0 +1,7 @@
+<%# locals: (forwarding_form:) %>
+
+<%= render layout: 'components/new_modal',
+           locals: { id: 'cargo_shipment_forwarding_modal', title: t('cargo_shipments.forwarding.heading'), title_icon: :truck,
+                     auto_show: true, show_footer: false } do %>
+  <%= render 'cargo_shipments/forwarding_form', forwarding_form: %>
+<% end %>

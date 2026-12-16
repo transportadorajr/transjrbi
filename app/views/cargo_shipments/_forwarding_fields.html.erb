@@ -1,0 +1,15 @@
+<%# locals: (forwarding_form:, f:) %>
+
+<%= f.error :employee_id, class: 'alert alert-danger small' %>
+<div class="row g-3">
+  <div class="col-12">
+    <%= f.input :cargo_shipment_id, collection: forwarding_form.cargo_shipments,
+                                    label_method: ->(shipment) { cargo_shipment_forwarding_option_label(shipment) }, value_method: :id,
+                                    include_blank: t('helpers.select.prompt'), required: true, input_html: { class: 'form-select bg-light' } %>
+  </div>
+</div>
+
+<div class="d-flex flex-column gap-2 mt-4">
+  <%= f.button :submit, t('cargo_shipments.forwarding.submit'), class: 'btn btn-primary w-100 btn-round' %>
+  <%= button_tag t('helpers.links.cancel'), type: :button, class: 'btn btn-light w-100 btn-round', data: { bs_dismiss: 'modal' } %>
+</div>

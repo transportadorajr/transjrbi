@@ -1,0 +1,12 @@
+<tr id="<%= cargo_supply_row_id(row) %>">
+  <td class="fw-semibold text-break"><%= row.driver_name %></td>
+  <td class="d-none d-md-table-cell text-nowrap"><%= row.plate %></td>
+  <td class="d-none d-lg-table-cell text-nowrap"><%= row.truck_group&.name %></td>
+  <td class="d-none d-md-table-cell text-break"><%= cargo_supply_destination(row) %></td>
+  <td class="d-none d-lg-table-cell text-nowrap"><%= cargo_supply_trip_started_on(row) %></td>
+  <td><%= cargo_supply_kind_badge(row) %></td>
+  <td class="d-none d-md-table-cell text-break"><%= cargo_supply_shipment(row) %></td>
+  <td class="text-end text-nowrap">
+    <%= responsive_actions_menu(cargo_supply_menu(row)) %>
+  </td>
+</tr>

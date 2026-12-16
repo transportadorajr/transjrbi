@@ -1,5 +1,6 @@
 module CargoShipmentsHelper
   STATUS_KINDS = { open: :warning, forwarded: :success, canceled: :danger }.freeze
+  SUPPLY_KINDS = { arriving: :info, available: :success }.freeze
 
   def cargo_shipments_menu(cargo_shipment)
     menus = []
@@ -112,7 +113,89 @@ module CargoShipmentsHelper
     )
   end
 
+  def cargo_supply_menu(row)
+    return [] unless row.forwardable? && can?(:update, :cargo_shipments)
+
+    [Menu.new(name: :forward_cargo, record: row.employee, url: forwarding_cargo_shipments_path(cargo_supply_forwarding_params(row)),
+              icon: :truck, data: { turbo_stream: true })]
+  end
+
+  def cargo_supply_row_id(row)
+    "cargo_supply_#{row.kind}_#{row.driver_code || row.employee.id}"
+  end
+
+  def cargo_supply_kind_label(row)
+    t(row.kind, scope: 'cargo_shipments.supply.kinds')
+  end
+
+  def cargo_supply_kind_badge(row)
+    status_badge(cargo_supply_kind_label(row), kind: SUPPLY_KINDS.fetch(row.kind))
+  end
+
+  def cargo_supply_destination(row)
+    return if row.destination_city.nil?
+
+    t('cargo_shipments.city_state', city: row.destination_city, state: row.destination_state)
+  end
+
+  def cargo_supply_trip_started_on(row)
+    l(row.trip_started_on) if row.trip_started_on
+  end
+
+  def cargo_supply_shipment(row)
+    return if row.shipment.nil?
+
+    t('cargo_shipments.supply.shipment', customer: row.shipment.customer_name, date: l(row.shipment.loading_on))
+  end
+
+  def cargo_supply_subtitle(supply)
+    regions = MacroRegion.where(id: supply.region_ids).order(:name).pluck(:name)
+    return t('cargo_shipments.supply.all_regions') if regions.empty?
+
+    t('cargo_shipments.supply.regions', regions: regions.to_sentence)
+  end
+
+  def cargo_shipment_forwarding_option_label(cargo_shipment)
+    parts = [l(cargo_shipment.loading_on), cargo_shipment.customer_name, cargo_shipment_destination(cargo_shipment),
+             cargo_shipment_weight(cargo_shipment), cargo_shipment.truck_group&.name]
+
+    parts.compact.join(' · ')
+  end
+
+  def cargo_shipment_forwarding_title(forwarding_form)
+    row = forwarding_form.supply_row
+    details = [row.driver_name, row.plate, row.truck_group&.name, cargo_supply_destination(row)].compact.join(' · ')
+
+    t('cargo_shipments.forwarding.title', truck: details)
+  end
+
+  def cargo_shipment_forwarding_fields(forwarding_form, form)
+    return render('cargo_shipments/no_compatible_shipments') if forwarding_form.cargo_shipments.none?
+
+    render 'cargo_shipments/forwarding_fields', forwarding_form:, f: form
+  end
+
+  def cargo_shipments_xlsx_sheets(cargo_shipments, trucks)
+    [Export::Sheet.for(cargo_shipments, name: t('cargo_shipments.index.title')), cargo_supply_xlsx_sheet(trucks)]
+  end
+
   private
+
+  def cargo_supply_forwarding_params(row)
+    { employee_id: row.employee.id, macro_region_id: params[:macro_region_id].presence }.compact
+  end
+
+  def cargo_supply_xlsx_sheet(trucks)
+    columns = [xlsx_field(t('cargo_shipments.supply.columns.driver'), &:driver_name),
+               xlsx_field(t('cargo_shipments.supply.columns.plate'), &:plate),
+               xlsx_field(CargoShipment.human_attribute_name(:truck_group)) { |row| row.truck_group&.name },
+               xlsx_field(CargoShipment.human_attribute_name(:destination)) { |row| cargo_supply_destination(row) },
+               xlsx_field(t('cargo_shipments.supply.columns.trip_started_on'), :date, &:trip_started_on),
+               xlsx_field(t('cargo_shipments.supply.columns.kind')) { |row| cargo_supply_kind_label(row) },
+               xlsx_field(t('cargo_shipments.supply.columns.shipment')) { |row| row.shipment&.customer_name }]
+
+    Export::Sheet.new(name: t('cargo_shipments.supply.title'), columns:, rows: trucks)
+  end
 
   def cargo_shipments_pdf_columns
     [

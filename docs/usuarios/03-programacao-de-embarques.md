@@ -25,6 +25,27 @@ Ao alterar a carga, escolha o **Motorista** da frota que vai carregá-la. Para u
 outro encaminhamento, escreva no campo **Terceiro ou outro encaminhamento**. Assim que um dos
 dois é preenchido, a carga passa de **Aberta** para **Encaminhada**.
 
+## Caminhões a alocar
+
+Abaixo das cargas, o quadro **Caminhões a alocar** mostra os caminhões que vão ficar livres
+para carregar:
+
+- **Chegando:** motoristas da frota com viagem aberta (MDF-e) cujo destino final fica na região.
+  Para cada um aparecem a placa, o tipo de conjunto (calculado pelos eixos do CT-e), a cidade de
+  destino e a data de início da viagem.
+- **Disponível:** motoristas da frota que estão hoje sem viagem, folga ou férias.
+
+A região é a escolhida no filtro **Região de origem**. Sem filtro, o quadro usa as regiões das
+cidades marcadas como base em **Cadastros > Cidades**.
+
+Para dar uma carga a um caminhão, toque no ícone de caminhão (**Encaminhar carga**) na linha do
+motorista. Aparecem só as cargas abertas da região, com carregamento de hoje em diante, que não
+exigem um tipo de conjunto diferente do caminhão. Escolha a carga e toque em **Encaminhar**: a
+carga passa para **Encaminhada** e o motorista deixa de contar em **Caminhões a alocar**.
+
+Motoristas em viagem que não têm cadastro de funcionário aparecem com o nome do CT-e, mas não
+podem ser encaminhados por este quadro.
+
 ## Situações
 
 - **Aberta:** a carga ainda não tem motorista encaminhado.
@@ -37,4 +58,5 @@ dois é preenchido, a carga passa de **Aberta** para **Encaminhada**.
 A lista mostra, de início, as cargas com carregamento de hoje em diante, ordenadas pela data.
 No botão de filtros é possível escolher outro período, o cliente, a região de origem e a
 situação. Os quadros no topo contam as cargas abertas, encaminhadas e canceladas do filtro
-escolhido. A lista pode ser exportada em PDF e em Excel.
+escolhido. A lista pode ser exportada em PDF e em Excel; o Excel traz também uma aba com os
+caminhões a alocar.
