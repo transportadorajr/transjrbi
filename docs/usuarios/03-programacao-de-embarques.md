@@ -35,6 +35,21 @@ para carregar:
   destino e a data de início da viagem.
 - **Disponível:** motoristas da frota que estão hoje sem viagem, folga ou férias.
 
+### Previsão de chegada
+
+Para quem está chegando, a coluna **Previsão de chegada** mostra a data e a hora em que o
+caminhão deve chegar ao destino, calculadas pelo rastreamento (Gerensat), com a situação da
+viagem logo abaixo (por exemplo, "No prazo" ou "Atrasado"). Em telas maiores aparecem também
+quantos quilômetros faltam e a última posição do caminhão.
+
+- A previsão só existe quando a viagem tem uma solicitação de monitoramento (SM) aberta no
+  rastreamento. Sem ela, aparece **Sem previsão**.
+- A previsão é atualizada a cada 5 minutos.
+- Os caminhões com previsão aparecem primeiro, do que chega antes para o que chega depois.
+
+Ao encaminhar uma carga, as cargas com carregamento antes da chegada prevista aparecem com o
+aviso **antes da chegada**. Elas ainda podem ser escolhidas, porque a previsão pode mudar.
+
 A região é a escolhida no filtro **Região de origem**. Sem filtro, o quadro usa as regiões das
 cidades marcadas como base em **Cadastros > Cidades**.
 

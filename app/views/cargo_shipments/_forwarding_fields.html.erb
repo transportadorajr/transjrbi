@@ -4,8 +4,9 @@
 <div class="row g-3">
   <div class="col-12">
     <%= f.input :cargo_shipment_id, collection: forwarding_form.cargo_shipments,
-                                    label_method: ->(shipment) { cargo_shipment_forwarding_option_label(shipment) }, value_method: :id,
-                                    include_blank: t('helpers.select.prompt'), required: true, input_html: { class: 'form-select bg-light' } %>
+                                    label_method: ->(shipment) { cargo_shipment_forwarding_option_label(shipment, forwarding_form.supply_row) },
+                                    value_method: :id, include_blank: t('helpers.select.prompt'), required: true,
+                                    input_html: { class: 'form-select bg-light' } %>
   </div>
 </div>
 

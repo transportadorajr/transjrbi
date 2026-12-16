@@ -138,6 +138,24 @@ module CargoShipmentsHelper
     t('cargo_shipments.city_state', city: row.destination_city, state: row.destination_state)
   end
 
+  def cargo_supply_arrival(row)
+    return unless row.arriving?
+    return t('cargo_shipments.supply.no_estimate') if row.estimated_arrival_at.nil?
+
+    l(row.estimated_arrival_at, format: :date_time)
+  end
+
+  def cargo_supply_logistic_status(row)
+    row.estimate&.logistic_status if row.estimated_arrival_at
+  end
+
+  def cargo_supply_current_position(row)
+    return if row.estimate.nil?
+
+    remaining = t('cargo_shipments.supply.remaining_km', km: number_with_delimiter(row.estimate.remaining_km)) if row.estimate.remaining_km
+    [remaining, row.estimate.position].compact.join(' · ')
+  end
+
   def cargo_supply_trip_started_on(row)
     l(row.trip_started_on) if row.trip_started_on
   end
@@ -155,9 +173,9 @@ module CargoShipmentsHelper
     t('cargo_shipments.supply.regions', regions: regions.to_sentence)
   end
 
-  def cargo_shipment_forwarding_option_label(cargo_shipment)
+  def cargo_shipment_forwarding_option_label(cargo_shipment, row)
     parts = [l(cargo_shipment.loading_on), cargo_shipment.customer_name, cargo_shipment_destination(cargo_shipment),
-             cargo_shipment_weight(cargo_shipment), cargo_shipment.truck_group&.name]
+             cargo_shipment_weight(cargo_shipment), cargo_shipment.truck_group&.name, cargo_shipment_before_arrival(cargo_shipment, row)]
 
     parts.compact.join(' · ')
   end
@@ -181,6 +199,12 @@ module CargoShipmentsHelper
 
   private
 
+  def cargo_shipment_before_arrival(cargo_shipment, row)
+    return if row.estimated_arrival_at.nil? || cargo_shipment.loading_on >= row.estimated_arrival_at.to_date
+
+    t('cargo_shipments.forwarding.before_arrival')
+  end
+
   def cargo_supply_forwarding_params(row)
     { employee_id: row.employee.id, macro_region_id: params[:macro_region_id].presence }.compact
   end
@@ -191,6 +215,8 @@ module CargoShipmentsHelper
                xlsx_field(CargoShipment.human_attribute_name(:truck_group)) { |row| row.truck_group&.name },
                xlsx_field(CargoShipment.human_attribute_name(:destination)) { |row| cargo_supply_destination(row) },
                xlsx_field(t('cargo_shipments.supply.columns.trip_started_on'), :date, &:trip_started_on),
+               xlsx_field(t('cargo_shipments.supply.columns.estimated_arrival_at'), :datetime, &:estimated_arrival_at),
+               xlsx_field(t('cargo_shipments.supply.columns.remaining_km'), :integer) { |row| row.estimate&.remaining_km },
                xlsx_field(t('cargo_shipments.supply.columns.kind')) { |row| cargo_supply_kind_label(row) },
                xlsx_field(t('cargo_shipments.supply.columns.shipment')) { |row| row.shipment&.customer_name }]
 

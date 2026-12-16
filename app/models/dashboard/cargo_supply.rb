@@ -3,7 +3,7 @@ module Dashboard
     KINDS = %i[arriving available].freeze
 
     Row = Data.define(:kind, :driver_code, :driver_name, :employee, :plate, :truck_group, :destination_city, :destination_state, :macro_region,
-                      :trip_started_on, :shipment) do
+                      :trip_started_on, :shipment, :estimate) do
       def forwardable?
         employee.present? && shipment.nil?
       end
@@ -11,14 +11,19 @@ module Dashboard
       def arriving?
         kind == :arriving
       end
+
+      def estimated_arrival_at
+        estimate&.estimated_arrival_at
+      end
     end
 
     attr_reader :date
 
-    def initialize(tenant:, macro_region_id: nil, date: Date.current)
+    def initialize(tenant:, macro_region_id: nil, date: Date.current, estimates: nil)
       @tenant = tenant
       @macro_region_id = macro_region_id.presence
       @date = date
+      @estimates = estimates
     end
 
     def region_ids
@@ -26,7 +31,7 @@ module Dashboard
     end
 
     def rows
-      @rows ||= arriving_rows.sort_by { |row| [row.trip_started_on || date, row.driver_name.to_s] } +
+      @rows ||= arriving_rows.sort_by { |row| arrival_order(row) } +
         available_rows.sort_by { |row| row.driver_name.to_s }
     end
 
@@ -66,7 +71,8 @@ module Dashboard
 
         Row.new(kind: :arriving, driver_code:, driver_name: employee_name(employee) || document&.driver_name, employee:,
                 plate: manifest.plate, truck_group: truck_group_for(manifest, document), destination_city: city, destination_state: state,
-                macro_region: region, trip_started_on: trip_start(manifest), shipment: shipments_by_employee[employee&.id])
+                macro_region: region, trip_started_on: trip_start(manifest), shipment: shipments_by_employee[employee&.id],
+                estimate: estimate_for(manifest.plate))
       end
     end
 
@@ -77,8 +83,19 @@ module Dashboard
       availability.rows(availability.employees.where.not(id: arriving_ids)).select { |row| row.status == :available }.map do |row|
         Row.new(kind: :available, driver_code: row.employee.driver_code, driver_name: employee_name(row.employee), employee: row.employee,
                 plate: nil, truck_group: nil, destination_city: nil, destination_state: nil, macro_region: nil, trip_started_on: nil,
-                shipment: shipments_by_employee[row.employee.id])
+                shipment: shipments_by_employee[row.employee.id], estimate: nil)
       end
+    end
+
+    def arrival_order(row)
+      [row.estimated_arrival_at ? 0 : 1, row.estimated_arrival_at || Time.zone.at(0), row.trip_started_on || date, row.driver_name.to_s]
+    end
+
+    def estimate_for(plate)
+      return if plate.blank?
+
+      @estimates ||= Gerensat::TripEstimatesCommand.call
+      @estimates[Atua::TransportDocument.normalize_plate(plate)]
     end
 
     def trips
