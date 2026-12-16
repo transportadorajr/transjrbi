@@ -1,0 +1,8 @@
+<%# locals: (forwarding_form:) %>
+
+<%= simple_form_for(forwarding_form, url: forward_cargo_shipments_path, html: { id: 'cargo_shipment_forwarding_form' }) do |f| %>
+  <p class="text-body-secondary mb-3"><%= cargo_shipment_forwarding_title(forwarding_form) %></p>
+  <%= f.input :employee_id, as: :hidden %>
+  <%= f.input :macro_region_id, as: :hidden %>
+  <%= cargo_shipment_forwarding_fields(forwarding_form, f) %>
+<% end %>

@@ -44,6 +44,7 @@ class Employee < ApplicationRecord
   }
   scope :by_company_type, ->(company_type) { where(company_type:) }
   scope :by_area_type, ->(area_type) { where(job_position: JobPosition.by_area_type(area_type)) }
+  scope :active_drivers, -> { activated.where(dismissed_on: nil).by_area_type(JobPosition.area_types[:driver]) }
   scope :with_fixed_sunday_off, -> { where(job_position: JobPosition.by_area_type(JobPosition::FIXED_SUNDAY_OFF_AREAS)) }
   scope :with_fixed_day_off, -> {
     where.not(fixed_day_off_type: nil).or(where(job_position_id: JobPosition.where.not(fixed_day_off_type: nil).select(:id)))

@@ -1,0 +1,25 @@
+<div class="table-responsive">
+  <table class="table app-table align-middle mb-0">
+    <thead>
+      <tr>
+        <th><%= t('cargo_shipments.supply.columns.driver') %></th>
+        <th class="d-none d-md-table-cell"><%= t('cargo_shipments.supply.columns.plate') %></th>
+        <th class="d-none d-lg-table-cell"><%= CargoShipment.human_attribute_name(:truck_group) %></th>
+        <th class="d-none d-md-table-cell"><%= CargoShipment.human_attribute_name(:destination) %></th>
+        <th class="d-none d-lg-table-cell"><%= t('cargo_shipments.supply.columns.trip_started_on') %></th>
+        <th><%= t('cargo_shipments.supply.columns.kind') %></th>
+        <th class="d-none d-md-table-cell"><%= t('cargo_shipments.supply.columns.shipment') %></th>
+        <th class="text-end"><%= t('shared.actions') %></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% collection.each do |row| %>
+        <%= render 'truck_row', row: %>
+      <% end %>
+    </tbody>
+  </table>
+</div>
+
+<div class="table-pagination">
+  <%= paginate collection, param_name: :trucks_page %>
+</div>

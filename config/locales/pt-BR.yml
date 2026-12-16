@@ -1260,6 +1260,9 @@ pt-BR:
         forwarding_note: Terceiro ou outro encaminhamento
         notes: Observações
         prioritized: Carga prioritária
+      cargo_shipment_forwarding_form:
+        employee_id: Motorista
+        cargo_shipment_id: Carga
       freight_split_rule_form:
         customer_group_id: Grupo do pagador
         name: Nome
@@ -1611,6 +1614,12 @@ pt-BR:
               taken: '%{cities} já estão em outra regra ativa deste grupo'
             recipient_terms:
               taken: '%{terms} já estão em outra regra ativa deste grupo'
+        cargo_shipment_forwarding_form:
+          attributes:
+            employee_id:
+              invalid: não é um motorista ativo
+            cargo_shipment_id:
+              invalid: não está aberta ou não aceita este caminhão
         cargo_shipment_form:
           attributes:
             origin_city_id:
@@ -2492,6 +2501,7 @@ pt-BR:
         activate: Ativar
         deactivate: Inativar
         schedule: Lançar folga ou afastamento
+        forward_cargo: Encaminhar carga
         vacation: Lançar férias
       job_position:
         edit: Alterar
@@ -5934,6 +5944,7 @@ pt-BR:
         open: Abertas
         forwarded: Encaminhadas
         canceled: Canceladas
+        to_allocate: Caminhões a alocar
       pdf:
         header: Relatório da Programação de embarques
         filename: programacao_de_embarques_%{time}.pdf
@@ -5965,6 +5976,28 @@ pt-BR:
       success: Carga cancelada com sucesso.
     reopen:
       success: Carga reaberta com sucesso.
+    forward:
+      success: Carga de %{customer} encaminhada com sucesso.
+    supply:
+      title: Caminhões a alocar
+      regions: Chegando em %{regions} e disponíveis na base.
+      all_regions: Chegando em todas as regiões e disponíveis na base.
+      shipment: '%{customer} em %{date}'
+      kinds:
+        arriving: Chegando
+        available: Disponível
+      columns:
+        driver: Motorista
+        plate: Placa
+        trip_started_on: Em viagem desde
+        kind: Situação
+        shipment: Carga encaminhada
+    forwarding:
+      heading: Encaminhar carga
+      title: 'Caminhão: %{truck}'
+      submit: Encaminhar
+      no_compatible_shipments: >-
+        Nenhuma carga aberta da região aceita este caminhão. Cadastre a carga ou confira o tipo de conjunto exigido.
     form:
       cargo_data: Dados da Carga
       cargo_data_text: Cliente, origem, destino e data de carregamento, como na planilha de programação.

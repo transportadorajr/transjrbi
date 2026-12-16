@@ -51,9 +51,7 @@ class CargoShipmentForm < BaseForm
   end
 
   def drivers
-    active = tenant.employees.activated.where(dismissed_on: nil).by_area_type(JobPosition.area_types[:driver])
-
-    active.or(tenant.employees.where(id: cargo_shipment.employee_id)).order(:name)
+    tenant.employees.active_drivers.or(tenant.employees.where(id: cargo_shipment.employee_id)).order(:name)
   end
 
   def weight_tons_value

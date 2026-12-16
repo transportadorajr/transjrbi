@@ -16,8 +16,32 @@ class CargoShipmentsController < BaseController
     @cargo_shipments = listing_page(apply_sort(apply_scopes(shipments).preload(:origin_city, :truck_group, :employee), :loading_on, :id))
     @macro_regions = current_tenant.macro_regions.where(id: current_tenant.cities.select(:macro_region_id)).order(:name)
     @counts = { total: counted.count, open: counted.open.count, forwarded: counted.forwarded.count, canceled: counted.canceled.count }
+    @supply = Dashboard::CargoSupply.new(tenant: current_tenant, macro_region_id: params[:macro_region_id])
+    @trucks = listing_page(@supply.rows, param_name: :trucks_page)
 
-    respond_with_listing(orientation: :landscape, xlsx: @cargo_shipments)
+    respond_with_listing(orientation: :landscape, xlsx: -> { helpers.cargo_shipments_xlsx_sheets(@cargo_shipments, @trucks) })
+  end
+
+  def forwarding
+    authorize!(:update, :cargo_shipments)
+
+    @forwarding_form = CargoShipmentForwardingForm.new(tenant: current_tenant, employee_id: params[:employee_id],
+                                                       macro_region_id: params[:macro_region_id])
+    raise ActiveRecord::RecordNotFound if @forwarding_form.supply_row.nil?
+
+    render formats: :turbo_stream
+  end
+
+  def forward
+    authorize!(:update, :cargo_shipments)
+
+    @forwarding_form = CargoShipmentForwardingForm.new(tenant: current_tenant, **forwarding_params)
+
+    if @forwarding_form.save
+      redirect_back_or_to cargo_shipments_path, notice: t('.success', customer: @forwarding_form.cargo_shipment.customer_name), status: :see_other
+    else
+      render formats: :turbo_stream, status: :unprocessable_content
+    end
   end
 
   def show
@@ -94,6 +118,10 @@ class CargoShipmentsController < BaseController
 
   def set_cargo_shipment
     @cargo_shipment = current_tenant.cargo_shipments.find(params.expect(:id))
+  end
+
+  def forwarding_params
+    params.expect(cargo_shipment_forwarding: %i[employee_id cargo_shipment_id macro_region_id])
   end
 
   def cargo_shipment_params

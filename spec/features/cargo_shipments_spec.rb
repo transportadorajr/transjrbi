@@ -35,8 +35,10 @@ describe 'Cargo shipments' do
         visit cargo_shipments_path
 
         expect(CargoShipment.count).to eq(0)
-        expect(page).to have_text('Nenhum registro encontrado')
-        expect(page).to have_no_table
+        within('#cargo_shipments_listing') do
+          expect(page).to have_text('Nenhum registro encontrado')
+          expect(page).to have_no_table
+        end
       end
     end
 
@@ -255,6 +257,99 @@ describe 'Cargo shipments' do
     end
   end
 
+  context 'when trucks are arriving in the base region' do
+    let!(:owner) { create(:user, tenant:, user_type: :owner) }
+    let!(:ls) { create(:truck_group, :ls, tenant:) }
+    let!(:consolata) { create(:cargo_shipment, tenant:, origin_city: maringa, customer_name: 'CONSOLATA MARIALVA', truck_group: rodotrem) }
+    let!(:indemil) { create(:cargo_shipment, tenant:, origin_city: maringa, customer_name: 'INDEMIL GUAIRA', truck_group: ls) }
+
+    before do
+      maringa.update!(base: true)
+      carioca.update!(driver: create(:driver, tenant:, code: 501))
+      manifest = create(:atua_manifest, tenant:, plate: 'RHJ4E07', trip_started_at: Time.zone.local(2026, 12, 12, 8), closed_at: nil)
+      document = create(:atua_transport_document, tenant:, driver_code: 501, axles: 9)
+      create(:atua_manifest_document, tenant:, manifest_code: manifest.code, transport_document_number: document.number,
+                                      origin_city: 'Ipatinga', origin_state: 'MG', destination_city: 'Maringá', destination_state: 'PR')
+      login_as(owner, scope: :user)
+    end
+
+    scenario 'lists the trucks to allocate with their truck group and destination' do
+      visit cargo_shipments_path
+
+      expect(Atua::Manifest.count).to eq(1)
+      expect(Employee.active_drivers.count).to eq(1)
+      within('#cargo_supply') do
+        expect(page).to have_text('Chegando em NORTE DO PARANÁ e disponíveis na base.')
+        expect(html_table_to_rows(table: find('table'))).to eq(
+          [
+            ['Motorista', 'Placa', 'Tipo de conjunto', 'Destino', 'Em viagem desde', 'Situação', 'Carga encaminhada', 'Ações'],
+            ['CARIOCA', 'RHJ4E07', 'Rodotrem', 'Maringá - PR', '12/12/2026', 'Chegando', '', ''],
+          ],
+        )
+        expect(page).to have_link('Encaminhar carga', href: forwarding_cargo_shipments_path(employee_id: carioca.id))
+      end
+      expect(page).to have_css('.counter-card', text: "Caminhões a alocar\n1")
+    end
+
+    scenario 'answers not found when the driver is not a truck to allocate' do
+      page.driver.header('Accept', 'text/vnd.turbo-stream.html')
+      visit forwarding_cargo_shipments_path(employee_id: mechanic.id)
+
+      expect(page.status_code).to eq(404)
+    end
+
+    scenario 'forwards a compatible shipment to the arriving driver', :js do
+      visit cargo_shipments_path
+
+      within('#cargo_supply') { click_link 'Encaminhar carga' }
+
+      within('#cargo_shipment_forwarding_modal') do
+        expect(page).to have_text('Caminhão: CARIOCA · RHJ4E07 · Rodotrem · Maringá - PR')
+        expect(page).to have_select('Carga', options: ['Selecione', '14/12/2026 · CONSOLATA MARIALVA · São Paulo - SP · Rodotrem'])
+        select '14/12/2026 · CONSOLATA MARIALVA · São Paulo - SP · Rodotrem', from: 'Carga'
+        click_on 'Encaminhar'
+      end
+
+      expect(page).to have_text('Carga de CONSOLATA MARIALVA encaminhada com sucesso.')
+      expect(consolata.reload).to have_attributes(employee: carioca, status: :forwarded)
+      expect(indemil.reload.employee).to be_nil
+      within('#cargo_supply') do
+        expect(page).to have_text('CONSOLATA MARIALVA em 14/12/2026')
+        expect(page).to have_no_link('Encaminhar carga')
+      end
+    end
+
+    scenario 'keeps the driver, the situation and the action of the trucks on a phone', :js do
+      visit cargo_shipments_path
+      use_mobile_screen
+
+      within('#cargo_supply') do
+        expect(page).to have_css('th', text: 'MOTORISTA')
+        expect(page).to have_css('th', text: 'SITUAÇÃO')
+        expect(page).to have_no_css('th', text: 'PLACA')
+        expect(page).to have_no_css('th', text: 'DESTINO')
+        click_link 'Encaminhar carga'
+      end
+
+      expect(page).to have_css('#cargo_shipment_forwarding_modal', text: 'Caminhão: CARIOCA · RHJ4E07 · Rodotrem · Maringá - PR')
+      expect(page.evaluate_script('document.documentElement.scrollWidth <= window.innerWidth')).to be(true)
+    end
+
+    scenario 'shows the error when the shipment is no longer available', :js do
+      visit cargo_shipments_path
+      within('#cargo_supply') { click_link 'Encaminhar carga' }
+      consolata.update!(forwarding_note: 'AMARAL BIGOLIN')
+
+      within('#cargo_shipment_forwarding_modal') do
+        select '14/12/2026 · CONSOLATA MARIALVA · São Paulo - SP · Rodotrem', from: 'Carga'
+        click_on 'Encaminhar'
+
+        expect(page).to have_text('Nenhuma carga aberta da região aceita este caminhão.')
+      end
+      expect(consolata.reload.employee).to be_nil
+    end
+  end
+
   context 'when an operator is signed in' do
     let!(:operator) { create(:user, tenant:, name: 'Carla Operadora') }
     let!(:shipment) { create(:cargo_shipment, tenant:, origin_city: maringa, customer_name: 'TERRAFEC') }
@@ -279,6 +374,14 @@ describe 'Cargo shipments' do
         expect(CargoShipment.count).to eq(1)
         expect(html_table_to_rows.last).to eq(['14/12/2026', 'TERRAFEC', 'Maringá - PR', 'São Paulo - SP', '', '', '', 'Aberta', ''])
         expect(page).to have_no_link('Nova Carga')
+      end
+
+      scenario 'cannot forward a shipment through a forged request' do
+        page.driver.submit :post, forward_cargo_shipments_path,
+                           { cargo_shipment_forwarding: { employee_id: carioca.id, cargo_shipment_id: shipment.id } }
+
+        expect(page).to have_text('Você não possui acesso a esta funcionalidade.')
+        expect(shipment.reload.employee).to be_nil
       end
 
       scenario 'cannot cancel a shipment through a forged request' do

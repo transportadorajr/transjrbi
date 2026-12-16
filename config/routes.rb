@@ -196,6 +196,10 @@ Rails.application.routes.draw do
     resources :vehicle_availabilities, only: :index
     resources :vehicle_availability_orders, only: :show, path: 'vehicle_availabilities/maintenance_orders'
     resources :cargo_shipments do
+      collection do
+        get :forwarding
+        post :forward
+      end
       member do
         patch :cancel
         patch :reopen
