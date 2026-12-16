@@ -1,0 +1,115 @@
+require 'rails_helper'
+
+RSpec.describe CargoShipment do
+  let(:tenant) { create(:tenant) }
+  let(:maringa) { create(:city, tenant:, name: 'Maringá', state: 'PR') }
+
+  describe 'validations' do
+    it 'requires the customer, the loading date and a two letter destination state' do
+      shipment = described_class.new(tenant:, origin_city: maringa, destination_state: 'São Paulo')
+
+      expect(shipment).not_to be_valid
+      expect(shipment.errors.attribute_names).to contain_exactly(:customer_name, :loading_on, :destination_state)
+    end
+
+    it 'does not accept a weight that is not positive' do
+      shipment = build(:cargo_shipment, tenant:, origin_city: maringa, weight_tons: 0)
+
+      expect(shipment).not_to be_valid
+      expect(shipment.errors.attribute_names).to eq([:weight_tons])
+    end
+  end
+
+  describe '#status' do
+    let(:driver) { create(:employee, tenant:) }
+
+    it 'is open without a driver or a forwarding note' do
+      expect(build(:cargo_shipment, tenant:, origin_city: maringa).status).to eq(:open)
+    end
+
+    it 'is forwarded with a driver or a forwarding note' do
+      expect(build(:cargo_shipment, tenant:, origin_city: maringa, employee: driver).status).to eq(:forwarded)
+      expect(build(:cargo_shipment, tenant:, origin_city: maringa, forwarding_note: 'AMARAL BIGOLIN').status).to eq(:forwarded)
+    end
+
+    it 'is canceled even when the shipment was forwarded' do
+      expect(build(:cargo_shipment, tenant:, origin_city: maringa, employee: driver, canceled_at: Time.current).status).to eq(:canceled)
+    end
+  end
+
+  describe '.by_status' do
+    let!(:open) { create(:cargo_shipment, tenant:, origin_city: maringa) }
+    let!(:with_driver) { create(:cargo_shipment, tenant:, origin_city: maringa, employee: create(:employee, tenant:)) }
+    let!(:with_note) { create(:cargo_shipment, tenant:, origin_city: maringa, forwarding_note: 'AMARAL BIGOLIN') }
+    let!(:canceled) { create(:cargo_shipment, tenant:, origin_city: maringa, forwarding_note: 'GILSON', canceled_at: Time.current) }
+
+    it 'filters the shipments by the derived status' do
+      expect(described_class.by_status('open')).to contain_exactly(open)
+      expect(described_class.by_status('forwarded')).to contain_exactly(with_driver, with_note)
+      expect(described_class.by_status('canceled')).to contain_exactly(canceled)
+      expect(described_class.by_status('unknown')).to contain_exactly(open, with_driver, with_note, canceled)
+    end
+  end
+
+  describe 'loading date scopes' do
+    let!(:monday) { create(:cargo_shipment, tenant:, origin_city: maringa, loading_on: Date.new(2026, 12, 14)) }
+    let!(:tuesday) { create(:cargo_shipment, tenant:, origin_city: maringa, loading_on: Date.new(2026, 12, 15)) }
+
+    it 'keeps the shipments inside the period and ignores an invalid date' do
+      expect(described_class.loading_from('2026-12-15')).to contain_exactly(tuesday)
+      expect(described_class.loading_until('2026-12-14')).to contain_exactly(monday)
+      expect(described_class.loading_from('15/12/2026')).to contain_exactly(monday, tuesday)
+    end
+  end
+
+  describe '.by_origin_macro_region' do
+    let(:north) { create(:macro_region, tenant:, name: 'NORTE DO PARANÁ', state: 'PR', city_names: ['Maringá']) }
+    let(:northwest) { create(:macro_region, tenant:, name: 'NOROESTE DO PARANÁ', state: 'PR', city_names: ['Paranavaí']) }
+    let!(:from_maringa) { create(:cargo_shipment, tenant:, origin_city: north.cities.first) }
+    let!(:from_paranavai) { create(:cargo_shipment, tenant:, origin_city: northwest.cities.first) }
+
+    it 'keeps the shipments whose origin city belongs to the macro region' do
+      expect(described_class.by_origin_macro_region(northwest.id)).to contain_exactly(from_paranavai)
+    end
+  end
+
+  describe '#validate_cancel' do
+    context 'when the shipment is active' do
+      let!(:shipment) { create(:cargo_shipment, tenant:, origin_city: maringa) }
+
+      it 'cancels the shipment' do
+        expect(shipment.validate_cancel).to be(true)
+        expect(shipment.reload).to be_canceled
+      end
+    end
+
+    context 'when the shipment is already canceled' do
+      let!(:shipment) { create(:cargo_shipment, tenant:, origin_city: maringa, canceled_at: Time.current) }
+
+      it 'adds an error' do
+        expect(shipment.validate_cancel).to be_nil
+        expect(shipment.errors.full_messages).to eq(['Esta carga já está cancelada.'])
+      end
+    end
+  end
+
+  describe '#validate_reopen' do
+    context 'when the shipment is canceled' do
+      let!(:shipment) { create(:cargo_shipment, tenant:, origin_city: maringa, canceled_at: Time.current) }
+
+      it 'reopens the shipment' do
+        expect(shipment.validate_reopen).to be(true)
+        expect(shipment.reload).not_to be_canceled
+      end
+    end
+
+    context 'when the shipment is not canceled' do
+      let!(:shipment) { create(:cargo_shipment, tenant:, origin_city: maringa) }
+
+      it 'adds an error' do
+        expect(shipment.validate_reopen).to be_nil
+        expect(shipment.errors.full_messages).to eq(['Esta carga não está cancelada.'])
+      end
+    end
+  end
+end

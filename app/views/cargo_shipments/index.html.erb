@@ -1,0 +1,35 @@
+<% content_for :title, t('.title') %>
+
+<div class="page-shell">
+  <%= page_header_tag t('.title'), subtitle: t('.subtitle') do %>
+    <%= link_to_filters('#filtersModal', class: 'btn btn-outline-secondary btn-round') %>
+    <%= pdf_export_button %>
+    <%= xlsx_export_button %>
+    <%= cargo_shipment_create_button %>
+  <% end %>
+
+  <%= render 'filters' %>
+
+  <div class="row g-3 mb-4">
+    <%= counter_card(:dark, t('.counters.total'), @counts[:total], col_class: 'col-6 col-lg-3') %>
+    <%= counter_card(:warning, t('.counters.open'), @counts[:open], col_class: 'col-6 col-lg-3') %>
+    <%= counter_card(:success, t('.counters.forwarded'), @counts[:forwarded], col_class: 'col-6 col-lg-3') %>
+    <%= counter_card(:danger, t('.counters.canceled'), @counts[:canceled], col_class: 'col-6 col-lg-3') %>
+  </div>
+
+  <div class="card table-card">
+    <div class="table-card-header">
+      <div class="table-card-heading">
+        <p class="table-card-title"><%= t('.title') %></p>
+        <p class="table-card-subtitle"><%= t('shared.total_records', count: @cargo_shipments.total_count) %></p>
+      </div>
+    </div>
+    <div class="table-card-body">
+      <% if @cargo_shipments.any? %>
+        <%= render 'table', collection: @cargo_shipments %>
+      <% else %>
+        <%= render 'shared/no_content' %>
+      <% end %>
+    </div>
+  </div>
+</div>

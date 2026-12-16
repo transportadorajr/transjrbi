@@ -1,0 +1,103 @@
+class CargoShipmentsController < BaseController
+  has_scope :by_customer_name, as: :customer_name
+  has_scope :by_origin_macro_region, as: :macro_region_id
+  has_scope :loading_from, as: :loading_from, default: -> { Date.current.iso8601 }
+  has_scope :loading_until, as: :loading_until
+  has_scope :by_status, as: :status
+
+  before_action :set_cargo_shipment, only: %i[show edit update destroy cancel reopen]
+
+  def index
+    authorize!(:read, :cargo_shipments)
+
+    shipments = current_tenant.cargo_shipments
+    counted = apply_scopes(shipments, params.except(:status))
+
+    @cargo_shipments = listing_page(apply_sort(apply_scopes(shipments).preload(:origin_city, :truck_group, :employee), :loading_on, :id))
+    @macro_regions = current_tenant.macro_regions.where(id: current_tenant.cities.select(:macro_region_id)).order(:name)
+    @counts = { total: counted.count, open: counted.open.count, forwarded: counted.forwarded.count, canceled: counted.canceled.count }
+
+    respond_with_listing(orientation: :landscape, xlsx: @cargo_shipments)
+  end
+
+  def show
+    authorize!(:read, :cargo_shipments)
+  end
+
+  def new
+    authorize!(:create, :cargo_shipments)
+
+    @cargo_shipment_form = CargoShipmentForm.new(tenant: current_tenant, loading_on: Date.current)
+  end
+
+  def edit
+    authorize!(:update, :cargo_shipments)
+
+    @cargo_shipment_form = CargoShipmentForm.for_cargo_shipment(@cargo_shipment)
+  end
+
+  def create
+    authorize!(:create, :cargo_shipments)
+
+    @cargo_shipment_form = CargoShipmentForm.new(tenant: current_tenant, **cargo_shipment_params)
+
+    if @cargo_shipment_form.save
+      redirect_to cargo_shipment_path(@cargo_shipment_form.cargo_shipment), notice: t('.success')
+    else
+      flash.now[:alert] = @cargo_shipment_form.errors.full_messages.to_sentence
+      render :new, status: :unprocessable_content
+    end
+  end
+
+  def update
+    authorize!(:update, :cargo_shipments)
+
+    @cargo_shipment_form = CargoShipmentForm.for_cargo_shipment(@cargo_shipment)
+    @cargo_shipment_form.assign_attributes(cargo_shipment_params)
+
+    if @cargo_shipment_form.save
+      redirect_to cargo_shipment_path(@cargo_shipment), notice: t('.success')
+    else
+      flash.now[:alert] = @cargo_shipment_form.errors.full_messages.to_sentence
+      render :edit, status: :unprocessable_content
+    end
+  end
+
+  def destroy
+    authorize!(:destroy, :cargo_shipments)
+
+    @cargo_shipment.destroy!
+    redirect_to cargo_shipments_path, notice: t('.success')
+  end
+
+  def cancel
+    authorize!(:update, :cargo_shipments)
+
+    if @cargo_shipment.validate_cancel
+      redirect_to cargo_shipment_path(@cargo_shipment), notice: t('.success')
+    else
+      redirect_to cargo_shipment_path(@cargo_shipment), alert: @cargo_shipment.errors.full_messages.to_sentence
+    end
+  end
+
+  def reopen
+    authorize!(:update, :cargo_shipments)
+
+    if @cargo_shipment.validate_reopen
+      redirect_to cargo_shipment_path(@cargo_shipment), notice: t('.success')
+    else
+      redirect_to cargo_shipment_path(@cargo_shipment), alert: @cargo_shipment.errors.full_messages.to_sentence
+    end
+  end
+
+  private
+
+  def set_cargo_shipment
+    @cargo_shipment = current_tenant.cargo_shipments.find(params.expect(:id))
+  end
+
+  def cargo_shipment_params
+    params.expect(cargo_shipment: %i[customer_name origin_city_id destination_city destination_state loading_on weight_tons truck_group_id
+                                     employee_id forwarding_note notes prioritized])
+  end
+end

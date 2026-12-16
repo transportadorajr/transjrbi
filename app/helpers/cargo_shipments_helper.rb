@@ -1,0 +1,157 @@
+module CargoShipmentsHelper
+  STATUS_KINDS = { open: :warning, forwarded: :success, canceled: :danger }.freeze
+
+  def cargo_shipments_menu(cargo_shipment)
+    menus = []
+
+    menus << cargo_shipment_show_menu(cargo_shipment) if can?(:read, :cargo_shipments)
+    menus << cargo_shipment_edit_menu(cargo_shipment) if can?(:update, :cargo_shipments)
+    menus << cargo_shipment_status_menu(cargo_shipment) if can?(:update, :cargo_shipments)
+    menus << cargo_shipment_destroy_menu(cargo_shipment) if can?(:destroy, :cargo_shipments)
+
+    menus
+  end
+
+  def cargo_shipment_status_label(cargo_shipment)
+    t(cargo_shipment.status, scope: 'cargo_shipments.statuses')
+  end
+
+  def cargo_shipment_status_badge(cargo_shipment)
+    status_badge(cargo_shipment_status_label(cargo_shipment), kind: STATUS_KINDS.fetch(cargo_shipment.status))
+  end
+
+  def cargo_shipment_priority_label(cargo_shipment)
+    t(cargo_shipment.prioritized? ? :yes : :no, scope: 'cargo_shipments.priorities')
+  end
+
+  def cargo_shipment_loading_from_filter
+    params.key?(:loading_from) ? params[:loading_from] : Date.current.iso8601
+  end
+
+  def cargo_shipment_row_class(cargo_shipment)
+    'table-warning' if cargo_shipment.prioritized? && !cargo_shipment.canceled?
+  end
+
+  def cargo_shipment_destination(cargo_shipment)
+    return cargo_shipment.destination_state if cargo_shipment.destination_city.blank?
+
+    t('cargo_shipments.city_state', city: cargo_shipment.destination_city, state: cargo_shipment.destination_state)
+  end
+
+  def cargo_shipment_origin(cargo_shipment)
+    t('cargo_shipments.city_state', city: cargo_shipment.origin_city.name, state: cargo_shipment.origin_city.state)
+  end
+
+  def cargo_shipment_weight(cargo_shipment)
+    return if cargo_shipment.weight_tons.nil?
+
+    t('cargo_shipments.weight', weight: number_with_precision(cargo_shipment.weight_tons, precision: 3, strip_insignificant_zeros: true))
+  end
+
+  def cargo_shipment_forwarding(cargo_shipment)
+    driver = cargo_shipment.employee && (cargo_shipment.employee.nickname.presence || cargo_shipment.employee.name)
+
+    [driver, cargo_shipment.forwarding_note].compact.join(' · ')
+  end
+
+  def cargo_shipment_origin_city_label(city)
+    t('cargo_shipments.city_state', city: city.name, state: city.state)
+  end
+
+  def cargo_shipment_driver_label(employee)
+    return employee.name if employee.nickname.blank?
+
+    t('cargo_shipments.driver_with_nickname', name: employee.name, nickname: employee.nickname)
+  end
+
+  def cargo_shipment_form_url(cargo_shipment_form)
+    cargo_shipment_form.persisted? ? cargo_shipment_path(cargo_shipment_form.cargo_shipment) : cargo_shipments_path
+  end
+
+  def cargo_shipment_form_submit_label(cargo_shipment_form)
+    t("helpers.submit.cargo_shipment.#{cargo_shipment_form.persisted? ? :update : :create}")
+  end
+
+  def cargo_shipment_create_button
+    create_button(t('cargo_shipments.index.new_cargo_shipment')) if can?(:create, :cargo_shipments)
+  end
+
+  def cargo_shipment_edit_button(cargo_shipment)
+    return unless can?(:update, :cargo_shipments)
+
+    link_to edit_cargo_shipment_path(cargo_shipment), class: 'btn btn-outline-secondary btn-round' do
+      concat icon(:pencil, class: 'me-2')
+      concat t('cargo_shipments.show.edit')
+    end
+  end
+
+  def cargo_shipment_status_button(cargo_shipment)
+    return unless can?(:update, :cargo_shipments)
+
+    if cargo_shipment.canceled?
+      button_to reopen_cargo_shipment_path(cargo_shipment), method: :patch, class: 'btn btn-outline-success btn-round', form_class: 'd-inline' do
+        safe_join([icon(:'arrow-counterclockwise', class: 'me-2'), t('cargo_shipments.show.reopen')])
+      end
+    else
+      button_to cancel_cargo_shipment_path(cargo_shipment), method: :patch, class: 'btn btn-outline-danger btn-round', form_class: 'd-inline',
+                                                            form: { data: { turbo_confirm: t('cargo_shipments.index.confirm_cancel') } } do
+        safe_join([icon(:'slash-circle', class: 'me-2'), t('cargo_shipments.show.cancel')])
+      end
+    end
+  end
+
+  def cargo_shipments_pdf_report(cargo_shipments)
+    PdfReport.new(
+      title: t('cargo_shipments.index.pdf.header'),
+      columns: cargo_shipments_pdf_columns,
+      rows: cargo_shipments.map do |shipment|
+        [l(shipment.loading_on), shipment.customer_name, cargo_shipment_origin(shipment), cargo_shipment_destination(shipment),
+         cargo_shipment_weight(shipment).to_s, shipment.truck_group&.name.to_s, cargo_shipment_forwarding(shipment),
+         cargo_shipment_status_label(shipment)]
+      end,
+    )
+  end
+
+  private
+
+  def cargo_shipments_pdf_columns
+    [
+      pdf_column(CargoShipment.human_attribute_name(:loading_on), '1.2fr'), pdf_column(CargoShipment.human_attribute_name(:customer_name), '2fr'),
+      pdf_column(CargoShipment.human_attribute_name(:origin_city), '1.6fr'), pdf_column(CargoShipment.human_attribute_name(:destination), '1.6fr'),
+      pdf_column(CargoShipment.human_attribute_name(:weight_tons), '1fr', align: :right),
+      pdf_column(CargoShipment.human_attribute_name(:truck_group), '1.2fr'), pdf_column(CargoShipment.human_attribute_name(:forwarding), '2fr'),
+      pdf_column(CargoShipment.human_attribute_name(:status), '1.1fr')
+    ]
+  end
+
+  def cargo_shipment_show_menu(cargo_shipment)
+    Menu.new(name: :show, record: cargo_shipment, url: cargo_shipment_path(cargo_shipment), icon: :eye)
+  end
+
+  def cargo_shipment_edit_menu(cargo_shipment)
+    Menu.new(name: :edit, record: cargo_shipment, url: edit_cargo_shipment_path(cargo_shipment), icon: :pencil)
+  end
+
+  def cargo_shipment_status_menu(cargo_shipment)
+    if cargo_shipment.canceled?
+      Menu.new(name: :reopen, record: cargo_shipment, url: reopen_cargo_shipment_path(cargo_shipment), icon: :'arrow-counterclockwise',
+               data: { turbo_method: :patch })
+    else
+      Menu.new(name: :cancel, record: cargo_shipment, url: cancel_cargo_shipment_path(cargo_shipment), icon: :'slash-circle',
+               data: { turbo_confirm: t('cargo_shipments.index.confirm_cancel'), turbo_method: :patch })
+    end
+  end
+
+  def cargo_shipment_destroy_menu(cargo_shipment)
+    Menu.new(
+      name: :destroy,
+      record: cargo_shipment,
+      url: cargo_shipment_path(cargo_shipment),
+      icon: :'x-circle',
+      data: {
+        turbo_confirm: t('cargo_shipments.index.confirm_destroy'),
+        turbo_method: :delete,
+      },
+    )
+  end
+end

@@ -12,6 +12,7 @@ class City < ApplicationRecord
   belongs_to :macro_region, optional: true
 
   has_many :work_schedule_days, dependent: :nullify
+  has_many :cargo_shipments, foreign_key: :origin_city_id, inverse_of: :origin_city, dependent: :restrict_with_error
 
   time_based_flag :base, scheduled: false
 

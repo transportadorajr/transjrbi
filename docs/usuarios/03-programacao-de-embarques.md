@@ -1,0 +1,40 @@
+# Programação de embarques
+
+A tela **Programação de embarques** substitui a planilha de programação: nela ficam as cargas
+que precisam ser carregadas, a data de carregamento e o motorista encaminhado para cada uma.
+Ela fica no menu **Logística > Programação de embarques** e aparece para quem tem permissão de
+Programação de embarques.
+
+## Cadastrar uma carga
+
+1. Abra **Logística > Programação de embarques** e toque em **Nova Carga**.
+2. Preencha o **Cliente**, a **Data de carregamento**, a **Cidade de origem** e o destino.
+   Quando só o estado do destino for conhecido (por exemplo, "SP"), deixe a cidade em branco e
+   preencha apenas a **UF de destino**.
+3. Se quiser, informe as **Toneladas**, o **Tipo de conjunto** que a carga exige (Rodotrem,
+   Quarto eixo, LS…) e as **Observações**.
+4. Marque **Carga prioritária** para destacar a carga em amarelo na lista, como era feito na
+   planilha.
+5. Toque em **Cadastrar Carga**.
+
+A cidade de origem é escolhida entre as cidades cadastradas em **Cadastros > Cidades**.
+
+## Encaminhar uma carga
+
+Ao alterar a carga, escolha o **Motorista** da frota que vai carregá-la. Para um terceiro ou
+outro encaminhamento, escreva no campo **Terceiro ou outro encaminhamento**. Assim que um dos
+dois é preenchido, a carga passa de **Aberta** para **Encaminhada**.
+
+## Situações
+
+- **Aberta:** a carga ainda não tem motorista encaminhado.
+- **Encaminhada:** a carga já tem um motorista ou um terceiro definido.
+- **Cancelada:** a carga não vai mais ser carregada. Use **Cancelar carga** em vez de excluir,
+  para manter o histórico. Uma carga cancelada pode ser reaberta.
+
+## Filtros e exportação
+
+A lista mostra, de início, as cargas com carregamento de hoje em diante, ordenadas pela data.
+No botão de filtros é possível escolher outro período, o cliente, a região de origem e a
+situação. Os quadros no topo contam as cargas abertas, encaminhadas e canceladas do filtro
+escolhido. A lista pode ser exportada em PDF e em Excel.

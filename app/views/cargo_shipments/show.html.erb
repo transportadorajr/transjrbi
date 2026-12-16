@@ -1,0 +1,55 @@
+<% content_for :title, @cargo_shipment.customer_name %>
+
+<div class="page-shell">
+  <div class="mb-3 page-breadcrumb">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><%= link_to t('cargo_shipments.index.title'), cargo_shipments_path %></li>
+        <li class="breadcrumb-item active" aria-current="page"><%= @cargo_shipment.customer_name %></li>
+      </ol>
+    </nav>
+    <%= page_header_tag @cargo_shipment.customer_name, back_path: cargo_shipments_path, back_title: t('.back'), wrapper_class: 'mb-0' do %>
+      <%= cargo_shipment_status_button(@cargo_shipment) %>
+      <%= cargo_shipment_edit_button(@cargo_shipment) %>
+    <% end %>
+  </div>
+
+  <div class="card detail-card">
+    <div class="detail-card-header">
+      <p class="detail-card-title"><%= t('.cargo_shipment_data') %></p>
+    </div>
+    <div class="detail-card-body">
+      <dl class="row detail-list mb-0" id="cargo_shipment_data">
+        <dt class="col-12 col-md-3"><%= CargoShipment.human_attribute_name(:customer_name) %></dt>
+        <dd class="col-12 col-md-9 text-break"><%= @cargo_shipment.customer_name %></dd>
+
+        <dt class="col-12 col-md-3"><%= CargoShipment.human_attribute_name(:loading_on) %></dt>
+        <dd class="col-12 col-md-9"><%= l(@cargo_shipment.loading_on) %></dd>
+
+        <dt class="col-12 col-md-3"><%= CargoShipment.human_attribute_name(:origin_city) %></dt>
+        <dd class="col-12 col-md-9"><%= cargo_shipment_origin(@cargo_shipment) %></dd>
+
+        <dt class="col-12 col-md-3"><%= CargoShipment.human_attribute_name(:destination) %></dt>
+        <dd class="col-12 col-md-9 text-break"><%= cargo_shipment_destination(@cargo_shipment) %></dd>
+
+        <dt class="col-12 col-md-3"><%= CargoShipment.human_attribute_name(:weight_tons) %></dt>
+        <dd class="col-12 col-md-9"><%= cargo_shipment_weight(@cargo_shipment) %></dd>
+
+        <dt class="col-12 col-md-3"><%= CargoShipment.human_attribute_name(:truck_group) %></dt>
+        <dd class="col-12 col-md-9"><%= @cargo_shipment.truck_group&.name %></dd>
+
+        <dt class="col-12 col-md-3"><%= CargoShipment.human_attribute_name(:forwarding) %></dt>
+        <dd class="col-12 col-md-9 text-break"><%= cargo_shipment_forwarding(@cargo_shipment) %></dd>
+
+        <dt class="col-12 col-md-3"><%= CargoShipment.human_attribute_name(:prioritized) %></dt>
+        <dd class="col-12 col-md-9"><%= cargo_shipment_priority_label(@cargo_shipment) %></dd>
+
+        <dt class="col-12 col-md-3"><%= CargoShipment.human_attribute_name(:status) %></dt>
+        <dd class="col-12 col-md-9"><%= cargo_shipment_status_badge(@cargo_shipment) %></dd>
+
+        <dt class="col-12 col-md-3"><%= CargoShipment.human_attribute_name(:notes) %></dt>
+        <dd class="col-12 col-md-9 text-break"><%= @cargo_shipment.notes %></dd>
+      </dl>
+    </div>
+  </div>
+</div>
