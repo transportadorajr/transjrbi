@@ -5990,12 +5990,18 @@ pt-BR:
         driver: Motorista
         plate: Placa
         trip_started_on: Em viagem desde
+        estimated_arrival_at: Previsão de chegada
+        remaining_km: Km restantes
+        current_position: Posição atual
         kind: Situação
         shipment: Carga encaminhada
+      no_estimate: Sem previsão
+      remaining_km: faltam %{km} km
     forwarding:
       heading: Encaminhar carga
       title: 'Caminhão: %{truck}'
       submit: Encaminhar
+      before_arrival: antes da chegada
       no_compatible_shipments: >-
         Nenhuma carga aberta da região aceita este caminhão. Cadastre a carga ou confira o tipo de conjunto exigido.
     form:

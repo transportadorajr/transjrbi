@@ -1,7 +1,10 @@
 require 'rails_helper'
 
 describe 'Cargo shipments' do
-  before { travel_to Time.zone.local(2026, 12, 14, 9) }
+  before do
+    travel_to Time.zone.local(2026, 12, 14, 9)
+    allow(Gerensat::TripEstimatesCommand).to receive(:call).and_return({})
+  end
 
   let!(:tenant) { create(:tenant) }
   let!(:other_tenant) { create(:tenant, name: 'Outra Transportadora Ltda', trade_name: 'Outra') }
@@ -282,8 +285,9 @@ describe 'Cargo shipments' do
         expect(page).to have_text('Chegando em NORTE DO PARANÁ e disponíveis na base.')
         expect(html_table_to_rows(table: find('table'))).to eq(
           [
-            ['Motorista', 'Placa', 'Tipo de conjunto', 'Destino', 'Em viagem desde', 'Situação', 'Carga encaminhada', 'Ações'],
-            ['CARIOCA', 'RHJ4E07', 'Rodotrem', 'Maringá - PR', '12/12/2026', 'Chegando', '', ''],
+            ['Motorista', 'Placa', 'Tipo de conjunto', 'Destino', 'Em viagem desde', 'Previsão de chegada', 'Posição atual', 'Situação',
+             'Carga encaminhada', 'Ações'],
+            ['CARIOCA', 'RHJ4E07', 'Rodotrem', 'Maringá - PR', '12/12/2026', 'Sem previsão', '', 'Chegando', '', ''],
           ],
         )
         expect(page).to have_link('Encaminhar carga', href: forwarding_cargo_shipments_path(employee_id: carioca.id))
@@ -347,6 +351,118 @@ describe 'Cargo shipments' do
         expect(page).to have_text('Nenhuma carga aberta da região aceita este caminhão.')
       end
       expect(consolata.reload.employee).to be_nil
+    end
+  end
+
+  context 'when the arriving truck has a Gerensat estimate' do
+    let!(:owner) { create(:user, tenant:, user_type: :owner) }
+    let!(:before_arrival) { create(:cargo_shipment, tenant:, origin_city: maringa, customer_name: 'CONSOLATA MARIALVA', loading_on: Date.new(2026, 12, 14)) }
+    let!(:after_arrival) { create(:cargo_shipment, tenant:, origin_city: maringa, customer_name: 'RIO AZUL', loading_on: Date.new(2026, 12, 15)) }
+    let(:api_url) { 'https://gerensat.example.test/Api' }
+
+    before do
+      allow(Gerensat::TripEstimatesCommand).to receive(:call).and_call_original
+      allow(Rails.application.credentials).to receive(:dig).and_call_original
+      allow(Rails.application.credentials).to receive(:dig).with(:gerensat, anything) do |_scope, key|
+        { username: 'api.test', password: 'secret', url: api_url }[key]
+      end
+      stub_request(:post, "#{api_url}/usuario/login")
+        .to_return(status: 200, body: { status: true, result: { token: 'token-1', expires: '7h' }, id: 1 }.to_json)
+      stub_request(:post, "#{api_url}/posicoes/ultimas").to_return(status: 200, body: {
+        status: true,
+        result: [{
+          placa: 'RHJ-4E07', datahora: '2026-12-14 08:50:00', posicao: 'BR-376, km 180, Mandaguari - PR',
+          viagem: { id: 662_019, transittime: { chegadaEstimada: '2026-12-15 08:30:00', statusLogistico: 'No prazo', distanciaRestanteMetros: 320_400 } }
+        }],
+      }.to_json)
+
+      maringa.update!(base: true)
+      carioca.update!(driver: create(:driver, tenant:, code: 501))
+      manifest = create(:atua_manifest, tenant:, plate: 'RHJ4E07', trip_started_at: Time.zone.local(2026, 12, 12, 8), closed_at: nil)
+      document = create(:atua_transport_document, tenant:, driver_code: 501, axles: 9)
+      create(:atua_manifest_document, tenant:, manifest_code: manifest.code, transport_document_number: document.number,
+                                      origin_city: 'Ipatinga', origin_state: 'MG', destination_city: 'Maringá', destination_state: 'PR')
+      create(:atua_manifest, tenant:, plate: 'BBB2B22', trip_started_at: Time.zone.local(2026, 12, 13, 8), closed_at: nil).tap do |without_sm|
+        trip_document = create(:atua_transport_document, tenant:, driver_code: 777, driver_name: 'AMARAL BIGOLIN', axles: 6)
+        create(:atua_manifest_document, tenant:, manifest_code: without_sm.code, transport_document_number: trip_document.number,
+                                        destination_city: 'Maringá', destination_state: 'PR')
+      end
+      login_as(owner, scope: :user)
+    end
+
+    scenario 'shows the estimated arrival and lists the earliest arrival first' do
+      visit cargo_shipments_path
+
+      expect(Atua::Manifest.count).to eq(2)
+      within('#cargo_supply') do
+        expect(html_table_to_rows(table: find('table'))).to eq(
+          [
+            ['Motorista', 'Placa', 'Tipo de conjunto', 'Destino', 'Em viagem desde', 'Previsão de chegada', 'Posição atual', 'Situação',
+             'Carga encaminhada', 'Ações'],
+            ['CARIOCA', 'RHJ4E07', 'Rodotrem', 'Maringá - PR', '12/12/2026', '15/12/2026 08:30 No prazo',
+             'faltam 320 km · BR-376, km 180, Mandaguari - PR', 'Chegando', '', ''],
+            ['AMARAL BIGOLIN', 'BBB2B22', '', 'Maringá - PR', '13/12/2026', 'Sem previsão', '', 'Chegando', '', ''],
+          ],
+        )
+      end
+      expect(WebMock).to have_requested(:post, "#{api_url}/posicoes/ultimas").with(body: { statusViagem: true }.to_json).once
+    end
+
+    scenario 'warns about the shipments loading before the estimated arrival', :js do
+      visit cargo_shipments_path
+
+      within('#cargo_supply') { click_link 'Encaminhar carga' }
+
+      within('#cargo_shipment_forwarding_modal') do
+        expect(page).to have_select('Carga', options: ['Selecione', '14/12/2026 · CONSOLATA MARIALVA · São Paulo - SP · antes da chegada',
+                                                       '15/12/2026 · RIO AZUL · São Paulo - SP'])
+      end
+    end
+
+    scenario 'keeps the estimated arrival visible on a phone', :js do
+      visit cargo_shipments_path
+      use_mobile_screen
+
+      within('#cargo_supply') do
+        expect(page).to have_css('th', text: 'PREVISÃO DE CHEGADA')
+        expect(page).to have_no_css('th', text: 'POSIÇÃO ATUAL')
+        expect(page).to have_text('15/12/2026 08:30')
+      end
+      expect(page.evaluate_script('document.documentElement.scrollWidth <= window.innerWidth')).to be(true)
+    end
+  end
+
+  context 'when the Gerensat API is unavailable' do
+    let!(:owner) { create(:user, tenant:, user_type: :owner) }
+    let(:api_url) { 'https://gerensat.example.test/Api' }
+
+    before do
+      allow(Gerensat::TripEstimatesCommand).to receive(:call).and_call_original
+      allow(Rails.application.credentials).to receive(:dig).and_call_original
+      allow(Rails.application.credentials).to receive(:dig).with(:gerensat, anything) do |_scope, key|
+        { username: 'api.test', password: 'secret', url: api_url }[key]
+      end
+      stub_request(:post, "#{api_url}/usuario/login").to_timeout
+      allow(Rails.error).to receive(:report).and_call_original
+
+      maringa.update!(base: true)
+      carioca.update!(driver: create(:driver, tenant:, code: 501))
+      manifest = create(:atua_manifest, tenant:, plate: 'RHJ4E07', trip_started_at: Time.zone.local(2026, 12, 12, 8), closed_at: nil)
+      document = create(:atua_transport_document, tenant:, driver_code: 501, axles: 9)
+      create(:atua_manifest_document, tenant:, manifest_code: manifest.code, transport_document_number: document.number,
+                                      destination_city: 'Maringá', destination_state: 'PR')
+      login_as(owner, scope: :user)
+    end
+
+    scenario 'opens the screen without the estimated arrival' do
+      visit cargo_shipments_path
+
+      expect(page).to have_css('h1.page-title', text: 'Programação de embarques')
+      expect(Atua::Manifest.count).to eq(1)
+      within('#cargo_supply') do
+        expect(html_table_to_rows(table: find('table')).last.values_at(0, 5)).to eq(['CARIOCA', 'Sem previsão'])
+      end
+      expect(Rails.error).to have_received(:report).with(an_instance_of(Gerensat::RequestError)).at_least(:once)
     end
   end
 
