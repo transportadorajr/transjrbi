@@ -8,9 +8,12 @@ RSpec.describe CargoShipmentForm do
   let(:driver_position) { create(:job_position, tenant:, area_type: 'driver') }
   let(:mechanic_position) { create(:job_position, tenant:, area_type: 'mechanic') }
   let(:carioca) { create(:employee, tenant:, name: 'JOSÉ DA SILVA', nickname: 'CARIOCA', job_position: driver_position) }
+  let(:consolata) do
+    create(:atua_customer, tenant:, code: 7101, name: 'consolata  marialva', document: '12.345.678/0001-90', document_digits: '12345678000190')
+  end
 
   def form_with(**attributes)
-    described_class.new(tenant:, customer_name: 'consolata  marialva', origin_city_id: maringa.id, destination_state: 'sp',
+    described_class.new(tenant:, customer_code: consolata.code, origin_city_id: maringa.id, destination_state: 'sp',
                         loading_on: Date.new(2026, 12, 14), **attributes)
   end
 
@@ -19,13 +22,44 @@ RSpec.describe CargoShipmentForm do
       form = described_class.new(tenant:)
 
       expect(form).not_to be_valid
-      expect(form.errors.attribute_names).to contain_exactly(:customer_name, :origin_city_id, :destination_state, :loading_on)
+      expect(form.errors.attribute_names).to contain_exactly(:customer_code, :origin_city_id, :destination_state, :loading_on)
     end
 
     it 'does not accept a weight that is not a positive number' do
       expect(form_with(weight_tons: '0')).not_to be_valid
       expect(form_with(weight_tons: 'trinta')).not_to be_valid
       expect(form_with(weight_tons: '37,5')).to be_valid
+    end
+
+    it 'does not accept a delivery date before the loading date' do
+      form = form_with(delivery_on: Date.new(2026, 12, 13))
+
+      expect(form).not_to be_valid
+      expect(form.errors.full_messages).to eq(['Data de entrega não pode ser antes da data de carregamento'])
+      expect(form_with(delivery_on: Date.new(2026, 12, 14))).to be_valid
+    end
+
+    it 'only accepts the known vehicle types' do
+      expect(form_with(vehicle_types: ['', 'sider', 'rodotrem'])).to be_valid
+
+      form = form_with(vehicle_types: %w[sider truck])
+
+      expect(form).not_to be_valid
+      expect(form.errors.full_messages).to eq(['Tipos de veículo solicitados contém um tipo de veículo desconhecido'])
+    end
+
+    context 'with customers without a CNPJ or of another tenant' do
+      let!(:person) { create(:atua_customer, tenant:, code: 7102, document: '123.456.789-01', document_digits: '12345678901') }
+      let!(:stranger) { create(:atua_customer, tenant: other_tenant, code: 7103) }
+
+      it 'only accepts a customer of the tenant with a CNPJ' do
+        expect(described_class.new(tenant:).customers).to eq([consolata])
+
+        form = form_with(customer_code: person.code)
+        expect(form).not_to be_valid
+        expect(form.errors.full_messages).to eq(['Cliente não é um cliente com CNPJ desta empresa'])
+        expect(form_with(customer_code: stranger.code)).not_to be_valid
+      end
     end
 
     context 'with an origin city and a truck group of another tenant' do
@@ -56,21 +90,35 @@ RSpec.describe CargoShipmentForm do
   end
 
   describe '#save' do
-    it 'creates the shipment with the normalized fields' do
-      form = form_with(destination_city: ' São  Paulo ', weight_tons: '37,5', truck_group_id: rodotrem.id, employee_id: carioca.id,
-                       forwarding_note: '  ', notes: "  Carga paletizada\n", prioritized: '1')
+    it 'creates the shipment with the normalized fields and the name of the customer' do
+      form = form_with(destination_city: ' São  Paulo ', delivery_on: Date.new(2026, 12, 16), weight_tons: '37,5', truck_group_id: rodotrem.id,
+                       vehicle_types: ['', 'ls', 'sider_low_side', 'ls'], employee_id: carioca.id, forwarding_note: '  ',
+                       notes: "  Carga paletizada\n", prioritized: '1')
 
       expect { form.save }.to change(CargoShipment, :count).by(1)
 
       expect(CargoShipment.last).to have_attributes(
-        tenant:, customer_name: 'CONSOLATA MARIALVA', origin_city: maringa, destination_city: 'São Paulo', destination_state: 'SP',
-        loading_on: Date.new(2026, 12, 14), weight_tons: BigDecimal('37.5'), truck_group: rodotrem, employee: carioca, forwarding_note: nil,
-        notes: 'Carga paletizada', prioritized?: true, canceled?: false
+        tenant:, customer_code: 7101, customer_name: 'CONSOLATA MARIALVA', origin_city: maringa, destination_city: 'São Paulo',
+        destination_state: 'SP', loading_on: Date.new(2026, 12, 14), delivery_on: Date.new(2026, 12, 16), weight_tons: BigDecimal('37.5'),
+        truck_group: rodotrem, vehicle_types: %w[ls sider_low_side], employee: carioca, forwarding_note: nil, notes: 'Carga paletizada',
+        prioritized?: true, canceled?: false
       )
     end
 
+    context 'when the shipment has vehicle types' do
+      let!(:shipment) { create(:cargo_shipment, tenant:, origin_city: maringa, customer: consolata, vehicle_types: %w[sider rodotrem]) }
+
+      it 'clears them when none is selected' do
+        form = described_class.for_cargo_shipment(shipment)
+        form.assign_attributes(vehicle_types: [''])
+
+        expect(form.save).to be(true)
+        expect(shipment.reload.vehicle_types).to eq([])
+      end
+    end
+
     context 'when the forwarded driver was dismissed' do
-      let!(:shipment) { create(:cargo_shipment, tenant:, origin_city: maringa, employee: carioca) }
+      let!(:shipment) { create(:cargo_shipment, tenant:, origin_city: maringa, customer: consolata, employee: carioca) }
 
       before { carioca.update!(dismissed_on: Date.new(2026, 12, 1)) }
 

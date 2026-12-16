@@ -47,11 +47,16 @@ describe 'Cargo shipments' do
     context 'when there are shipments' do
       let!(:consolata) do
         create(:cargo_shipment, tenant:, origin_city: maringa, customer_name: 'CONSOLATA MARIALVA', destination_city: nil, destination_state: 'SP',
-                                loading_on: Date.new(2026, 12, 14), weight_tons: 35, truck_group: rodotrem, prioritized_at: Time.current)
+                                loading_on: Date.new(2026, 12, 14), weight_tons: 35, truck_group: rodotrem, prioritized_at: Time.current,
+                                delivery_on: Date.new(2026, 12, 16), vehicle_types: %w[rodotrem sider_low_side])
+      end
+      let!(:rio_azul_customer) do
+        create(:atua_customer, tenant:, code: 7201, name: 'RIO AZUL', document: '12.345.678/0001-90', document_digits: '12345678000190')
       end
       let!(:rio_azul) do
-        create(:cargo_shipment, tenant:, origin_city: paranavai, customer_name: 'RIO AZUL', destination_city: 'Rio de Janeiro',
-                                destination_state: 'RJ', loading_on: Date.new(2026, 12, 14), weight_tons: 38, employee: carioca)
+        create(:cargo_shipment, tenant:, origin_city: paranavai, customer: rio_azul_customer, customer_name: 'RIO AZUL',
+                                destination_city: 'Rio de Janeiro', destination_state: 'RJ', loading_on: Date.new(2026, 12, 14),
+                                delivery_on: Date.new(2026, 12, 17), weight_tons: 38, employee: carioca, vehicle_types: %w[ls])
       end
       let!(:terrafec) do
         create(:cargo_shipment, tenant:, origin_city: maringa, customer_name: 'TERRAFEC', destination_city: nil, destination_state: 'SP',
@@ -80,12 +85,14 @@ describe 'Cargo shipments' do
         expect(CargoShipment.count).to eq(6)
         expect(html_table_to_rows).to eq(
           [
-            ['Data de carregamento', 'Cliente', 'Origem', 'Destino', 'Toneladas', 'Tipo de conjunto', 'Encaminhamento', 'Situação', 'Ações'],
-            ['14/12/2026', 'CONSOLATA MARIALVA', 'Maringá - PR', 'SP', '35 t', 'Rodotrem', '', 'Aberta', 'Opções Visualizar Alterar Cancelar Excluir'],
-            ['14/12/2026', 'RIO AZUL', 'Paranavaí - PR', 'Rio de Janeiro - RJ', '38 t', '', 'CARIOCA', 'Encaminhada',
+            ['Data de carregamento', 'Data de entrega', 'Cliente', 'Origem', 'Destino', 'Toneladas', 'Tipo de conjunto',
+             'Tipos de veículo solicitados', 'Encaminhamento', 'Situação', 'Ações'],
+            ['14/12/2026', '16/12/2026', 'CONSOLATA MARIALVA', 'Maringá - PR', 'SP', '35 t', 'Rodotrem', 'RODOTREM, SIDER / GRADE BAIXA', '',
+             'Aberta', 'Opções Visualizar Alterar Cancelar Excluir'],
+            ['14/12/2026', '17/12/2026', 'RIO AZUL', 'Paranavaí - PR', 'Rio de Janeiro - RJ', '38 t', '', 'LS', 'CARIOCA', 'Encaminhada',
              'Opções Visualizar Alterar Cancelar Excluir'],
-            ['14/12/2026', 'TERRAFEC', 'Maringá - PR', 'SP', '', '', '', 'Cancelada', 'Opções Visualizar Alterar Reabrir Excluir'],
-            ['15/12/2026', 'COAMO', 'Maringá - PR', 'PANVIP - RJ', '', '', 'AMARAL BIGOLIN', 'Encaminhada',
+            ['14/12/2026', '', 'TERRAFEC', 'Maringá - PR', 'SP', '', '', '', '', 'Cancelada', 'Opções Visualizar Alterar Reabrir Excluir'],
+            ['15/12/2026', '', 'COAMO', 'Maringá - PR', 'PANVIP - RJ', '', '', '', 'AMARAL BIGOLIN', 'Encaminhada',
              'Opções Visualizar Alterar Cancelar Excluir'],
           ],
         )
@@ -109,8 +116,9 @@ describe 'Cargo shipments' do
 
         expect(html_table_to_rows.drop(1)).to eq(
           [
-            ['11/12/2026', 'REGIO', 'Maringá - PR', 'Sumaré - SP', '', '', '', 'Aberta', 'Opções Visualizar Alterar Cancelar Excluir'],
-            ['14/12/2026', 'CONSOLATA MARIALVA', 'Maringá - PR', 'SP', '35 t', 'Rodotrem', '', 'Aberta', 'Opções Visualizar Alterar Cancelar Excluir'],
+            ['11/12/2026', '', 'REGIO', 'Maringá - PR', 'Sumaré - SP', '', '', '', '', 'Aberta', 'Opções Visualizar Alterar Cancelar Excluir'],
+            ['14/12/2026', '16/12/2026', 'CONSOLATA MARIALVA', 'Maringá - PR', 'SP', '35 t', 'Rodotrem', 'RODOTREM, SIDER / GRADE BAIXA', '',
+             'Aberta', 'Opções Visualizar Alterar Cancelar Excluir'],
           ],
         )
         expect(page).to have_css('.counter-card', text: "Cargas\n3")
@@ -120,13 +128,13 @@ describe 'Cargo shipments' do
       scenario 'filters the shipments by customer name' do
         visit cargo_shipments_path(customer_name: 'azul')
 
-        expect(html_table_to_rows.drop(1).map(&:second)).to eq(['RIO AZUL'])
+        expect(html_table_to_rows.drop(1).map(&:third)).to eq(['RIO AZUL'])
       end
 
       scenario 'sorts the shipments by customer name' do
         visit cargo_shipments_path(sort: 'customer_name', direction: 'asc')
 
-        expect(html_table_to_rows.drop(1).map(&:second)).to eq(['COAMO', 'CONSOLATA MARIALVA', 'RIO AZUL', 'TERRAFEC'])
+        expect(html_table_to_rows.drop(1).map(&:third)).to eq(['COAMO', 'CONSOLATA MARIALVA', 'RIO AZUL', 'TERRAFEC'])
       end
 
       scenario 'shows the shipment details' do
@@ -135,11 +143,14 @@ describe 'Cargo shipments' do
         expect(page).to have_css('h1.page-title', text: 'RIO AZUL')
         expect(dl_to_hash('#cargo_shipment_data')).to eq(
           'Cliente' => 'RIO AZUL',
+          'CNPJ do cliente' => '12.345.678/0001-90',
           'Data de carregamento' => '14/12/2026',
+          'Data de entrega' => '17/12/2026',
           'Origem' => 'Paranavaí - PR',
           'Destino' => 'Rio de Janeiro - RJ',
           'Toneladas' => '38 t',
           'Tipo de conjunto' => '',
+          'Tipos de veículo solicitados' => 'LS',
           'Encaminhamento' => 'CARIOCA',
           'Prioridade' => 'Não',
           'Situação' => 'Encaminhada',
@@ -204,30 +215,60 @@ describe 'Cargo shipments' do
     end
 
     context 'when creating a shipment' do
-      scenario 'creates a prioritized shipment forwarded to a driver' do
+      let!(:consolata_customer) do
+        create(:atua_customer, tenant:, code: 7301, name: 'CONSOLATA MARIALVA LTDA', document: '45.678.901/0001-23',
+                               document_digits: '45678901000123')
+      end
+      let!(:other_branch) do
+        create(:atua_customer, tenant:, code: 7302, name: 'CONSOLATA MARIALVA LTDA', document: '45.678.901/0002-04',
+                               document_digits: '45678901000204')
+      end
+      let!(:person) { create(:atua_customer, tenant:, code: 7303, name: 'JOÃO AUTÔNOMO', document: '123.456.789-01', document_digits: '12345678901') }
+      let!(:stranger_customer) { create(:atua_customer, tenant: other_tenant, code: 7304, name: 'CLIENTE DE OUTRA') }
+
+      scenario 'creates a prioritized shipment for a customer found by CNPJ and forwarded to a driver', :js do
         visit cargo_shipments_path
         click_on 'Nova Carga'
 
-        expect(page).to have_select('Motorista', options: ['Selecione', 'JOSÉ DA SILVA (CARIOCA)'])
-
-        fill_in 'Cliente', with: 'consolata marialva'
-        fill_in 'Data de carregamento', with: '2026-12-15'
+        within('#cargo_shipment_customer_select') do
+          find('.select2-trigger').click
+          expect(all('.select2-option').map(&:text)).to eq(['CONSOLATA MARIALVA LTDA - 45.678.901/0001-23',
+                                                            'CONSOLATA MARIALVA LTDA - 45.678.901/0002-04'])
+          find('.select2-search').fill_in(with: '45678901000204')
+          find('.select2-option', text: '45.678.901/0002-04').click
+        end
+        fill_in 'Data de carregamento', with: Date.new(2026, 12, 15)
+        fill_in 'Data de entrega', with: Date.new(2026, 12, 17)
         select 'Maringá - PR', from: 'Cidade de origem'
         fill_in 'Cidade de destino', with: 'Ipatinga'
         fill_in 'UF de destino', with: 'mg'
         fill_in 'Toneladas', with: '45'
         select 'Rodotrem', from: 'Tipo de conjunto'
+        within('#cargo_shipment_vehicle_types_select') do
+          find('.select2-trigger').click
+          find('.select2-option', text: 'RODOTREM').click
+          find('.select2-option', text: 'SIDER / GRADE BAIXA').click
+          expect(all('.select2-tag__label').map(&:text)).to eq(['RODOTREM', 'SIDER / GRADE BAIXA'])
+        end
         check 'Carga prioritária'
-        select 'JOSÉ DA SILVA (CARIOCA)', from: 'Motorista'
+        within('#cargo_shipment_employee_select') do
+          find('.select2-trigger').click
+          expect(all('.select2-option').map(&:text)).to eq(['JOSÉ DA SILVA (CARIOCA)'])
+          find('.select2-option', text: 'JOSÉ DA SILVA (CARIOCA)').click
+        end
 
-        expect { click_on 'Cadastrar Carga' }.to change(CargoShipment, :count).by(1)
+        expect do
+          click_on 'Cadastrar Carga'
+          expect(page).to have_text('Carga cadastrada com sucesso.')
+        end.to change(CargoShipment, :count).by(1)
 
         shipment = CargoShipment.last
         expect(page).to have_current_path(cargo_shipment_path(shipment))
-        expect(page).to have_text('Carga cadastrada com sucesso.')
-        expect(shipment).to have_attributes(tenant:, customer_name: 'CONSOLATA MARIALVA', loading_on: Date.new(2026, 12, 15), origin_city: maringa,
-                                            destination_city: 'Ipatinga', destination_state: 'MG', weight_tons: BigDecimal('45'),
-                                            truck_group: rodotrem, employee: carioca, forwarding_note: nil, prioritized?: true, status: :forwarded)
+        expect(shipment).to have_attributes(tenant:, customer_code: 7302, customer_name: 'CONSOLATA MARIALVA LTDA', loading_on: Date.new(2026, 12, 15),
+                                            delivery_on: Date.new(2026, 12, 17), origin_city: maringa, destination_city: 'Ipatinga',
+                                            destination_state: 'MG', weight_tons: BigDecimal('45'), truck_group: rodotrem,
+                                            vehicle_types: %w[rodotrem sider_low_side], employee: carioca, forwarding_note: nil, prioritized?: true,
+                                            status: :forwarded)
       end
 
       scenario 'shows the errors of the required fields' do
@@ -240,21 +281,44 @@ describe 'Cargo shipments' do
         expect(page).to have_text('Cidade de origem não pode ficar em branco')
         expect(page).to have_text('UF de destino não pode ficar em branco')
       end
+
+      scenario 'does not accept a delivery date before the loading date' do
+        visit new_cargo_shipment_path
+        fill_in 'Data de carregamento', with: '2026-12-15'
+        fill_in 'Data de entrega', with: '2026-12-14'
+
+        expect { click_on 'Cadastrar Carga' }.not_to change(CargoShipment, :count)
+
+        expect(page).to have_text('Data de entrega não pode ser antes da data de carregamento')
+      end
     end
 
     context 'when editing a shipment' do
-      let!(:shipment) { create(:cargo_shipment, tenant:, origin_city: maringa, customer_name: 'TERRAFEC') }
+      let!(:terrafec_customer) do
+        create(:atua_customer, tenant:, code: 7401, name: 'TERRAFEC', document: '56.789.012/0001-34', document_digits: '56789012000134')
+      end
+      let!(:shipment) do
+        create(:cargo_shipment, tenant:, origin_city: maringa, customer: terrafec_customer, customer_name: 'TERRAFEC', employee: carioca,
+                                vehicle_types: %w[sider ls])
+      end
 
-      scenario 'forwards the shipment to a third party' do
+      scenario 'forwards the shipment to a third party and keeps the chosen fields' do
         visit cargo_shipment_path(shipment)
         click_on 'Alterar'
+
+        expect(page).to have_field('cargo_shipment[customer_code]', with: '7401', type: :hidden)
+        expect(all('input[name="cargo_shipment[vehicle_types][]"]', visible: :hidden).map(&:value)).to eq(%w[sider ls])
+        expect(page).to have_field('cargo_shipment[employee_id]', with: carioca.id.to_s, type: :hidden)
+
+        find('input[name="cargo_shipment[employee_id]"]', visible: :hidden).set('')
         fill_in 'Terceiro ou outro encaminhamento', with: 'AMARAL BIGOLIN'
 
         expect { click_on 'Salvar Alterações' }.not_to change(CargoShipment, :count)
 
         expect(page).to have_current_path(cargo_shipment_path(shipment))
         expect(page).to have_text('Carga atualizada com sucesso.')
-        expect(shipment.reload).to have_attributes(forwarding_note: 'AMARAL BIGOLIN', employee: nil, status: :forwarded)
+        expect(shipment.reload).to have_attributes(customer_code: 7401, vehicle_types: %w[sider ls], forwarding_note: 'AMARAL BIGOLIN', employee: nil,
+                                                   status: :forwarded)
       end
     end
   end
@@ -455,7 +519,7 @@ describe 'Cargo shipments' do
         visit cargo_shipments_path
 
         expect(CargoShipment.count).to eq(1)
-        expect(html_table_to_rows.last).to eq(['14/12/2026', 'TERRAFEC', 'Maringá - PR', 'São Paulo - SP', '', '', '', 'Aberta', ''])
+        expect(html_table_to_rows.last).to eq(['14/12/2026', '', 'TERRAFEC', 'Maringá - PR', 'São Paulo - SP', '', '', '', '', 'Aberta', ''])
         expect(page).to have_no_link('Nova Carga')
       end
 

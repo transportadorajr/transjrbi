@@ -21,7 +21,7 @@ module Exportable
     def export_columns
       placed = []
       columns = column_names.filter_map do |name|
-        field = export_fields[name.delete_suffix(FOREIGN_KEY_SUFFIX)] if name.end_with?(FOREIGN_KEY_SUFFIX)
+        field = export_fields[name] || (export_fields[name.delete_suffix(FOREIGN_KEY_SUFFIX)] if name.end_with?(FOREIGN_KEY_SUFFIX))
         placed << field.name if field
         field || (Export::Column.for(self, name) unless excluded_from_export?(name))
       end

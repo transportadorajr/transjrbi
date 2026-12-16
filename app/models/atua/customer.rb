@@ -34,6 +34,7 @@ module Atua
       where(arel_table[:name].matches(pattern)).or(where(arel_table[:trade_name].matches(pattern)))
     }
     scope :by_document, ->(document) { where(document_digits: document.to_s.gsub(/\D/, '')) }
+    scope :with_cnpj, -> { where(arel_table[:document_digits].matches_regexp('^[0-9]{14}$')) }
     scope :by_city, ->(city) { where(arel_table[:city].matches("%#{sanitize_sql_like(city.to_s.strip)}%")) }
     scope :by_customer_group, ->(customer_group_id) {
       customer_group_id.to_s == UNGROUPED ? ungrouped : where(customer_group_id:)

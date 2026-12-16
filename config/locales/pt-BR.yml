@@ -482,6 +482,10 @@ pt-BR:
         freight_expenses: CT-es com comissão
       cargo_shipment:
         customer_name: Cliente
+        customer_code: CNPJ do cliente
+        customer_document: CNPJ do cliente
+        delivery_on: Data de entrega
+        vehicle_types: Tipos de veículo solicitados
         origin_city: Origem
         destination: Destino
         destination_city: Cidade de destino
@@ -1249,11 +1253,13 @@ pt-BR:
         recipient_terms: Clientes de destino
         active: Ativa
       cargo_shipment_form:
-        customer_name: Cliente
+        customer_code: Cliente
         origin_city_id: Cidade de origem
         destination_city: Cidade de destino
         destination_state: UF de destino
         loading_on: Data de carregamento
+        delivery_on: Data de entrega
+        vehicle_types: Tipos de veículo solicitados
         weight_tons: Toneladas
         truck_group_id: Tipo de conjunto
         employee_id: Motorista
@@ -1622,6 +1628,12 @@ pt-BR:
               invalid: não está aberta ou não aceita este caminhão
         cargo_shipment_form:
           attributes:
+            customer_code:
+              invalid: não é um cliente com CNPJ desta empresa
+            delivery_on:
+              before_loading_on: não pode ser antes da data de carregamento
+            vehicle_types:
+              inclusion: contém um tipo de veículo desconhecido
             origin_city_id:
               invalid: não pertence a esta empresa
             truck_group_id:
@@ -1941,6 +1953,13 @@ pt-BR:
               same_as_current: deve ser diferente da senha atual
   enums:
   enums:
+    cargo_shipment:
+      vehicle_types:
+        sider: SÓ SIDER
+        sider_low_side: SIDER / GRADE BAIXA
+        fourth_axle_low_side: QUARTO EIXO GRADE BAIXA
+        rodotrem: RODOTREM
+        ls: LS
     whatsapp/message:
       direction_type:
         received: Recebida
@@ -6007,7 +6026,14 @@ pt-BR:
         Nenhuma carga aberta da região aceita este caminhão. Cadastre a carga ou confira o tipo de conjunto exigido.
     form:
       cargo_data: Dados da Carga
-      cargo_data_text: Cliente, origem, destino e data de carregamento, como na planilha de programação.
+      cargo_data_text: Cliente, origem, destino, datas de carregamento e entrega e os veículos aceitos, como na planilha de programação.
+      customer_placeholder: Busque pelo nome ou CNPJ
+      customer_hint: Clientes do Atua com CNPJ. Digite o CNPJ, com ou sem pontuação, para achar a empresa certa.
+      delivery_on_hint: Opcional. Quando a carga precisa chegar ao destino.
+      vehicle_types_placeholder: Selecione os veículos aceitos
+      vehicle_types_hint: Opcional. Escolha um ou mais tipos de veículo que o cliente aceita.
+      driver_placeholder: Selecione o motorista
+      driver_hint: Apenas um motorista por carga.
       forwarding_data: Encaminhamento
       forwarding_data_text: Escolha o motorista da frota que vai carregar. Para terceiros, escreva no campo de texto.
       destination_city_hint: Deixe em branco quando só o estado for conhecido.
