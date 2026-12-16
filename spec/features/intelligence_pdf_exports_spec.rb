@@ -9,7 +9,7 @@ describe 'Intelligence PDF exports' do
   before { login_as(owner, scope: :user) }
 
   def pdf_text
-    PDF::Inspector::Text.analyze(page.body).strings.join
+    PDF::Inspector::Text.analyze(page.body).strings.join.tr("\u00A0", ' ')
   end
 
   def landscape?

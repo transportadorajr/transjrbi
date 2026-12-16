@@ -64,8 +64,30 @@ describe TypstHelper do
       expect(helper.typst_plain(helper.safe_join([link, badge], ' '))).to eq('74130 & Cia Ativo')
     end
 
+    it 'keeps the no-break space so a value is not split between two lines' do
+      expect(helper.typst_plain("R$\u00A01.234,56  km\n")).to eq("R$\u00A01.234,56 km")
+    end
+
     it 'turns a blank value into an empty text' do
       expect(helper.typst_plain(nil)).to eq('')
+    end
+  end
+
+  describe '#typst_table_text_size' do
+    it 'sets the text size of the table only when the report asks for it' do
+      compact = PdfReport.new(title: 'Faturamento', columns: [], rows: [], text_size: '7pt')
+      regular = PdfReport.new(title: 'Clientes', columns: [], rows: [])
+
+      expect(helper.typst_table_text_size(compact)).to eq('#set text(size: 7pt)')
+      expect(helper.typst_table_text_size(regular)).to be_nil
+    end
+  end
+
+  describe 'shared/pdf_table' do
+    it 'keeps every row of the table on a single page' do
+      report = PdfReport.new(title: 'Clientes', columns: [helper.pdf_column('Nome')], rows: [['ARCELORMITTAL']])
+
+      expect(helper.render('shared/pdf_table', report:)).to include('#set table.cell(breakable: false)')
     end
   end
 

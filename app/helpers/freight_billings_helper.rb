@@ -11,6 +11,10 @@ module FreightBillingsHelper
   DEFAULT_PER_KM_ORDER = 'desc'.freeze
   FREIGHTS_SORT_COLUMNS = { issued_at: :asc, gross: :desc, net: :desc, gross_per_km: :desc, net_per_km: :desc }.freeze
   TOLL_PAYER_CLASSES = { toll: 'freight-billing-toll-carrier', undiscounted_toll: 'freight-billing-toll-customer' }.freeze
+  PDF_LABEL_WIDTH = '2.6fr'.freeze
+  PDF_VALUE_WIDTH = '1fr'.freeze
+  PDF_TEXT_SIZE = '7pt'.freeze
+  PDF_SHORT_LABELS = %i[toll undiscounted_toll].freeze
 
   def freight_billing_content_partial(dashboard)
     dashboard.empty? ? 'shared/no_content' : 'freight_billings/report'
@@ -337,19 +341,24 @@ module FreightBillingsHelper
       rows: rows.map { |row| freight_billing_pdf_row(row, dashboard) },
       totals: (freight_billing_pdf_row(dashboard.total, dashboard) unless dashboard.empty?),
       filters: filter_items,
+      text_size: PDF_TEXT_SIZE,
     )
   end
 
   def freight_billing_pdf_columns(dashboard)
-    [pdf_column(freight_billing_dimension_label(dashboard.dimension), '3fr'),
-     *freight_billing_pdf_column_names(dashboard).map { |column| pdf_column(freight_billing_pdf_column_label(column, dashboard), align: :right) }]
+    [pdf_column(freight_billing_dimension_label(dashboard.dimension), PDF_LABEL_WIDTH),
+     *freight_billing_pdf_column_names(dashboard).map do |column|
+       pdf_column(freight_billing_pdf_column_label(column, dashboard), PDF_VALUE_WIDTH, align: :right)
+     end]
   end
 
   def freight_billing_pdf_row(row, dashboard)
-    [freight_billing_row_label(row, dashboard), freight_billing_trips(row.trips_count), freight_billing_km(row.loaded_km), tax_money(row.gross),
-     *([tax_money(row.previous_gross), freight_billing_signed_percentage(row.variation)] if dashboard.comparison?),
-     tax_money(row.net), freight_billing_km(row.empty_km), freight_billing_empty_share(row), tax_money(row.toll_total), tax_money(row.gross_per_km),
-     tax_money(row.net_per_km), freight_billing_share(row.share)]
+    values = [freight_billing_trips(row.trips_count), freight_billing_km(row.loaded_km), tax_money(row.gross),
+              *([tax_money(row.previous_gross), freight_billing_signed_percentage(row.variation)] if dashboard.comparison?),
+              tax_money(row.net), freight_billing_km(row.empty_km), freight_billing_empty_share(row), tax_money(row.toll), tax_money(row.undiscounted_toll),
+              tax_money(row.gross_per_km), tax_money(row.net_per_km), freight_billing_share(row.share)]
+
+    [freight_billing_row_label(row, dashboard), *values.map { |value| value.to_s.tr(' ', TypstHelper::NO_BREAK_SPACE) }]
   end
 
   def freight_billing_pdf_highlights(dashboard)
@@ -384,7 +393,7 @@ module FreightBillingsHelper
   def freight_billing_pdf_column_names(dashboard)
     comparison = %i[previous_gross variation] if dashboard.comparison?
 
-    [:trips, :loaded_km, :gross, *comparison, :net, :empty_km, :empty_share, :toll_total, :gross_per_km, :net_per_km, :share]
+    [:trips, :loaded_km, :gross, *comparison, :net, :empty_km, :empty_share, :toll, :undiscounted_toll, :gross_per_km, :net_per_km, :share]
   end
 
   def freight_billing_comparison_xlsx_fields(dashboard)
@@ -472,6 +481,7 @@ module FreightBillingsHelper
 
   def freight_billing_pdf_column_label(column, dashboard)
     return freight_billing_previous_gross_label(dashboard) if column == :previous_gross
+    return t(column, scope: 'freight_billings.pdf_columns') if PDF_SHORT_LABELS.include?(column)
 
     t(column, scope: 'freight_billings.columns')
   end

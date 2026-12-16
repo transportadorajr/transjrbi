@@ -4,6 +4,8 @@ module TypstHelper
   TYPST_MUTED_COLOR = '#555555'.freeze
   TYPST_HIGHLIGHT_COLUMNS = 4
   TYPST_SIGNATURE_HEIGHT = '36pt'.freeze
+  NO_BREAK_SPACE = "\u00A0".freeze
+  NO_BREAK_SPACE_ENTITY = '&nbsp;'.freeze
 
   def typst_text(value)
     escaped = value.to_s.gsub('\\', '\\\\\\\\').gsub('"', '\"')
@@ -16,7 +18,7 @@ module TypstHelper
   end
 
   def typst_plain(value)
-    CGI.unescapeHTML(strip_tags(value.to_s)).squish
+    CGI.unescapeHTML(strip_tags(value.to_s).gsub(NO_BREAK_SPACE_ENTITY, NO_BREAK_SPACE)).gsub(/[ \t\r\n\f\v]+/, ' ').strip
   end
 
   def typst_page_setup(orientation: :portrait, margin: '(x: 1.5cm, y: 1.5cm)')
@@ -42,6 +44,10 @@ module TypstHelper
     return typst_markup('none') if plain_header
 
     typst_markup("(col, row) => if row == 0 { rgb(\"#{TYPST_HEADER_FILL}\") } else { none }")
+  end
+
+  def typst_table_text_size(report)
+    typst_markup("#set text(size: #{report.text_size})") if report.text_size
   end
 
   def typst_table_header(labels, plain: false)
