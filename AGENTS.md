@@ -629,6 +629,8 @@ end
   ```
   This rule applies to **all** PDF files in the project.
 
+- Listing tables rendered by `shared/_pdf_table` never split a row across pages (`#set table.cell(breakable: false)`). Do not mix a `fr` column with `auto` columns in a wide table: Typst sizes the `auto` columns first and leaves the `fr` column almost no room, so its text overflows into the next column. Give every column an explicit width with `pdf_column` (see `freight_billing_pdf_columns`), pass `text_size:` to `PdfReport` when the table has many columns, and keep money and km values on one line with `TypstHelper::NO_BREAK_SPACE`.
+
 - The `generated_at` footer line must follow the same format as `index.pdf.erb`: `Gerado em %{time}.` — without any engine or technology references (e.g., do **not** include "via Rust/Typst Engine" or similar).
 
 - Never hardcode a currency symbol (e.g. `R$`) in a PDF template. Always format monetary values with the `typst_currency` helper (`app/helpers/application_helper.rb`), which wraps Rails' `number_to_currency` so the symbol/format follow the active I18n locale. Because Typst uses `$` to enter math mode, `typst_currency` escapes the symbol (`\$`) — never interpolate `number_to_currency` directly into a `.pdf.erb` template.
