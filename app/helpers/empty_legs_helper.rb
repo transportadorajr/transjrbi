@@ -96,6 +96,10 @@ module EmptyLegsHelper
     options_for_select(customer_groups.map { |customer_group| [customer_group.name, customer_group.id] }, params[:customer_group_id])
   end
 
+  def empty_legs_review_filter?
+    params[:review] == '1'
+  end
+
   def empty_legs_average_base(dashboard)
     return if dashboard.legs_count.zero?
 

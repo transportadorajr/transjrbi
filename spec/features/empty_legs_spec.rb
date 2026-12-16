@@ -175,7 +175,14 @@ describe 'Empty legs' do
             'Viagem a conferir O MDF-e desta viagem repete CT-e de outro MDF-e. Confira com a logística se houve uma nova coleta antes de ' \
             'considerar este KM vazio. O valor continua no total até que a viagem seja desconsiderada. Outros MDF-es com os mesmos CT-es: 42121',
           )
-          expect(dl_to_hash('#empty_leg_data')).to include('KM vazio' => '48,20 km')
+          expect(dl_to_hash('#empty_leg_trip')).to eq(
+            'Dt. Viagem' => '18/10/2026', 'Placa' => 'EXU0F72', 'Próxima viagem' => '50400',
+            'Viagem anterior' => repeated_leg.previous_manifest_code.to_s, 'Região da carga' => 'Outras'
+          )
+          expect(dl_to_hash('#empty_leg_data')).to eq(
+            'Saída (última entrega)' => 'IPATINGA/MG', 'Chegada (coleta)' => 'CONTAGEM/MG', 'KM vazio' => '48,20 km', 'Precisão' => 'Centro da cidade',
+            'Situação' => 'Calculado', 'Calculado em' => '20/10/2026 10:00'
+          )
         end
 
         scenario 'keeps the counters and the trip to check readable on a phone', :js do
