@@ -44,6 +44,8 @@ describe 'Integrations' do
         expect(card_text(:tomtom)).to start_with('TomTom Configurada')
         expect(card_text(:tomtom)).to include('Alterada em 10/12/2026 09:30')
         expect(page).to have_no_text('tenant-tomtom-key')
+        expect(Tomtom::Account.where(tenant:).count).to eq(1)
+        expect(Atua::Account.where(tenant:).count).to eq(0)
       end
     end
 
@@ -106,25 +108,29 @@ describe 'Integrations' do
       end
     end
 
-    scenario 'configures the WhatsApp tokens' do
-      visit edit_integrations_whatsapp_account_path
-      fill_in 'Token da API', with: 'api-token'
-      fill_in 'Token do webhook', with: 'webhook-token'
+    context 'without a WhatsApp account' do
+      scenario 'configures the WhatsApp tokens' do
+        visit edit_integrations_whatsapp_account_path
+        fill_in 'Token da API', with: 'api-token'
+        fill_in 'Token do webhook', with: 'webhook-token'
 
-      expect { click_on 'Salvar Integração' }.to change(Whatsapp::Account, :count).by(1)
+        expect { click_on 'Salvar Integração' }.to change(Whatsapp::Account, :count).by(1)
 
-      expect(page).to have_text('Integração com WhatsApp salva com sucesso.')
-      expect(tenant.reload.whatsapp_account).to have_attributes(url: nil, api_token: 'api-token', webhook_token: 'webhook-token', admin_token: nil)
+        expect(page).to have_text('Integração com WhatsApp salva com sucesso.')
+        expect(tenant.reload.whatsapp_account).to have_attributes(url: nil, api_token: 'api-token', webhook_token: 'webhook-token', admin_token: nil)
+      end
     end
 
-    scenario 'configures the TomTom key' do
-      visit edit_integrations_tomtom_account_path
-      fill_in 'Chave da API', with: 'tomtom-key'
+    context 'without a TomTom account' do
+      scenario 'configures the TomTom key' do
+        visit edit_integrations_tomtom_account_path
+        fill_in 'Chave da API', with: 'tomtom-key'
 
-      expect { click_on 'Salvar Integração' }.to change(Tomtom::Account, :count).by(1)
+        expect { click_on 'Salvar Integração' }.to change(Tomtom::Account, :count).by(1)
 
-      expect(page).to have_text('Integração com TomTom salva com sucesso.')
-      expect(tenant.reload.tomtom_account.api_key).to eq('tomtom-key')
+        expect(page).to have_text('Integração com TomTom salva com sucesso.')
+        expect(tenant.reload.tomtom_account.api_key).to eq('tomtom-key')
+      end
     end
   end
 
