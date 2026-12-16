@@ -405,6 +405,7 @@ describe 'Cargo shipments' do
     scenario 'shows the error when the shipment is no longer available', :js do
       visit cargo_shipments_path
       within('#cargo_supply') { click_link 'Encaminhar carga' }
+      expect(page).to have_select('Carga', with_options: ['14/12/2026 · CONSOLATA MARIALVA · São Paulo - SP · Rodotrem'])
       consolata.update!(forwarding_note: 'AMARAL BIGOLIN')
 
       within('#cargo_shipment_forwarding_modal') do
