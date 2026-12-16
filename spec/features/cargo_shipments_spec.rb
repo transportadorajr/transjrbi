@@ -424,6 +424,7 @@ describe 'Cargo shipments' do
       visit cargo_shipments_path
       use_mobile_screen(width: 1024, height: 768)
 
+      expect(VehiclePosition.count).to eq(1)
       within('#cargo_supply') do
         expect(page).to have_css('th', text: 'POSIÇÃO ATUAL')
         expect(page).to have_css('td', text: 'faltam 320 km · BR-376, km 180, Mandaguari - PR')
