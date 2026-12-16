@@ -10,12 +10,12 @@
                                          placeholder: t('cargo_shipments.filters.customer_name') %>
       </div>
 
-      <div class="col-12 col-sm-6">
+      <div class="col-12 col-lg-6">
         <%= f.label :loading_from, t('cargo_shipments.filters.loading_from'), class: 'form-label fw-medium' %>
         <%= f.date_field :loading_from, value: cargo_shipment_loading_from_filter, class: 'form-control bg-light' %>
       </div>
 
-      <div class="col-12 col-sm-6">
+      <div class="col-12 col-lg-6">
         <%= f.label :loading_until, t('cargo_shipments.filters.loading_until'), class: 'form-label fw-medium' %>
         <%= f.date_field :loading_until, value: params[:loading_until], class: 'form-control bg-light' %>
       </div>

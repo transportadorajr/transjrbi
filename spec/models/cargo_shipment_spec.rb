@@ -74,34 +74,42 @@ RSpec.describe CargoShipment do
   end
 
   describe '#validate_cancel' do
-    it 'cancels an active shipment' do
-      shipment = create(:cargo_shipment, tenant:, origin_city: maringa)
+    context 'when the shipment is active' do
+      let!(:shipment) { create(:cargo_shipment, tenant:, origin_city: maringa) }
 
-      expect(shipment.validate_cancel).to be(true)
-      expect(shipment.reload).to be_canceled
+      it 'cancels the shipment' do
+        expect(shipment.validate_cancel).to be(true)
+        expect(shipment.reload).to be_canceled
+      end
     end
 
-    it 'adds an error when the shipment is already canceled' do
-      shipment = create(:cargo_shipment, tenant:, origin_city: maringa, canceled_at: Time.current)
+    context 'when the shipment is already canceled' do
+      let!(:shipment) { create(:cargo_shipment, tenant:, origin_city: maringa, canceled_at: Time.current) }
 
-      expect(shipment.validate_cancel).to be_nil
-      expect(shipment.errors.full_messages).to eq(['Esta carga já está cancelada.'])
+      it 'adds an error' do
+        expect(shipment.validate_cancel).to be_nil
+        expect(shipment.errors.full_messages).to eq(['Esta carga já está cancelada.'])
+      end
     end
   end
 
   describe '#validate_reopen' do
-    it 'reopens a canceled shipment' do
-      shipment = create(:cargo_shipment, tenant:, origin_city: maringa, canceled_at: Time.current)
+    context 'when the shipment is canceled' do
+      let!(:shipment) { create(:cargo_shipment, tenant:, origin_city: maringa, canceled_at: Time.current) }
 
-      expect(shipment.validate_reopen).to be(true)
-      expect(shipment.reload).not_to be_canceled
+      it 'reopens the shipment' do
+        expect(shipment.validate_reopen).to be(true)
+        expect(shipment.reload).not_to be_canceled
+      end
     end
 
-    it 'adds an error when the shipment is not canceled' do
-      shipment = create(:cargo_shipment, tenant:, origin_city: maringa)
+    context 'when the shipment is not canceled' do
+      let!(:shipment) { create(:cargo_shipment, tenant:, origin_city: maringa) }
 
-      expect(shipment.validate_reopen).to be_nil
-      expect(shipment.errors.full_messages).to eq(['Esta carga não está cancelada.'])
+      it 'adds an error' do
+        expect(shipment.validate_reopen).to be_nil
+        expect(shipment.errors.full_messages).to eq(['Esta carga não está cancelada.'])
+      end
     end
   end
 end

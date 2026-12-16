@@ -28,23 +28,30 @@ RSpec.describe CargoShipmentForm do
       expect(form_with(weight_tons: '37,5')).to be_valid
     end
 
-    it 'does not accept an origin city or a truck group of another tenant' do
-      form = form_with(origin_city_id: create(:city, tenant: other_tenant).id, truck_group_id: create(:truck_group, tenant: other_tenant).id)
+    context 'with an origin city and a truck group of another tenant' do
+      let!(:stranger_city) { create(:city, tenant: other_tenant) }
+      let!(:stranger_truck_group) { create(:truck_group, tenant: other_tenant) }
 
-      expect(form).not_to be_valid
-      expect(form.errors.full_messages).to contain_exactly('Cidade de origem não pertence a esta empresa',
-                                                           'Tipo de conjunto não pertence a esta empresa')
+      it 'does not accept them' do
+        form = form_with(origin_city_id: stranger_city.id, truck_group_id: stranger_truck_group.id)
+
+        expect(form).not_to be_valid
+        expect(form.errors.full_messages).to contain_exactly('Cidade de origem não pertence a esta empresa',
+                                                             'Tipo de conjunto não pertence a esta empresa')
+      end
     end
 
-    it 'only accepts an active driver as the forwarded employee' do
-      mechanic = create(:employee, tenant:, legal_id: nil, job_position: mechanic_position)
-      dismissed = create(:employee, tenant:, legal_id: nil, job_position: driver_position, dismissed_on: Date.new(2026, 11, 30))
+    context 'with drivers and other employees' do
+      let!(:mechanic) { create(:employee, tenant:, legal_id: nil, job_position: mechanic_position) }
+      let!(:dismissed) { create(:employee, tenant:, legal_id: nil, job_position: driver_position, dismissed_on: Date.new(2026, 11, 30)) }
 
-      expect(form_with(employee_id: carioca.id)).to be_valid
-      form = form_with(employee_id: mechanic.id)
-      expect(form).not_to be_valid
-      expect(form.errors.full_messages).to eq(['Motorista não é um motorista ativo'])
-      expect(form_with(employee_id: dismissed.id)).not_to be_valid
+      it 'only accepts an active driver as the forwarded employee' do
+        expect(form_with(employee_id: carioca.id)).to be_valid
+        form = form_with(employee_id: mechanic.id)
+        expect(form).not_to be_valid
+        expect(form.errors.full_messages).to eq(['Motorista não é um motorista ativo'])
+        expect(form_with(employee_id: dismissed.id)).not_to be_valid
+      end
     end
   end
 
@@ -62,15 +69,18 @@ RSpec.describe CargoShipmentForm do
       )
     end
 
-    it 'keeps the driver of a shipment after the driver was dismissed' do
-      shipment = create(:cargo_shipment, tenant:, origin_city: maringa, employee: carioca)
-      carioca.update!(dismissed_on: Date.new(2026, 12, 1))
+    context 'when the forwarded driver was dismissed' do
+      let!(:shipment) { create(:cargo_shipment, tenant:, origin_city: maringa, employee: carioca) }
 
-      form = described_class.for_cargo_shipment(shipment)
-      form.assign_attributes(weight_tons: '38')
+      before { carioca.update!(dismissed_on: Date.new(2026, 12, 1)) }
 
-      expect(form.save).to be(true)
-      expect(shipment.reload).to have_attributes(employee: carioca, weight_tons: BigDecimal('38'))
+      it 'keeps the driver of the shipment' do
+        form = described_class.for_cargo_shipment(shipment)
+        form.assign_attributes(weight_tons: '38')
+
+        expect(form.save).to be(true)
+        expect(shipment.reload).to have_attributes(employee: carioca, weight_tons: BigDecimal('38'))
+      end
     end
   end
 end
