@@ -458,6 +458,7 @@ describe 'Cargo shipments' do
       visit cargo_shipments_path
 
       expect(page).to have_css('h1.page-title', text: 'Programação de embarques')
+      expect(Atua::Manifest.count).to eq(1)
       within('#cargo_supply') do
         expect(html_table_to_rows(table: find('table')).last.values_at(0, 5)).to eq(['CARIOCA', 'Sem previsão'])
       end
