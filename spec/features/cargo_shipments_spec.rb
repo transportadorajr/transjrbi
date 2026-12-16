@@ -48,7 +48,7 @@ describe 'Cargo shipments' do
       let!(:consolata) do
         create(:cargo_shipment, tenant:, origin_city: maringa, customer_name: 'CONSOLATA MARIALVA', destination_city: nil, destination_state: 'SP',
                                 loading_on: Date.new(2026, 12, 14), weight_tons: 35, truck_group: rodotrem, prioritized_at: Time.current,
-                                delivery_on: Date.new(2026, 12, 16), vehicle_types: %w[rodotrem sider_low_side])
+                                delivery_on: Date.new(2026, 12, 16), vehicle_type: %w[rodotrem sider_low_side])
       end
       let!(:rio_azul_customer) do
         create(:atua_customer, tenant:, code: 7201, name: 'RIO AZUL', document: '12.345.678/0001-90', document_digits: '12345678000190')
@@ -56,7 +56,7 @@ describe 'Cargo shipments' do
       let!(:rio_azul) do
         create(:cargo_shipment, tenant:, origin_city: paranavai, customer: rio_azul_customer, customer_name: 'RIO AZUL',
                                 destination_city: 'Rio de Janeiro', destination_state: 'RJ', loading_on: Date.new(2026, 12, 14),
-                                delivery_on: Date.new(2026, 12, 17), weight_tons: 38, employee: carioca, vehicle_types: %w[ls])
+                                delivery_on: Date.new(2026, 12, 17), weight_tons: 38, employee: carioca, vehicle_type: %w[ls])
       end
       let!(:terrafec) do
         create(:cargo_shipment, tenant:, origin_city: maringa, customer_name: 'TERRAFEC', destination_city: nil, destination_state: 'SP',
@@ -244,7 +244,7 @@ describe 'Cargo shipments' do
         fill_in 'UF de destino', with: 'mg'
         fill_in 'Toneladas', with: '45'
         select 'Rodotrem', from: 'Tipo de conjunto'
-        within('#cargo_shipment_vehicle_types_select') do
+        within('#cargo_shipment_vehicle_type_select') do
           find('.select2-trigger').click
           find('.select2-option', text: 'RODOTREM').click
           find('.select2-option', text: 'SIDER / GRADE BAIXA').click
@@ -267,7 +267,7 @@ describe 'Cargo shipments' do
         expect(shipment).to have_attributes(tenant:, customer_code: 7302, customer_name: 'CONSOLATA MARIALVA LTDA', loading_on: Date.new(2026, 12, 15),
                                             delivery_on: Date.new(2026, 12, 17), origin_city: maringa, destination_city: 'Ipatinga',
                                             destination_state: 'MG', weight_tons: BigDecimal('45'), truck_group: rodotrem,
-                                            vehicle_types: %w[rodotrem sider_low_side], employee: carioca, forwarding_note: nil, prioritized?: true,
+                                            vehicle_type: %w[rodotrem sider_low_side], employee: carioca, forwarding_note: nil, prioritized?: true,
                                             status: :forwarded)
       end
 
@@ -299,7 +299,7 @@ describe 'Cargo shipments' do
       end
       let!(:shipment) do
         create(:cargo_shipment, tenant:, origin_city: maringa, customer: terrafec_customer, customer_name: 'TERRAFEC', employee: carioca,
-                                vehicle_types: %w[sider ls])
+                                vehicle_type: %w[sider ls])
       end
 
       scenario 'forwards the shipment to a third party and keeps the chosen fields' do
@@ -307,7 +307,7 @@ describe 'Cargo shipments' do
         click_on 'Alterar'
 
         expect(page).to have_field('cargo_shipment[customer_code]', with: '7401', type: :hidden)
-        expect(all('input[name="cargo_shipment[vehicle_types][]"]', visible: :hidden).map(&:value)).to eq(%w[sider ls])
+        expect(all('input[name="cargo_shipment[vehicle_type][]"]', visible: :hidden).map(&:value)).to eq(%w[sider ls])
         expect(page).to have_field('cargo_shipment[employee_id]', with: carioca.id.to_s, type: :hidden)
 
         find('input[name="cargo_shipment[employee_id]"]', visible: :hidden).set('')
@@ -317,7 +317,7 @@ describe 'Cargo shipments' do
 
         expect(page).to have_current_path(cargo_shipment_path(shipment))
         expect(page).to have_text('Carga atualizada com sucesso.')
-        expect(shipment.reload).to have_attributes(customer_code: 7401, vehicle_types: %w[sider ls], forwarding_note: 'AMARAL BIGOLIN', employee: nil,
+        expect(shipment.reload).to have_attributes(customer_code: 7401, vehicle_type: %w[sider ls], forwarding_note: 'AMARAL BIGOLIN', employee: nil,
                                                    status: :forwarded)
       end
     end

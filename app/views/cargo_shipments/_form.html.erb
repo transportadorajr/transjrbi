@@ -44,9 +44,9 @@
                                     input_html: { class: 'form-check-input me-2' } %>
         </div>
         <div class="col-12">
-          <%= f.label :vehicle_types, for: nil, id: 'cargo_shipment_vehicle_types_select_label', class: 'form-label' %>
-          <%= cargo_shipment_vehicle_types_field(cargo_shipment_form, f) %>
-          <%= tag.div t('cargo_shipments.form.vehicle_types_hint'), class: 'form-text' %>
+          <%= f.label :vehicle_type, for: nil, id: 'cargo_shipment_vehicle_type_select_label', class: 'form-label' %>
+          <%= cargo_shipment_vehicle_type_field(cargo_shipment_form, f) %>
+          <%= tag.div t('cargo_shipments.form.vehicle_type_hint'), class: 'form-text' %>
         </div>
         <div class="col-12">
           <%= f.input :notes, as: :text, input_html: { class: 'form-control', rows: 2 } %>

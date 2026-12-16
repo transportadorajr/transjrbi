@@ -40,9 +40,9 @@ RSpec.describe CargoShipmentForm do
     end
 
     it 'only accepts the known vehicle types' do
-      expect(form_with(vehicle_types: ['', 'sider', 'rodotrem'])).to be_valid
+      expect(form_with(vehicle_type: ['', 'sider', 'rodotrem'])).to be_valid
 
-      form = form_with(vehicle_types: %w[sider truck])
+      form = form_with(vehicle_type: %w[sider truck])
 
       expect(form).not_to be_valid
       expect(form.errors.full_messages).to eq(['Tipos de veículo solicitados contém um tipo de veículo desconhecido'])
@@ -92,7 +92,7 @@ RSpec.describe CargoShipmentForm do
   describe '#save' do
     it 'creates the shipment with the normalized fields and the name of the customer' do
       form = form_with(destination_city: ' São  Paulo ', delivery_on: Date.new(2026, 12, 16), weight_tons: '37,5', truck_group_id: rodotrem.id,
-                       vehicle_types: ['', 'ls', 'sider_low_side', 'ls'], employee_id: carioca.id, forwarding_note: '  ',
+                       vehicle_type: ['', 'ls', 'sider_low_side', 'ls'], employee_id: carioca.id, forwarding_note: '  ',
                        notes: "  Carga paletizada\n", prioritized: '1')
 
       expect { form.save }.to change(CargoShipment, :count).by(1)
@@ -100,20 +100,20 @@ RSpec.describe CargoShipmentForm do
       expect(CargoShipment.last).to have_attributes(
         tenant:, customer_code: 7101, customer_name: 'CONSOLATA MARIALVA', origin_city: maringa, destination_city: 'São Paulo',
         destination_state: 'SP', loading_on: Date.new(2026, 12, 14), delivery_on: Date.new(2026, 12, 16), weight_tons: BigDecimal('37.5'),
-        truck_group: rodotrem, vehicle_types: %w[ls sider_low_side], employee: carioca, forwarding_note: nil, notes: 'Carga paletizada',
+        truck_group: rodotrem, vehicle_type: %w[ls sider_low_side], employee: carioca, forwarding_note: nil, notes: 'Carga paletizada',
         prioritized?: true, canceled?: false
       )
     end
 
     context 'when the shipment has vehicle types' do
-      let!(:shipment) { create(:cargo_shipment, tenant:, origin_city: maringa, customer: consolata, vehicle_types: %w[sider rodotrem]) }
+      let!(:shipment) { create(:cargo_shipment, tenant:, origin_city: maringa, customer: consolata, vehicle_type: %w[sider rodotrem]) }
 
       it 'clears them when none is selected' do
         form = described_class.for_cargo_shipment(shipment)
-        form.assign_attributes(vehicle_types: [''])
+        form.assign_attributes(vehicle_type: [''])
 
         expect(form.save).to be(true)
-        expect(shipment.reload.vehicle_types).to eq([])
+        expect(shipment.reload.vehicle_type).to eq([])
       end
     end
 

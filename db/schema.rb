@@ -682,7 +682,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_194835) do
     t.datetime "updated_at", null: false
     t.bigint "customer_code"
     t.date "delivery_on"
-    t.enum "vehicle_types", default: [], null: false, array: true, enum_type: "cargo_shipment_vehicle_type"
+    t.enum "vehicle_type", default: [], null: false, array: true, enum_type: "cargo_shipment_vehicle_type"
     t.index ["employee_id"], name: "index_cargo_shipments_on_employee_id"
     t.index ["origin_city_id"], name: "index_cargo_shipments_on_origin_city_id"
     t.index ["tenant_id", "customer_code"], name: "index_cargo_shipments_on_tenant_id_and_customer_code"

@@ -10,7 +10,7 @@ class CargoShipment < ApplicationRecord
   export_field(:employee) { |shipment| shipment.employee&.name }
   export_field(:status) { |shipment| I18n.t(shipment.status, scope: 'cargo_shipments.statuses') }
   export_field(:customer_code) { |shipment| shipment.customer&.document }
-  export_field(:vehicle_types) { |shipment| shipment.vehicle_type_names.join(', ') }
+  export_field(:vehicle_type) { |shipment| shipment.vehicle_type_names.join(', ') }
 
   sortable :loading_on
   sortable :customer_name
@@ -28,7 +28,7 @@ class CargoShipment < ApplicationRecord
   validates :customer_name, :loading_on, presence: true
   validates :destination_state, format: { with: /\A[A-Z]{2}\z/ }
   validates :weight_tons, numericality: { greater_than: 0 }, allow_nil: true
-  validate :vehicle_types_must_be_known
+  validate :vehicle_type_must_be_known
 
   scope :by_customer_name, ->(name) { where(arel_table[:customer_name].matches("%#{sanitize_sql_like(name)}%")) }
   scope :loading_from, ->(date) { (date = parse_date(date)) ? where(loading_on: date..) : all }
@@ -55,7 +55,7 @@ class CargoShipment < ApplicationRecord
     end
 
     def vehicle_type_name(type)
-      I18n.t(type, scope: 'enums.cargo_shipment.vehicle_types')
+      I18n.t(type, scope: 'enums.cargo_shipment.vehicle_type')
     end
 
     def parse_date(value)
@@ -77,7 +77,7 @@ class CargoShipment < ApplicationRecord
   end
 
   def vehicle_type_names
-    vehicle_types.map { |type| self.class.vehicle_type_name(type) }
+    vehicle_type.map { |type| self.class.vehicle_type_name(type) }
   end
 
   def validate_cancel
@@ -100,10 +100,10 @@ class CargoShipment < ApplicationRecord
 
   private
 
-  def vehicle_types_must_be_known
-    return if (vehicle_types - VEHICLE_TYPES).empty?
+  def vehicle_type_must_be_known
+    return if (vehicle_type - VEHICLE_TYPES).empty?
 
-    errors.add(:vehicle_types, :inclusion)
+    errors.add(:vehicle_type, :inclusion)
   end
 end
 
@@ -122,7 +122,7 @@ end
 #  loading_on        :date             not null
 #  notes             :text
 #  prioritized_at    :datetime
-#  vehicle_types     :enum             default([]), not null, is an Array
+#  vehicle_type      :enum             default([]), not null, is an Array
 #  weight_tons       :decimal(10, 3)
 #  created_at        :datetime         not null
 #  updated_at        :datetime         not null

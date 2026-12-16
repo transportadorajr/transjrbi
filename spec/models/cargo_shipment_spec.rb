@@ -13,10 +13,10 @@ RSpec.describe CargoShipment do
     end
 
     it 'does not accept an unknown vehicle type' do
-      shipment = build(:cargo_shipment, tenant:, origin_city: maringa, vehicle_types: %w[ls carreta])
+      shipment = build(:cargo_shipment, tenant:, origin_city: maringa, vehicle_type: %w[ls carreta])
 
       expect(shipment).not_to be_valid
-      expect(shipment.errors.attribute_names).to eq([:vehicle_types])
+      expect(shipment.errors.attribute_names).to eq([:vehicle_type])
     end
 
     it 'does not accept a weight that is not positive' do
@@ -29,16 +29,16 @@ RSpec.describe CargoShipment do
 
   describe '#vehicle_type_names' do
     it 'translates the requested vehicle types in the order they were chosen' do
-      shipment = build(:cargo_shipment, tenant:, origin_city: maringa, vehicle_types: %w[fourth_axle_low_side sider])
+      shipment = build(:cargo_shipment, tenant:, origin_city: maringa, vehicle_type: %w[fourth_axle_low_side sider])
 
       expect(shipment.vehicle_type_names).to eq(['QUARTO EIXO GRADE BAIXA', 'SÓ SIDER'])
     end
   end
 
   describe 'export' do
-    let(:customer) { create(:atua_customer, tenant:, code: 7101, document: '12.345.678/0001-90', document_digits: '12345678000190') }
-    let(:shipment) do
-      create(:cargo_shipment, tenant:, origin_city: maringa, customer:, delivery_on: Date.new(2026, 12, 18), vehicle_types: %w[sider_low_side ls])
+    let!(:customer) { create(:atua_customer, tenant:, code: 7101, document: '12.345.678/0001-90', document_digits: '12345678000190') }
+    let!(:shipment) do
+      create(:cargo_shipment, tenant:, origin_city: maringa, customer:, delivery_on: Date.new(2026, 12, 18), vehicle_type: %w[sider_low_side ls])
     end
 
     it 'exports the CNPJ of the customer and the translated vehicle types' do
@@ -46,7 +46,7 @@ RSpec.describe CargoShipment do
 
       expect(columns['customer_code'].header).to eq('CNPJ do cliente')
       expect(columns['customer_code'].value(shipment)).to eq('12.345.678/0001-90')
-      expect(columns['vehicle_types'].value(shipment)).to eq('SIDER / GRADE BAIXA, LS')
+      expect(columns['vehicle_type'].value(shipment)).to eq('SIDER / GRADE BAIXA, LS')
       expect(columns['delivery_on'].header).to eq('Data de entrega')
     end
   end

@@ -126,6 +126,6 @@ class CargoShipmentsController < BaseController
 
   def cargo_shipment_params
     params.expect(cargo_shipment: [:customer_code, :origin_city_id, :destination_city, :destination_state, :loading_on, :delivery_on, :weight_tons,
-                                   :truck_group_id, :employee_id, :forwarding_note, :notes, :prioritized, { vehicle_types: [] }])
+                                   :truck_group_id, :employee_id, :forwarding_note, :notes, :prioritized, { vehicle_type: [] }])
   end
 end

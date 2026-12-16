@@ -66,11 +66,14 @@ RSpec.describe Atua::Customer do
         expect(described_class.by_document('10.622.725/0001-75')).to eq([warehouse])
       end
 
-      it 'keeps only the customers with a CNPJ' do
-        create(:atua_customer, tenant:, name: 'JOÃO MOTORISTA', document: '123.456.789-01', document_digits: '12345678901')
-        create(:atua_customer, tenant:, name: 'SEM DOCUMENTO', document: nil, document_digits: nil)
+      context 'with customers without a CNPJ' do
+        let!(:person) { create(:atua_customer, tenant:, name: 'JOÃO MOTORISTA', document: '123.456.789-01', document_digits: '12345678901') }
+        let!(:undocumented) { create(:atua_customer, tenant:, name: 'SEM DOCUMENTO', document: nil, document_digits: nil) }
 
-        expect(described_class.with_cnpj).to contain_exactly(steel, warehouse, removed)
+        it 'keeps only the customers with a CNPJ' do
+          expect(described_class.count).to eq(5)
+          expect(described_class.with_cnpj).to contain_exactly(steel, warehouse, removed)
+        end
       end
 
       it 'filters by city ignoring case' do

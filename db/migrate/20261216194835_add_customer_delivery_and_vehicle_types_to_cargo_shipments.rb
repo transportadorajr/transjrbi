@@ -5,7 +5,7 @@ class AddCustomerDeliveryAndVehicleTypesToCargoShipments < ActiveRecord::Migrati
     change_table :cargo_shipments, bulk: true do |t|
       t.bigint :customer_code
       t.date :delivery_on
-      t.enum :vehicle_types, enum_type: :cargo_shipment_vehicle_type, array: true, default: [], null: false
+      t.enum :vehicle_type, enum_type: :cargo_shipment_vehicle_type, array: true, default: [], null: false
     end
 
     add_index :cargo_shipments, %i[tenant_id customer_code]

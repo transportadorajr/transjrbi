@@ -485,7 +485,7 @@ pt-BR:
         customer_code: CNPJ do cliente
         customer_document: CNPJ do cliente
         delivery_on: Data de entrega
-        vehicle_types: Tipos de veículo solicitados
+        vehicle_type: Tipos de veículo solicitados
         origin_city: Origem
         destination: Destino
         destination_city: Cidade de destino
@@ -1259,7 +1259,7 @@ pt-BR:
         destination_state: UF de destino
         loading_on: Data de carregamento
         delivery_on: Data de entrega
-        vehicle_types: Tipos de veículo solicitados
+        vehicle_type: Tipos de veículo solicitados
         weight_tons: Toneladas
         truck_group_id: Tipo de conjunto
         employee_id: Motorista
@@ -1632,7 +1632,7 @@ pt-BR:
               invalid: não é um cliente com CNPJ desta empresa
             delivery_on:
               before_loading_on: não pode ser antes da data de carregamento
-            vehicle_types:
+            vehicle_type:
               inclusion: contém um tipo de veículo desconhecido
             origin_city_id:
               invalid: não pertence a esta empresa
@@ -1954,7 +1954,7 @@ pt-BR:
   enums:
   enums:
     cargo_shipment:
-      vehicle_types:
+      vehicle_type:
         sider: SÓ SIDER
         sider_low_side: SIDER / GRADE BAIXA
         fourth_axle_low_side: QUARTO EIXO GRADE BAIXA
@@ -6030,8 +6030,8 @@ pt-BR:
       customer_placeholder: Busque pelo nome ou CNPJ
       customer_hint: Clientes do Atua com CNPJ. Digite o CNPJ, com ou sem pontuação, para achar a empresa certa.
       delivery_on_hint: Opcional. Quando a carga precisa chegar ao destino.
-      vehicle_types_placeholder: Selecione os veículos aceitos
-      vehicle_types_hint: Opcional. Escolha um ou mais tipos de veículo que o cliente aceita.
+      vehicle_type_placeholder: Selecione os veículos aceitos
+      vehicle_type_hint: Opcional. Escolha um ou mais tipos de veículo que o cliente aceita.
       driver_placeholder: Selecione o motorista
       driver_hint: Apenas um motorista por carga.
       forwarding_data: Encaminhamento

@@ -44,8 +44,8 @@
         <dt class="col-12 col-md-3"><%= CargoShipment.human_attribute_name(:truck_group) %></dt>
         <dd class="col-12 col-md-9"><%= @cargo_shipment.truck_group&.name %></dd>
 
-        <dt class="col-12 col-md-3"><%= CargoShipment.human_attribute_name(:vehicle_types) %></dt>
-        <dd class="col-12 col-md-9 text-break"><%= cargo_shipment_vehicle_types(@cargo_shipment) %></dd>
+        <dt class="col-12 col-md-3"><%= CargoShipment.human_attribute_name(:vehicle_type) %></dt>
+        <dd class="col-12 col-md-9 text-break"><%= cargo_shipment_vehicle_type(@cargo_shipment) %></dd>
 
         <dt class="col-12 col-md-3"><%= CargoShipment.human_attribute_name(:forwarding) %></dt>
         <dd class="col-12 col-md-9 text-break"><%= cargo_shipment_forwarding(@cargo_shipment) %></dd>

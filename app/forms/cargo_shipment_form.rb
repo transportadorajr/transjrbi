@@ -7,7 +7,7 @@ class CargoShipmentForm < BaseForm
   attribute :delivery_on, :date
   attribute :weight_tons, :string
   attribute :truck_group_id, :integer
-  attribute :vehicle_types, default: -> { [] }
+  attribute :vehicle_type, default: -> { [] }
   attribute :employee_id, :integer
   attribute :forwarding_note, :string
   attribute :notes, :string
@@ -20,7 +20,7 @@ class CargoShipmentForm < BaseForm
   validate :weight_tons_must_be_positive
   validate :delivery_on_must_not_precede_loading_on
   validate :customer_must_have_a_cnpj
-  validate :vehicle_types_must_be_known
+  validate :vehicle_type_must_be_known
   validate :origin_city_must_belong_to_tenant
   validate :truck_group_must_belong_to_tenant
   validate :employee_must_be_a_driver
@@ -35,7 +35,7 @@ class CargoShipmentForm < BaseForm
       form = new(
         customer_code: shipment.customer_code, origin_city_id: shipment.origin_city_id, destination_city: shipment.destination_city,
         destination_state: shipment.destination_state, loading_on: shipment.loading_on, delivery_on: shipment.delivery_on,
-        weight_tons: format_decimal(shipment.weight_tons), truck_group_id: shipment.truck_group_id, vehicle_types: shipment.vehicle_types,
+        weight_tons: format_decimal(shipment.weight_tons), truck_group_id: shipment.truck_group_id, vehicle_type: shipment.vehicle_type,
         employee_id: shipment.employee_id, forwarding_note: shipment.forwarding_note, notes: shipment.notes, prioritized: shipment.prioritized?,
         tenant: shipment.tenant
       )
@@ -76,14 +76,14 @@ class CargoShipmentForm < BaseForm
   def submit
     cargo_shipment.update!(
       customer_code:, customer_name: customer_name_value, origin_city_id:, destination_city:, destination_state:, loading_on:, delivery_on:,
-      weight_tons: weight_tons_value, truck_group_id:, vehicle_types:, employee_id:, forwarding_note:, notes:, prioritized:
+      weight_tons: weight_tons_value, truck_group_id:, vehicle_type:, employee_id:, forwarding_note:, notes:, prioritized:
     )
   end
 
   private
 
   def normalize_fields
-    self.vehicle_types = Array(vehicle_types).compact_blank.map(&:to_s).uniq
+    self.vehicle_type = Array(vehicle_type).compact_blank.map(&:to_s).uniq
     self.destination_city = destination_city.to_s.squish.presence
     self.destination_state = destination_state.to_s.squish.upcase
     self.forwarding_note = forwarding_note.to_s.squish.presence
@@ -106,10 +106,10 @@ class CargoShipmentForm < BaseForm
     errors.add(:customer_code, :invalid)
   end
 
-  def vehicle_types_must_be_known
-    return if (vehicle_types - CargoShipment::VEHICLE_TYPES).empty?
+  def vehicle_type_must_be_known
+    return if (vehicle_type - CargoShipment::VEHICLE_TYPES).empty?
 
-    errors.add(:vehicle_types, :inclusion)
+    errors.add(:vehicle_type, :inclusion)
   end
 
   def weight_tons_must_be_positive

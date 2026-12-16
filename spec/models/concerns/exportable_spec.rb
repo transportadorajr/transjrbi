@@ -65,8 +65,8 @@ RSpec.describe Exportable do
     it 'puts a field named after a column in the place of that column' do
       names = CargoShipment.export_columns.map(&:name)
 
-      expect(names.count('vehicle_types')).to eq(1)
-      expect(names.index('vehicle_types')).to eq(CargoShipment.column_names.excluding('id', 'tenant_id').index('vehicle_types'))
+      expect(names.count('vehicle_type')).to eq(1)
+      expect(names.index('vehicle_type')).to eq(CargoShipment.column_names.excluding('id', 'tenant_id').index('vehicle_type'))
     end
 
     it 'leaves out the type of a polymorphic association' do
