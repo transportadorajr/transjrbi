@@ -69,17 +69,22 @@ RSpec.describe FreightExpenses::CalculateThirdPartyFreightCommand do
         .not_to(change { FreightExpense.order(:id).pluck(:id, :amount_cents, :updated_at) })
     end
 
-    it 'joins a CT-e to its trip once its manifest arrives' do
-      unmanifested = create(:atua_transport_document, tenant:, number: '76198', taker_code: 6678, plate: 'MAM5101', manifest_numbers: [],
-                                                      freight_cents: 100_000, driver_freight_cents: 0)
-      described_class.call(tenant)
-      expect(unmanifested.freight_expenses.third_party_freight).to be_empty
+    context 'with a CT-e of the trip still without its manifest' do
+      let!(:unmanifested) do
+        create(:atua_transport_document, tenant:, number: '76198', taker_code: 6678, plate: 'MAM5101', manifest_numbers: [],
+                                         freight_cents: 100_000, driver_freight_cents: 0)
+      end
 
-      unmanifested.update!(manifest_numbers: ['42007'])
-      described_class.call(tenant)
+      it 'joins the CT-e to its trip once its manifest arrives' do
+        described_class.call(tenant)
+        expect(unmanifested.freight_expenses.third_party_freight).to be_empty
 
-      expect(FreightExpense.where(transport_document: [first_trip_load, first_trip_contract, unmanifested]).sum(:amount_cents)).to eq(390_000)
-      expect(unmanifested.freight_expenses.third_party_freight.sole.amount_cents).to eq(61_623)
+        unmanifested.update!(manifest_numbers: ['42007'])
+        described_class.call(tenant)
+
+        expect(FreightExpense.where(transport_document: [first_trip_load, first_trip_contract, unmanifested]).sum(:amount_cents)).to eq(390_000)
+        expect(unmanifested.freight_expenses.third_party_freight.sole.amount_cents).to eq(61_623)
+      end
     end
 
     it 'removes the expenses of a trip whose driver freight is gone' do
