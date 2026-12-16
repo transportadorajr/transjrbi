@@ -421,6 +421,55 @@ describe 'Freight expenses' do
     end
   end
 
+  context 'when the owner is signed in and the freight of a Gerdau third party trip was calculated' do
+    let!(:owner) { create(:user, tenant:, user_type: :owner) }
+    let!(:transport_documents_resource) { create(:resource, name: 'CT-es', slug: 'transport_documents', writable: false) }
+    let!(:gerdau) { create(:customer_group, tenant:, name: 'GERDAU', terms: ['GERDAU'], activated_at: Time.current) }
+    let!(:gerdau_customer) { create(:atua_customer, tenant:, code: 6678, name: 'GERDAU ACOS LONGOS S.A', customer_group: gerdau) }
+    let!(:load) do
+      create(:atua_transport_document, tenant:, number: '76035', taker_code: 6678, taker_name: 'GERDAU ACOS LONGOS S.A', plate: 'BOO1099',
+                                       manifest_numbers: ['41918'], freight_cents: 198_328, driver_freight_cents: 0,
+                                       issued_at: Time.zone.local(2026, 12, 1, 15, 52))
+    end
+    let!(:contract) do
+      create(:atua_transport_document, tenant:, number: '76036', taker_code: 6678, taker_name: 'GERDAU ACOS LONGOS S.A', plate: 'BOO1099',
+                                       manifest_numbers: ['41918'], freight_cents: 328_968, driver_freight_cents: 381_000,
+                                       issued_at: Time.zone.local(2026, 12, 1, 15, 55))
+    end
+
+    before do
+      create(:own_fleet, tenant:, plates: %w[NLP6A36])
+      FreightExpenses::CalculateThirdPartyFreightCommand.call(tenant)
+      login_as(owner, scope: :user)
+    end
+
+    scenario 'lists the share of the driver freight of the trip on each CT-e and subtracts it from the net freight' do
+      visit freight_expenses_path
+      select 'Frete do terceiro', from: 'Tipo'
+      click_on 'Aplicar Filtros'
+
+      expect(tenant.freight_expenses.third_party_freight.count).to eq(2)
+      expect(html_table_to_rows).to eq(
+        [
+          ['CT-e', 'Emitido em', 'Tomador', 'Tipo', 'Regra ou custo', 'Base de cálculo', 'Taxa', 'Valor', 'Ações'],
+          ['76036', '01/12/2026 15:55', 'GERDAU ACOS LONGOS S.A', 'Frete do terceiro',
+           'Gerdau — frete do motorista terceiro da viagem, rateado pelo frete de cada CT-e', 'R$ 3.810,00', '-', 'R$ 2.376,97', ''],
+          ['76035', '01/12/2026 15:52', 'GERDAU ACOS LONGOS S.A', 'Frete do terceiro',
+           'Gerdau — frete do motorista terceiro da viagem, rateado pelo frete de cada CT-e', 'R$ 3.810,00', '-', 'R$ 1.433,03', ''],
+        ],
+      )
+      expect(dl_to_hash('#freight_expenses_totals')).to eq('Total das despesas' => 'R$ 3.810,00')
+
+      click_on '76036'
+
+      expect(dl_to_hash('#transport_document_net_freight')).to include(
+        'Frete bruto' => 'R$ 3.289,68',
+        '(−) Frete do terceiro' => 'R$ 2.376,97',
+        '(=) Frete líquido' => 'R$ 912,71',
+      )
+    end
+  end
+
   context 'when an operator is signed in' do
     let!(:operator) { create(:user, tenant:, name: 'Carla Operadora') }
 

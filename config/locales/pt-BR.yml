@@ -2075,6 +2075,7 @@ pt-BR:
         tarp_lining: Forro de lona
         fuel: Combustível
         advance_icms: Provisão de ICMS antecipado
+        third_party_freight: Frete do terceiro
     location:
       precision_type:
         address: Endereço
@@ -5700,6 +5701,7 @@ pt-BR:
     national_iof_detail_html: '%{rate} (inclui IOF de %{iof_percentage} sobre o seguro: %{iof})'
     tarp_lining_detail: Moinho Regio — valor fixo por CT-e
     advance_icms_detail: ICMS do CT-e até a guia ser lançada na Atua
+    third_party_freight_detail: Gerdau — frete do motorista terceiro da viagem, rateado pelo frete de cada CT-e
     per_transport_document: '%{rate} por CT-e'
     outdated_alert:
       title:
@@ -5718,6 +5720,7 @@ pt-BR:
       tarp_lining: (−) Forro de lona
       fuel: (−) Combustível
       advance_icms: (−) ICMS antecipado com guia pendente
+      third_party_freight: (−) Frete do terceiro
       expenses: (−) Despesas do frete na Atua
       complement_credit: (+) Complementos de valores
       complement_transfer: (−) Complemento repassado ao CT-e original

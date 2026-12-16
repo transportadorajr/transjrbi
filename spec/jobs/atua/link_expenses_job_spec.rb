@@ -7,13 +7,16 @@ RSpec.describe Atua::LinkExpensesJob do
     allow(Atua::LinkExpensesCommand).to receive(:call).and_return(0)
     allow(FreightExpenses::CalculateAdvanceIcmsCommand).to receive(:call)
       .and_return(FreightExpenses::CalculateAdvanceIcmsCommand::Result.new(saved: 0, removed: 0))
+    allow(FreightExpenses::CalculateThirdPartyFreightCommand).to receive(:call)
+      .and_return(FreightExpenses::CalculateThirdPartyFreightCommand::Result.new(saved: 0, removed: 0))
   end
 
-  it 'links the expenses of the tenant and then recalculates the advance ICMS provisions' do
+  it 'links the expenses of the tenant and then recalculates the advance ICMS provisions and the third party freight' do
     described_class.perform_now(tenant.id)
 
     expect(Atua::LinkExpensesCommand).to have_received(:call).with(tenant).ordered
     expect(FreightExpenses::CalculateAdvanceIcmsCommand).to have_received(:call).with(tenant).ordered
+    expect(FreightExpenses::CalculateThirdPartyFreightCommand).to have_received(:call).with(tenant).ordered
   end
 
   context 'with the GoodJob adapter' do

@@ -87,6 +87,20 @@ RSpec.describe NetFreight do
     end
   end
 
+  context 'with the share of the third party driver freight of a Gerdau trip' do
+    let!(:third_party_freight) do
+      create(:freight_expense, :third_party_freight, tenant:, transport_document: document, base_cents: 390_000, amount_cents: 276_933)
+    end
+
+    it 'subtracts the share from the net freight, the same way the net freight of the listings does' do
+      net_freight = described_class.for(tenant.atua_transport_documents.where(id: document.id))
+
+      expect(net_freight.third_party_freight).to eq(Money.from_cents(276_933))
+      expect(net_freight.net).to eq(Money.from_cents(273_980))
+      expect(tenant.atua_transport_documents.with_freight_totals.find(document.id)[:net_cents]).to eq(273_980)
+    end
+  end
+
   context 'with value complements of the transport documents' do
     let!(:complement) do
       create(:atua_transport_document, tenant:, issue_kind: Atua::TransportDocument::VALUE_COMPLEMENT, freight_cents: 45_000,

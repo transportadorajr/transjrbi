@@ -27,6 +27,7 @@ describe 'Advance ICMS provision' do
     expect(dl_to_hash('#transport_document_net_freight')).to include(
       'Frete bruto' => 'R$ 723,43',
       '(−) ICMS antecipado com guia pendente' => 'R$ 86,81',
+      '(−) Frete do terceiro' => 'R$ 0,00',
       '(−) Despesas do frete na Atua' => 'R$ 0,00',
       '(=) Frete líquido' => 'R$ 636,62',
     )
@@ -59,6 +60,7 @@ describe 'Advance ICMS provision' do
       expect(FreightExpense.advance_icms.count).to eq(0)
       expect(dl_to_hash('#transport_document_net_freight')).to include(
         '(−) ICMS antecipado com guia pendente' => 'R$ 0,00',
+        '(−) Frete do terceiro' => 'R$ 0,00',
         '(−) Despesas do frete na Atua' => 'R$ 86,81',
         '(=) Frete líquido' => 'R$ 636,62',
       )
