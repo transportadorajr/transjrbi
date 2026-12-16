@@ -120,6 +120,11 @@ shared:
           url: /logistics/driver_availabilities
           controllers:
             - logistics/driver_availabilities
+        - name: cargo_shipments
+          resource: cargo_shipments
+          url: /cargo_shipments
+          controllers:
+            - cargo_shipments
     - name: registrations
       icon: card-list
       menus:

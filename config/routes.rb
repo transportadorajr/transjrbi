@@ -195,6 +195,12 @@ Rails.application.routes.draw do
     resources :empty_legs, only: %i[index show]
     resources :vehicle_availabilities, only: :index
     resources :vehicle_availability_orders, only: :show, path: 'vehicle_availabilities/maintenance_orders'
+    resources :cargo_shipments do
+      member do
+        patch :cancel
+        patch :reopen
+      end
+    end
     namespace :logistics do
       resources :work_schedules, only: :index
       resources :absences, only: :index

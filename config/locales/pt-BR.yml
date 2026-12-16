@@ -73,6 +73,9 @@ pt-BR:
       freight_split_rule:
         one: Regra de rateio
         other: Regras de rateio
+      cargo_shipment:
+        one: Carga programada
+        other: Programação de embarques
       export_plant:
         one: Planta de exportação
         other: Plantas de exportação
@@ -477,6 +480,25 @@ pt-BR:
         status: Status
         activated_at: Ativada em
         freight_expenses: CT-es com comissão
+      cargo_shipment:
+        customer_name: Cliente
+        origin_city: Origem
+        destination: Destino
+        destination_city: Cidade de destino
+        destination_state: UF de destino
+        loading_on: Data de carregamento
+        weight_tons: Toneladas
+        truck_group: Tipo de conjunto
+        employee: Motorista
+        forwarding: Encaminhamento
+        forwarding_note: Encaminhamento (terceiro)
+        notes: Observações
+        prioritized: Prioridade
+        prioritized_at: Prioridade desde
+        canceled_at: Cancelada em
+        status: Situação
+        created_at: Cadastrada em
+        updated_at: Alterada em
       freight_split_rule:
         name: Nome
         customer_group: Grupo do pagador
@@ -1226,6 +1248,18 @@ pt-BR:
         cities: Cidades de destino
         recipient_terms: Clientes de destino
         active: Ativa
+      cargo_shipment_form:
+        customer_name: Cliente
+        origin_city_id: Cidade de origem
+        destination_city: Cidade de destino
+        destination_state: UF de destino
+        loading_on: Data de carregamento
+        weight_tons: Toneladas
+        truck_group_id: Tipo de conjunto
+        employee_id: Motorista
+        forwarding_note: Terceiro ou outro encaminhamento
+        notes: Observações
+        prioritized: Carga prioritária
       freight_split_rule_form:
         customer_group_id: Grupo do pagador
         name: Nome
@@ -1577,6 +1611,14 @@ pt-BR:
               taken: '%{cities} já estão em outra regra ativa deste grupo'
             recipient_terms:
               taken: '%{terms} já estão em outra regra ativa deste grupo'
+        cargo_shipment_form:
+          attributes:
+            origin_city_id:
+              invalid: não pertence a esta empresa
+            truck_group_id:
+              invalid: não pertence a esta empresa
+            employee_id:
+              invalid: não é um motorista ativo
         freight_split_rule_form:
           attributes:
             customer_group_id:
@@ -2209,6 +2251,9 @@ pt-BR:
       commission_rule:
         create: Cadastrar Regra
         update: Salvar Alterações
+      cargo_shipment:
+        create: Cadastrar Carga
+        update: Salvar Alterações
       freight_split_rule:
         create: Cadastrar Rateio
         update: Salvar Alterações
@@ -2378,6 +2423,12 @@ pt-BR:
         edit: Alterar
         activate: Ativar
         deactivate: Inativar
+        destroy: Excluir
+      cargo_shipment:
+        show: Visualizar
+        edit: Alterar
+        cancel: Cancelar
+        reopen: Reabrir
         destroy: Excluir
       freight_split_rule:
         show: Visualizar
@@ -2703,6 +2754,7 @@ pt-BR:
         title: Sem acesso à manutenção
         description: Seu usuário ainda não tem acesso às telas da manutenção. Peça a liberação ao responsável pela sua empresa.
   resource_names:
+    cargo_shipments: Programação de embarques
     time_cards: Cartão ponto
     component_change_alerts: Alertas de troca
     vehicle_component_changes: Trocas na estrada
@@ -5857,6 +5909,72 @@ pt-BR:
         title: Disponibilidade de motoristas
         subtitle: Situação dos motoristas ativos em %{date}
         drivers: Motoristas ativos
+  cargo_shipments:
+    statuses:
+      open: Aberta
+      forwarded: Encaminhada
+      canceled: Cancelada
+    priorities:
+      'yes': Sim
+      'no': Não
+    city_state: '%{city} - %{state}'
+    weight: '%{weight} t'
+    driver_with_nickname: '%{name} (%{nickname})'
+    errors:
+      already_canceled: Esta carga já está cancelada.
+      not_canceled: Esta carga não está cancelada.
+    index:
+      title: Programação de embarques
+      subtitle: As cargas a carregar e o motorista encaminhado para cada uma.
+      new_cargo_shipment: Nova Carga
+      confirm_destroy: Tem certeza que deseja excluir esta carga da programação?
+      confirm_cancel: Tem certeza que deseja cancelar esta carga?
+      counters:
+        total: Cargas
+        open: Abertas
+        forwarded: Encaminhadas
+        canceled: Canceladas
+      pdf:
+        header: Relatório da Programação de embarques
+        filename: programacao_de_embarques_%{time}.pdf
+    filters:
+      customer_name: Cliente
+      macro_region: Região de origem
+      loading_from: Carregamento de
+      loading_until: Carregamento até
+      status: Situação
+    show:
+      back: Voltar para a programação
+      cargo_shipment_data: Dados da carga
+      edit: Alterar
+      cancel: Cancelar carga
+      reopen: Reabrir carga
+    new:
+      title: Nova Carga
+      back: Voltar para a programação
+    create:
+      success: Carga cadastrada com sucesso.
+    edit:
+      title: Alterar Carga
+      back: Voltar para a programação
+    update:
+      success: Carga atualizada com sucesso.
+    destroy:
+      success: Carga excluída com sucesso.
+    cancel:
+      success: Carga cancelada com sucesso.
+    reopen:
+      success: Carga reaberta com sucesso.
+    form:
+      cargo_data: Dados da Carga
+      cargo_data_text: Cliente, origem, destino e data de carregamento, como na planilha de programação.
+      forwarding_data: Encaminhamento
+      forwarding_data_text: Escolha o motorista da frota que vai carregar. Para terceiros, escreva no campo de texto.
+      destination_city_hint: Deixe em branco quando só o estado for conhecido.
+      destination_state_hint: 'Sigla com 2 letras. Ex.: SP.'
+      weight_tons_hint: 'Ex.: 38 ou 37,5.'
+      truck_group_hint: Opcional. O tipo de conjunto que a carga exige.
+      prioritized_hint: Destaca a carga na programação.
   driver_availabilities:
     index:
       sheet: Motoristas em %{date}
@@ -6121,6 +6239,7 @@ pt-BR:
     logistics_absences: Férias e afastamentos
     driver_availability: Disponibilidade de motoristas
     freight_billing: Faturamento
+    cargo_shipments: Programação de embarques
     trips: Viagens
     export_summary: Resumo
     fleet_productivity: Produtividade de frota

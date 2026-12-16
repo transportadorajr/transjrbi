@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_16_143931) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_16_171126) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -661,6 +661,29 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_143931) do
     t.index ["tenant_id", "owner_code"], name: "index_atua_vehicles_on_tenant_id_and_owner_code"
     t.index ["tenant_id", "plate"], name: "index_atua_vehicles_on_tenant_id_and_plate"
     t.index ["tenant_id", "status"], name: "index_atua_vehicles_on_tenant_id_and_status"
+  end
+
+  create_table "cargo_shipments", force: :cascade do |t|
+    t.bigint "tenant_id", null: false
+    t.string "customer_name", null: false
+    t.bigint "origin_city_id", null: false
+    t.string "destination_city"
+    t.string "destination_state", null: false
+    t.date "loading_on", null: false
+    t.decimal "weight_tons", precision: 10, scale: 3
+    t.bigint "truck_group_id"
+    t.bigint "employee_id"
+    t.string "forwarding_note"
+    t.text "notes"
+    t.datetime "prioritized_at"
+    t.datetime "canceled_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["employee_id"], name: "index_cargo_shipments_on_employee_id"
+    t.index ["origin_city_id"], name: "index_cargo_shipments_on_origin_city_id"
+    t.index ["tenant_id", "loading_on"], name: "index_cargo_shipments_on_tenant_id_and_loading_on"
+    t.index ["tenant_id"], name: "index_cargo_shipments_on_tenant_id"
+    t.index ["truck_group_id"], name: "index_cargo_shipments_on_truck_group_id"
   end
 
   create_table "cities", force: :cascade do |t|
@@ -1851,6 +1874,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_143931) do
   add_foreign_key "atua_transport_documents", "users", column: "empty_leg_disregarded_by_id"
   add_foreign_key "atua_vehicles", "atua_imports", on_delete: :nullify
   add_foreign_key "atua_vehicles", "tenants"
+  add_foreign_key "cargo_shipments", "cities", column: "origin_city_id"
+  add_foreign_key "cargo_shipments", "employees"
+  add_foreign_key "cargo_shipments", "tenants"
+  add_foreign_key "cargo_shipments", "truck_groups"
   add_foreign_key "cities", "macro_regions", on_delete: :nullify
   add_foreign_key "cities", "tenants"
   add_foreign_key "commission_rules", "customer_groups"

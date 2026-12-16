@@ -27,6 +27,7 @@ class Employee < ApplicationRecord
   has_many :emergency_contacts, -> { order(:position, :id) }, dependent: :delete_all, inverse_of: :employee
   has_many :time_cards, dependent: :delete_all
   has_many :disciplinary_actions, dependent: :delete_all
+  has_many :cargo_shipments, inverse_of: :employee, dependent: :nullify
 
   enum :company_type, COMPANIES.index_with(&:to_s), validate: true
   enum :gender_type, GENDERS.index_with(&:to_s), validate: true
