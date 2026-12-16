@@ -47,7 +47,7 @@ data e a hora em que o rastreador enviou essa posição.
   atrás.
 - A previsão só existe quando a viagem tem uma solicitação de monitoramento (SM) aberta no
   rastreamento. Sem ela, aparece **Sem previsão**.
-- A previsão é atualizada a cada 5 minutos.
+- A previsão e a posição são buscadas no rastreamento a cada 15 minutos.
 - Os caminhões com previsão aparecem primeiro, do que chega antes para o que chega depois.
 
 Ao encaminhar uma carga, as cargas com carregamento antes da chegada prevista aparecem com o

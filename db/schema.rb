@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_16_171126) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_16_190655) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -1768,6 +1768,30 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_171126) do
     t.index ["tenant_id"], name: "index_vehicle_component_changes_on_tenant_id"
   end
 
+  create_table "vehicle_positions", force: :cascade do |t|
+    t.bigint "tenant_id", null: false
+    t.string "plate", null: false
+    t.bigint "gerensat_vehicle_code"
+    t.datetime "recorded_at"
+    t.float "latitude"
+    t.float "longitude"
+    t.integer "speed"
+    t.string "ignition"
+    t.string "movement_status"
+    t.string "address"
+    t.string "reference"
+    t.bigint "gerensat_driver_code"
+    t.string "driver_name"
+    t.bigint "gerensat_trip_code"
+    t.datetime "estimated_arrival_at"
+    t.string "logistic_status"
+    t.bigint "remaining_distance_meters"
+    t.datetime "synced_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["tenant_id", "plate"], name: "index_vehicle_positions_on_tenant_id_and_plate", unique: true
+  end
+
   create_table "whatsapp_accounts", force: :cascade do |t|
     t.bigint "tenant_id", null: false
     t.string "url"
@@ -1993,6 +2017,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_171126) do
   add_foreign_key "vacations", "tenants"
   add_foreign_key "vehicle_component_changes", "tenants"
   add_foreign_key "vehicle_component_changes", "users", column: "created_by_id"
+  add_foreign_key "vehicle_positions", "tenants"
   add_foreign_key "whatsapp_accounts", "tenants"
   add_foreign_key "whatsapp_devices", "tenants"
   add_foreign_key "whatsapp_devices", "users"

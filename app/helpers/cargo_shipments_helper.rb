@@ -146,20 +146,20 @@ module CargoShipmentsHelper
   end
 
   def cargo_supply_logistic_status(row)
-    row.estimate&.logistic_status if row.estimated_arrival_at
+    row.position&.logistic_status if row.estimated_arrival_at
   end
 
   def cargo_supply_current_position(row)
-    return if row.estimate.nil?
+    return if row.position.nil?
 
-    remaining = t('cargo_shipments.supply.remaining_km', km: number_with_delimiter(row.estimate.remaining_km)) if row.estimate.remaining_km
-    safe_join([[remaining, row.estimate.position].compact.join(' · '), cargo_supply_position_recorded_at(row.estimate)].compact, ' ')
+    remaining = t('cargo_shipments.supply.remaining_km', km: number_with_delimiter(row.position.remaining_km)) if row.position.remaining_km
+    safe_join([[remaining, row.position.address].compact.join(' · '), cargo_supply_position_recorded_at(row.position)].compact, ' ')
   end
 
-  def cargo_supply_position_recorded_at(estimate)
-    return if estimate.recorded_at.nil?
+  def cargo_supply_position_recorded_at(position)
+    return if position.recorded_at.nil?
 
-    content_tag(:small, t('cargo_shipments.supply.position_recorded_at', time: l(estimate.recorded_at, format: :date_time)),
+    content_tag(:small, t('cargo_shipments.supply.position_recorded_at', time: l(position.recorded_at, format: :date_time)),
                 class: 'd-block text-body-secondary')
   end
 
@@ -223,7 +223,7 @@ module CargoShipmentsHelper
                xlsx_field(CargoShipment.human_attribute_name(:destination)) { |row| cargo_supply_destination(row) },
                xlsx_field(t('cargo_shipments.supply.columns.trip_started_on'), :date, &:trip_started_on),
                xlsx_field(t('cargo_shipments.supply.columns.estimated_arrival_at'), :datetime, &:estimated_arrival_at),
-               xlsx_field(t('cargo_shipments.supply.columns.remaining_km'), :integer) { |row| row.estimate&.remaining_km },
+               xlsx_field(t('cargo_shipments.supply.columns.remaining_km'), :integer) { |row| row.position&.remaining_km },
                xlsx_field(t('cargo_shipments.supply.columns.kind')) { |row| cargo_supply_kind_label(row) },
                xlsx_field(t('cargo_shipments.supply.columns.shipment')) { |row| row.shipment&.customer_name }]
 

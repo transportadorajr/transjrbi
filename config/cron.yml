@@ -66,3 +66,7 @@ shared:
     cron: '0 4 3 * * America/Sao_Paulo'
     class: 'Atua::ScheduleMonthClosingJob'
     description: 'Imports again the whole previous month of movements of every enabled tenant'
+  gerensat_positions:
+    cron: '*/15 * * * * America/Sao_Paulo'
+    class: 'Gerensat::SyncPositionsJob'
+    description: 'Stores the last position of every vehicle tracked by Gerensat in the fleet of each tenant, every 15 minutes, with one call that brings all the vehicles'
