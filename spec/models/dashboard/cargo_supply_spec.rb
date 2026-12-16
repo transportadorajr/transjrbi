@@ -13,7 +13,6 @@ RSpec.describe Dashboard::CargoSupply do
   around { |example| travel_to(Time.zone.local(2026, 12, 14, 10)) { example.run } }
 
   before do
-    allow(Gerensat::TripEstimatesCommand).to receive(:call).and_return({})
     maringa.update!(base: true)
   end
 
@@ -79,35 +78,33 @@ RSpec.describe Dashboard::CargoSupply do
     end
   end
 
-  context 'with Gerensat estimates for the arriving trucks' do
+  context 'with the Gerensat positions stored for the arriving trucks' do
     let!(:carioca) { create_driver('JOSÉ DA SILVA', 501, nickname: 'CARIOCA') }
     let!(:pato) { create_driver('PEDRO SOUZA', 502, nickname: 'PATO') }
-    let(:carioca_estimate) do
-      Gerensat::TripEstimatesCommand::Estimate.new(plate: 'AAA501', estimated_arrival_at: Time.zone.local(2026, 12, 15, 18), logistic_status: 'Atrasado',
-                                                   remaining_distance_meters: 410_000, position: 'BR-376, Apucarana - PR',
-                                                   recorded_at: Time.zone.local(2026, 12, 14, 9, 50))
+    let!(:carioca_position) do
+      create(:vehicle_position, tenant:, plate: 'AAA501', estimated_arrival_at: Time.zone.local(2026, 12, 15, 18), logistic_status: 'Atrasado',
+                                remaining_distance_meters: 410_000, address: 'BR-376, Apucarana - PR')
     end
-    let(:pato_estimate) do
-      Gerensat::TripEstimatesCommand::Estimate.new(plate: 'AAA502', estimated_arrival_at: Time.zone.local(2026, 12, 14, 16), logistic_status: 'No prazo',
-                                                   remaining_distance_meters: 95_000, position: 'PR-317, Floresta - PR',
-                                                   recorded_at: Time.zone.local(2026, 12, 14, 9, 55))
+    let!(:pato_position) do
+      create(:vehicle_position, tenant:, plate: 'AAA502', estimated_arrival_at: Time.zone.local(2026, 12, 14, 16), logistic_status: 'No prazo',
+                                remaining_distance_meters: 95_000, address: 'PR-317, Floresta - PR')
     end
 
     before do
+      create(:vehicle_position, plate: 'AAA777', estimated_arrival_at: Time.zone.local(2026, 12, 14, 12))
       create_trip(777, destination_city: 'Maringá', driver_name: 'AMARAL BIGOLIN')
       create_trip(501, destination_city: 'Maringá')
       create_trip(502, destination_city: 'Maringá')
-      allow(Gerensat::TripEstimatesCommand).to receive(:call).and_return('AAA501' => carioca_estimate, 'AAA502' => pato_estimate)
     end
 
-    it 'links the estimate by the plate and lists the earliest arrival first' do
+    it 'links the stored position of the tenant by the plate and lists the earliest arrival first' do
       rows = described_class.new(tenant:).rows.select(&:arriving?)
 
+      expect(VehiclePosition.count).to eq(3)
       expect(rows.map { |row| [row.driver_name, row.estimated_arrival_at] }).to eq(
         [['PATO', Time.zone.local(2026, 12, 14, 16)], ['CARIOCA', Time.zone.local(2026, 12, 15, 18)], ['AMARAL BIGOLIN', nil]],
       )
-      expect(rows.first.estimate).to eq(pato_estimate)
-      expect(Gerensat::TripEstimatesCommand).to have_received(:call).once
+      expect(rows.map(&:position)).to eq([pato_position, carioca_position, nil])
     end
   end
 

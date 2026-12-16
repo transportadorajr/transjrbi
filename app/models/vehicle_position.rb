@@ -1,0 +1,45 @@
+class VehiclePosition < ApplicationRecord
+  belongs_to :tenant
+
+  validates :plate, :synced_at, presence: true
+  validates :plate, uniqueness: { scope: :tenant_id }
+
+  def remaining_km
+    (remaining_distance_meters / 1000.0).round if remaining_distance_meters
+  end
+end
+
+# == Schema Information
+#
+# Table name: vehicle_positions
+#
+#  id                        :bigint           not null, primary key
+#  address                   :string
+#  driver_name               :string
+#  estimated_arrival_at      :datetime
+#  gerensat_driver_code      :bigint
+#  gerensat_trip_code        :bigint
+#  gerensat_vehicle_code     :bigint
+#  ignition                  :string
+#  latitude                  :float
+#  logistic_status           :string
+#  longitude                 :float
+#  movement_status           :string
+#  plate                     :string           not null
+#  recorded_at               :datetime
+#  reference                 :string
+#  remaining_distance_meters :bigint
+#  speed                     :integer
+#  synced_at                 :datetime         not null
+#  created_at                :datetime         not null
+#  updated_at                :datetime         not null
+#  tenant_id                 :bigint           not null
+#
+# Indexes
+#
+#  index_vehicle_positions_on_tenant_id_and_plate  (tenant_id,plate) UNIQUE
+#
+# Foreign Keys
+#
+#  fk_rails_...  (tenant_id => tenants.id)
+#

@@ -20,6 +20,7 @@ class Tenant < ApplicationRecord
   has_many :freight_splits, dependent: :delete_all
   has_many :freight_split_rules, dependent: :delete_all
   has_many :cargo_shipments, dependent: :delete_all
+  has_many :vehicle_positions, dependent: :delete_all
   has_many :export_shortcuts, dependent: :delete_all
   has_many :export_plants, dependent: :delete_all
   has_many :tonnage_rates, dependent: :delete_all

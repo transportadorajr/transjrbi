@@ -15,7 +15,6 @@ RSpec.describe CargoShipmentForwardingForm do
   around { |example| travel_to(Time.zone.local(2026, 12, 14, 10)) { example.run } }
 
   before do
-    allow(Gerensat::TripEstimatesCommand).to receive(:call).and_return({})
     manifest = create(:atua_manifest, tenant:, trip_started_at: Time.zone.local(2026, 12, 12, 8), closed_at: nil)
     document = create(:atua_transport_document, tenant:, driver_code: 501, axles: 9)
     create(:atua_manifest_document, tenant:, manifest_code: manifest.code, transport_document_number: document.number,
