@@ -153,7 +153,14 @@ module CargoShipmentsHelper
     return if row.estimate.nil?
 
     remaining = t('cargo_shipments.supply.remaining_km', km: number_with_delimiter(row.estimate.remaining_km)) if row.estimate.remaining_km
-    [remaining, row.estimate.position].compact.join(' · ')
+    safe_join([[remaining, row.estimate.position].compact.join(' · '), cargo_supply_position_recorded_at(row.estimate)].compact, ' ')
+  end
+
+  def cargo_supply_position_recorded_at(estimate)
+    return if estimate.recorded_at.nil?
+
+    content_tag(:small, t('cargo_shipments.supply.position_recorded_at', time: l(estimate.recorded_at, format: :date_time)),
+                class: 'd-block text-body-secondary')
   end
 
   def cargo_supply_trip_started_on(row)

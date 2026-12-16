@@ -5997,6 +5997,7 @@ pt-BR:
         shipment: Carga encaminhada
       no_estimate: Sem previsão
       remaining_km: faltam %{km} km
+      position_recorded_at: Posição de %{time}
     forwarding:
       heading: Encaminhar carga
       title: 'Caminhão: %{truck}'

@@ -400,7 +400,7 @@ describe 'Cargo shipments' do
             ['Motorista', 'Placa', 'Tipo de conjunto', 'Destino', 'Em viagem desde', 'Previsão de chegada', 'Posição atual', 'Situação',
              'Carga encaminhada', 'Ações'],
             ['CARIOCA', 'RHJ4E07', 'Rodotrem', 'Maringá - PR', '12/12/2026', '15/12/2026 08:30 No prazo',
-             'faltam 320 km · BR-376, km 180, Mandaguari - PR', 'Chegando', '', ''],
+             'faltam 320 km · BR-376, km 180, Mandaguari - PR Posição de 14/12/2026 08:50', 'Chegando', '', ''],
             ['AMARAL BIGOLIN', 'BBB2B22', '', 'Maringá - PR', '13/12/2026', 'Sem previsão', '', 'Chegando', '', ''],
           ],
         )
@@ -429,6 +429,17 @@ describe 'Cargo shipments' do
         expect(page).to have_text('15/12/2026 08:30')
       end
       expect(page.evaluate_script('document.documentElement.scrollWidth <= window.innerWidth')).to be(true)
+    end
+
+    scenario 'shows the current position with its time on a medium screen', :js do
+      visit cargo_shipments_path
+      use_mobile_screen(width: 1024, height: 768)
+
+      within('#cargo_supply') do
+        expect(page).to have_css('th', text: 'POSIÇÃO ATUAL')
+        expect(page).to have_css('td', text: 'faltam 320 km · BR-376, km 180, Mandaguari - PR')
+        expect(page).to have_css('td small', text: 'Posição de 14/12/2026 08:50')
+      end
     end
   end
 
