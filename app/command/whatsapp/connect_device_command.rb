@@ -28,7 +28,7 @@ module Whatsapp
     end
 
     def client
-      @client ||= RegistrationsClient.new
+      @client ||= RegistrationsClient.for(user.tenant)
     end
 
     def save(registration)

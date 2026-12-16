@@ -1,12 +1,12 @@
 module RoadRoutes
   class FindOrCreateCommand
     class << self
-      def call(origin, destination, client: nil)
+      def call(origin, destination, client:)
         new(origin, destination, client:).call
       end
     end
 
-    def initialize(origin, destination, client: nil)
+    def initialize(origin, destination, client:)
       @origin = origin.canonical
       @destination = destination.canonical
       @client = client
@@ -18,7 +18,7 @@ module RoadRoutes
 
     private
 
-    attr_reader :origin, :destination
+    attr_reader :origin, :destination, :client
 
     def create_route
       route = client.route(origin, destination)
@@ -26,10 +26,6 @@ module RoadRoutes
       RoadRoute.create!(origin:, destination:, distance_km: route.distance_km, travel_time_seconds: route.travel_time_seconds)
     rescue ActiveRecord::RecordNotUnique
       RoadRoute.find_by!(origin:, destination:)
-    end
-
-    def client
-      @client ||= Tomtom::Client.new
     end
   end
 end

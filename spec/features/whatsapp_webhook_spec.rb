@@ -8,7 +8,7 @@ describe 'WhatsApp webhook', :inline_jobs do
     }
   end
 
-  before { allow(Whatsapp).to receive(:webhook_token).and_return('webhook-token') }
+  let!(:account) { create(:whatsapp_account, webhook_token: 'webhook-token') }
 
   def deliver(payload, token: 'webhook-token')
     page.driver.header('Authorization', "Bearer #{token}") if token
@@ -24,11 +24,18 @@ describe 'WhatsApp webhook', :inline_jobs do
     end
 
     context 'with the device of the client' do
-      let!(:device) { create(:whatsapp_device, external_id: 'client-1') }
+      let!(:device) { create(:whatsapp_device, external_id: 'client-1', user: create(:user, tenant: account.tenant)) }
 
       scenario 'stores the message in it' do
         expect { deliver({ event: 'message', clientId: 'client-1', data: }) }.to change(Whatsapp::Message, :count).by(1)
         expect(Whatsapp::Message.last).to have_attributes(device:, direction_type: 'received')
+      end
+
+      scenario 'refuses the webhook token of another tenant' do
+        create(:whatsapp_account, webhook_token: 'other-token')
+
+        expect { deliver({ event: 'message', clientId: 'client-1', data: }, token: 'other-token') }.not_to change(Whatsapp::Message, :count)
+        expect(page.status_code).to eq(401)
       end
 
       scenario 'enqueues a single argument, so the version before the deploy can perform the job', inline_jobs: false do

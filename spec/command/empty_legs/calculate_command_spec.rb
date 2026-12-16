@@ -53,6 +53,13 @@ RSpec.describe EmptyLegs::CalculateCommand do
     expect(leg.destination).to have_attributes(street: 'AVENIDA JOAO CESAR 500', city: 'CONTAGEM', precision_type: 'address')
   end
 
+  it 'reaches TomTom with the account of the tenant of the trip when no client is given' do
+    allow(Tomtom::Client).to receive(:for).with(tenant).and_return(client)
+
+    expect { described_class.call(next_trip) }.to change(EmptyLeg, :count).by(1)
+    expect(client).to have_received(:route).once
+  end
+
   it 'reuses the stored route and keeps a single leg when calculated again' do
     described_class.call(next_trip, client:)
 

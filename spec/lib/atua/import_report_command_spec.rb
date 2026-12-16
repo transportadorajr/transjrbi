@@ -409,12 +409,11 @@ RSpec.describe Atua::ImportReportCommand do
     end
 
     context 'when the production access flag is on and ATUA_BASE_URL points to the mock', flipper: :atua_production_access do
-      let(:tenant) { create(:tenant, atua_url: 'https://transjr.atua.com.br/adm') }
+      let(:tenant) { create(:atua_account, url: 'https://transjr.atua.com.br/adm').tenant }
       let(:client) { instance_double(Atua::Client, source_type: :production) }
 
       before do
         allow(Rails).to receive(:env).and_return(ActiveSupport::EnvironmentInquirer.new('development'))
-        allow(Rails.application.credentials).to receive(:atua).and_return(username: 'transjr', password: 'secret-password')
         allow(Atua::Client).to receive(:new).and_return(client)
         allow(client).to receive(:download).and_return(
           [Atua::Download.new(report_type: :customers, start_date: nil, end_date: nil, content: atua_fixture_path(:customers).binread,

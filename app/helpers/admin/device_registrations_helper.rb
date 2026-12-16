@@ -12,7 +12,7 @@ module Admin
     end
 
     def admin_tenant_device_badge(tenant)
-      return status_badge(t('admin.device_registrations.badge.registered'), kind: :success) if tenant.atua_device_hash.present?
+      return status_badge(t('admin.device_registrations.badge.registered'), kind: :success) if tenant.atua_account&.device_hash.present?
 
       status_badge(t('admin.device_registrations.badge.missing'), kind: :warning)
     end

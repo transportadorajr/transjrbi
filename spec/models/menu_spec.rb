@@ -120,7 +120,8 @@ RSpec.describe Menu do
       integrations = described_class.sidebar(:app).last
 
       expect(integrations.name).to eq('Integrações')
-      expect(integrations.menus.map { |menu| [menu.name, menu.url, menu.resource] }).to eq([['Gerensat (API)', '/gerensat_docs', 'gerensat_docs']])
+      expect(integrations.menus.map { |menu| [menu.name, menu.url, menu.resource] })
+        .to eq([['Configurações', '/integrations', 'integrations'], ['Gerensat (API)', '/gerensat_docs', 'gerensat_docs']])
     end
 
     it 'leaves the integrations group out of the other hosts' do

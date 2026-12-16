@@ -3,12 +3,12 @@ module Locations
     ADDRESS_KINDS = ['Point Address', 'Address Range', 'Street'].freeze
 
     class << self
-      def call(street:, city:, state:, client: nil)
+      def call(street:, city:, state:, client:)
         new(street:, city:, state:, client:).call
       end
     end
 
-    def initialize(street:, city:, state:, client: nil)
+    def initialize(street:, city:, state:, client:)
       @street = street.to_s.squish.presence
       @city = city.to_s.squish.presence
       @state = state.to_s.squish.upcase.presence
@@ -23,7 +23,7 @@ module Locations
 
     private
 
-    attr_reader :street, :city, :state
+    attr_reader :street, :city, :state, :client
 
     def lookup_key
       Location.lookup_key_for(street:, city:, state:)
@@ -57,10 +57,6 @@ module Locations
       )
     rescue ActiveRecord::RecordNotUnique
       Location.find_by!(lookup_key:)
-    end
-
-    def client
-      @client ||= Tomtom::Client.new
     end
   end
 end

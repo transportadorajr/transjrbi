@@ -8,7 +8,7 @@ RSpec.describe Whatsapp::SendMessageJob do
 
     described_class.perform_now(**arguments)
 
-    expect(Whatsapp::SendMessageCommand).to have_received(:call).with(**arguments, device: nil)
+    expect(Whatsapp::SendMessageCommand).to have_received(:call).with(**arguments, device: nil, tenant: nil)
   end
 
   context 'with a device' do
@@ -19,7 +19,19 @@ RSpec.describe Whatsapp::SendMessageJob do
 
       described_class.perform_now(**arguments, device:)
 
-      expect(Whatsapp::SendMessageCommand).to have_received(:call).with(**arguments, device:)
+      expect(Whatsapp::SendMessageCommand).to have_received(:call).with(**arguments, device:, tenant: nil)
+    end
+  end
+
+  context 'with a tenant' do
+    let!(:tenant) { create(:tenant) }
+
+    it 'sends the message from the shared number of the tenant' do
+      allow(Whatsapp::SendMessageCommand).to receive(:call)
+
+      described_class.perform_now(**arguments, tenant_id: tenant.id)
+
+      expect(Whatsapp::SendMessageCommand).to have_received(:call).with(**arguments, device: nil, tenant:)
     end
   end
 

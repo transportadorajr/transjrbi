@@ -10,7 +10,7 @@ module Whatsapp
     CONNECTION_ERRORS = [Net::OpenTimeout, Errno::ECONNREFUSED, Errno::EHOSTUNREACH, Errno::ENETUNREACH, SocketError].freeze
     NETWORK_ERRORS = [Timeout::Error, Errno::ECONNRESET, Errno::ETIMEDOUT, Errno::EPIPE, EOFError, OpenSSL::SSL::SSLError, Net::HTTPBadResponse].freeze
 
-    def initialize(api_token:, url: Whatsapp.url)
+    def initialize(api_token:, url:)
       @api_token = api_token
       @url = url
     end

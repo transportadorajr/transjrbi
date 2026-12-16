@@ -9,16 +9,16 @@ module Atua
     attr_reader :base_url, :username, :password, :device_cookie, :device_hash
 
     class << self
-      def for(tenant = nil, allow_remote_host: false)
-        credentials = Rails.application.credentials.atua || {}
+      def for(tenant, allow_remote_host: false)
+        account = tenant&.atua_account
         production_access = Atua.production_access?
 
         configuration = new(
-          base_url: base_url_for(tenant, credentials, production_access),
-          username: credentials[:username],
-          password: credentials[:password],
-          device_cookie: device_cookie_for(tenant, credentials),
-          device_hash: device_hash_for(tenant, credentials),
+          base_url: base_url_for(account, production_access),
+          username: account&.username,
+          password: account&.password,
+          device_cookie: device_cookie_for(account),
+          device_hash: device_hash_for(account),
         )
         configuration.ensure_allowed_host! unless allow_remote_host || production_access
 
@@ -27,22 +27,22 @@ module Atua
 
       private
 
-      def base_url_for(tenant, credentials, production_access)
+      def base_url_for(account, production_access)
         return ENV[BASE_URL_ENV] if Rails.env.development? && ENV[BASE_URL_ENV].present? && !production_access
 
-        tenant&.atua_url.presence || credentials[:base_url]
+        account&.url
       end
 
-      def device_cookie_for(tenant, credentials)
+      def device_cookie_for(account)
         return ENV[DEVICE_COOKIE_ENV] if ENV[DEVICE_COOKIE_ENV].present?
 
-        tenant&.atua_device_token.presence || credentials[:device_cookie].presence
+        account&.device_cookie.presence
       end
 
-      def device_hash_for(tenant, credentials)
+      def device_hash_for(account)
         return ENV[DEVICE_HASH_ENV] if ENV[DEVICE_HASH_ENV].present?
 
-        tenant&.atua_device_hash.presence || credentials[:device_hash].presence
+        account&.device_hash.presence
       end
     end
 

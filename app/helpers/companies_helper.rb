@@ -7,10 +7,4 @@ module CompaniesHelper
       concat t('companies.show.edit')
     end
   end
-
-  def company_secret_badge(value)
-    return status_badge(t('companies.show.configured'), kind: :success) if value.present?
-
-    status_badge(t('companies.show.not_configured'), kind: :warning)
-  end
 end

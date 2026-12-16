@@ -1,0 +1,212 @@
+require 'rails_helper'
+
+describe 'Integrations' do
+  let!(:tenant) { create(:tenant) }
+  let!(:other_tenant) { create(:tenant) }
+  let!(:app_resource) { create(:resource, slug: 'app', writable: false) }
+  let!(:integrations_resource) { create(:resource, slug: 'integrations', name: 'Integrações') }
+
+  def sidebar_items
+    within('#sidebar') { all('.nav-link').map { |link| link.text.squish } }
+  end
+
+  def card_text(key)
+    find("#integration_#{key}").text.squish
+  end
+
+  context 'without a signed in user', :app do
+    scenario 'redirects to the login screen' do
+      visit integrations_path
+
+      expect(page).to have_current_path(new_user_session_path)
+    end
+  end
+
+  context 'when the owner is signed in on the app host', :app do
+    let!(:owner) { create(:user, tenant:, user_type: :owner) }
+
+    before { login_as(owner, scope: :user) }
+
+    context 'with only the TomTom integration configured' do
+      let!(:tomtom_account) { create(:tomtom_account, tenant:, api_key: 'tenant-tomtom-key', updated_at: Time.zone.local(2026, 12, 10, 9, 30)) }
+
+      before { create(:atua_account, tenant: other_tenant) }
+
+      scenario 'lists every integration from the menu with its status and without its secrets' do
+        visit root_path
+        within('#sidebar') { click_on 'Configurações' }
+
+        expect(page).to have_current_path(integrations_path)
+        expect(page).to have_css('h1.page-title', text: 'Integrações')
+        expect(card_text(:atua)).to eq('Atua Não configurada Endereço, usuário e dispositivo autorizado usados para baixar os relatórios da Atua ' \
+                                       'desta empresa. Configurar')
+        expect(card_text(:whatsapp)).to start_with('WhatsApp Não configurada')
+        expect(card_text(:tomtom)).to start_with('TomTom Configurada')
+        expect(card_text(:tomtom)).to include('Alterada em 10/12/2026 09:30')
+        expect(page).to have_no_text('tenant-tomtom-key')
+        expect(Tomtom::Account.where(tenant:).count).to eq(1)
+        expect(Atua::Account.where(tenant:).count).to eq(0)
+      end
+    end
+
+    context 'without an Atua account' do
+      scenario 'configures the Atua access' do
+        visit integrations_path
+        within('#integration_atua') { click_on 'Configurar' }
+
+        expect(page).to have_current_path(edit_integrations_atua_account_path)
+
+        fill_in 'URL da Atua', with: ' https://transjr.atua.com.br/adm/ '
+        fill_in 'Usuário', with: 'transjr'
+        fill_in 'Senha', with: 'secret-password'
+        fill_in 'Hash do dispositivo', with: 'device-hash'
+
+        expect { click_on 'Salvar Integração' }.to change(Atua::Account, :count).by(1)
+
+        expect(page).to have_current_path(integrations_path)
+        expect(page).to have_text('Integração com Atua salva com sucesso.')
+        expect(card_text(:atua)).to start_with('Atua Configurada')
+
+        account = tenant.reload.atua_account
+        expect(account).to have_attributes(url: 'https://transjr.atua.com.br/adm', username: 'transjr', password: 'secret-password',
+                                           device_cookie: nil, device_hash: 'device-hash')
+        expect(other_tenant.reload.atua_account).to be_nil
+      end
+
+      scenario 'shows the errors of an incomplete access' do
+        visit edit_integrations_atua_account_path
+        fill_in 'URL da Atua', with: 'atua'
+
+        expect { click_on 'Salvar Integração' }.not_to change(Atua::Account, :count)
+
+        expect(page).to have_text('URL da Atua não é válido')
+        expect(page).to have_text('Usuário não pode ficar em branco')
+        expect(page).to have_text('Senha não pode ficar em branco')
+      end
+    end
+
+    context 'with an Atua account' do
+      let!(:account) do
+        create(:atua_account, tenant:, url: 'https://old.atua.com.br/adm', username: 'old', password: 'old-password', device_cookie: 'old-cookie')
+      end
+
+      scenario 'keeps the secrets left blank and never shows them' do
+        visit edit_integrations_atua_account_path
+
+        expect(page).to have_field('URL da Atua', with: 'https://old.atua.com.br/adm')
+        expect(find_field('Senha').value).to be_blank
+        expect(find_field('Token do dispositivo').value).to be_blank
+        expect(page).to have_no_text('old-password')
+        expect(page).to have_no_text('old-cookie')
+
+        fill_in 'Usuário', with: 'new'
+
+        expect { click_on 'Salvar Integração' }.not_to change(Atua::Account, :count)
+
+        expect(page).to have_text('Integração com Atua salva com sucesso.')
+        expect(account.reload).to have_attributes(username: 'new', password: 'old-password', device_cookie: 'old-cookie')
+      end
+    end
+
+    context 'without a WhatsApp account' do
+      scenario 'configures the WhatsApp tokens' do
+        visit edit_integrations_whatsapp_account_path
+        fill_in 'Token da API', with: 'api-token'
+        fill_in 'Token do webhook', with: 'webhook-token'
+
+        expect { click_on 'Salvar Integração' }.to change(Whatsapp::Account, :count).by(1)
+
+        expect(page).to have_text('Integração com WhatsApp salva com sucesso.')
+        expect(tenant.reload.whatsapp_account).to have_attributes(url: nil, api_token: 'api-token', webhook_token: 'webhook-token', admin_token: nil)
+      end
+    end
+
+    context 'without a TomTom account' do
+      scenario 'configures the TomTom key' do
+        visit edit_integrations_tomtom_account_path
+        fill_in 'Chave da API', with: 'tomtom-key'
+
+        expect { click_on 'Salvar Integração' }.to change(Tomtom::Account, :count).by(1)
+
+        expect(page).to have_text('Integração com TomTom salva com sucesso.')
+        expect(tenant.reload.tomtom_account.api_key).to eq('tomtom-key')
+      end
+    end
+  end
+
+  context 'when an operator with read access is signed in on the app host', :app do
+    let!(:operator) { create(:user, tenant:) }
+
+    before do
+      create(:access, user: operator, resource: app_resource)
+      create(:access, user: operator, resource: integrations_resource, reads: true, creates: false)
+      login_as(operator, scope: :user)
+    end
+
+    scenario 'sees the integrations without the configure button' do
+      visit integrations_path
+
+      expect(card_text(:tomtom)).to start_with('TomTom Não configurada')
+      expect(page).to have_no_link('Configurar')
+    end
+
+    scenario 'cannot change an integration through a forged request' do
+      page.driver.submit :patch, integrations_tomtom_account_path, { tomtom_account: { api_key: 'forged-key' } }
+
+      expect(page).to have_text('Você não possui acesso a esta funcionalidade.')
+      expect(Tomtom::Account.count).to eq(0)
+    end
+  end
+
+  context 'when an operator without the resource is signed in on the app host', :app do
+    let!(:operator) { create(:user, tenant:) }
+
+    before do
+      create(:access, user: operator, resource: app_resource)
+      login_as(operator, scope: :user)
+    end
+
+    scenario 'does not see the menu item nor open the screen' do
+      visit root_path
+
+      expect(sidebar_items).not_to include('Configurações')
+
+      visit integrations_path
+
+      expect(page).to have_text('Você não possui acesso a esta funcionalidade.')
+    end
+  end
+
+  context 'when the owner opens it on the logistics host' do
+    let!(:owner) { create(:user, tenant:, user_type: :owner) }
+
+    before { login_as(owner, scope: :user) }
+
+    scenario 'answers not found' do
+      visit integrations_path
+      expect(page.status_code).to eq(404)
+
+      visit edit_integrations_atua_account_path
+      expect(page.status_code).to eq(404)
+    end
+  end
+
+  context 'when the screen is opened on a phone', :app, :js do
+    let!(:owner) { create(:user, tenant:, user_type: :owner) }
+
+    before { login_as(owner, scope: :user) }
+
+    scenario 'stacks the cards and the fields without scrolling horizontally' do
+      visit integrations_path
+      use_mobile_screen
+
+      expect(page).to have_css('#integration_atua')
+      expect(page.evaluate_script('document.documentElement.scrollWidth <= window.innerWidth')).to be(true)
+
+      within('#integration_atua') { click_on 'Configurar' }
+
+      expect(page).to have_button('Salvar Integração')
+      expect(page.evaluate_script('document.documentElement.scrollWidth <= window.innerWidth')).to be(true)
+    end
+  end
+end

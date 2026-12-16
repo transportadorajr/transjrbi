@@ -95,7 +95,6 @@ describe 'Admin tenants', :admin do
         fill_in 'Razão social', with: '  Nova Logística Ltda '
         fill_in 'Nome fantasia', with: 'Nova Log'
         fill_in 'CNPJ', with: '11.222.333/0001-44'
-        fill_in 'URL da Atua', with: 'https://novalog.atua.com.br/'
         fill_in 'Nome do administrador', with: 'Carla Souza'
         fill_in 'E-mail do administrador', with: 'Carla@NovaLog.com.br'
         fill_in 'Senha do administrador', with: 'Senha123!'
@@ -113,7 +112,8 @@ describe 'Admin tenants', :admin do
         expect(tenant.name).to eq('Nova Logística Ltda')
         expect(tenant.trade_name).to eq('Nova Log')
         expect(tenant.legal_id).to eq('11.222.333/0001-44')
-        expect(tenant.atua_url).to eq('https://novalog.atua.com.br')
+        expect(tenant.atua_account).to be_nil
+        expect(page).to have_no_field('URL da Atua')
 
         owner = User.last
         expect(owner.tenant).to eq(tenant)

@@ -21,8 +21,15 @@ module Tomtom
       Errno::ETIMEDOUT, EOFError, SocketError, OpenSSL::SSL::SSLError, Net::HTTPBadResponse
     ].freeze
 
-    def initialize(api_key: Tomtom.api_key)
+    class << self
+      def for(tenant)
+        new(tenant:)
+      end
+    end
+
+    def initialize(api_key: nil, tenant: nil)
       @api_key = api_key
+      @tenant = tenant
     end
 
     def geocode(query, municipality: false)
@@ -46,7 +53,11 @@ module Tomtom
 
     private
 
-    attr_reader :api_key
+    attr_reader :tenant
+
+    def api_key
+      @api_key ||= Tomtom.api_key(tenant)
+    end
 
     def get(path, params, route: false)
       uri = URI("#{BASE_URL}#{path}")

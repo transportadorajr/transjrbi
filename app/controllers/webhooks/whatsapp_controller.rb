@@ -18,7 +18,7 @@ module Webhooks
 
     def authenticate
       authenticate_or_request_with_http_token do |token|
-        ActiveSupport::SecurityUtils.secure_compare(token, ::Whatsapp.webhook_token)
+        ::Whatsapp::Account.webhook_token_valid?(token, client_id: params[:clientId].to_s)
       end
     end
 

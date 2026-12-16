@@ -1,6 +1,8 @@
 class Tenant < ApplicationRecord
   include Sortable
 
+  self.ignored_columns += %w[atua_url atua_device_token atua_device_hash]
+
   sortable :name
   sortable :trade_name
 
@@ -10,6 +12,9 @@ class Tenant < ApplicationRecord
   has_many :atua_imports, class_name: 'Atua::Import', dependent: :destroy
   has_many :atua_device_registrations, class_name: 'Atua::DeviceRegistration', dependent: :destroy
   has_many :whatsapp_devices, class_name: 'Whatsapp::Device', dependent: :destroy
+  has_one :atua_account, class_name: 'Atua::Account', dependent: :destroy
+  has_one :whatsapp_account, class_name: 'Whatsapp::Account', dependent: :destroy
+  has_one :tomtom_account, class_name: 'Tomtom::Account', dependent: :destroy
   has_many :freight_expenses, dependent: :delete_all
   has_many :commission_rules, dependent: :delete_all
   has_many :freight_splits, dependent: :delete_all
@@ -66,15 +71,11 @@ class Tenant < ApplicationRecord
 
   validates :name, :legal_id, :trade_name, presence: true
   validates :legal_id, uniqueness: true
-  validates :atua_url, format: { with: URI::RFC2396_PARSER.make_regexp(%w[http https]) }, allow_blank: true
 
   scope :by_name, ->(name) {
     term = "%#{sanitize_sql_like(name)}%"
     where(arel_table[:name].matches(term).or(arel_table[:trade_name].matches(term)))
   }
-
-  encrypts :atua_device_token
-  encrypts :atua_device_hash
 
   def billable_freights
     atua_transport_documents.freights.without_issuers(excluded_issuers.activated.select(:code))
@@ -89,15 +90,12 @@ end
 #
 # Table name: tenants
 #
-#  id                :bigint           not null, primary key
-#  atua_device_hash  :text
-#  atua_device_token :text
-#  atua_url          :string
-#  name              :string           not null
-#  trade_name        :string           not null
-#  created_at        :datetime         not null
-#  updated_at        :datetime         not null
-#  legal_id          :string           not null
+#  id         :bigint           not null, primary key
+#  name       :string           not null
+#  trade_name :string           not null
+#  created_at :datetime         not null
+#  updated_at :datetime         not null
+#  legal_id   :string           not null
 #
 # Indexes
 #

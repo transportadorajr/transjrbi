@@ -127,6 +127,14 @@ Rails.application.routes.draw do
   end
 
   constraints subdomain: Transjrbi::APP_SUBDOMAIN do
+    resources :integrations, only: :index
+
+    namespace :integrations do
+      resource :atua_account, only: %i[edit update]
+      resource :whatsapp_account, only: %i[edit update]
+      resource :tomtom_account, only: %i[edit update]
+    end
+
     resource :gerensat_docs, only: :show do
       post ':endpoint/execute', action: :execute, as: :execute
     end

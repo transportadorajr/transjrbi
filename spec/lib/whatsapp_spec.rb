@@ -1,30 +1,33 @@
 require 'rails_helper'
 
 RSpec.describe Whatsapp do
-  context 'without credentials' do
-    before { allow(Rails.application.credentials).to receive(:dig).with(:whatsapp, anything).and_return(nil) }
+  let(:tenant) { create(:tenant) }
 
+  context 'without an account' do
     it 'is not configured and uses the default URL' do
-      expect(described_class).not_to be_configured
-      expect(described_class.url).to eq('https://wpp.riversoftware.tech')
+      expect(described_class.configured?(tenant)).to be(false)
+      expect(described_class.configured?(nil)).to be(false)
+      expect(described_class.url(tenant)).to eq('https://wpp.riversoftware.tech')
     end
 
-    it 'raises a configuration error naming the missing credential' do
-      expect { described_class.api_token }.to raise_error(Whatsapp::ConfigurationError, /whatsapp\.api_token/)
-      expect { described_class.webhook_token }.to raise_error(Whatsapp::ConfigurationError, /whatsapp\.webhook_token/)
+    it 'raises a configuration error naming the missing token' do
+      expect { described_class.api_token(tenant) }.to raise_error(Whatsapp::ConfigurationError, /falta Token da API\. Configure a integração/)
+      expect { described_class.webhook_token(tenant) }.to raise_error(Whatsapp::ConfigurationError, /falta Token do webhook/)
+      expect { described_class.admin_token(nil) }.to raise_error(Whatsapp::ConfigurationError, /falta Token de administração/)
     end
   end
 
-  context 'with credentials' do
-    before do
-      { api_token: 'api', webhook_token: 'webhook', url: 'https://other.example.test' }.each do |key, value|
-        allow(Rails.application.credentials).to receive(:dig).with(:whatsapp, key).and_return(value)
-      end
+  context 'with an account' do
+    before { create(:whatsapp_account, tenant:, api_token: 'api', webhook_token: 'webhook', admin_token: 'admin', url: 'https://other.example.test') }
+
+    it 'reads the tokens and the URL of the account of the tenant' do
+      expect(described_class.configured?(tenant)).to be(true)
+      expect([described_class.api_token(tenant), described_class.webhook_token(tenant), described_class.admin_token(tenant), described_class.url(tenant)])
+        .to eq(%w[api webhook admin https://other.example.test])
     end
 
-    it 'reads the tokens and the URL' do
-      expect(described_class).to be_configured
-      expect([described_class.api_token, described_class.webhook_token, described_class.url]).to eq(%w[api webhook https://other.example.test])
+    it 'does not read the account of another tenant' do
+      expect(described_class.configured?(create(:tenant))).to be(false)
     end
   end
 end

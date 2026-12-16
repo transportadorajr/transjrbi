@@ -7,8 +7,8 @@ module Whatsapp
     retry_on UnavailableError, wait: :polynomially_longer, attempts: 5
     after_discard { |_job, error| Rails.error.report(error, severity: :error) }
 
-    def perform(phone:, text:, device: nil)
-      SendMessageCommand.call(phone:, text:, device:)
+    def perform(phone:, text:, device: nil, tenant_id: nil)
+      SendMessageCommand.call(phone:, text:, device:, tenant: tenant_id && Tenant.find_by(id: tenant_id))
     end
   end
 end

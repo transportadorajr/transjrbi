@@ -1,0 +1,13 @@
+<div class="col-12 col-lg-4">
+  <div class="card detail-card h-100" id="<%= integration_dom_id(integration) %>">
+    <div class="detail-card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+      <p class="detail-card-title mb-0"><%= t("integrations.names.#{integration.key}") %></p>
+      <%= integration_status_badge(integration) %>
+    </div>
+    <div class="detail-card-body d-flex flex-column gap-3">
+      <p class="text-muted mb-0"><%= t("integrations.descriptions.#{integration.key}") %></p>
+      <%= integration_updated_at(integration) %>
+      <%= integration_edit_button(integration) %>
+    </div>
+  </div>
+</div>

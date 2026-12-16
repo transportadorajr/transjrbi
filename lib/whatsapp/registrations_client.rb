@@ -3,13 +3,18 @@ module Whatsapp
     CLIENTS_PATH = '/clients'.freeze
     NOT_FOUND = 404
 
-    def initialize(api_token: Whatsapp.admin_token, **)
-      super
+    class << self
+      def for(tenant)
+        new(api_token: Whatsapp.admin_token(tenant), url: Whatsapp.url(tenant), webhook_token: Whatsapp.webhook_token(tenant))
+      end
     end
 
-    def create(name:, webhook_url:, webhook_token: Whatsapp.webhook_token)
+    def initialize(api_token:, url:, webhook_token: nil)
+      super(api_token:, url:)
       @webhook_token = webhook_token
+    end
 
+    def create(name:, webhook_url:)
       Registration.cast(request(Net::HTTP::Post, CLIENTS_PATH, body: Entity.serialize(Registration.new(name:, webhook_url:, webhook_token:)),
                                                                response_secret: 'apiToken'))
     end

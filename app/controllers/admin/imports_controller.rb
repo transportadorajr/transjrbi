@@ -57,7 +57,7 @@ module Admin
     end
 
     def set_tenants
-      @tenants = Tenant.order(:trade_name)
+      @tenants = Tenant.preload(:atua_account).order(:trade_name)
     end
 
     def import_params

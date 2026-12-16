@@ -13,20 +13,18 @@ RSpec.describe 'db/seeds.rb' do
     Rails.application.load_seed
   end
 
-  context 'with the TomTom api key' do
-    before { allow(Tomtom).to receive(:configured?).and_return(true) }
+  context 'when only one tenant has the TomTom api key' do
+    before { create(:tomtom_account, tenant:) }
 
-    it 'calculates the empty legs of every tenant' do
+    it 'calculates the empty legs of that tenant only' do
       run_seeds
 
-      expect(EmptyLegs::CalculateAllCommand).to have_received(:call).with(tenant)
-      expect(EmptyLegs::CalculateAllCommand).to have_received(:call).with(other_tenant)
+      expect(EmptyLegs::CalculateAllCommand).to have_received(:call).with(tenant).once
+      expect(EmptyLegs::CalculateAllCommand).not_to have_received(:call).with(other_tenant)
     end
   end
 
   context 'without the TomTom api key' do
-    before { allow(Tomtom).to receive(:configured?).and_return(false) }
-
     it 'does not calculate the empty legs' do
       run_seeds
 
@@ -35,7 +33,7 @@ RSpec.describe 'db/seeds.rb' do
   end
 
   it 'creates every access resource' do
-    expect { run_seeds }.to change(Resource, :count).by(58)
+    expect { run_seeds }.to change(Resource, :count).by(59)
 
     expect(Resource.find_by!(slug: 'users')).to have_attributes(name: 'Usuários', writable: true)
     expect(Resource.find_by!(slug: 'excluded_issuers')).to have_attributes(name: 'Emissores desconsiderados', writable: true)
@@ -56,6 +54,7 @@ RSpec.describe 'db/seeds.rb' do
     expect(Resource.find_by!(slug: 'time_cards')).to have_attributes(name: 'Cartão ponto', writable: true)
     expect(Resource.find_by!(slug: 'disciplinary_actions')).to have_attributes(name: 'Advertências e suspensões', writable: true)
     expect(Resource.find_by!(slug: 'gerensat_docs')).to have_attributes(name: 'Documentação Gerensat', writable: false)
+    expect(Resource.find_by!(slug: 'integrations')).to have_attributes(name: 'Integrações', writable: true)
     expect(Resource.find_by!(slug: 'own_fleet')).to have_attributes(name: 'Frota própria', writable: true)
     expect(Resource.find_by!(slug: 'empty_legs')).to have_attributes(name: 'Deslocamento vazio', writable: true)
     expect(Resource.find_by!(slug: 'revenue_projection')).to have_attributes(name: 'Projeção de faturamento', writable: false)
@@ -108,7 +107,7 @@ RSpec.describe 'db/seeds.rb' do
     let!(:resource) { create(:resource, slug: 'users', name: 'Usuários do sistema', writable: false) }
 
     it 'keeps the registered resource unchanged' do
-      expect { run_seeds }.to change(Resource, :count).by(57)
+      expect { run_seeds }.to change(Resource, :count).by(58)
 
       expect(resource.reload).to have_attributes(name: 'Usuários do sistema', writable: false)
     end

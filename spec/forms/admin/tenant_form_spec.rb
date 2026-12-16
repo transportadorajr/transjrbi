@@ -6,7 +6,6 @@ RSpec.describe Admin::TenantForm do
       name: ' Nova Logística  Ltda ',
       trade_name: 'Nova Log',
       legal_id: '11.222.333/0001-44',
-      atua_url: '',
       owner_name: ' Carla  Souza ',
       owner_email: ' Carla@NovaLog.com.br ',
       owner_password: 'Senha123!',
@@ -38,7 +37,7 @@ RSpec.describe Admin::TenantForm do
         expect(tenant.name).to eq('Nova Logística Ltda')
         expect(tenant.trade_name).to eq('Nova Log')
         expect(tenant.legal_id).to eq('11.222.333/0001-44')
-        expect(tenant.atua_url).to be_nil
+        expect(tenant.atua_account).to be_nil
 
         owner = User.last
         expect(form.owner).to eq(owner)

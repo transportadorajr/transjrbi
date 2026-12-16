@@ -14,12 +14,16 @@ module Tomtom
   class NoRouteError < RequestError; end
 
   class << self
-    def configured?
-      Rails.application.credentials.dig(:tomtom, :api_key).present?
+    def configured?(tenant)
+      tenant&.tomtom_account&.configured? || false
     end
 
-    def api_key
-      Rails.application.credentials.dig(:tomtom, :api_key).presence || raise(ConfigurationError, I18n.t('tomtom.errors.missing_api_key'))
+    def api_key(tenant)
+      tenant&.tomtom_account&.api_key.presence || raise(ConfigurationError, I18n.t('tomtom.errors.missing_api_key'))
+    end
+
+    def table_name_prefix
+      'tomtom_'
     end
   end
 end
