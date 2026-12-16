@@ -5408,9 +5408,9 @@ pt-BR:
       comparison_ranking_subtitle: >-
         Os 15 maiores pelo frete bruto de %{from} a %{to}, comparados com %{previous_from} a %{previous_to}, pela data de emissão do CT-e
       comparison_in_progress:
-        week: 'Semana em andamento: CT-es até %{today}.'
-        month: 'Mês em andamento: CT-es até %{today}.'
-        period: 'Período em andamento: CT-es até %{today}.'
+        week: 'Semana em andamento: a semana passada entra só até o mesmo dia da semana, e %{today} ainda está em andamento.'
+        month: 'Mês em andamento: o mês passado entra só até o mesmo dia do mês, e %{today} ainda está em andamento.'
+        period: 'Período em andamento: o período anterior entra só com os mesmos dias já passados, e %{today} ainda está em andamento.'
       per_km_ranking_title: Frete bruto por km por %{dimension}
       per_km_ranking_subtitle: Os mesmos 15 do gráfico de frete, pelo frete bruto dividido pelo km rodado das viagens
       per_km_order_label: Ordem

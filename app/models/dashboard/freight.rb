@@ -109,7 +109,7 @@ module Dashboard
       'net_per_km' => ->(line) { line.net_per_km&.cents },
     }.freeze
 
-    attr_reader :dimension, :period
+    attr_reader :dimension, :period, :today
 
     class << self
       def sanitize_dimension(dimension)
@@ -121,13 +121,14 @@ module Dashboard
       end
     end
 
-    def initialize(documents, manifests:, dimension:, period:, own_fleet: nil, comparison: false)
+    def initialize(documents, manifests:, dimension:, period:, own_fleet: nil, comparison: false, today: Date.current)
       @documents = documents
       @manifests = manifests
       @dimension = self.class.sanitize_dimension(dimension)
       @period = period
       @own_fleet = own_fleet
       @comparison = comparison
+      @today = today
     end
 
     delegate :empty?, to: :entries
@@ -155,11 +156,19 @@ module Dashboard
                            end
     end
 
+    def in_progress?
+      period.cover?(today) && period.last > today
+    end
+
+    def compared_period
+      @compared_period ||= in_progress? ? period.first..today : period
+    end
+
     def previous_period
       case comparison_unit
-      when :week then period.first.weeks_ago(1)..period.last.weeks_ago(1)
+      when :week then compared_period.first.weeks_ago(1)..compared_period.last.weeks_ago(1)
       when :month then previous_month_period
-      else (period.first - period_length)..(period.first - 1)
+      else (period.first - period_length)..(compared_period.last - period_length)
       end
     end
 
@@ -295,7 +304,8 @@ module Dashboard
     end
 
     def previous_month_period
-      last = period.last == period.last.end_of_month ? period.last.prev_month.end_of_month : period.last.prev_month
+      last = compared_period.last
+      last = last == last.end_of_month ? last.prev_month.end_of_month : last.prev_month
 
       period.first.prev_month..last
     end

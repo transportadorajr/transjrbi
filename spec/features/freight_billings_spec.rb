@@ -2176,7 +2176,7 @@ describe 'Freight billing' do
       )
     end
 
-    scenario 'names the comparison after the week and compares it with the previous week' do
+    scenario 'names the comparison after the week and compares it with the same days of the previous week' do
       travel_to(Time.zone.local(2026, 11, 4, 12)) do
         visit freight_billing_path(start_date: '2026-11-01', end_date: '2026-11-07')
       end
@@ -2184,14 +2184,15 @@ describe 'Freight billing' do
       expect(Atua::TransportDocument.count).to eq(5)
       within('#freight_billing_comparison') do
         expect(page).to have_css('.chart-card-title', text: 'Frete bruto por Grupo de clientes: semana atual x semana passada')
-        expect(page).to have_css('.chart-card-subtitle', text: 'Os 15 maiores pelo frete bruto de 01/11/2026 a 07/11/2026, comparados com 25/10/2026 a 31/10/2026')
-        expect(page).to have_css('.chart-card-subtitle', text: 'Semana em andamento: CT-es até 04/11/2026.')
+        expect(page).to have_css('.chart-card-subtitle', text: 'Os 15 maiores pelo frete bruto de 01/11/2026 a 04/11/2026, comparados com 25/10/2026 a 28/10/2026')
+        expect(page).to have_css('.chart-card-subtitle',
+                                 text: 'Semana em andamento: a semana passada entra só até o mesmo dia da semana, e 04/11/2026 ainda está em andamento.')
       end
       expect(html_table_to_rows).to eq(
         [
           ['Grupo de clientes', 'Frete bruto', 'Bruto semana passada', 'Variação', 'Frete líquido', 'KM vazio', 'Vazio no percurso', 'Pedágio', 'Participação', 'Ações'],
-          ['ARCELOR', 'R$ 32.370,80', 'R$ 25.100,00', '+29,0%', 'R$ 32.370,80', '-', '-', 'R$ 0,00', '100,0%', ''],
-          ['Total', 'R$ 32.370,80', 'R$ 25.100,00', '+29,0%', 'R$ 32.370,80', '-', '-', 'R$ 0,00', '100,0%', ''],
+          ['ARCELOR', 'R$ 32.370,80', 'R$ 0,00', '-', 'R$ 32.370,80', '-', '-', 'R$ 0,00', '100,0%', ''],
+          ['Total', 'R$ 32.370,80', 'R$ 0,00', '-', 'R$ 32.370,80', '-', '-', 'R$ 0,00', '100,0%', ''],
         ],
       )
     end
@@ -2221,12 +2222,26 @@ describe 'Freight billing' do
       expect(html_table_to_rows.drop(1).map(&:first)).to eq(%w[PERDIDA PANORAMA ARCELOR Total])
     end
 
-    scenario 'warns that the month is still in progress' do
+    scenario 'compares the month in progress with the same days of the previous month' do
       travel_to(Time.zone.local(2026, 11, 18, 12)) do
         visit freight_billing_path(november)
       end
 
-      expect(page).to have_css('#freight_billing_comparison .chart-card-subtitle', text: 'Mês em andamento: CT-es até 18/11/2026.')
+      within('#freight_billing_comparison') do
+        expect(page).to have_css('.chart-card-subtitle', text: 'Os 15 maiores pelo frete bruto de 01/11/2026 a 18/11/2026, comparados com 01/10/2026 a 18/10/2026')
+        expect(page).to have_css('.chart-card-subtitle',
+                                 text: 'Mês em andamento: o mês passado entra só até o mesmo dia do mês, e 18/11/2026 ainda está em andamento.')
+      end
+      expect(Atua::TransportDocument.count).to eq(5)
+      expect(html_table_to_rows).to eq(
+        [
+          ['Grupo de clientes', 'Frete bruto', 'Bruto mês passado', 'Variação', 'Frete líquido', 'KM vazio', 'Vazio no percurso', 'Pedágio', 'Participação', 'Ações'],
+          ['ARCELOR', 'R$ 32.370,80', 'R$ 0,00', '-', 'R$ 32.370,80', '-', '-', 'R$ 0,00', '76,3%', ''],
+          ['PANORAMA', 'R$ 10.044,90', 'R$ 15.800,00', '-36,4%', 'R$ 10.044,90', '-', '-', 'R$ 0,00', '23,7%', ''],
+          ['PERDIDA', 'R$ 0,00', 'R$ 3.000,00', '-100,0%', 'R$ 0,00', '-', '-', 'R$ 0,00', '0,0%', ''],
+          ['Total', 'R$ 42.415,70', 'R$ 18.800,00', '+125,6%', 'R$ 42.415,70', '-', '-', 'R$ 0,00', '100,0%', ''],
+        ],
+      )
     end
 
     scenario 'keeps the gross and net freight when grouped by another dimension' do

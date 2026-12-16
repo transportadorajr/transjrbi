@@ -937,10 +937,11 @@ RSpec.describe Dashboard::Freight do
   describe 'month comparison' do
     subject(:comparison) do
       described_class.new(tenant.atua_transport_documents, manifests: tenant.atua_manifests, dimension: comparison_dimension, period:,
-                                                           comparison: comparison_enabled)
+                                                           comparison: comparison_enabled, today:)
     end
 
     let(:period) { Date.new(2026, 11, 1)..Date.new(2026, 11, 30) }
+    let(:today) { Date.new(2027, 3, 1) }
     let(:comparison_dimension) { 'customer_group' }
     let(:comparison_enabled) { true }
 
@@ -964,6 +965,30 @@ RSpec.describe Dashboard::Freight do
 
           it "compares with the previous #{unit}" do
             expect(comparison.comparison_unit).to eq(unit)
+            expect(comparison.previous_period).to eq(previous)
+          end
+        end
+      end
+
+      {
+        'the month in progress' => [Date.new(2026, 12, 1)..Date.new(2026, 12, 31), Date.new(2026, 12, 13), :month,
+                                    Date.new(2026, 12, 1)..Date.new(2026, 12, 13), Date.new(2026, 11, 1)..Date.new(2026, 11, 13)],
+        'the month in progress on its last but one day' => [Date.new(2026, 3, 1)..Date.new(2026, 3, 31), Date.new(2026, 3, 30), :month,
+                                                            Date.new(2026, 3, 1)..Date.new(2026, 3, 30), Date.new(2026, 2, 1)..Date.new(2026, 2, 28)],
+        'the week in progress' => [Date.new(2026, 11, 22)..Date.new(2026, 11, 28), Date.new(2026, 11, 25), :week,
+                                   Date.new(2026, 11, 22)..Date.new(2026, 11, 25), Date.new(2026, 11, 15)..Date.new(2026, 11, 18)],
+        'a free interval in progress' => [Date.new(2026, 11, 5)..Date.new(2026, 11, 18), Date.new(2026, 11, 10), :period,
+                                          Date.new(2026, 11, 5)..Date.new(2026, 11, 10), Date.new(2026, 10, 22)..Date.new(2026, 10, 27)],
+        'a month that ends today' => [Date.new(2026, 11, 1)..Date.new(2026, 11, 30), Date.new(2026, 11, 30), :month,
+                                      Date.new(2026, 11, 1)..Date.new(2026, 11, 30), Date.new(2026, 10, 1)..Date.new(2026, 10, 31)],
+      }.each do |description, (current, reference_date, unit, compared, previous)|
+        context "with #{description}" do
+          let(:period) { current }
+          let(:today) { reference_date }
+
+          it "compares the same days of the previous #{unit}" do
+            expect(comparison.comparison_unit).to eq(unit)
+            expect(comparison.compared_period).to eq(compared)
             expect(comparison.previous_period).to eq(previous)
           end
         end
@@ -1030,6 +1055,22 @@ RSpec.describe Dashboard::Freight do
             [['ARCELOR', 3_237_080, 3_510_000], ['PANORAMA', 0, 2_000_000]],
           )
           expect(comparison.comparison_ranking_data.pluck(:name)).to eq(['Semana atual', 'Semana passada'])
+        end
+      end
+
+      context 'when the month is still in progress' do
+        let(:today) { Date.new(2026, 11, 10) }
+
+        it 'compares the gross freight of each group with the same days of the previous month' do
+          expect(comparison).to be_in_progress
+          expect(comparison.rows.map { |row| [row.label, row.gross.cents, row.previous_gross.cents, row.variation] }).to eq(
+            [
+              ['ARCELOR', 3_237_080, 0, nil],
+              ['PANORAMA', 1_004_490, 1_580_000, BigDecimal('-36.4')],
+              ['NOVA', 100_000, 0, nil],
+            ],
+          )
+          expect(comparison.total).to have_attributes(previous_gross: Money.from_cents(1_580_000))
         end
       end
 
