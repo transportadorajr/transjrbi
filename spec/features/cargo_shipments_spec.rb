@@ -276,6 +276,8 @@ describe 'Cargo shipments' do
     scenario 'lists the trucks to allocate with their truck group and destination' do
       visit cargo_shipments_path
 
+      expect(Atua::Manifest.count).to eq(1)
+      expect(Employee.active_drivers.count).to eq(1)
       within('#cargo_supply') do
         expect(page).to have_text('Chegando em NORTE DO PARANÁ e disponíveis na base.')
         expect(html_table_to_rows(table: find('table'))).to eq(
@@ -315,6 +317,22 @@ describe 'Cargo shipments' do
         expect(page).to have_text('CONSOLATA MARIALVA em 14/12/2026')
         expect(page).to have_no_link('Encaminhar carga')
       end
+    end
+
+    scenario 'keeps the driver, the situation and the action of the trucks on a phone', :js do
+      visit cargo_shipments_path
+      use_mobile_screen
+
+      within('#cargo_supply') do
+        expect(page).to have_css('th', text: 'MOTORISTA')
+        expect(page).to have_css('th', text: 'SITUAÇÃO')
+        expect(page).to have_no_css('th', text: 'PLACA')
+        expect(page).to have_no_css('th', text: 'DESTINO')
+        click_link 'Encaminhar carga'
+      end
+
+      expect(page).to have_css('#cargo_shipment_forwarding_modal', text: 'Caminhão: CARIOCA · RHJ4E07 · Rodotrem · Maringá - PR')
+      expect(page.evaluate_script('document.documentElement.scrollWidth <= window.innerWidth')).to be(true)
     end
 
     scenario 'shows the error when the shipment is no longer available', :js do
