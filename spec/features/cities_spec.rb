@@ -127,6 +127,7 @@ describe 'Cities' do
         click_on 'Voltar para cidades'
 
         expect(page).to have_current_path(cities_path(name: 'timoteo'))
+        expect(City.count).to eq(4)
         expect(html_table_to_rows.drop(1).map(&:first)).to eq(['Timóteo'])
       end
 

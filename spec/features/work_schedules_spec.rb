@@ -54,6 +54,14 @@ describe 'Work schedules', :hr do
 
       before { create(:vacation, employee: maria, start_on: Date.new(2026, 11, 25), end_on: Date.new(2026, 12, 14)) }
 
+      scenario 'exports the vacation days as days off of the week', :xlsx_service, flipper: { hr: :tenant } do
+        visit work_schedules_path
+        click_on 'Exportar Excel'
+
+        expect(Vacation.count).to eq(1)
+        expect(downloaded_xlsx_records.map { it.slice('Nome', 'Folgas na semana') }).to eq([{ 'Nome' => 'MARIA LIMA', 'Folgas na semana' => 2 }])
+      end
+
       scenario 'shows the vacation days on the schedule without warnings' do
         visit work_schedules_path
 
