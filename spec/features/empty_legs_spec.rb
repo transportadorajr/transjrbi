@@ -357,6 +357,29 @@ describe 'Empty legs' do
       end
     end
 
+    context 'when a third party truck also ran empty' do
+      before do
+        create(:own_fleet, tenant:, plates: %w[RVR2C34])
+        create(:atua_manifest, tenant:, code: 41_901, plate: 'RVR2C34', trip_started_at: Time.zone.local(2026, 10, 5, 6))
+        create(:atua_manifest, tenant:, code: 41_902, plate: 'MAM5101', trip_started_at: Time.zone.local(2026, 10, 6, 6))
+        create(:empty_leg, tenant:, plate: 'RVR2C34', next_manifest_code: 41_901, distance_km: BigDecimal('80'))
+        create(:empty_leg, tenant:, plate: 'MAM5101', next_manifest_code: 41_902, distance_km: BigDecimal('300'))
+      end
+
+      scenario 'lists only the empty km of the own fleet, since the company does not pay the empty return of a third party' do
+        visit empty_legs_path(start_date: '2026-10-01', end_date: '2026-10-31')
+
+        expect(EmptyLeg.count).to eq(2)
+        expect(html_table_to_rows(table: find_by_id('empty_legs'))).to eq(
+          [
+            ['Dt. Viagem', 'Placa', 'Região da carga', 'KM vazio', 'Ações'],
+            ['05/10/2026', 'RVR2C34', 'Outras', '80,00 km', ''],
+          ],
+        )
+        expect(page).to have_no_text('MAM5101')
+      end
+    end
+
     context 'when there are more trips than a page' do
       before do
         11.times do |index|

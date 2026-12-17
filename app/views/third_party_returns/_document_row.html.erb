@@ -1,0 +1,13 @@
+<%# locals: (document:) %>
+
+<tr>
+  <td>
+    <%= third_party_return_document_number(document) %>
+    <span class="d-block text-muted text-small text-break"><%= document.driver_name %></span>
+  </td>
+  <td class="d-none d-md-table-cell text-nowrap"><%= l(document.issued_at.to_date) %></td>
+  <td class="d-none d-lg-table-cell text-nowrap"><%= document.plate %></td>
+  <td class="d-none d-md-table-cell text-end text-nowrap"><%= tax_money(document.gross) %></td>
+  <td class="d-none d-md-table-cell text-end text-nowrap"><%= third_party_return_paid(document) %></td>
+  <td class="text-end text-nowrap fw-semibold"><%= tax_money(document.profit) %></td>
+</tr>

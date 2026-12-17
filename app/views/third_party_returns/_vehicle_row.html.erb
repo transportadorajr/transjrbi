@@ -1,0 +1,13 @@
+<%# locals: (row:) %>
+
+<tr>
+  <td>
+    <span class="d-block fw-semibold text-nowrap"><%= row.plate %></span>
+    <span class="d-block text-muted text-small text-break"><%= third_party_return_drivers(row) %></span>
+  </td>
+  <td class="d-none d-lg-table-cell text-end text-nowrap"><%= row.documents_count %></td>
+  <td class="d-none d-md-table-cell text-end text-nowrap"><%= tax_money(row.gross) %></td>
+  <td class="d-none d-md-table-cell text-end text-nowrap"><%= tax_money(row.paid) %></td>
+  <td class="text-end text-nowrap fw-semibold"><%= tax_money(row.profit) %></td>
+  <td class="d-none d-lg-table-cell text-end text-nowrap"><%= third_party_return_percentage(row.margin) %></td>
+</tr>

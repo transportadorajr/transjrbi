@@ -1,0 +1,23 @@
+<%# locals: (rows:) %>
+
+<div class="table-responsive">
+  <table class="table app-table align-middle mb-0">
+    <thead>
+      <tr>
+        <%= third_party_return_sortable_header(:plate) %>
+        <%= third_party_return_sortable_header(:documents_count, class: 'd-none d-lg-table-cell text-end') %>
+        <%= third_party_return_sortable_header(:gross, class: 'd-none d-md-table-cell text-end') %>
+        <%= third_party_return_sortable_header(:paid, class: 'd-none d-md-table-cell text-end') %>
+        <%= third_party_return_sortable_header(:profit, class: 'text-end') %>
+        <%= third_party_return_sortable_header(:margin, class: 'd-none d-lg-table-cell text-end') %>
+      </tr>
+    </thead>
+    <tbody>
+      <%= render partial: 'vehicle_row', collection: rows, as: :row %>
+    </tbody>
+  </table>
+</div>
+
+<div class="table-pagination">
+  <%= paginate rows, param_name: :vehicles_page, params: { anchor: 'third_party_return_vehicles' } %>
+</div>

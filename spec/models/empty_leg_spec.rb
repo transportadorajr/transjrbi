@@ -151,6 +151,31 @@ RSpec.describe EmptyLeg do
     expect(leg.precision_type_name).to eq('Centro da cidade')
   end
 
+  describe '.of_own_fleet' do
+    let!(:fleet_leg) { create(:empty_leg, tenant:, plate: 'RVR3A11') }
+    let!(:third_party_leg) { create(:empty_leg, tenant:, plate: 'MAM5101') }
+
+    context 'with the own fleet registered' do
+      let!(:own_fleet) { create(:own_fleet, tenant:, plates: %w[RVR3A11]) }
+
+      it 'keeps only the legs of the own fleet trucks' do
+        expect(described_class.of_own_fleet(own_fleet)).to contain_exactly(fleet_leg)
+      end
+    end
+
+    context 'with an own fleet without plates' do
+      let!(:own_fleet) { create(:own_fleet, tenant:, plates: []) }
+
+      it 'keeps every leg, since the third parties cannot be told apart' do
+        expect(described_class.of_own_fleet(own_fleet)).to contain_exactly(fleet_leg, third_party_leg)
+      end
+    end
+
+    it 'keeps every leg while the own fleet is not registered' do
+      expect(described_class.of_own_fleet(nil)).to contain_exactly(fleet_leg, third_party_leg)
+    end
+  end
+
   describe 'transport documents repeated in another manifest' do
     let!(:repeated_document) { create(:atua_transport_document, tenant:, number: '76387') }
     let!(:own_document) { create(:atua_transport_document, tenant:, number: '76500') }

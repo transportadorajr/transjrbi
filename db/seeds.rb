@@ -39,6 +39,7 @@ end
   'trips' => { name: 'Viagens', writable: false },
   'export_summary' => { name: 'Resumo da exportação', writable: false },
   'fleet_productivity' => { name: 'Produtividade de frota', writable: false },
+  'third_party_return' => { name: 'Retorno dos terceiros', writable: false },
   'macro_regions' => { name: 'Macro regiões', writable: true },
   'truck_groups' => { name: 'Grupos de caminhões', writable: true },
   'own_fleet' => { name: 'Frota própria', writable: true },

@@ -543,6 +543,33 @@ RSpec.describe Dashboard::Freight do
     end
   end
 
+  context 'with a third party truck whose trip has an empty leg' do
+    subject(:dashboard) do
+      described_class.new(tenant.atua_transport_documents, manifests: tenant.atua_manifests, dimension:, period: october, own_fleet: tenant.own_fleet)
+    end
+
+    before do
+      create(:own_fleet, tenant:, plates: %w[RVR3A11])
+      create(:atua_manifest, tenant:, code: 43_001, plate: 'RVR3A11', trip_started_at: Time.zone.local(2026, 10, 5, 6))
+      create(:atua_manifest, tenant:, code: 43_004, plate: 'MAM5101', trip_started_at: Time.zone.local(2026, 10, 7, 6))
+      create(:atua_transport_document, tenant:, number: '76001', freight_cents: 500_000, plate: 'RVR3A11')
+      create(:atua_transport_document, tenant:, number: '76007', freight_cents: 600_000, plate: 'MAM5101')
+      create(:atua_manifest_document, tenant:, manifest_code: 43_001, transport_document_number: '76001', calculated_distance_km: 400)
+      create(:atua_manifest_document, tenant:, manifest_code: 43_004, transport_document_number: '76007', calculated_distance_km: 500)
+      create(:empty_leg, tenant:, plate: 'RVR3A11', next_manifest_code: 43_001, distance_km: 100)
+      create(:empty_leg, tenant:, plate: 'MAM5101', next_manifest_code: 43_004, distance_km: 300)
+    end
+
+    it 'keeps the third party in the billing but leaves its empty km out of the fleet empty share' do
+      expect(dashboard.row_for('third_party')).to have_attributes(label: 'Terceiro', trips_count: 1, loaded_km: BigDecimal('500'),
+                                                                  gross: Money.from_cents(600_000), empty_km: nil, empty_share: nil,
+                                                                  empty_unmeasured_trips: 0)
+      expect(dashboard.total).to have_attributes(trips_count: 2, loaded_km: BigDecimal('900'), gross: Money.from_cents(1_100_000),
+                                                 empty_km: BigDecimal('100'), empty_base_km: BigDecimal('400'), empty_share: BigDecimal('20'),
+                                                 empty_unmeasured_trips: 0)
+    end
+  end
+
   context 'with trips of an own truck and of a third party truck' do
     before do
       create(:atua_manifest, tenant:, code: 43_001, plate: 'RVR3D45', trip_started_at: Time.zone.local(2026, 10, 6, 8))
