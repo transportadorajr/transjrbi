@@ -1,0 +1,8 @@
+<%= render layout: 'integrations/account_form', locals: { account_form: @account_form, url: integrations_r2_account_path, key: :r2 } do |f| %>
+  <div class="col-12 col-lg-6">
+    <%= f.input :account_id, hint: t('integrations.accounts.edit.r2_account_id_hint'), input_html: { class: 'form-control', autocomplete: 'off' } %>
+  </div>
+  <div class="col-12 col-lg-6">
+    <%= f.input :bucket, hint: t('integrations.accounts.edit.r2_bucket_hint'), input_html: { class: 'form-control', autocomplete: 'off' } %>
+  </div>
+<% end %>

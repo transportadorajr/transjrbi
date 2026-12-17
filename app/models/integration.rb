@@ -1,5 +1,5 @@
 class Integration
-  KEYS = %i[atua whatsapp tomtom].freeze
+  KEYS = %i[atua whatsapp tomtom r2].freeze
 
   attr_reader :key, :account
 

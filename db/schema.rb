@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_17_171314) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_17_195946) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -1429,6 +1429,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_171314) do
     t.index ["tenant_id"], name: "index_product_groups_on_tenant_id"
   end
 
+  create_table "r2_accounts", force: :cascade do |t|
+    t.bigint "tenant_id", null: false
+    t.string "account_id"
+    t.string "bucket"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["tenant_id"], name: "index_r2_accounts_on_tenant_id", unique: true
+  end
+
   create_table "resource_groups", force: :cascade do |t|
     t.string "name", null: false
     t.datetime "created_at", null: false
@@ -1989,6 +1998,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_171314) do
   add_foreign_key "own_fleets", "tenants"
   add_foreign_key "product_groups", "product_groups", column: "parent_id"
   add_foreign_key "product_groups", "tenants"
+  add_foreign_key "r2_accounts", "tenants"
   add_foreign_key "resources", "resource_groups"
   add_foreign_key "revenue_goals", "customer_groups"
   add_foreign_key "revenue_goals", "macro_regions", on_delete: :cascade

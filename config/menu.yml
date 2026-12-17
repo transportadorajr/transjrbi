@@ -382,6 +382,7 @@ shared:
             - integrations/atua_accounts
             - integrations/whatsapp_accounts
             - integrations/tomtom_accounts
+            - integrations/r2_accounts
         - name: gerensat_docs
           resource: gerensat_docs
           url: /gerensat_docs
