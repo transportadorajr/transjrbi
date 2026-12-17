@@ -17,6 +17,14 @@ module R2
       account
     end
 
+    def disk?
+      Rails.configuration.x.r2.service == :disk
+    end
+
+    def disk_root
+      Rails.configuration.x.r2.root
+    end
+
     def credentials_configured?
       CREDENTIAL_KEYS.all? { |key| credential(key).present? }
     end

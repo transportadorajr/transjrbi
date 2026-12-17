@@ -55,6 +55,7 @@ Rails.application.routes.draw do
     resource :password_change, only: %i[edit update]
     resource :account_password, only: %i[edit update]
     resource :whatsapp_device, only: %i[show create destroy]
+    resources :r2_files, only: :show, param: :token if R2.disk?
     resource :whatsapp_connection, only: :show
   end
 

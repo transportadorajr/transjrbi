@@ -10,7 +10,7 @@ module R2
 
     class << self
       def for(tenant)
-        new(tenant:)
+        R2.disk? ? DiskClient.new(tenant:) : new(tenant:)
       end
     end
 

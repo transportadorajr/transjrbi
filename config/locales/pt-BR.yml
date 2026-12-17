@@ -6812,6 +6812,8 @@ pt-BR:
       missing_account: 'Configuração do Cloudflare R2 incompleta: falta a conta ou o bucket. Configure a integração na aba Integrações.'
       missing_credential: 'Configuração do Cloudflare R2 incompleta: falta %{key} nas credentials.'
       request_failed: 'A requisição para o Cloudflare R2 do arquivo %{key} falhou: %{reason}.'
+      invalid_key: 'O nome do arquivo %{key} não é válido para o Cloudflare R2.'
+      file_not_found: Arquivo não encontrado.
   whatsapp:
     errors:
       missing_credential: 'Configuração do WhatsApp incompleta: falta %{key}. Configure a integração na aba Integrações.'

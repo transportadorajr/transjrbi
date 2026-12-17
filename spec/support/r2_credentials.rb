@@ -8,4 +8,5 @@ end
 
 RSpec.configure do |config|
   config.include R2CredentialsHelpers
+  config.after(:suite) { FileUtils.rm_rf(R2.disk_root) }
 end
