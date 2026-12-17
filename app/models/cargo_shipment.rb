@@ -3,11 +3,14 @@ class CargoShipment < ApplicationRecord
   include Exportable
 
   STATUSES = %i[open forwarded canceled].freeze
+  VEHICLE_TYPES = %w[sider sider_low_side fourth_axle_low_side rodotrem ls].freeze
 
   export_field(:origin_city) { |shipment| shipment.origin_city.name }
   export_field(:truck_group) { |shipment| shipment.truck_group&.name }
   export_field(:employee) { |shipment| shipment.employee&.name }
   export_field(:status) { |shipment| I18n.t(shipment.status, scope: 'cargo_shipments.statuses') }
+  export_field(:customer_code) { |shipment| shipment.customer&.document }
+  export_field(:vehicle_type) { |shipment| shipment.vehicle_type_names.join(', ') }
 
   sortable :loading_on
   sortable :customer_name
@@ -16,6 +19,8 @@ class CargoShipment < ApplicationRecord
   belongs_to :origin_city, class_name: 'City', inverse_of: :cargo_shipments
   belongs_to :truck_group, optional: true, inverse_of: :cargo_shipments
   belongs_to :employee, optional: true, inverse_of: :cargo_shipments
+  belongs_to :customer, class_name: 'Atua::Customer', foreign_key: %i[tenant_id customer_code], primary_key: %i[tenant_id code],
+                        optional: true, inverse_of: false
 
   time_based_flag :prioritized, scheduled: false
   time_based_flag :canceled, scheduled: false
@@ -23,6 +28,7 @@ class CargoShipment < ApplicationRecord
   validates :customer_name, :loading_on, presence: true
   validates :destination_state, format: { with: /\A[A-Z]{2}\z/ }
   validates :weight_tons, numericality: { greater_than: 0 }, allow_nil: true
+  validate :vehicle_type_must_be_known
 
   scope :by_customer_name, ->(name) { where(arel_table[:customer_name].matches("%#{sanitize_sql_like(name)}%")) }
   scope :loading_from, ->(date) { (date = parse_date(date)) ? where(loading_on: date..) : all }
@@ -44,6 +50,14 @@ class CargoShipment < ApplicationRecord
       STATUSES.index_by { |status| I18n.t(status, scope: 'cargo_shipments.statuses') }
     end
 
+    def vehicle_type_options
+      VEHICLE_TYPES.map { |type| [vehicle_type_name(type), type] }
+    end
+
+    def vehicle_type_name(type)
+      I18n.t(type, scope: 'enums.cargo_shipment.vehicle_type')
+    end
+
     def parse_date(value)
       Date.iso8601(value.to_s)
     rescue Date::Error
@@ -60,6 +74,10 @@ class CargoShipment < ApplicationRecord
 
   def forwarded?
     employee_id.present? || forwarding_note.present?
+  end
+
+  def vehicle_type_names
+    vehicle_type.map { |type| self.class.vehicle_type_name(type) }
   end
 
   def validate_cancel
@@ -79,6 +97,14 @@ class CargoShipment < ApplicationRecord
 
     update!(canceled: false)
   end
+
+  private
+
+  def vehicle_type_must_be_known
+    return if (vehicle_type - VEHICLE_TYPES).empty?
+
+    errors.add(:vehicle_type, :inclusion)
+  end
 end
 
 # == Schema Information
@@ -87,13 +113,16 @@ end
 #
 #  id                :bigint           not null, primary key
 #  canceled_at       :datetime
+#  customer_code     :bigint
 #  customer_name     :string           not null
+#  delivery_on       :date
 #  destination_city  :string
 #  destination_state :string           not null
 #  forwarding_note   :string
 #  loading_on        :date             not null
 #  notes             :text
 #  prioritized_at    :datetime
+#  vehicle_type      :enum             default([]), not null, is an Array
 #  weight_tons       :decimal(10, 3)
 #  created_at        :datetime         not null
 #  updated_at        :datetime         not null
@@ -104,11 +133,12 @@ end
 #
 # Indexes
 #
-#  index_cargo_shipments_on_employee_id               (employee_id)
-#  index_cargo_shipments_on_origin_city_id            (origin_city_id)
-#  index_cargo_shipments_on_tenant_id                 (tenant_id)
-#  index_cargo_shipments_on_tenant_id_and_loading_on  (tenant_id,loading_on)
-#  index_cargo_shipments_on_truck_group_id            (truck_group_id)
+#  index_cargo_shipments_on_employee_id                  (employee_id)
+#  index_cargo_shipments_on_origin_city_id               (origin_city_id)
+#  index_cargo_shipments_on_tenant_id                    (tenant_id)
+#  index_cargo_shipments_on_tenant_id_and_customer_code  (tenant_id,customer_code)
+#  index_cargo_shipments_on_tenant_id_and_loading_on     (tenant_id,loading_on)
+#  index_cargo_shipments_on_truck_group_id               (truck_group_id)
 #
 # Foreign Keys
 #

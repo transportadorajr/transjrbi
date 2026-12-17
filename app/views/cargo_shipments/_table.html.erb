@@ -3,11 +3,13 @@
     <thead>
       <tr>
         <%= sortable_header(CargoShipment.human_attribute_name(:loading_on), :loading_on) %>
+        <th class="d-none d-xl-table-cell"><%= CargoShipment.human_attribute_name(:delivery_on) %></th>
         <%= sortable_header(CargoShipment.human_attribute_name(:customer_name), :customer_name) %>
         <th class="d-none d-lg-table-cell"><%= CargoShipment.human_attribute_name(:origin_city) %></th>
         <th><%= CargoShipment.human_attribute_name(:destination) %></th>
         <th class="d-none d-md-table-cell"><%= CargoShipment.human_attribute_name(:weight_tons) %></th>
         <th class="d-none d-lg-table-cell"><%= CargoShipment.human_attribute_name(:truck_group) %></th>
+        <th class="d-none d-xl-table-cell"><%= CargoShipment.human_attribute_name(:vehicle_type) %></th>
         <th class="d-none d-md-table-cell"><%= CargoShipment.human_attribute_name(:forwarding) %></th>
         <th><%= CargoShipment.human_attribute_name(:status) %></th>
         <th class="text-end"><%= t('shared.actions') %></th>

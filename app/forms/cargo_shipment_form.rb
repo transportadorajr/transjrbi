@@ -1,11 +1,13 @@
 class CargoShipmentForm < BaseForm
-  attribute :customer_name, :string
+  attribute :customer_code, :integer
   attribute :origin_city_id, :integer
   attribute :destination_city, :string
   attribute :destination_state, :string
   attribute :loading_on, :date
+  attribute :delivery_on, :date
   attribute :weight_tons, :string
   attribute :truck_group_id, :integer
+  attribute :vehicle_type, default: -> { [] }
   attribute :employee_id, :integer
   attribute :forwarding_note, :string
   attribute :notes, :string
@@ -13,9 +15,12 @@ class CargoShipmentForm < BaseForm
 
   before_validation :normalize_fields
 
-  validates :customer_name, :origin_city_id, :destination_state, :loading_on, presence: true
+  validates :customer_code, :origin_city_id, :destination_state, :loading_on, presence: true
   validates :destination_state, format: { with: /\A[A-Z]{2}\z/ }, allow_blank: true
   validate :weight_tons_must_be_positive
+  validate :delivery_on_must_not_precede_loading_on
+  validate :customer_must_have_a_cnpj
+  validate :vehicle_type_must_be_known
   validate :origin_city_must_belong_to_tenant
   validate :truck_group_must_belong_to_tenant
   validate :employee_must_be_a_driver
@@ -28,10 +33,11 @@ class CargoShipmentForm < BaseForm
   class << self
     def for_cargo_shipment(shipment)
       form = new(
-        customer_name: shipment.customer_name, origin_city_id: shipment.origin_city_id, destination_city: shipment.destination_city,
-        destination_state: shipment.destination_state, loading_on: shipment.loading_on, weight_tons: format_decimal(shipment.weight_tons),
-        truck_group_id: shipment.truck_group_id, employee_id: shipment.employee_id, forwarding_note: shipment.forwarding_note,
-        notes: shipment.notes, prioritized: shipment.prioritized?, tenant: shipment.tenant
+        customer_code: shipment.customer_code, origin_city_id: shipment.origin_city_id, destination_city: shipment.destination_city,
+        destination_state: shipment.destination_state, loading_on: shipment.loading_on, delivery_on: shipment.delivery_on,
+        weight_tons: format_decimal(shipment.weight_tons), truck_group_id: shipment.truck_group_id, vehicle_type: shipment.vehicle_type,
+        employee_id: shipment.employee_id, forwarding_note: shipment.forwarding_note, notes: shipment.notes, prioritized: shipment.prioritized?,
+        tenant: shipment.tenant
       )
       form.cargo_shipment = shipment
       form
@@ -40,6 +46,15 @@ class CargoShipmentForm < BaseForm
 
   def cargo_shipment
     @cargo_shipment ||= tenant.cargo_shipments.new
+  end
+
+  def customers
+    tenant.atua_customers.with_cnpj.or(tenant.atua_customers.where(code: cargo_shipment.customer_code))
+      .order(:name, :code)
+  end
+
+  def customer
+    @customer ||= customers.find_by(code: customer_code) if customer_code
   end
 
   def origin_cities
@@ -60,19 +75,41 @@ class CargoShipmentForm < BaseForm
 
   def submit
     cargo_shipment.update!(
-      customer_name:, origin_city_id:, destination_city:, destination_state:, loading_on:, weight_tons: weight_tons_value, truck_group_id:,
-      employee_id:, forwarding_note:, notes:, prioritized:
+      customer_code:, customer_name: customer_name_value, origin_city_id:, destination_city:, destination_state:, loading_on:, delivery_on:,
+      weight_tons: weight_tons_value, truck_group_id:, vehicle_type:, employee_id:, forwarding_note:, notes:, prioritized:
     )
   end
 
   private
 
   def normalize_fields
-    self.customer_name = customer_name.to_s.squish.upcase
+    self.vehicle_type = Array(vehicle_type).compact_blank.map(&:to_s).uniq
     self.destination_city = destination_city.to_s.squish.presence
     self.destination_state = destination_state.to_s.squish.upcase
     self.forwarding_note = forwarding_note.to_s.squish.presence
     self.notes = notes.to_s.strip.presence
+  end
+
+  def customer_name_value
+    (customer.name.presence || customer.trade_name.presence || customer.code.to_s).squish.upcase
+  end
+
+  def delivery_on_must_not_precede_loading_on
+    return if delivery_on.blank? || loading_on.blank? || delivery_on >= loading_on
+
+    errors.add(:delivery_on, :before_loading_on)
+  end
+
+  def customer_must_have_a_cnpj
+    return if customer_code.blank? || customer
+
+    errors.add(:customer_code, :invalid)
+  end
+
+  def vehicle_type_must_be_known
+    return if (vehicle_type - CargoShipment::VEHICLE_TYPES).empty?
+
+    errors.add(:vehicle_type, :inclusion)
   end
 
   def weight_tons_must_be_positive

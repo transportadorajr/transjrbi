@@ -39,7 +39,10 @@ describe 'Work schedule days', :hr do
           expect(page).to have_css('#work_schedule_day_city_select .select2-single-value', text: 'Ipatinga/MG (base)')
           expect(page).to have_field('De', with: '2026-11-25')
 
-          expect { click_on 'Lançar' }.to change(WorkScheduleDay, :count).by(1)
+          expect do
+            click_on 'Lançar'
+            expect(page.document).to have_text('Lançamento salvo na escala.')
+          end.to change(WorkScheduleDay, :count).by(1)
         end
 
         expect(page).to have_text('Lançamento salvo na escala.')
@@ -78,7 +81,10 @@ describe 'Work schedule days', :hr do
         within('#work_schedule_day_modal') do
           expect(page).to have_text('Lançar para JOSE SILVA')
 
-          expect { click_on 'Lançar' }.to change(WorkScheduleDay, :count).by(1)
+          expect do
+            click_on 'Lançar'
+            expect(page.document).to have_text('Lançamento salvo na escala.')
+          end.to change(WorkScheduleDay, :count).by(1)
         end
 
         expect(page).to have_text('Lançamento salvo na escala.')
@@ -95,7 +101,10 @@ describe 'Work schedule days', :hr do
         within_modal('#work_schedule_day_modal') do
           fill_in 'De', with: '2026-11-29'
 
-          expect { click_on 'Lançar' }.to change(WorkScheduleDay, :count).by(1)
+          expect do
+            click_on 'Lançar'
+            expect(page.document).to have_text('Lançamento salvo na escala.')
+          end.to change(WorkScheduleDay, :count).by(1)
         end
 
         expect(page).to have_text('Lançamento salvo na escala.')
@@ -116,7 +125,10 @@ describe 'Work schedule days', :hr do
         within_modal('#work_schedule_day_modal') do
           fill_in 'De', with: '2026-11-30'
 
-          expect { click_on 'Lançar' }.to change(WorkScheduleDay, :count).by(1)
+          expect do
+            click_on 'Lançar'
+            expect(page.document).to have_text('Lançamento salvo na escala.')
+          end.to change(WorkScheduleDay, :count).by(1)
         end
 
         expect(page).to have_text('Lançamento salvo na escala.')
@@ -173,7 +185,10 @@ describe 'Work schedule days', :hr do
           fill_in 'De', with: '2026-11-26'
           fill_in 'Até', with: '2026-11-26'
 
-          expect { click_on 'Lançar' }.to change(WorkScheduleDay, :count).by(1)
+          expect do
+            click_on 'Lançar'
+            expect(page.document).to have_text('Lançamento salvo na escala.')
+          end.to change(WorkScheduleDay, :count).by(1)
         end
 
         expect(WorkScheduleDay.last).to have_attributes(date: Date.new(2026, 11, 26), city: cubatao)
@@ -219,7 +234,10 @@ describe 'Work schedule days', :hr do
           fill_in 'Até', with: '2026-11-24'
           select 'Atestado médico', from: 'Motivo do afastamento'
 
-          expect { click_on 'Lançar' }.to change(WorkScheduleDay, :count).by(2)
+          expect do
+            click_on 'Lançar'
+            expect(page.document).to have_text('Lançamento salvo na escala.')
+          end.to change(WorkScheduleDay, :count).by(2)
         end
 
         expect(page).to have_text('Lançamento salvo na escala.')
@@ -270,7 +288,10 @@ describe 'Work schedule days', :hr do
       within_modal('#work_schedule_day_modal') do
         select_day_off_city('ipa', 'Ipatinga/MG (base)')
 
-        expect { click_on 'Lançar' }.to change(WorkScheduleDay, :count).by(1)
+        expect do
+          click_on 'Lançar'
+          expect(page.document).to have_text('Lançamento salvo na escala.')
+        end.to change(WorkScheduleDay, :count).by(1)
       end
 
       expect(page).to have_css("#card_employee_#{jose.id}", text: '1 de 2 folgas')

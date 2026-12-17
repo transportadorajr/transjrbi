@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_16_190655) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_16_194835) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -24,6 +24,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_190655) do
   create_enum "atua_import_source_type", ["mock", "production", "upload"]
   create_enum "atua_import_status_type", ["pending", "running", "succeeded", "failed"]
   create_enum "atua_transport_document_cargo_destination_type", ["national", "export", "import"]
+  create_enum "cargo_shipment_vehicle_type", ["sider", "sider_low_side", "fourth_axle_low_side", "rodotrem", "ls"]
   create_enum "commission_rule_base_type", ["freight", "freight_without_icms"]
   create_enum "commission_rule_destination_type", ["national", "foreign"]
   create_enum "disciplinary_action_kind_type", ["verbal_warning", "written_warning", "suspension"]
@@ -679,8 +680,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_190655) do
     t.datetime "canceled_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "customer_code"
+    t.date "delivery_on"
+    t.enum "vehicle_type", default: [], null: false, array: true, enum_type: "cargo_shipment_vehicle_type"
     t.index ["employee_id"], name: "index_cargo_shipments_on_employee_id"
     t.index ["origin_city_id"], name: "index_cargo_shipments_on_origin_city_id"
+    t.index ["tenant_id", "customer_code"], name: "index_cargo_shipments_on_tenant_id_and_customer_code"
     t.index ["tenant_id", "loading_on"], name: "index_cargo_shipments_on_tenant_id_and_loading_on"
     t.index ["tenant_id"], name: "index_cargo_shipments_on_tenant_id"
     t.index ["truck_group_id"], name: "index_cargo_shipments_on_truck_group_id"

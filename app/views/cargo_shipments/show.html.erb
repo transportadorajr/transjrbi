@@ -23,8 +23,14 @@
         <dt class="col-12 col-md-3"><%= CargoShipment.human_attribute_name(:customer_name) %></dt>
         <dd class="col-12 col-md-9 text-break"><%= @cargo_shipment.customer_name %></dd>
 
+        <dt class="col-12 col-md-3"><%= CargoShipment.human_attribute_name(:customer_document) %></dt>
+        <dd class="col-12 col-md-9"><%= cargo_shipment_customer_document(@cargo_shipment) %></dd>
+
         <dt class="col-12 col-md-3"><%= CargoShipment.human_attribute_name(:loading_on) %></dt>
         <dd class="col-12 col-md-9"><%= l(@cargo_shipment.loading_on) %></dd>
+
+        <dt class="col-12 col-md-3"><%= CargoShipment.human_attribute_name(:delivery_on) %></dt>
+        <dd class="col-12 col-md-9"><%= cargo_shipment_delivery_on(@cargo_shipment) %></dd>
 
         <dt class="col-12 col-md-3"><%= CargoShipment.human_attribute_name(:origin_city) %></dt>
         <dd class="col-12 col-md-9"><%= cargo_shipment_origin(@cargo_shipment) %></dd>
@@ -37,6 +43,9 @@
 
         <dt class="col-12 col-md-3"><%= CargoShipment.human_attribute_name(:truck_group) %></dt>
         <dd class="col-12 col-md-9"><%= @cargo_shipment.truck_group&.name %></dd>
+
+        <dt class="col-12 col-md-3"><%= CargoShipment.human_attribute_name(:vehicle_type) %></dt>
+        <dd class="col-12 col-md-9 text-break"><%= cargo_shipment_vehicle_type(@cargo_shipment) %></dd>
 
         <dt class="col-12 col-md-3"><%= CargoShipment.human_attribute_name(:forwarding) %></dt>
         <dd class="col-12 col-md-9 text-break"><%= cargo_shipment_forwarding(@cargo_shipment) %></dd>

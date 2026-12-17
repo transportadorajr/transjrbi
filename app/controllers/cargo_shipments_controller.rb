@@ -13,7 +13,7 @@ class CargoShipmentsController < BaseController
     shipments = current_tenant.cargo_shipments
     counted = apply_scopes(shipments, params.except(:status))
 
-    @cargo_shipments = listing_page(apply_sort(apply_scopes(shipments).preload(:origin_city, :truck_group, :employee), :loading_on, :id))
+    @cargo_shipments = listing_page(apply_sort(apply_scopes(shipments).preload(:origin_city, :truck_group, :employee, :customer), :loading_on, :id))
     @macro_regions = current_tenant.macro_regions.where(id: current_tenant.cities.select(:macro_region_id)).order(:name)
     @counts = { total: counted.count, open: counted.open.count, forwarded: counted.forwarded.count, canceled: counted.canceled.count }
     @supply = Dashboard::CargoSupply.new(tenant: current_tenant, macro_region_id: params[:macro_region_id])
@@ -125,7 +125,7 @@ class CargoShipmentsController < BaseController
   end
 
   def cargo_shipment_params
-    params.expect(cargo_shipment: %i[customer_name origin_city_id destination_city destination_state loading_on weight_tons truck_group_id
-                                     employee_id forwarding_note notes prioritized])
+    params.expect(cargo_shipment: [:customer_code, :origin_city_id, :destination_city, :destination_state, :loading_on, :delivery_on, :weight_tons,
+                                   :truck_group_id, :employee_id, :forwarding_note, :notes, :prioritized, { vehicle_type: [] }])
   end
 end

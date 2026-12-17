@@ -1,5 +1,6 @@
 <tr id="<%= dom_id(item) %>" class="<%= cargo_shipment_row_class(item) %>">
   <td class="text-nowrap"><%= l(item.loading_on) %></td>
+  <td class="d-none d-xl-table-cell text-nowrap"><%= cargo_shipment_delivery_on(item) %></td>
   <td>
     <%= link_to item.customer_name, cargo_shipment_path(item), class: 'fw-semibold text-decoration-none text-body text-break' %>
   </td>
@@ -7,6 +8,7 @@
   <td class="text-break"><%= cargo_shipment_destination(item) %></td>
   <td class="d-none d-md-table-cell text-nowrap"><%= cargo_shipment_weight(item) %></td>
   <td class="d-none d-lg-table-cell text-nowrap"><%= item.truck_group&.name %></td>
+  <td class="d-none d-xl-table-cell text-break"><%= cargo_shipment_vehicle_type(item) %></td>
   <td class="d-none d-md-table-cell text-break"><%= cargo_shipment_forwarding(item) %></td>
   <td><%= cargo_shipment_status_badge(item) %></td>
   <td class="text-end text-nowrap">

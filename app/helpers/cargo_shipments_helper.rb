@@ -1,6 +1,7 @@
 module CargoShipmentsHelper
   STATUS_KINDS = { open: :warning, forwarded: :success, canceled: :danger }.freeze
   SUPPLY_KINDS = { arriving: :info, available: :success }.freeze
+  PDF_TEXT_SIZE = '8pt'.freeze
 
   def cargo_shipments_menu(cargo_shipment)
     menus = []
@@ -65,6 +66,36 @@ module CargoShipmentsHelper
     t('cargo_shipments.driver_with_nickname', name: employee.name, nickname: employee.nickname)
   end
 
+  def cargo_shipment_delivery_on(cargo_shipment)
+    l(cargo_shipment.delivery_on) if cargo_shipment.delivery_on
+  end
+
+  def cargo_shipment_vehicle_type(cargo_shipment)
+    cargo_shipment.vehicle_type_names.join(', ')
+  end
+
+  def cargo_shipment_customer_document(cargo_shipment)
+    cargo_shipment.customer&.document
+  end
+
+  def cargo_shipment_customer_field(cargo_shipment_form, form)
+    render 'components/select2', id: 'cargo_shipment_customer_select', name: "#{form.object_name}[customer_code]",
+                                 options: cargo_shipment_customer_options(cargo_shipment_form), selected: cargo_shipment_form.customer_code,
+                                 placeholder: t('cargo_shipments.form.customer_placeholder')
+  end
+
+  def cargo_shipment_vehicle_type_field(cargo_shipment_form, form)
+    render 'components/select2', id: 'cargo_shipment_vehicle_type_select', name: "#{form.object_name}[vehicle_type][]", multiple: true,
+                                 options: CargoShipment.vehicle_type_options, selected: cargo_shipment_form.vehicle_type,
+                                 placeholder: t('cargo_shipments.form.vehicle_type_placeholder')
+  end
+
+  def cargo_shipment_driver_field(cargo_shipment_form, form)
+    render 'components/select2', id: 'cargo_shipment_employee_select', name: "#{form.object_name}[employee_id]",
+                                 options: cargo_shipment_form.drivers.map { |employee| [cargo_shipment_driver_label(employee), employee.id.to_s] },
+                                 selected: cargo_shipment_form.employee_id, placeholder: t('cargo_shipments.form.driver_placeholder')
+  end
+
   def cargo_shipment_form_url(cargo_shipment_form)
     cargo_shipment_form.persisted? ? cargo_shipment_path(cargo_shipment_form.cargo_shipment) : cargo_shipments_path
   end
@@ -105,10 +136,11 @@ module CargoShipmentsHelper
     PdfReport.new(
       title: t('cargo_shipments.index.pdf.header'),
       columns: cargo_shipments_pdf_columns,
+      text_size: PDF_TEXT_SIZE,
       rows: cargo_shipments.map do |shipment|
-        [l(shipment.loading_on), shipment.customer_name, cargo_shipment_origin(shipment), cargo_shipment_destination(shipment),
-         cargo_shipment_weight(shipment).to_s, shipment.truck_group&.name.to_s, cargo_shipment_forwarding(shipment),
-         cargo_shipment_status_label(shipment)]
+        [l(shipment.loading_on), cargo_shipment_delivery_on(shipment).to_s, shipment.customer_name, cargo_shipment_origin(shipment),
+         cargo_shipment_destination(shipment), cargo_shipment_weight(shipment).to_s, shipment.truck_group&.name.to_s,
+         cargo_shipment_vehicle_type(shipment), cargo_shipment_forwarding(shipment), cargo_shipment_status_label(shipment)]
       end,
     )
   end
@@ -206,6 +238,12 @@ module CargoShipmentsHelper
 
   private
 
+  def cargo_shipment_customer_options(cargo_shipment_form)
+    cargo_shipment_form.customers.map do |customer|
+      [[customer.name.presence || customer.trade_name, customer.document].compact_blank.join(' - '), customer.code.to_s]
+    end
+  end
+
   def cargo_shipment_before_arrival(cargo_shipment, row)
     return if row.estimated_arrival_at.nil? || cargo_shipment.loading_on >= row.estimated_arrival_at.to_date
 
@@ -232,10 +270,12 @@ module CargoShipmentsHelper
 
   def cargo_shipments_pdf_columns
     [
-      pdf_column(CargoShipment.human_attribute_name(:loading_on), '1.2fr'), pdf_column(CargoShipment.human_attribute_name(:customer_name), '2fr'),
+      pdf_column(CargoShipment.human_attribute_name(:loading_on), '1.2fr'), pdf_column(CargoShipment.human_attribute_name(:delivery_on), '1.2fr'),
+      pdf_column(CargoShipment.human_attribute_name(:customer_name), '2fr'),
       pdf_column(CargoShipment.human_attribute_name(:origin_city), '1.6fr'), pdf_column(CargoShipment.human_attribute_name(:destination), '1.6fr'),
       pdf_column(CargoShipment.human_attribute_name(:weight_tons), '1fr', align: :right),
-      pdf_column(CargoShipment.human_attribute_name(:truck_group), '1.2fr'), pdf_column(CargoShipment.human_attribute_name(:forwarding), '2fr'),
+      pdf_column(CargoShipment.human_attribute_name(:truck_group), '1.2fr'), pdf_column(CargoShipment.human_attribute_name(:vehicle_type), '1.6fr'),
+      pdf_column(CargoShipment.human_attribute_name(:forwarding), '2fr'),
       pdf_column(CargoShipment.human_attribute_name(:status), '1.1fr')
     ]
   end
