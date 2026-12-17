@@ -164,6 +164,7 @@ describe 'Freight expenses' do
         fill_in 'CT-es emitidos até', with: '2026-11-30'
         click_on 'Aplicar Filtros'
 
+        expect(tenant.freight_expenses.count).to eq(2)
         expect(page).to have_text('Nenhum registro encontrado')
         expect(page).to have_no_table
       end
@@ -451,6 +452,7 @@ describe 'Freight expenses' do
       select 'USIMINAS', from: 'Grupo de clientes'
       click_on 'Aplicar Filtros'
 
+      expect(tenant.freight_expenses.count).to eq(1)
       expect(html_table_to_rows).to eq(
         [
           ['CT-e', 'Emitido em', 'Tomador', 'Tipo', 'Regra ou custo', 'Base de cálculo', 'Taxa', 'Valor', 'Ações'],
