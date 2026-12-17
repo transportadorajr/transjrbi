@@ -128,22 +128,31 @@ describe 'Maintenance order attachments', :maintenance, flipper: :maintenance do
         within('#attachments') { expect(page).to have_text('Nenhum arquivo anexado a esta OS.') }
       end
 
-      scenario 'paginates the files' do
-        11.times do |index|
-          create(:gallery_item, folder:, key: "manutencao/os-7/extra-#{index}.pdf", filename: "extra-#{index}.pdf",
-                                content_type: 'application/pdf', created_at: 1.day.ago)
+      context 'when the order has more files than a page holds' do
+        let!(:recent_documents) do
+          Array.new(11) do |index|
+            create(:gallery_item, folder:, key: "manutencao/os-7/extra-#{index}.pdf", filename: "extra-#{index}.pdf",
+                                  content_type: 'application/pdf', created_at: 1.day.ago)
+          end
+        end
+        let!(:older_document) do
+          create(:gallery_item, folder:, key: 'manutencao/os-7/extra-older.pdf', filename: 'extra-older.pdf',
+                                content_type: 'application/pdf', created_at: 2.days.ago)
         end
 
-        visit maintenance_order_path(maintenance_order)
+        scenario 'paginates the files' do
+          visit maintenance_order_path(maintenance_order)
 
-        expect(maintenance_order.attachments.count).to eq(12)
-        within('#attachments') { expect(attachment_names.size).to eq(12) }
+          expect(maintenance_order.attachments.count).to eq(13)
+          within('#attachments') do
+            expect(attachment_names.size).to eq(12)
+            expect(attachment_names).not_to include('extra-older.pdf')
+          end
 
-        create(:gallery_item, folder:, key: 'manutencao/os-7/extra-older.pdf', filename: 'extra-older.pdf',
-                              content_type: 'application/pdf', created_at: 2.days.ago)
-        visit maintenance_order_path(maintenance_order, attachments_page: 2)
+          visit maintenance_order_path(maintenance_order, attachments_page: 2)
 
-        within('#attachments') { expect(attachment_names).to eq(['extra-older.pdf']) }
+          within('#attachments') { expect(attachment_names).to eq(['extra-older.pdf']) }
+        end
       end
     end
 
