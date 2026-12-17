@@ -144,6 +144,10 @@ RSpec.describe Dashboard::RevenueProjectionHistory do
         expect(history.week_rows.map { [it.billed_cents, it.closed] }).to eq([[280_000, false]])
         expect(history.day_rows.last).to have_attributes(date: today, billed_cents: 120_000, documents_count: 2, partial: true, difference_cents: nil)
       end
+
+      it 'bills until today with the partial billing of today' do
+        expect(history).to have_attributes(current_billed_until: today, today_partial_cents: 120_000, last_closed_date: today.yesterday)
+      end
     end
   end
 
@@ -173,6 +177,10 @@ RSpec.describe Dashboard::RevenueProjectionHistory do
 
       expect(realized[:data]).to eq('01/10' => 0.0, '15/10' => 22_000.0, '31/10' => 22_000.0)
       expect(realized[:data].values.last).to eq(Money.from_cents(history.billed_cents).to_f)
+    end
+
+    it 'bills a closed month until its last day without a partial billing of today' do
+      expect(history).to have_attributes(current_billed_until: Date.new(2026, 10, 31), today_partial_cents: nil)
     end
 
     it 'cuts the weeks at the limits of the month' do

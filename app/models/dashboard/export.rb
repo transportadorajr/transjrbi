@@ -19,7 +19,7 @@ module Dashboard
       end
     end
 
-    Comparison = Data.define(:current_period, :previous_period, :current_tons, :previous_tons, :current_loadings, :previous_loadings) do
+    Comparison = Data.define(:kind, :current_period, :previous_period, :current_tons, :previous_tons, :current_loadings, :previous_loadings) do
       def variation
         return if previous_tons.zero?
 
@@ -67,20 +67,30 @@ module Dashboard
       period_facts.select { |fact| row_key(fact) == key.to_s }
     end
 
+    def comparisons
+      return [week_comparison, month_comparison] if period.cover?(today)
+
+      [period_comparison]
+    end
+
     def week_comparison
-      @week_comparison ||= comparison(today.beginning_of_week(WEEK_START)..today, 1.week)
+      @week_comparison ||= comparison(:week, today.beginning_of_week(WEEK_START)..today, 1.week)
     end
 
     def month_comparison
-      @month_comparison ||= comparison(today.beginning_of_month..today, 1.month)
+      @month_comparison ||= comparison(:month, today.beginning_of_month..today, 1.month)
+    end
+
+    def period_comparison
+      @period_comparison ||= build_comparison(:period, period, previous_period)
     end
 
     def shortcut_summaries
       @shortcut_summaries ||= shortcuts.map do |shortcut|
         shortcut_facts = all_facts.select { |fact| shortcut.matches?(fact) }
 
-        ShortcutSummary.new(shortcut:, week: comparison(today.beginning_of_week(WEEK_START)..today, 1.week, shortcut_facts),
-                            month: comparison(today.beginning_of_month..today, 1.month, shortcut_facts))
+        ShortcutSummary.new(shortcut:, week: comparison(:week, today.beginning_of_week(WEEK_START)..today, 1.week, shortcut_facts),
+                            month: comparison(:month, today.beginning_of_month..today, 1.month, shortcut_facts))
       end
     end
 
@@ -152,7 +162,8 @@ module Dashboard
     end
 
     def facts_range
-      first = [period.first, months.first, weeks.first, week_comparison_start.weeks_ago(1), today.prev_month.beginning_of_month].min
+      first = [period.first, previous_period.first, months.first, weeks.first, week_comparison_start.weeks_ago(1),
+               today.prev_month.beginning_of_month].min
 
       first..[period.last, today].max
     end
@@ -172,13 +183,38 @@ module Dashboard
       !filters.key?(filter) || filters[filter].to_s == value.to_s
     end
 
-    def comparison(current_period, length, source = facts)
-      previous_period = (current_period.first - length)..(current_period.last - length)
+    def comparison(kind, current_period, length, source = facts)
+      build_comparison(kind, current_period, (current_period.first - length)..(current_period.last - length), source)
+    end
+
+    def build_comparison(kind, current_period, previous_period, source = facts)
       current = source.select { |fact| current_period.cover?(fact.trip_on) }
       previous = source.select { |fact| previous_period.cover?(fact.trip_on) }
 
-      Comparison.new(current_period:, previous_period:, current_tons: tons_of(current), previous_tons: tons_of(previous),
+      Comparison.new(kind:, current_period:, previous_period:, current_tons: tons_of(current), previous_tons: tons_of(previous),
                      current_loadings: loadings_of(current), previous_loadings: loadings_of(previous))
+    end
+
+    def previous_period
+      @previous_period ||= if whole_months?
+                             period.first.months_ago(months_count)..period.first.prev_day
+                           elsif month_start_period?
+                             period.first.prev_month..period.last.prev_month
+                           else
+                             (period.first - period.count)..period.first.prev_day
+                           end
+    end
+
+    def whole_months?
+      period.first == period.first.beginning_of_month && period.last == period.last.end_of_month
+    end
+
+    def month_start_period?
+      period.first == period.first.beginning_of_month && period.last <= period.first.end_of_month
+    end
+
+    def months_count
+      ((period.last.year * 12) + period.last.month) - ((period.first.year * 12) + period.first.month) + 1
     end
 
     def history_series(starts, format, &)

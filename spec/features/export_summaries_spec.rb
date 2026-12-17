@@ -150,6 +150,17 @@ describe 'Export summary', flipper: { export_summary: :tenant } do
         expect(page).to have_css('.counter-card', text: "Toneladas carregadas\n40,0 t")
       end
 
+      scenario 'compares the past month of the filter instead of showing the current week and month' do
+        visit export_summary_path(start_date: '2026-10-01', end_date: '2026-10-31')
+
+        within('#export_summary_comparisons') do
+          expect(page).to have_text("Período filtrado (01/10 a 31/10)\n40,0 t")
+          expect(page).to have_text('(01/09 a 30/09: 0,0 t)')
+          expect(page).to have_no_text('Semana atual')
+          expect(page).to have_no_text('Mês atual')
+        end
+      end
+
       scenario 'opens the documents of a total for checking' do
         create(:resource, name: 'CT-es', slug: 'transport_documents', writable: false)
 

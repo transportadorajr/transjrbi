@@ -959,6 +959,30 @@ RSpec.describe Dashboard::Freight do
         expect(dashboard.rows.sum(&:gross)).to eq(Money.from_cents(3_800_000))
         expect(dashboard.rows.size).to eq(1)
       end
+
+      it 'keeps the same gross and net per km in the freights list and in the detail' do
+        row = dashboard.rows.first
+        lines = dashboard.freight_lines_for(row.key)
+
+        expect(lines.map { |line| [line.transport_document.number, line.freight_cents, line.gross_per_km] })
+          .to eq([['75139', 3_300_000, Money.from_cents(1_000)], ['75200', 500_000, nil]])
+        expect(Dashboard::FreightLine.gross_per_km(lines)).to eq(row.gross_per_km)
+        expect(Dashboard::FreightLine.net_per_km(lines)).to eq(row.net_per_km)
+        expect(row.gross_per_km).to eq(Money.from_cents(1_000))
+      end
+    end
+
+    it 'leaves the per km of the international plate empty in its freights list' do
+      line = dashboard.freight_lines_for('INT6R01').sole
+
+      expect(line).to have_attributes(freight_cents: 1_800_000, gross_per_km: nil, net_per_km: nil)
+    end
+
+    it 'measures only the fleet share of the split CT-e in the history freights' do
+      lines = dashboard.history_freight_lines(october)
+
+      expect(Dashboard::FreightLine.gross_per_km(lines)).to eq(Money.from_cents(1_000))
+      expect(dashboard.total.gross_per_km).to eq(Money.from_cents(1_000))
     end
   end
 

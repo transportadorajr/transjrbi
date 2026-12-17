@@ -239,8 +239,8 @@ describe 'Intelligence Excel exports', :xlsx_service do
       expect(downloaded_xlsx_sheet_names).to eq(['Resumo', 'Evolução da projeção', 'Semana a semana', 'Dia a dia'])
       expect(downloaded_xlsx_records('Resumo')).to match(
         [{ 'Período' => 'Novembro de 2026', 'Recorte' => 'Empresa inteira', 'Data da abertura' => Date.new(2026, 11, 1), 'Projeção na abertura' => 23_000,
-           'Data da última projeção' => Date.new(2026, 11, 4), 'Última projeção' => 23_300, 'Faturado até' => Date.new(2026, 11, 3),
-           'Faturado' => 400, 'Diferença' => 300, 'Diferença (%)' => be_within(0.0001).of(0.013), 'Período encerrado' => 'Não',
+           'Data da última projeção' => Date.new(2026, 11, 4), 'Última projeção' => 23_300, 'Faturado até' => Date.new(2026, 11, 4),
+           'Faturado' => 400, 'Faturado hoje (parcial)' => 0, 'Dados do Atua até' => nil, 'Diferença' => 300, 'Diferença (%)' => be_within(0.0001).of(0.013), 'Período encerrado' => 'Não',
            'Projeção a menos de 5% desde' => nil }],
       )
       expect(downloaded_xlsx_records('Evolução da projeção')).to eq(
@@ -263,6 +263,22 @@ describe 'Intelligence Excel exports', :xlsx_service do
          { 'Dia' => Date.new(2026, 11, 4), 'Tipo do dia' => 'Dia normal', 'Previsto' => nil, 'Faturado' => 0, 'Diferença' => nil, 'CT-es' => 0,
            'Anotação' => nil, 'Autor da anotação' => nil }],
       )
+    end
+
+    context 'when a freight was already issued today' do
+      before { create(:atua_transport_document, tenant:, issued_at: Time.zone.local(2026, 11, 4, 8), freight_cents: 70_000) }
+
+      scenario 'counts the billing of today in the summary as the other sheets do' do
+        visit revenue_projection_history_path
+        click_on 'Exportar Excel'
+
+        expect(Atua::TransportDocument.count).to eq(1)
+        expect(downloaded_xlsx_records('Resumo').map { it.slice('Faturado até', 'Faturado', 'Faturado hoje (parcial)') }).to eq(
+          [{ 'Faturado até' => Date.new(2026, 11, 4), 'Faturado' => 1_100, 'Faturado hoje (parcial)' => 700 }],
+        )
+        expect(downloaded_xlsx_records('Dia a dia').last.slice('Dia', 'Faturado')).to eq('Dia' => Date.new(2026, 11, 4), 'Faturado' => 700)
+        expect(downloaded_xlsx_records('Semana a semana').sole['Faturado']).to eq(1_100)
+      end
     end
 
     scenario 'exports the history of the week without the sheet of the weeks' do

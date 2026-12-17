@@ -50,6 +50,13 @@ RSpec.describe Exportable do
       expect(models.flat_map { |model| model.export_columns.reject(&:translated?).map { |column| "#{model.name}##{column.name}" } }).to be_empty
     end
 
+    it 'gives the product of the transport document and its group different headers' do
+      headers = Atua::TransportDocument.export_columns.map(&:header)
+
+      expect(headers).to include('Produto', 'Grupo de produto')
+      expect(headers.tally.select { |_header, count| count > 1 }.keys).to be_empty
+    end
+
     it 'puts the name of the associated record where its foreign key was' do
       names = City.export_columns.map(&:name)
 

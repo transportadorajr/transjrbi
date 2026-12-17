@@ -105,6 +105,14 @@ module Dashboard
       live_billing? ? billed_cents + today_billed_cents : billed_cents
     end
 
+    def current_billed_until
+      live_today? ? today : last_closed_date
+    end
+
+    def today_partial_cents
+      today_billed_cents if live_today?
+    end
+
     def last_synced_at
       @last_synced_at ||= tenant.last_synced_at
     end
