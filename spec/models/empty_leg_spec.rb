@@ -155,15 +155,24 @@ RSpec.describe EmptyLeg do
     let!(:fleet_leg) { create(:empty_leg, tenant:, plate: 'RVR3A11') }
     let!(:third_party_leg) { create(:empty_leg, tenant:, plate: 'MAM5101') }
 
-    it 'keeps only the legs of the own fleet trucks once the fleet is registered' do
-      own_fleet = create(:own_fleet, tenant:, plates: %w[RVR3A11])
+    context 'with the own fleet registered' do
+      let!(:own_fleet) { create(:own_fleet, tenant:, plates: %w[RVR3A11]) }
 
-      expect(described_class.of_own_fleet(own_fleet)).to contain_exactly(fleet_leg)
+      it 'keeps only the legs of the own fleet trucks' do
+        expect(described_class.of_own_fleet(own_fleet)).to contain_exactly(fleet_leg)
+      end
     end
 
-    it 'keeps every leg while the own fleet has no plates, since the third parties cannot be told apart' do
+    context 'with an own fleet without plates' do
+      let!(:own_fleet) { create(:own_fleet, tenant:, plates: []) }
+
+      it 'keeps every leg, since the third parties cannot be told apart' do
+        expect(described_class.of_own_fleet(own_fleet)).to contain_exactly(fleet_leg, third_party_leg)
+      end
+    end
+
+    it 'keeps every leg while the own fleet is not registered' do
       expect(described_class.of_own_fleet(nil)).to contain_exactly(fleet_leg, third_party_leg)
-      expect(described_class.of_own_fleet(build(:own_fleet, tenant:, plates: []))).to contain_exactly(fleet_leg, third_party_leg)
     end
   end
 

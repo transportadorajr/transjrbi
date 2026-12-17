@@ -25,8 +25,8 @@
 
   <div class="row g-2 g-md-3 mb-4 counter-grid-compact">
     <%= counter_card(:primary, t('.gross'), tax_money(@dashboard.total.gross), col_class: 'col-6 col-xl-3') %>
-    <%= counter_card(:danger, t('.paid'), tax_money(@dashboard.total.paid), col_class: 'col-6 col-xl-3') %>
-    <%= counter_card(:success, t('.profit'), tax_money(@dashboard.total.profit), col_class: 'col-6 col-xl-3') %>
+    <%= counter_card(:orange, t('.paid'), tax_money(@dashboard.total.paid), col_class: 'col-6 col-xl-3', icon: :truck) %>
+    <%= counter_card(:teal, t('.profit'), tax_money(@dashboard.total.profit), col_class: 'col-6 col-xl-3', icon: :'piggy-bank') %>
     <%= counter_card(:dark, t('.margin'), third_party_return_percentage(@dashboard.total.margin), col_class: 'col-6 col-xl-3') %>
   </div>
 

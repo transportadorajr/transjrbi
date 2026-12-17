@@ -116,6 +116,7 @@ describe 'Third party return' do
 
       within('#third_party_return_vehicles thead') { click_on 'Pago ao terceiro' }
 
+      expect(Atua::TransportDocument.where(tenant:).count).to eq(7)
       expect(html_table_to_rows(table: find('#third_party_return_vehicles table')).drop(1).map(&:first))
         .to eq(['MAM5101 JOAO TERCEIRO', 'BOO1099 PAULO AGREGADO'])
     end
@@ -130,6 +131,7 @@ describe 'Third party return' do
       end
 
       expect(page).to have_text('CT-es emitidos de 01/11/2026 a 30/11/2026')
+      expect(Atua::TransportDocument.where(tenant:).count).to eq(7)
       expect(page).to have_no_css('#third_party_return_notice')
       expect(html_table_to_rows(table: find('#third_party_return_vehicles table')).drop(1))
         .to eq([['BOO1099 PAULO AGREGADO', '1', 'R$ 3.000,00', 'R$ 2.000,00', 'R$ 1.000,00', '33,3%']])
