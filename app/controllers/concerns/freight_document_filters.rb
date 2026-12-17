@@ -34,9 +34,13 @@ module FreightDocumentFilters
   end
 
   def freight_filter_items(filter_form)
+    freight_filter_chips(filter_form).map { |_attribute, label, value| [label, value] }
+  end
+
+  def freight_filter_chips(filter_form)
     FILTER_PARAMS.filter_map do |attribute|
       value = filter_form.public_send(attribute)
-      [filter_form.class.human_attribute_name(attribute), freight_filter_value(attribute, value)] if value.present?
+      [attribute, filter_form.class.human_attribute_name(attribute), freight_filter_value(attribute, value)] if value.present?
     end
   end
 

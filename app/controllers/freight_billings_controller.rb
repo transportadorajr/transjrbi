@@ -8,7 +8,8 @@ class FreightBillingsController < BaseController
   def show
     @detail_row = opened_detail_row
     load_freight_filter_options
-    @filter_items = freight_filter_items(@filter_form)
+    @filter_chips = freight_filter_chips(@filter_form)
+    @filter_items = @filter_chips.map { |_attribute, label, value| [label, value] }
     @last_synced_at = current_tenant.last_synced_at
     @rows = listing_page(@dashboard.sorted_rows(params[:sort], params[:direction]))
 

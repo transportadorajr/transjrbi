@@ -900,6 +900,7 @@ $counter-accent-colors: (
     letter-spacing: 0;
     font-size: 0.62rem;
     text-transform: none;
+    color: #5c636a;
 
     @media (min-width: 768px) {
       letter-spacing: 0.07em;
@@ -912,19 +913,28 @@ $counter-accent-colors: (
     position: sticky;
     right: 0;
     background-color: #fff;
+  }
 
+  tr > :first-child {
     @media (min-width: 768px) {
-      position: static;
+      position: sticky;
+      left: 0;
+      z-index: 1;
+      background-color: #fff;
     }
   }
 
-  thead tr > :last-child {
+  thead tr > :last-child,
+  thead tr > :first-child {
     background-color: #fafafa;
   }
 
   .freight-billing-label {
     @media (min-width: 768px) {
-      white-space: nowrap;
+      min-width: 9rem;
+      max-width: 16rem;
+      white-space: normal;
+      overflow-wrap: anywhere;
     }
   }
 }

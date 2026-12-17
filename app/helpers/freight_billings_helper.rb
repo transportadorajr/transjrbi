@@ -16,8 +16,26 @@ module FreightBillingsHelper
   PDF_TEXT_SIZE = '7pt'.freeze
   PDF_SHORT_LABELS = %i[toll undiscounted_toll].freeze
 
-  def freight_billing_content_partial(dashboard)
-    dashboard.empty? ? 'shared/no_content' : 'freight_billings/report'
+  def freight_billing_content(dashboard)
+    return render('shared/no_content', message: t('shared.no_content.analytics_message')) if dashboard.empty?
+
+    render 'freight_billings/report', dashboard:
+  end
+
+  def freight_billing_filter_chips(filter_chips)
+    return if filter_chips.empty?
+
+    tag.div(id: 'freight_billing_active_filters', class: 'dashboard-filter-bar mb-4') do
+      safe_join([tag.span(t('freight_billings.show.active_filters'), class: 'dashboard-filter-label'),
+                 *filter_chips.map { |attribute, label, value| freight_billing_filter_chip(attribute, label, value) }])
+    end
+  end
+
+  def freight_billing_filter_chip(attribute, label, value)
+    link_to freight_billing_path(**request.query_parameters.symbolize_keys.except(:page, attribute)),
+            class: 'btn btn-sm btn-outline-primary btn-round text-break', title: t('freight_billings.show.remove_filter', label:) do
+      safe_join([t('freight_billings.show.filter_chip', label:, value:), icon(:'x-lg', class: 'ms-1')])
+    end
   end
 
   def freight_billing_dimensions
