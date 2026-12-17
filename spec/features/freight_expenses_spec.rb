@@ -142,6 +142,32 @@ describe 'Freight expenses' do
         expect(dl_to_hash('#freight_expenses_totals')).to eq('Total das despesas' => 'R$ 260,00')
       end
 
+      scenario 'keeps the start and the end of the period when both dates are filtered' do
+        visit freight_expenses_path
+        fill_in 'CT-es emitidos a partir de', with: '2026-10-01'
+        fill_in 'CT-es emitidos até', with: '2026-10-31'
+        click_on 'Aplicar Filtros'
+
+        expect(tenant.freight_expenses.count).to eq(2)
+        expect(html_table_to_rows).to eq(
+          [
+            ['CT-e', 'Emitido em', 'Tomador', 'Tipo', 'Regra ou custo', 'Base de cálculo', 'Taxa', 'Valor', 'Ações'],
+            ['74002', '02/10/2026 08:00', 'USIMINAS CUBATAO', 'Comissão', 'Argentina', 'R$ 20.000,00', '1,30%', 'R$ 260,00', ''],
+          ],
+        )
+        expect(dl_to_hash('#freight_expenses_totals')).to eq('Total das despesas' => 'R$ 260,00')
+      end
+
+      scenario 'lists nothing for a period after the last issued transport document' do
+        visit freight_expenses_path
+        fill_in 'CT-es emitidos a partir de', with: '2026-11-01'
+        fill_in 'CT-es emitidos até', with: '2026-11-30'
+        click_on 'Aplicar Filtros'
+
+        expect(page).to have_text('Nenhum registro encontrado')
+        expect(page).to have_no_table
+      end
+
       scenario 'opens the transport document of a commission' do
         visit freight_expenses_path
         click_on '74001'
@@ -391,8 +417,8 @@ describe 'Freight expenses' do
     let!(:truck_groups_resource) { create(:resource, name: 'Grupos de caminhões', slug: 'truck_groups') }
     let!(:rodotrem) { create(:truck_group, tenant:, name: 'Rodotrem', axles: [9], fuel_percentage: BigDecimal('32.5')) }
     let!(:steel) do
-      create(:atua_transport_document, tenant:, number: '78001', axles: 9, freight_cents: 1_000_000, taker_name: 'USIMINAS',
-                                       issued_at: Time.zone.local(2026, 10, 5, 8))
+      create(:atua_transport_document, tenant:, number: '78001', axles: 9, freight_cents: 1_000_000, taker_code: 501,
+                                       taker_name: 'USIMINAS', issued_at: Time.zone.local(2026, 10, 5, 8))
     end
 
     before do
@@ -418,6 +444,20 @@ describe 'Freight expenses' do
       click_on 'Rodotrem'
 
       expect(page).to have_current_path(truck_group_path(rodotrem))
+    end
+
+    scenario 'keeps the fuel of the transport document when filtered by the customer group of the taker' do
+      visit freight_expenses_path
+      select 'USIMINAS', from: 'Grupo de clientes'
+      click_on 'Aplicar Filtros'
+
+      expect(html_table_to_rows).to eq(
+        [
+          ['CT-e', 'Emitido em', 'Tomador', 'Tipo', 'Regra ou custo', 'Base de cálculo', 'Taxa', 'Valor', 'Ações'],
+          ['78001', '05/10/2026 08:00', 'USIMINAS', 'Combustível', 'Rodotrem', 'R$ 10.000,00', '32,5%', 'R$ 3.250,00', ''],
+        ],
+      )
+      expect(dl_to_hash('#freight_expenses_totals')).to eq('Total das despesas' => 'R$ 3.250,00')
     end
   end
 

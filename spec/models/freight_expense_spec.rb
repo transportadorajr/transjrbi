@@ -64,6 +64,30 @@ RSpec.describe FreightExpense do
       expect(described_class.by_period_end('2026-09-30')).to contain_exactly(september_expense)
     end
 
+    it 'filters by the start and end dates together' do
+      november = create(:atua_transport_document, tenant:, number: '74010', issued_at: Time.zone.local(2026, 11, 2, 10))
+      november_expense = create(:freight_expense, tenant:, commission_rule: arcelor_rule, transport_document: november)
+
+      expect(described_class.by_period_start('2026-10-01').by_period_end('2026-10-31')).to contain_exactly(october_expense)
+      expect(described_class.by_period_start('2026-11-01').by_period_end('2026-11-30')).to contain_exactly(november_expense)
+      expect(described_class.by_period_start('2026-12-16').by_period_end('2026-12-17')).to be_empty
+    end
+
+    it 'keeps the cargo insurance and the fuel of the taker customer group' do
+      customer = create(:atua_customer, tenant:, name: 'USIMINAS IPATINGA', customer_group: usiminas)
+      document = create(:atua_transport_document, tenant:, number: '76448', taker_code: customer.code)
+      commission = create(:freight_expense, tenant:, commission_rule: usiminas_rule, transport_document: document)
+      tonnage = create(:freight_expense, :tonnage, tenant:, tonnage_rate: create(:tonnage_rate, tenant:, customer_group: usiminas),
+                                                   transport_document: document)
+      insurance = create(:freight_expense, :insurance, tenant:, transport_document: document)
+      fuel = create(:freight_expense, :fuel, tenant:, transport_document: document)
+
+      expect(described_class.by_customer_group(usiminas.id).by_transport_document_number('76448'))
+        .to contain_exactly(commission, tonnage, insurance, fuel)
+      expect(described_class.by_customer_group(usiminas.id).by_kind('insurance')).to contain_exactly(insurance)
+      expect(described_class.by_customer_group(arcelor.id)).to contain_exactly(october_expense)
+    end
+
     it 'filters by the transport document number and by the customer group of the rule' do
       expect(described_class.by_transport_document_number(' 74001 ')).to contain_exactly(september_expense)
       expect(described_class.by_customer_group(arcelor.id)).to contain_exactly(october_expense)

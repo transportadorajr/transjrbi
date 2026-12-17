@@ -3,6 +3,7 @@ class FreightExpense < ApplicationRecord
   include Exportable
 
   KINDS = %i[commission tonnage insurance tarp_lining fuel advance_icms third_party_freight].freeze
+  TAKER_GROUP_KINDS = %w[insurance fuel tarp_lining advance_icms third_party_freight].freeze
 
   export_field(:transport_document) { |expense| expense.transport_document.number }
   export_field(:commission_rule) { |expense| expense.commission_rule&.name }
@@ -37,7 +38,7 @@ class FreightExpense < ApplicationRecord
   validates :kind_type, uniqueness: { scope: :transport_document_id }
 
   scope :by_period, ->(start_date, end_date) {
-    joins(:transport_document).merge(Atua::TransportDocument.by_period(start_date, end_date))
+    where(transport_document_id: Atua::TransportDocument.by_period(start_date, end_date).select(:id))
   }
   scope :by_period_start, ->(date) { by_period(date, nil) }
   scope :by_period_end, ->(date) { by_period(nil, date) }
@@ -45,7 +46,7 @@ class FreightExpense < ApplicationRecord
   scope :by_customer_group, ->(customer_group_id) {
     where(commission_rule_id: CommissionRule.where(customer_group_id:).select(:id))
       .or(where(tonnage_rate_id: TonnageRate.where(customer_group_id:).select(:id)))
-      .or(where(kind_type: %w[tarp_lining advance_icms third_party_freight]).where(transport_document_id: Atua::TransportDocument.joins(:taker)
+      .or(where(kind_type: TAKER_GROUP_KINDS).where(transport_document_id: Atua::TransportDocument.joins(:taker)
         .where(atua_customers: { customer_group_id: }).select(:id)))
   }
   scope :by_kind, ->(kind) { where(kind_type: kind) }
