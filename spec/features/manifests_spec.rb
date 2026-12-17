@@ -597,6 +597,7 @@ describe 'Manifests' do
           visit manifests_path
 
           expect(page).to have_css('th', text: 'LÍQUIDO/HORA')
+          expect(Atua::Manifest.count).to eq(2)
           visible = page.evaluate_script(<<~JS)
             (() => {
               const container = document.querySelector('.table-responsive').getBoundingClientRect();

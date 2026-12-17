@@ -150,6 +150,7 @@ describe 'Freight billing' do
           visit freight_billing_path(october.merge(dimension: 'customer_group'))
 
           expect(page).to have_css('.freight-billing-table td', text: long_group.name)
+          expect(Atua::TransportDocument.count).to eq(1)
           expect(actions_inside_card?).to be(true)
         end
 
@@ -158,6 +159,7 @@ describe 'Freight billing' do
           use_mobile_screen
 
           expect(page).to have_css('.freight-billing-table td', text: long_group.name)
+          expect(Atua::TransportDocument.count).to eq(1)
           expect(actions_inside_card?).to be(true)
           expect(page.evaluate_script('document.documentElement.scrollWidth <= window.innerWidth')).to be(true)
         end
