@@ -245,6 +245,7 @@ Rails.application.routes.draw do
     resource :fleet_productivity, only: :show do
       get :legs
     end
+    resource :third_party_return, only: :show
     resources :freight_expenses, only: %i[index] do
       post :recalculate, on: :collection
     end

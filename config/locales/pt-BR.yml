@@ -1130,6 +1130,9 @@ pt-BR:
         end_date: Viagens até
         plate: Placa
         customer_group_id: Grupo de clientes da próxima carga
+      third_party_return_filter_form:
+        start_date: Emitidos a partir de
+        end_date: Emitidos até
       freight_billing_filter_form:
         start_date: Emitidos a partir de
         end_date: Emitidos até
@@ -1569,6 +1572,10 @@ pt-BR:
             end_date:
               before_start_date: não pode ser anterior à data inicial
         fleet_productivity_filter_form:
+          attributes:
+            end_date:
+              before_start_date: não pode ser anterior à data inicial
+        third_party_return_filter_form:
           attributes:
             end_date:
               before_start_date: não pode ser anterior à data inicial
@@ -2834,6 +2841,7 @@ pt-BR:
     trips: Viagens
     export_summary: Resumo da exportação
     fleet_productivity: Produtividade de frota
+    third_party_return: Retorno dos terceiros
     revenue_projection: Projeção de faturamento
     revenue_projection_notes: Anotações da projeção
     revenue_goals: Metas de faturamento
@@ -5622,6 +5630,41 @@ pt-BR:
       total:
         one: 1 viagem vazia
         other: '%{count} viagens vazias'
+  third_party_returns:
+    period_presets:
+      month: Mês
+      last_month: Mês passado
+      week: Sem. atual
+      last_week: Sem. passada
+    columns:
+      plate: Placa
+      drivers: Motoristas
+      driver: Motorista
+      documents_count: CT-es
+      gross: Frete cobrado
+      paid: Pago ao terceiro
+      profit: Retorno da JR
+      margin: Margem
+      number: CT-e
+      issued_on: Emissão
+    show:
+      title: Retorno dos terceiros
+      period: CT-es emitidos de %{from} a %{to}
+      period_label: Data
+      description: Cargas da Gerdau levadas por caminhões de terceiros (placas fora da frota própria). O retorno da JR é o frete cobrado da Gerdau menos o frete pago ao motorista terceiro.
+      gross: Frete cobrado
+      paid: Pago aos terceiros
+      profit: Retorno da JR
+      margin: Margem
+      vehicles_title: Retorno por placa
+      vehicles_subtitle: Quanto cada caminhão terceiro carregou, quanto pagamos a ele e quanto ficou para a JR
+      documents_title: Embarques
+      documents_subtitle: Cada CT-e com a parte do frete do terceiro rateada pelo frete da viagem
+      pending_badge: Sem frete do terceiro
+      own_fleet_missing: Cadastre as placas da frota própria para separar os caminhões terceiros.
+      pending_notice:
+        one: 1 CT-e ainda não tem o frete do terceiro informado no contrato de frete, então o retorno dele está maior do que o real.
+        other: '%{count} CT-es ainda não têm o frete do terceiro informado no contrato de frete, então o retorno deles está maior do que o real.'
   export_summaries:
     tons: '%{value} t'
     shortcut_not_found: Este atalho não existe mais.
@@ -6307,6 +6350,7 @@ pt-BR:
     trips: Viagens
     export_summary: Resumo
     fleet_productivity: Produtividade de frota
+    third_party_return: Retorno dos terceiros
     revenue_projections: Metas e projeções
     revenue_projection_history: Histórico da projeção
     goals: Metas

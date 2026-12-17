@@ -1,0 +1,168 @@
+require 'rails_helper'
+
+describe 'Third party return' do
+  let!(:tenant) { create(:tenant) }
+  let!(:other_tenant) { create(:tenant, name: 'Outra Transportadora Ltda', trade_name: 'Outra') }
+  let!(:resource) { create(:resource, name: 'Retorno dos terceiros', slug: 'third_party_return', writable: false) }
+  let(:december) { { start_date: '2026-12-01', end_date: '2026-12-31' } }
+
+  before { travel_to Time.zone.local(2026, 12, 17, 10) }
+
+  context 'without a signed in user' do
+    scenario 'redirects to the login screen' do
+      visit third_party_return_path
+
+      expect(page).to have_current_path(new_user_session_path)
+    end
+  end
+
+  context 'when an operator is signed in' do
+    let!(:operator) { create(:user, tenant:, name: 'Carla Operadora') }
+
+    before { login_as(operator, scope: :user) }
+
+    context 'without access to the third party return' do
+      scenario 'is sent back with an access denied message' do
+        visit third_party_return_path
+
+        expect(page).to have_current_path(root_path)
+        expect(page).to have_text('Você não possui acesso a esta funcionalidade.')
+      end
+    end
+
+    context 'with read access to the third party return' do
+      let!(:access) { create(:access, user: operator, resource:, reads: true) }
+
+      scenario 'opens the screen from the intelligence menu' do
+        visit root_path
+        within('.sidebar-desktop') do
+          click_on 'Inteligência'
+          click_on 'Retorno dos terceiros'
+        end
+
+        expect(page).to have_current_path(third_party_return_path)
+        expect(page).to have_css('h1', exact_text: 'Retorno dos terceiros')
+        expect(page).to have_text('CT-es emitidos de 01/12/2026 a 31/12/2026')
+        expect(page).to have_text('Cadastre as placas da frota própria para separar os caminhões terceiros.')
+        expect(page).to have_text('Nenhum registro encontrado', count: 2)
+      end
+    end
+  end
+
+  context 'when the owner is signed in' do
+    let!(:owner) { create(:user, tenant:, name: 'Bruna Dona', user_type: :owner) }
+    let!(:transport_documents_resource) { create(:resource, name: 'CT-es', slug: 'transport_documents', writable: false) }
+    let!(:gerdau) { create(:customer_group, tenant:, name: 'GERDAU') }
+    let!(:alameda) { create(:customer_group, tenant:, name: 'ALAMEDA') }
+    let!(:first_contract) { create_document(number: '76196', plate: 'MAM5101', freight_cents: 378_388, paid_cents: 276_933, driver_name: 'JOAO TERCEIRO') }
+
+    def create_document(number:, plate:, freight_cents:, paid_cents: nil, taker_code: 6678, issued_at: Time.zone.local(2026, 12, 3, 9), **attributes)
+      create(:atua_transport_document, tenant:, number:, plate:, freight_cents:, taker_code:, issued_at:, **attributes).tap do |document|
+        create(:freight_expense, :third_party_freight, tenant:, transport_document: document, amount_cents: paid_cents) if paid_cents
+      end
+    end
+
+    before do
+      login_as(owner, scope: :user)
+      create(:own_fleet, tenant:, plates: %w[NLP6A36])
+      create(:atua_customer, tenant:, code: 6678, customer_group: gerdau)
+      create(:atua_customer, tenant:, code: 477, customer_group: alameda)
+      create_document(number: '76197', plate: 'MAM5101', freight_cents: 154_490, paid_cents: 113_067, driver_name: 'JOAO TERCEIRO')
+      create_document(number: '76390', plate: 'BOO1099', freight_cents: 439_932, paid_cents: 315_748, driver_name: 'PAULO AGREGADO',
+                      issued_at: Time.zone.local(2026, 12, 10, 9))
+      create_document(number: '76391', plate: 'BOO1099', freight_cents: 159_395, driver_name: 'PAULO AGREGADO', issued_at: Time.zone.local(2026, 12, 10, 9))
+      create_document(number: '76011', plate: 'NLP6A36', freight_cents: 563_713, paid_cents: 100_000, driver_name: 'MOTORISTA DA FROTA')
+      create_document(number: '76091', plate: 'RHL2G11', freight_cents: 2_177_112, taker_code: 477)
+      create_document(number: '75900', plate: 'BOO1099', freight_cents: 300_000, paid_cents: 200_000, driver_name: 'PAULO AGREGADO',
+                      issued_at: Time.zone.local(2026, 11, 20, 9))
+      create(:atua_transport_document, tenant: other_tenant, number: '76555', plate: 'XYZ1A23', freight_cents: 999_999, taker_code: 6678)
+    end
+
+    scenario 'shows what Gerdau paid, what the third parties got and what was left for the company in the month' do
+      visit third_party_return_path
+
+      expect(Atua::TransportDocument.where(tenant:).count).to eq(7)
+      expect(all('.counter-card').map { |card| card.text.squish }).to eq(
+        ['Frete cobrado R$ 11.322,05', 'Pago aos terceiros R$ 7.057,48', 'Retorno da JR R$ 4.264,57', 'Margem 37,7%'],
+      )
+      expect(page).to have_text('1 CT-e ainda não tem o frete do terceiro informado no contrato de frete, então o retorno dele está maior do que o real.')
+      expect(html_table_to_rows(table: find('#third_party_return_vehicles table'))).to eq(
+        [
+          ['Placa', 'CT-es', 'Frete cobrado', 'Pago ao terceiro', 'Retorno da JR', 'Margem'],
+          ['BOO1099 PAULO AGREGADO', '2', 'R$ 5.993,27', 'R$ 3.157,48', 'R$ 2.835,79', '47,3%'],
+          ['MAM5101 JOAO TERCEIRO', '2', 'R$ 5.328,78', 'R$ 3.900,00', 'R$ 1.428,78', '26,8%'],
+        ],
+      )
+      expect(html_table_to_rows(table: find('#third_party_return_documents table'))).to eq(
+        [
+          ['CT-e', 'Emissão', 'Placa', 'Frete cobrado', 'Pago ao terceiro', 'Retorno da JR'],
+          ['76391 PAULO AGREGADO', '10/12/2026', 'BOO1099', 'R$ 1.593,95', 'R$ 0,00 Sem frete do terceiro', 'R$ 1.593,95'],
+          ['76390 PAULO AGREGADO', '10/12/2026', 'BOO1099', 'R$ 4.399,32', 'R$ 3.157,48', 'R$ 1.241,84'],
+          ['76197 JOAO TERCEIRO', '03/12/2026', 'MAM5101', 'R$ 1.544,90', 'R$ 1.130,67', 'R$ 414,23'],
+          ['76196 JOAO TERCEIRO', '03/12/2026', 'MAM5101', 'R$ 3.783,88', 'R$ 2.769,33', 'R$ 1.014,55'],
+        ],
+      )
+      expect(page).to have_no_text('NLP6A36')
+      expect(page).to have_no_text('RHL2G11')
+      expect(page).to have_no_text('XYZ1A23')
+
+      click_on '76196'
+
+      expect(page).to have_current_path(transport_document_path(first_contract), ignore_query: true)
+    end
+
+    scenario 'sorts the plates by what the third party got' do
+      visit third_party_return_path
+
+      within('#third_party_return_vehicles thead') { click_on 'Pago ao terceiro' }
+
+      expect(html_table_to_rows(table: find('#third_party_return_vehicles table')).drop(1).map(&:first))
+        .to eq(['MAM5101 JOAO TERCEIRO', 'BOO1099 PAULO AGREGADO'])
+    end
+
+    scenario 'filters another period through the filters modal' do
+      visit third_party_return_path
+
+      within('#filtersModal') do
+        fill_in 'Emitidos a partir de', with: '2026-11-01'
+        fill_in 'Emitidos até', with: '2026-11-30'
+        click_on 'Aplicar Filtros'
+      end
+
+      expect(page).to have_text('CT-es emitidos de 01/11/2026 a 30/11/2026')
+      expect(page).to have_no_css('#third_party_return_notice')
+      expect(html_table_to_rows(table: find('#third_party_return_vehicles table')).drop(1))
+        .to eq([['BOO1099 PAULO AGREGADO', '1', 'R$ 3.000,00', 'R$ 2.000,00', 'R$ 1.000,00', '33,3%']])
+    end
+
+    scenario 'sends back to the screen when the end date precedes the start date' do
+      visit third_party_return_path(start_date: '2026-12-10', end_date: '2026-12-01')
+
+      expect(page).to have_current_path(third_party_return_path)
+      expect(page).to have_text('Emitidos até não pode ser anterior à data inicial')
+    end
+
+    scenario 'exports the plates and the shipments to their own sheets', :xlsx_service do
+      visit third_party_return_path(december.merge(format: :xlsx))
+
+      expect(downloaded_xlsx_sheet_names).to eq(['Retorno por placa', 'Embarques'])
+      expect(downloaded_xlsx_records(0)).to eq(
+        [{ 'Placa' => 'BOO1099', 'Motoristas' => 'PAULO AGREGADO', 'CT-es' => 2, 'Frete cobrado' => 5993.27, 'Pago ao terceiro' => 3157.48,
+           'Retorno da JR' => 2835.79, 'Margem' => 0.473 },
+         { 'Placa' => 'MAM5101', 'Motoristas' => 'JOAO TERCEIRO', 'CT-es' => 2, 'Frete cobrado' => 5328.78, 'Pago ao terceiro' => 3900.0,
+           'Retorno da JR' => 1428.78, 'Margem' => 0.268 }],
+      )
+      expect(downloaded_xlsx_records(1).map { |record| record.values_at('CT-e', 'Placa', 'Retorno da JR') })
+        .to eq([['76391', 'BOO1099', 1593.95], ['76390', 'BOO1099', 1241.84], ['76197', 'MAM5101', 414.23], ['76196', 'MAM5101', 1014.55]])
+    end
+
+    scenario 'fits the screen on a phone', :js do
+      use_mobile_screen(width: 360)
+      visit third_party_return_path
+
+      expect(page).to have_css('#third_party_return_vehicles td', text: 'BOO1099')
+      expect(page).to have_css('#third_party_return_documents td', text: '76391')
+      expect(page.evaluate_script('document.documentElement.scrollWidth <= window.innerWidth')).to be(true)
+    end
+  end
+end

@@ -30,7 +30,7 @@ class FleetProductivitiesController < BaseController
     @filter_form = FleetProductivityFilterForm.new(filter_params)
     return redirect_to(fleet_productivity_path, alert: @filter_form.errors.full_messages.to_sentence) if @filter_form.invalid?
 
-    @dashboard = Dashboard::FleetProductivity.new(@filter_form.apply(current_tenant.empty_legs),
+    @dashboard = Dashboard::FleetProductivity.new(@filter_form.apply(current_tenant.empty_legs.of_own_fleet(current_tenant.own_fleet)),
                                                   macro_regions: current_tenant.macro_regions.activated.preload(:cities))
   end
 

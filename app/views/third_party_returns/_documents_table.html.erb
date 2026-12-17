@@ -1,0 +1,23 @@
+<%# locals: (documents:) %>
+
+<div class="table-responsive">
+  <table class="table app-table align-middle mb-0">
+    <thead>
+      <tr>
+        <th><%= t('third_party_returns.columns.number') %></th>
+        <th class="d-none d-md-table-cell"><%= t('third_party_returns.columns.issued_on') %></th>
+        <th class="d-none d-lg-table-cell"><%= t('third_party_returns.columns.plate') %></th>
+        <th class="d-none d-md-table-cell text-end"><%= t('third_party_returns.columns.gross') %></th>
+        <th class="d-none d-md-table-cell text-end"><%= t('third_party_returns.columns.paid') %></th>
+        <th class="text-end"><%= t('third_party_returns.columns.profit') %></th>
+      </tr>
+    </thead>
+    <tbody>
+      <%= render partial: 'document_row', collection: documents, as: :document %>
+    </tbody>
+  </table>
+</div>
+
+<div class="table-pagination">
+  <%= paginate documents, param_name: :documents_page, params: { anchor: 'third_party_return_documents' } %>
+</div>

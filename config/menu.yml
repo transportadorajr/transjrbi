@@ -19,6 +19,11 @@ shared:
           url: /fleet_productivity
           controllers:
             - fleet_productivities
+        - name: third_party_return
+          resource: third_party_return
+          url: /third_party_return
+          controllers:
+            - third_party_returns
     - name: exports
       icon: globe-americas
       menus:

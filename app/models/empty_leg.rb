@@ -57,6 +57,7 @@ class EmptyLeg < ApplicationRecord
   scope :by_trip_start, ->(date) { with_next_trip.where(trip_on.gteq(date.to_date)) }
   scope :by_trip_end, ->(date) { with_next_trip.where(trip_on.lteq(date.to_date)) }
   scope :by_plate, ->(plate) { where(plate: Atua::Manifest.normalize_plate(plate)) }
+  scope :of_own_fleet, ->(own_fleet) { own_fleet&.plates&.any? ? where(plate: own_fleet.plates + OwnFleet::INTERNATIONAL_BILLING_PLATES) : all }
   scope :by_min_distance, ->(distance_km) { where(distance_km: distance_km.to_d..) }
   scope :by_loading_macro_region, ->(macro_region_id) {
     where(loading_macro_region_id.eq(macro_region_id.to_s == MacroRegion::OTHERS ? nil : macro_region_id.to_i))

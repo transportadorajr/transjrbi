@@ -631,10 +631,10 @@ module Dashboard
       expenses_cents = grouped.sum(&:expenses_cents)
       toll_cents = grouped.sum(&:toll_cents)
       loaded_km = grouped.sum(BigDecimal('0'), &:loaded_km)
-      empty_measured = grouped.select(&:empty_measured?)
+      empty_measured = grouped.select { |entry| entry.empty_measured? && !third_party?(entry) }
       empty_km = empty_measured.sum(BigDecimal('0'), &:empty_km) if empty_measured.any?
       empty_base_km = empty_measured.sum(BigDecimal('0'), &:loaded_km)
-      empty_unmeasured = measured.reject(&:empty_measured?)
+      empty_unmeasured = measured.reject { |entry| entry.empty_measured? || third_party?(entry) }
 
       Row.new(
         key:,
@@ -685,6 +685,10 @@ module Dashboard
       when 'origin' then [entry.origin_city.presence, entry.origin_state.presence, *origin_operation(entry)]
       when 'macro_region' then entry.origin_macro_region_id
       end
+    end
+
+    def third_party?(entry)
+      @own_fleet&.third_party?(entry.plate) || false
     end
 
     def vehicle_key(plate)

@@ -1,0 +1,65 @@
+<% content_for :title, t('.title') %>
+
+<div class="page-shell">
+  <%= page_header_tag t('.title'), subtitle: third_party_return_period_label(@filter_form) do %>
+    <%= link_to_filters('#filtersModal', applied: @filter_form.filtered?, class: 'btn btn-outline-secondary btn-round') %>
+    <%= xlsx_export_button %>
+  <% end %>
+
+  <%= render 'filters' %>
+
+  <div class="dashboard-filter-bar mb-4">
+    <span class="dashboard-filter-label"><%= t('.period_label') %></span>
+
+    <%= tag.div class: 'dashboard-segmented', role: 'group', aria: { label: t('.period_label') } do %>
+      <% third_party_return_period_presets.each do |preset| %>
+        <%= link_to third_party_return_period_preset_label(preset), third_party_return_period_preset_path(preset),
+                    class: third_party_return_period_preset_link_class(preset, @filter_form) %>
+      <% end %>
+    <% end %>
+  </div>
+
+  <p class="small text-body-secondary mb-3"><%= t('.description') %></p>
+
+  <%= third_party_return_notice(@dashboard) %>
+
+  <div class="row g-2 g-md-3 mb-4 counter-grid-compact">
+    <%= counter_card(:primary, t('.gross'), tax_money(@dashboard.total.gross), col_class: 'col-6 col-xl-3') %>
+    <%= counter_card(:danger, t('.paid'), tax_money(@dashboard.total.paid), col_class: 'col-6 col-xl-3') %>
+    <%= counter_card(:success, t('.profit'), tax_money(@dashboard.total.profit), col_class: 'col-6 col-xl-3') %>
+    <%= counter_card(:dark, t('.margin'), third_party_return_percentage(@dashboard.total.margin), col_class: 'col-6 col-xl-3') %>
+  </div>
+
+  <div class="card table-card mb-4" id="third_party_return_vehicles">
+    <div class="table-card-header">
+      <div class="table-card-heading">
+        <p class="table-card-title"><%= t('.vehicles_title') %></p>
+        <p class="table-card-subtitle"><%= t('.vehicles_subtitle') %></p>
+      </div>
+      <%= sort_menu(third_party_return_sort_columns) %>
+    </div>
+    <div class="table-card-body">
+      <% if @rows.any? %>
+        <%= render 'vehicles_table', rows: @rows %>
+      <% else %>
+        <%= render 'shared/no_content', message: t('shared.no_content.analytics_message') %>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="card table-card" id="third_party_return_documents">
+    <div class="table-card-header">
+      <div class="table-card-heading">
+        <p class="table-card-title"><%= t('.documents_title') %></p>
+        <p class="table-card-subtitle"><%= t('.documents_subtitle') %></p>
+      </div>
+    </div>
+    <div class="table-card-body">
+      <% if @documents.any? %>
+        <%= render 'documents_table', documents: @documents %>
+      <% else %>
+        <%= render 'shared/no_content', message: t('shared.no_content.analytics_message') %>
+      <% end %>
+    </div>
+  </div>
+</div>
