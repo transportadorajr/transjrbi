@@ -219,7 +219,9 @@ module Dashboard
     end
 
     def history_freight_lines(range, column = nil, direction = nil)
-      freight_lines(history_freights(range), all_facts(range), column, direction)
+      facts = all_facts(range)
+
+      freight_lines(history_freights(range), facts, column, direction, split_line_amounts(facts))
     end
 
     def ranking_rows
@@ -382,20 +384,32 @@ module Dashboard
     def freight_lines(transport_documents, facts, column, direction, split_amounts = {})
       distances = document_distances(facts)
       lines = transport_documents.map do |document|
-        FreightLine.new(transport_document: document, loaded_km: distances[document.id], **split_amounts.fetch(document.id, {}))
+        attributes = { loaded_km: distances[document.id] }.merge(split_amounts.fetch(document.id, {}))
+
+        FreightLine.new(transport_document: document, **attributes)
       end
 
       sort_freight_lines(lines, column, direction)
     end
 
     def split_amounts_for(key)
-      period_facts.select { |fact| row_key(key_for(fact)) == key.to_s }.group_by(&:id).filter_map do |id, facts|
-        next unless facts.first.split?
+      split_line_amounts(period_facts.select { |fact| row_key(key_for(fact)) == key.to_s })
+    end
 
-        money = money_of(facts)
-        [id, { freight_cents: money[:freight_cents],
-               net_cents: money[:freight_cents] - money[:freight_expenses_cents] - money[:expenses_cents] - money[:toll_cents] }]
-      end.to_h
+    def split_line_amounts(facts)
+      facts.select(&:split?).group_by(&:id).transform_values do |document_facts|
+        trips = document_facts.select(&:trip?)
+        money = money_of(document_facts)
+        measured = money_of(trips)
+
+        { freight_cents: money[:freight_cents], net_cents: net_of(money),
+          measured_freight_cents: measured[:freight_cents], measured_net_cents: net_of(measured),
+          **({ loaded_km: nil } if trips.empty?) }
+      end
+    end
+
+    def net_of(money)
+      money[:freight_cents] - money[:freight_expenses_cents] - money[:expenses_cents] - money[:toll_cents]
     end
 
     def document_distances(facts)

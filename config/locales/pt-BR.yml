@@ -743,7 +743,7 @@ pt-BR:
         distance_adjusted_at: Distância ajustada em
         distance_edited_at: Distância editada em
         origin_macro_region: Macrorregião de origem
-        product_group: Produto
+        product_group: Grupo de produto
         export_weight_tons: Peso
         export_fleet: Frota
         export_international: Exportação
@@ -3933,6 +3933,7 @@ pt-BR:
       latest: Última projeção
       billed_until: Faturado até
       billed: Faturado
+      today_partial: Faturado hoje (parcial)
       difference: Diferença
       difference_ratio: Diferença (%)
       closed: Período encerrado
@@ -5685,6 +5686,7 @@ pt-BR:
     comparison:
       week: Semana atual (%{from} a %{to})
       month: Mês atual (%{from} a %{to})
+      period: Período filtrado (%{from} a %{to})
       loadings:
         zero: Nenhum carregamento
         one: 1 carregamento

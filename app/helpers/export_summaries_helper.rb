@@ -51,9 +51,9 @@ module ExportSummariesHelper
     number_to_percentage(share, precision: 1)
   end
 
-  def export_summary_comparison_title(comparison, period)
-    t("export_summaries.comparison.#{period}", from: l(comparison.current_period.first, format: :chart_week),
-                                               to: l(comparison.current_period.last, format: :chart_week))
+  def export_summary_comparison_title(comparison)
+    t("export_summaries.comparison.#{comparison.kind}", from: l(comparison.current_period.first, format: :chart_week),
+                                                        to: l(comparison.current_period.last, format: :chart_week))
   end
 
   def export_summary_comparison_loadings(comparison)

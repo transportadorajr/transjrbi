@@ -165,6 +165,31 @@ describe 'Freight billing' do
           ],
         )
       end
+
+      context 'when the CT-e belongs to a customer group' do
+        let!(:usiminas) { create(:customer_group, tenant:, name: 'USIMINAS') }
+
+        before do
+          create(:atua_customer, tenant:, code: 7100, customer_group: usiminas)
+          export_document.update!(taker_code: 7100)
+        end
+
+        scenario 'shows the same gross per km in the freights of the customer group and in its row' do
+          visit freight_billing_path(october.merge(dimension: 'customer_group'))
+
+          expect(html_table_to_rows(table: find('.freight-billing-table')).second.first).to eq('USIMINAS')
+
+          visit freights_freight_billing_path(october.merge(dimension: 'customer_group', key: usiminas.id))
+
+          expect(html_table_to_rows.map { |row| row.values_at(0, 5, 7) }).to eq(
+            [
+              ['Número', 'Frete bruto', 'Bruto/km'],
+              ['75139 -', 'R$ 33.000,00', 'R$ 10,00'],
+              ['Total', 'R$ 33.000,00', 'R$ 10,00'],
+            ],
+          )
+        end
+      end
     end
 
     context 'when some CT-es are not in an MDF-e yet and a trip has no measured empty km', :xlsx_service do

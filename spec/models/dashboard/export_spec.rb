@@ -179,6 +179,44 @@ RSpec.describe Dashboard::Export do
       )
     end
 
+    it 'shows the week and the month to date while the period covers today' do
+      expect(dashboard.comparisons.map(&:kind)).to eq(%i[week month])
+    end
+
+    context 'when the period is the previous month' do
+      subject(:dashboard) do
+        described_class.new(documents: tenant.atua_transport_documents, manifests: tenant.atua_manifests, customers: tenant.atua_customers,
+                            plants: tenant.export_plants.activated, customer_groups: tenant.customer_groups.in_export_summary,
+                            period: Date.new(2026, 9, 1)..Date.new(2026, 9, 30), filters:, today: Date.new(2026, 10, 21))
+      end
+
+      before do
+        create_loading(code: 5, on: Date.new(2026, 8, 31), documents: [['74005', { weight_tons: 15 }]])
+        create_loading(code: 6, on: Date.new(2026, 8, 1), documents: [['74006', { weight_tons: 5 }]])
+      end
+
+      it 'compares the filtered month with the whole previous month instead of the current week and month' do
+        expect(dashboard.comparisons.sole).to have_attributes(
+          kind: :period, current_period: Date.new(2026, 9, 1)..Date.new(2026, 9, 30), previous_period: Date.new(2026, 8, 1)..Date.new(2026, 8, 31),
+          current_tons: BigDecimal('139'), previous_tons: BigDecimal('20'), current_loadings: 2, previous_loadings: 2
+        )
+      end
+    end
+
+    context 'when the period is a past interval of days' do
+      subject(:dashboard) do
+        described_class.new(documents: tenant.atua_transport_documents, manifests: tenant.atua_manifests, customers: tenant.atua_customers,
+                            plants: tenant.export_plants.activated, customer_groups: tenant.customer_groups.in_export_summary,
+                            period: Date.new(2026, 9, 20)..Date.new(2026, 9, 29), filters:, today: Date.new(2026, 10, 21))
+      end
+
+      it 'compares the interval with the same number of days right before it' do
+        expect(dashboard.comparisons.sole).to have_attributes(
+          previous_period: Date.new(2026, 9, 10)..Date.new(2026, 9, 19), current_tons: BigDecimal('99'), previous_tons: BigDecimal('40'),
+        )
+      end
+    end
+
     it 'builds the monthly evolution by country of destination' do
       expect(dashboard.monthly_data).to eq(
         [

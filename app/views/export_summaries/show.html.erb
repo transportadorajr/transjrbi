@@ -27,10 +27,9 @@
   <%= export_summary_shortcut_filter(@shortcut) %>
 
   <div class="row g-2 g-md-3 mb-3" id="export_summary_comparisons">
-    <%= render 'comparison_card', title: export_summary_comparison_title(@dashboard.week_comparison, :week),
-                                  comparison: @dashboard.week_comparison %>
-    <%= render 'comparison_card', title: export_summary_comparison_title(@dashboard.month_comparison, :month),
-                                  comparison: @dashboard.month_comparison %>
+    <% @dashboard.comparisons.each do |comparison| %>
+      <%= render 'comparison_card', title: export_summary_comparison_title(comparison), comparison: %>
+    <% end %>
   </div>
 
   <p class="small text-body-secondary mb-2"><%= t('.rules') %></p>
