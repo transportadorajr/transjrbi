@@ -29,6 +29,12 @@ module MaintenanceOrderAttachmentsHelper
     end
   end
 
+  def maintenance_order_attachment_link_data(attachment)
+    return { turbo: false } unless attachment.previewable?
+
+    { turbo: false, image_viewer_target: 'image', image_viewer_name: attachment.filename, action: 'image-viewer#open' }
+  end
+
   def maintenance_order_attachment_details(attachment)
     safe_join([number_to_human_size(attachment.byte_size), l(attachment.created_at, format: :short)], ' · ')
   end
