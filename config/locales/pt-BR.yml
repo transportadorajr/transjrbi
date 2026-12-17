@@ -1261,7 +1261,6 @@ pt-BR:
         delivery_on: Data de entrega
         vehicle_type: Tipos de veículo solicitados
         weight_tons: Toneladas
-        truck_group_id: Tipo de conjunto
         employee_id: Motorista
         forwarding_note: Terceiro ou outro encaminhamento
         notes: Observações
@@ -6039,7 +6038,6 @@ pt-BR:
       destination_city_hint: Deixe em branco quando só o estado for conhecido.
       destination_state_hint: 'Sigla com 2 letras. Ex.: SP.'
       weight_tons_hint: 'Ex.: 38 ou 37,5.'
-      truck_group_hint: Opcional. O tipo de conjunto que a carga exige.
       prioritized_hint: Destaca a carga na programação.
   driver_availabilities:
     index:

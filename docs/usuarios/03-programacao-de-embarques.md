@@ -11,8 +11,8 @@ Programação de embarques.
 2. Preencha o **Cliente**, a **Data de carregamento**, a **Cidade de origem** e o destino.
    Quando só o estado do destino for conhecido (por exemplo, "SP"), deixe a cidade em branco e
    preencha apenas a **UF de destino**.
-3. Se quiser, informe as **Toneladas**, o **Tipo de conjunto** que a carga exige (Rodotrem,
-   Quarto eixo, LS…) e as **Observações**.
+3. Se quiser, informe as **Toneladas**, os **Tipos de veículo solicitados** que o cliente aceita
+   (Rodotrem, Quarto eixo grade baixa, LS…) e as **Observações**.
 4. Marque **Carga prioritária** para destacar a carga em amarelo na lista, como era feito na
    planilha.
 5. Toque em **Cadastrar Carga**.
@@ -57,8 +57,7 @@ A região é a escolhida no filtro **Região de origem**. Sem filtro, o quadro u
 cidades marcadas como base em **Cadastros > Cidades**.
 
 Para dar uma carga a um caminhão, toque no ícone de caminhão (**Encaminhar carga**) na linha do
-motorista. Aparecem só as cargas abertas da região, com carregamento de hoje em diante, que não
-exigem um tipo de conjunto diferente do caminhão. Escolha a carga e toque em **Encaminhar**: a
+motorista. Aparecem só as cargas abertas da região, com carregamento de hoje em diante. Escolha a carga e toque em **Encaminhar**: a
 carga passa para **Encaminhada** e o motorista deixa de contar em **Caminhões a alocar**.
 
 Motoristas em viagem que não têm cadastro de funcionário aparecem com o nome do CT-e, mas não

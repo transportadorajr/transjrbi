@@ -47,7 +47,7 @@ describe 'Cargo shipments' do
     context 'when there are shipments' do
       let!(:consolata) do
         create(:cargo_shipment, tenant:, origin_city: maringa, customer_name: 'CONSOLATA MARIALVA', destination_city: nil, destination_state: 'SP',
-                                loading_on: Date.new(2026, 12, 14), weight_tons: 35, truck_group: rodotrem, prioritized_at: Time.current,
+                                loading_on: Date.new(2026, 12, 14), weight_tons: 35, prioritized_at: Time.current,
                                 delivery_on: Date.new(2026, 12, 16), vehicle_type: %w[rodotrem sider_low_side])
       end
       let!(:rio_azul_customer) do
@@ -85,14 +85,14 @@ describe 'Cargo shipments' do
         expect(CargoShipment.count).to eq(6)
         expect(html_table_to_rows).to eq(
           [
-            ['Data de carregamento', 'Data de entrega', 'Cliente', 'Origem', 'Destino', 'Toneladas', 'Tipo de conjunto',
+            ['Data de carregamento', 'Data de entrega', 'Cliente', 'Origem', 'Destino', 'Toneladas',
              'Tipos de veículo solicitados', 'Encaminhamento', 'Situação', 'Ações'],
-            ['14/12/2026', '16/12/2026', 'CONSOLATA MARIALVA', 'Maringá - PR', 'SP', '35 t', 'Rodotrem', 'RODOTREM, SIDER / GRADE BAIXA', '',
+            ['14/12/2026', '16/12/2026', 'CONSOLATA MARIALVA', 'Maringá - PR', 'SP', '35 t', 'RODOTREM, SIDER / GRADE BAIXA', '',
              'Aberta', 'Opções Visualizar Alterar Cancelar Excluir'],
-            ['14/12/2026', '17/12/2026', 'RIO AZUL', 'Paranavaí - PR', 'Rio de Janeiro - RJ', '38 t', '', 'LS', 'CARIOCA', 'Encaminhada',
+            ['14/12/2026', '17/12/2026', 'RIO AZUL', 'Paranavaí - PR', 'Rio de Janeiro - RJ', '38 t', 'LS', 'CARIOCA', 'Encaminhada',
              'Opções Visualizar Alterar Cancelar Excluir'],
-            ['14/12/2026', '', 'TERRAFEC', 'Maringá - PR', 'SP', '', '', '', '', 'Cancelada', 'Opções Visualizar Alterar Reabrir Excluir'],
-            ['15/12/2026', '', 'COAMO', 'Maringá - PR', 'PANVIP - RJ', '', '', '', 'AMARAL BIGOLIN', 'Encaminhada',
+            ['14/12/2026', '', 'TERRAFEC', 'Maringá - PR', 'SP', '', '', '', 'Cancelada', 'Opções Visualizar Alterar Reabrir Excluir'],
+            ['15/12/2026', '', 'COAMO', 'Maringá - PR', 'PANVIP - RJ', '', '', 'AMARAL BIGOLIN', 'Encaminhada',
              'Opções Visualizar Alterar Cancelar Excluir'],
           ],
         )
@@ -116,8 +116,8 @@ describe 'Cargo shipments' do
 
         expect(html_table_to_rows.drop(1)).to eq(
           [
-            ['11/12/2026', '', 'REGIO', 'Maringá - PR', 'Sumaré - SP', '', '', '', '', 'Aberta', 'Opções Visualizar Alterar Cancelar Excluir'],
-            ['14/12/2026', '16/12/2026', 'CONSOLATA MARIALVA', 'Maringá - PR', 'SP', '35 t', 'Rodotrem', 'RODOTREM, SIDER / GRADE BAIXA', '',
+            ['11/12/2026', '', 'REGIO', 'Maringá - PR', 'Sumaré - SP', '', '', '', 'Aberta', 'Opções Visualizar Alterar Cancelar Excluir'],
+            ['14/12/2026', '16/12/2026', 'CONSOLATA MARIALVA', 'Maringá - PR', 'SP', '35 t', 'RODOTREM, SIDER / GRADE BAIXA', '',
              'Aberta', 'Opções Visualizar Alterar Cancelar Excluir'],
           ],
         )
@@ -149,7 +149,6 @@ describe 'Cargo shipments' do
           'Origem' => 'Paranavaí - PR',
           'Destino' => 'Rio de Janeiro - RJ',
           'Toneladas' => '38 t',
-          'Tipo de conjunto' => '',
           'Tipos de veículo solicitados' => 'LS',
           'Encaminhamento' => 'CARIOCA',
           'Prioridade' => 'Não',
@@ -243,7 +242,6 @@ describe 'Cargo shipments' do
         fill_in 'Cidade de destino', with: 'Ipatinga'
         fill_in 'UF de destino', with: 'mg'
         fill_in 'Toneladas', with: '45'
-        select 'Rodotrem', from: 'Tipo de conjunto'
         within('#cargo_shipment_vehicle_type_select') do
           find('.select2-trigger').click
           find('.select2-option', text: 'RODOTREM').click
@@ -266,7 +264,7 @@ describe 'Cargo shipments' do
         expect(page).to have_current_path(cargo_shipment_path(shipment))
         expect(shipment).to have_attributes(tenant:, customer_code: 7302, customer_name: 'CONSOLATA MARIALVA LTDA', loading_on: Date.new(2026, 12, 15),
                                             delivery_on: Date.new(2026, 12, 17), origin_city: maringa, destination_city: 'Ipatinga',
-                                            destination_state: 'MG', weight_tons: BigDecimal('45'), truck_group: rodotrem,
+                                            destination_state: 'MG', weight_tons: BigDecimal('45'),
                                             vehicle_type: %w[rodotrem sider_low_side], employee: carioca, forwarding_note: nil, prioritized?: true,
                                             status: :forwarded)
       end
@@ -325,9 +323,8 @@ describe 'Cargo shipments' do
 
   context 'when trucks are arriving in the base region' do
     let!(:owner) { create(:user, tenant:, user_type: :owner) }
-    let!(:ls) { create(:truck_group, :ls, tenant:) }
-    let!(:consolata) { create(:cargo_shipment, tenant:, origin_city: maringa, customer_name: 'CONSOLATA MARIALVA', truck_group: rodotrem) }
-    let!(:indemil) { create(:cargo_shipment, tenant:, origin_city: maringa, customer_name: 'INDEMIL GUAIRA', truck_group: ls) }
+    let!(:consolata) { create(:cargo_shipment, tenant:, origin_city: maringa, customer_name: 'CONSOLATA MARIALVA') }
+    let!(:indemil) { create(:cargo_shipment, tenant:, origin_city: paranavai, customer_name: 'INDEMIL GUAIRA') }
 
     before do
       maringa.update!(base: true)
@@ -372,8 +369,8 @@ describe 'Cargo shipments' do
 
       within('#cargo_shipment_forwarding_modal') do
         expect(page).to have_text('Caminhão: CARIOCA · RHJ4E07 · Rodotrem · Maringá - PR')
-        expect(page).to have_select('Carga', options: ['Selecione', '14/12/2026 · CONSOLATA MARIALVA · São Paulo - SP · Rodotrem'])
-        select '14/12/2026 · CONSOLATA MARIALVA · São Paulo - SP · Rodotrem', from: 'Carga'
+        expect(page).to have_select('Carga', options: ['Selecione', '14/12/2026 · CONSOLATA MARIALVA · São Paulo - SP'])
+        select '14/12/2026 · CONSOLATA MARIALVA · São Paulo - SP', from: 'Carga'
         click_on 'Encaminhar'
       end
 
@@ -405,11 +402,11 @@ describe 'Cargo shipments' do
     scenario 'shows the error when the shipment is no longer available', :js do
       visit cargo_shipments_path
       within('#cargo_supply') { click_link 'Encaminhar carga' }
-      expect(page).to have_select('Carga', with_options: ['14/12/2026 · CONSOLATA MARIALVA · São Paulo - SP · Rodotrem'])
+      expect(page).to have_select('Carga', with_options: ['14/12/2026 · CONSOLATA MARIALVA · São Paulo - SP'])
       consolata.update!(forwarding_note: 'AMARAL BIGOLIN')
 
       within('#cargo_shipment_forwarding_modal') do
-        select '14/12/2026 · CONSOLATA MARIALVA · São Paulo - SP · Rodotrem', from: 'Carga'
+        select '14/12/2026 · CONSOLATA MARIALVA · São Paulo - SP', from: 'Carga'
         click_on 'Encaminhar'
 
         expect(page).to have_text('Nenhuma carga aberta da região aceita este caminhão.')
@@ -520,7 +517,7 @@ describe 'Cargo shipments' do
         visit cargo_shipments_path
 
         expect(CargoShipment.count).to eq(1)
-        expect(html_table_to_rows.last).to eq(['14/12/2026', '', 'TERRAFEC', 'Maringá - PR', 'São Paulo - SP', '', '', '', '', 'Aberta', ''])
+        expect(html_table_to_rows.last).to eq(['14/12/2026', '', 'TERRAFEC', 'Maringá - PR', 'São Paulo - SP', '', '', '', 'Aberta', ''])
         expect(page).to have_no_link('Nova Carga')
       end
 

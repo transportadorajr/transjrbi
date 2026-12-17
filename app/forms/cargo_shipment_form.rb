@@ -6,7 +6,6 @@ class CargoShipmentForm < BaseForm
   attribute :loading_on, :date
   attribute :delivery_on, :date
   attribute :weight_tons, :string
-  attribute :truck_group_id, :integer
   attribute :vehicle_type, default: -> { [] }
   attribute :employee_id, :integer
   attribute :forwarding_note, :string
@@ -22,7 +21,6 @@ class CargoShipmentForm < BaseForm
   validate :customer_must_have_a_cnpj
   validate :vehicle_type_must_be_known
   validate :origin_city_must_belong_to_tenant
-  validate :truck_group_must_belong_to_tenant
   validate :employee_must_be_a_driver
 
   attr_accessor :tenant
@@ -35,7 +33,7 @@ class CargoShipmentForm < BaseForm
       form = new(
         customer_code: shipment.customer_code, origin_city_id: shipment.origin_city_id, destination_city: shipment.destination_city,
         destination_state: shipment.destination_state, loading_on: shipment.loading_on, delivery_on: shipment.delivery_on,
-        weight_tons: format_decimal(shipment.weight_tons), truck_group_id: shipment.truck_group_id, vehicle_type: shipment.vehicle_type,
+        weight_tons: format_decimal(shipment.weight_tons), vehicle_type: shipment.vehicle_type,
         employee_id: shipment.employee_id, forwarding_note: shipment.forwarding_note, notes: shipment.notes, prioritized: shipment.prioritized?,
         tenant: shipment.tenant
       )
@@ -61,10 +59,6 @@ class CargoShipmentForm < BaseForm
     tenant.cities.activated.or(tenant.cities.where(id: cargo_shipment.origin_city_id)).order(:name, :state)
   end
 
-  def truck_groups
-    tenant.truck_groups.activated.or(tenant.truck_groups.where(id: cargo_shipment.truck_group_id)).order(:name)
-  end
-
   def drivers
     tenant.employees.active_drivers.or(tenant.employees.where(id: cargo_shipment.employee_id)).order(:name)
   end
@@ -76,7 +70,7 @@ class CargoShipmentForm < BaseForm
   def submit
     cargo_shipment.update!(
       customer_code:, customer_name: customer_name_value, origin_city_id:, destination_city:, destination_state:, loading_on:, delivery_on:,
-      weight_tons: weight_tons_value, truck_group_id:, vehicle_type:, employee_id:, forwarding_note:, notes:, prioritized:
+      weight_tons: weight_tons_value, vehicle_type:, employee_id:, forwarding_note:, notes:, prioritized:
     )
   end
 
@@ -122,12 +116,6 @@ class CargoShipmentForm < BaseForm
     return if origin_city_id.blank? || origin_cities.exists?(origin_city_id)
 
     errors.add(:origin_city_id, :invalid)
-  end
-
-  def truck_group_must_belong_to_tenant
-    return if truck_group_id.blank? || truck_groups.exists?(truck_group_id)
-
-    errors.add(:truck_group_id, :invalid)
   end
 
   def employee_must_be_a_driver

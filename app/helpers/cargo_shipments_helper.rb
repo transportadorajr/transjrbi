@@ -139,7 +139,7 @@ module CargoShipmentsHelper
       text_size: PDF_TEXT_SIZE,
       rows: cargo_shipments.map do |shipment|
         [l(shipment.loading_on), cargo_shipment_delivery_on(shipment).to_s, shipment.customer_name, cargo_shipment_origin(shipment),
-         cargo_shipment_destination(shipment), cargo_shipment_weight(shipment).to_s, shipment.truck_group&.name.to_s,
+         cargo_shipment_destination(shipment), cargo_shipment_weight(shipment).to_s,
          cargo_shipment_vehicle_type(shipment), cargo_shipment_forwarding(shipment), cargo_shipment_status_label(shipment)]
       end,
     )
@@ -214,7 +214,7 @@ module CargoShipmentsHelper
 
   def cargo_shipment_forwarding_option_label(cargo_shipment, row)
     parts = [l(cargo_shipment.loading_on), cargo_shipment.customer_name, cargo_shipment_destination(cargo_shipment),
-             cargo_shipment_weight(cargo_shipment), cargo_shipment.truck_group&.name, cargo_shipment_before_arrival(cargo_shipment, row)]
+             cargo_shipment_weight(cargo_shipment), cargo_shipment_before_arrival(cargo_shipment, row)]
 
     parts.compact.join(' · ')
   end
@@ -274,7 +274,7 @@ module CargoShipmentsHelper
       pdf_column(CargoShipment.human_attribute_name(:customer_name), '2fr'),
       pdf_column(CargoShipment.human_attribute_name(:origin_city), '1.6fr'), pdf_column(CargoShipment.human_attribute_name(:destination), '1.6fr'),
       pdf_column(CargoShipment.human_attribute_name(:weight_tons), '1fr', align: :right),
-      pdf_column(CargoShipment.human_attribute_name(:truck_group), '1.2fr'), pdf_column(CargoShipment.human_attribute_name(:vehicle_type), '1.6fr'),
+      pdf_column(CargoShipment.human_attribute_name(:vehicle_type), '1.6fr'),
       pdf_column(CargoShipment.human_attribute_name(:forwarding), '2fr'),
       pdf_column(CargoShipment.human_attribute_name(:status), '1.1fr')
     ]

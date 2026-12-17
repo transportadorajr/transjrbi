@@ -110,19 +110,18 @@ RSpec.describe Dashboard::CargoSupply do
 
   describe '#compatible_shipments' do
     let!(:pato) { create_driver('PEDRO SOUZA', 502, nickname: 'PATO') }
-    let!(:for_ls) { create(:cargo_shipment, tenant:, origin_city: paranavai, customer_name: 'COAMO', truck_group: ls) }
-    let!(:any_truck) { create(:cargo_shipment, tenant:, origin_city: paranavai, customer_name: 'INDEMIL', loading_on: Date.new(2026, 12, 16)) }
-    let!(:for_rodotrem) { create(:cargo_shipment, tenant:, origin_city: paranavai, customer_name: 'TERRAFEC', truck_group: rodotrem) }
+    let!(:coamo) { create(:cargo_shipment, tenant:, origin_city: paranavai, customer_name: 'COAMO') }
+    let!(:indemil) { create(:cargo_shipment, tenant:, origin_city: paranavai, customer_name: 'INDEMIL', loading_on: Date.new(2026, 12, 16)) }
     let!(:other_region) { create(:cargo_shipment, tenant:, origin_city: maringa, customer_name: 'CONSOLATA') }
     let!(:past) { create(:cargo_shipment, tenant:, origin_city: paranavai, customer_name: 'REGIO', loading_on: Date.new(2026, 12, 11)) }
     let!(:taken) { create(:cargo_shipment, tenant:, origin_city: paranavai, customer_name: 'ALAMEDA', forwarding_note: 'TERCEIRO') }
 
     before { create_trip(502, destination_city: 'Paranavaí', axles: 6) }
 
-    it 'keeps the open shipments of the truck region that accept its truck group' do
+    it 'keeps the open shipments of the truck region' do
       supply = described_class.new(tenant:, macro_region_id: northwest.id.to_s)
 
-      expect(supply.compatible_shipments(supply.row_for(pato))).to eq([for_ls, any_truck])
+      expect(supply.compatible_shipments(supply.row_for(pato))).to eq([coamo, indemil])
     end
   end
 end
