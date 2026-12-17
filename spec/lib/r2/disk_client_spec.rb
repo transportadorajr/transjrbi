@@ -35,7 +35,8 @@ RSpec.describe R2::DiskClient do
     it 'finds the file by the token of its url only for its tenant' do
       token = client.url(key: 'photos/truck.jpg').delete_prefix('/r2_files/')
 
-      expect(described_class.find(token, tenant:)).to eq(stored_path)
+      expect(described_class.find(token, tenant:))
+        .to have_attributes(content: 'image-bytes', content_type: 'image/jpeg', filename: 'truck.jpg')
       expect(described_class.find(token, tenant: other_tenant)).to be_nil
       expect(described_class.find('forged-token', tenant:)).to be_nil
     end

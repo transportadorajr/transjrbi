@@ -27,7 +27,8 @@ describe 'R2 files saved on disk' do
 
       expect(page.status_code).to eq(200)
       expect(page.response_headers['Content-Type']).to eq('image/png')
-      expect(page.response_headers['Content-Disposition']).to include('inline')
+      expect(page.response_headers['Content-Disposition']).to include('inline', 'truck.png')
+      expect(page.body.b).to eq("\x89PNG\r\n\x1A\nimage".b)
     end
 
     scenario 'answers not found for a deleted file' do

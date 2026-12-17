@@ -3,6 +3,8 @@ module R2
     URL_PURPOSE = :r2_file
     CONTENT_TYPE_SUFFIX = '.content_type'.freeze
 
+    StoredFile = Data.define(:content, :content_type, :filename)
+
     class << self
       def verifier
         Rails.application.message_verifier(URL_PURPOSE)
@@ -13,7 +15,7 @@ module R2
         return unless payload && payload['tenant_id'] == tenant.id
 
         path = new(tenant:).path_for(payload['key'])
-        path if path.file?
+        StoredFile.new(content: path.binread, content_type: content_type(path), filename: path.basename.to_s) if path.file?
       rescue Error
         nil
       end
