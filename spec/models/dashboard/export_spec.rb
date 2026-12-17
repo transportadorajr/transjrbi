@@ -217,6 +217,20 @@ RSpec.describe Dashboard::Export do
       end
     end
 
+    context 'when the period is the first days of a past month' do
+      subject(:dashboard) do
+        described_class.new(documents: tenant.atua_transport_documents, manifests: tenant.atua_manifests, customers: tenant.atua_customers,
+                            plants: tenant.export_plants.activated, customer_groups: tenant.customer_groups.in_export_summary,
+                            period: Date.new(2026, 9, 1)..Date.new(2026, 9, 15), filters:, today: Date.new(2026, 10, 21))
+      end
+
+      it 'compares the same days of the previous month, as the freight ranking does' do
+        expect(dashboard.comparisons.sole).to have_attributes(
+          previous_period: Date.new(2026, 8, 1)..Date.new(2026, 8, 15), current_tons: BigDecimal('40'),
+        )
+      end
+    end
+
     it 'builds the monthly evolution by country of destination' do
       expect(dashboard.monthly_data).to eq(
         [

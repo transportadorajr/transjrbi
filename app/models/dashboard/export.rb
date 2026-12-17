@@ -197,8 +197,9 @@ module Dashboard
 
     def previous_period
       @previous_period ||= if whole_months?
-                             months_count = ((period.last.year * 12) + period.last.month) - ((period.first.year * 12) + period.first.month) + 1
                              period.first.months_ago(months_count)..period.first.prev_day
+                           elsif month_start_period?
+                             period.first.prev_month..period.last.prev_month
                            else
                              (period.first - period.count)..period.first.prev_day
                            end
@@ -206,6 +207,14 @@ module Dashboard
 
     def whole_months?
       period.first == period.first.beginning_of_month && period.last == period.last.end_of_month
+    end
+
+    def month_start_period?
+      period.first == period.first.beginning_of_month && period.last <= period.first.end_of_month
+    end
+
+    def months_count
+      ((period.last.year * 12) + period.last.month) - ((period.first.year * 12) + period.first.month) + 1
     end
 
     def history_series(starts, format, &)

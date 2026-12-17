@@ -265,17 +265,20 @@ describe 'Intelligence Excel exports', :xlsx_service do
       )
     end
 
-    scenario 'counts the billing of today in the summary as the other sheets do' do
-      create(:atua_transport_document, tenant:, issued_at: Time.zone.local(2026, 11, 4, 8), freight_cents: 70_000)
+    context 'when a freight was already issued today' do
+      before { create(:atua_transport_document, tenant:, issued_at: Time.zone.local(2026, 11, 4, 8), freight_cents: 70_000) }
 
-      visit revenue_projection_history_path
-      click_on 'Exportar Excel'
+      scenario 'counts the billing of today in the summary as the other sheets do' do
+        visit revenue_projection_history_path
+        click_on 'Exportar Excel'
 
-      expect(downloaded_xlsx_records('Resumo').map { it.slice('Faturado até', 'Faturado', 'Faturado hoje (parcial)') }).to eq(
-        [{ 'Faturado até' => Date.new(2026, 11, 4), 'Faturado' => 1_100, 'Faturado hoje (parcial)' => 700 }],
-      )
-      expect(downloaded_xlsx_records('Dia a dia').last.slice('Dia', 'Faturado')).to eq('Dia' => Date.new(2026, 11, 4), 'Faturado' => 700)
-      expect(downloaded_xlsx_records('Semana a semana').sole['Faturado']).to eq(1_100)
+        expect(Atua::TransportDocument.count).to eq(1)
+        expect(downloaded_xlsx_records('Resumo').map { it.slice('Faturado até', 'Faturado', 'Faturado hoje (parcial)') }).to eq(
+          [{ 'Faturado até' => Date.new(2026, 11, 4), 'Faturado' => 1_100, 'Faturado hoje (parcial)' => 700 }],
+        )
+        expect(downloaded_xlsx_records('Dia a dia').last.slice('Dia', 'Faturado')).to eq('Dia' => Date.new(2026, 11, 4), 'Faturado' => 700)
+        expect(downloaded_xlsx_records('Semana a semana').sole['Faturado']).to eq(1_100)
+      end
     end
 
     scenario 'exports the history of the week without the sheet of the weeks' do

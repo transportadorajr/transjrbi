@@ -181,6 +181,7 @@ describe 'Freight billing' do
 
           visit freights_freight_billing_path(october.merge(dimension: 'customer_group', key: usiminas.id))
 
+          expect(Atua::TransportDocument.count).to eq(1)
           expect(html_table_to_rows.map { |row| row.values_at(0, 5, 7) }).to eq(
             [
               ['Número', 'Frete bruto', 'Bruto/km'],
