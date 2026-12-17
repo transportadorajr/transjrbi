@@ -4408,6 +4408,9 @@ pt-BR:
     days_off:
       one: '%{count} de %{total} folgas'
       other: '%{count} de %{total} folgas'
+    days_off_with_vacation:
+      one: '%{count} de %{total} folgas (férias)'
+      other: '%{count} de %{total} folgas (férias)'
     days_without_day_off:
       since:
         one: '%{count} dia (última folga em %{date})'

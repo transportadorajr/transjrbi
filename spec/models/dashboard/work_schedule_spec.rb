@@ -317,6 +317,13 @@ RSpec.describe Dashboard::WorkSchedule do
       end
     end
 
+    it 'counts the vacation days toward the days off of the week' do
+      travel_to Date.new(2026, 11, 26) do
+        expect(rows_of('2026-11-25').map { |row| [row.days_off_count, row.vacation_days_off_count, row.covered_days_off_count] })
+          .to eq([[0, 2, 2], [0, 2, 2]])
+      end
+    end
+
     it 'does not warn about days off missing on a vacation week or next week' do
       travel_to Date.new(2026, 11, 26) do
         expect(rows_of('2026-11-25').map(&:alerts)).to eq([[], []])
