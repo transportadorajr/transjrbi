@@ -61,10 +61,13 @@ module WorkSchedulesHelper
   end
 
   def work_schedule_days_off_tag(row)
-    status_badge(
-      t('work_schedules.days_off', count: row.days_off_count, total: Dashboard::WorkSchedule::DAYS_OFF_PER_WEEK),
-      kind: row.owed_days_off.zero? ? :success : :warning,
-    )
+    status_badge(work_schedule_days_off_text(row), kind: row.owed_days_off.zero? ? :success : :warning)
+  end
+
+  def work_schedule_days_off_text(row)
+    key = row.vacation_days_off_count.positive? ? 'work_schedules.days_off_with_vacation' : 'work_schedules.days_off'
+
+    t(key, count: row.covered_days_off_count, total: Dashboard::WorkSchedule::DAYS_OFF_PER_WEEK)
   end
 
   def work_schedule_days_without_day_off_text(row)
@@ -124,7 +127,7 @@ module WorkSchedulesHelper
                 pdf_column(t('work_schedules.index.days_off'), align: :right), pdf_column(t('work_schedules.index.sunday')),
                 pdf_column(t('work_schedules.index.alerts_column'))],
       rows: rows.map do |row|
-        [row.employee.name, *row.days.map { |day| work_schedule_day_text(day) }, row.days_off_count, work_schedule_sunday_text(row.sunday),
+        [row.employee.name, *row.days.map { |day| work_schedule_day_text(day) }, row.covered_days_off_count, work_schedule_sunday_text(row.sunday),
          work_schedule_alerts_text(row)]
       end,
     )
@@ -136,7 +139,7 @@ module WorkSchedulesHelper
                *schedule.dates.each_with_index.map do |date, index|
                  xlsx_field(work_schedule_day_label(date)) { |row| work_schedule_day_text(row.days[index]) }
                end,
-               xlsx_field(t('work_schedules.index.days_off'), :integer, &:days_off_count),
+               xlsx_field(t('work_schedules.index.days_off'), :integer, &:covered_days_off_count),
                xlsx_field(t('work_schedules.index.sunday')) { |row| work_schedule_sunday_text(row.sunday) },
                xlsx_field(t('work_schedules.index.alerts_column')) { |row| work_schedule_alerts_text(row) }]
 

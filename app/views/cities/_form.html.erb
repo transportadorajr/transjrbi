@@ -37,7 +37,7 @@
 
     <div class="form-card-footer">
       <%= f.button :submit, city_form_submit_label(city_form), class: 'btn btn-primary btn-primary-action px-4 btn-round' %>
-      <%= link_to t('helpers.links.cancel'), cities_path, class: 'btn btn-outline-secondary px-4 btn-round' %>
+      <%= link_to t('helpers.links.cancel'), return_path(cities_path), class: 'btn btn-outline-secondary px-4 btn-round' %>
     </div>
   <% end %>
 </div>

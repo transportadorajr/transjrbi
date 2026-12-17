@@ -19,12 +19,18 @@ class City < ApplicationRecord
   validates :name, presence: true, uniqueness: { scope: %i[tenant_id state] }
   validates :state, format: { with: /\A[A-Z]{2}\z/ }
 
-  scope :by_name, ->(name) { where(arel_table[:name].matches("%#{sanitize_sql_like(name)}%")) }
+  scope :by_name, ->(name) { where(unaccented(arel_table[:name]).matches(unaccented(Arel::Nodes.build_quoted("%#{sanitize_sql_like(name)}%")))) }
   scope :by_state, ->(state) { where(state: state.to_s.strip.upcase) }
   scope :by_macro_region, ->(macro_region_id) {
     where(macro_region_id: macro_region_id.to_s == MacroRegion::OTHERS ? nil : macro_region_id)
   }
   scope :by_base, ->(value) { value.to_s == 'base' ? base : not_base }
+
+  class << self
+    def unaccented(node)
+      Arel::Nodes::NamedFunction.new('unaccent', [node])
+    end
+  end
 
   def compacted_name
     CustomerGroup.compact(name)

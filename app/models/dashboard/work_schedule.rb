@@ -27,8 +27,16 @@ module Dashboard
         days.count(&:day_off?)
       end
 
+      def vacation_days_off_count
+        days.count(&:vacation?).clamp(0, [DAYS_OFF_PER_WEEK - days_off_count, 0].max)
+      end
+
+      def covered_days_off_count
+        days_off_count + vacation_days_off_count
+      end
+
       def owed_days_off
-        [DAYS_OFF_PER_WEEK - days_off_count - days.count(&:vacation?), 0].max
+        [DAYS_OFF_PER_WEEK - covered_days_off_count, 0].max
       end
     end
 

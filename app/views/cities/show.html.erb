@@ -8,7 +8,7 @@
         <li class="breadcrumb-item active" aria-current="page"><%= @city.name %></li>
       </ol>
     </nav>
-    <%= page_header_tag @city.name, back_path: cities_path, back_title: t('.back'), wrapper_class: 'mb-0' do %>
+    <%= page_header_tag @city.name, back_path: return_path(cities_path), back_title: t('.back'), wrapper_class: 'mb-0' do %>
       <%= city_edit_button(@city) %>
     <% end %>
   </div>

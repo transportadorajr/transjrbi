@@ -39,7 +39,11 @@ module CitiesHelper
   end
 
   def city_form_url(city_form)
-    city_form.persisted? ? city_path(city_form.city) : cities_path
+    city_form.persisted? ? city_path(city_form.city, return_to: return_origin) : cities_path
+  end
+
+  def city_return_path(city)
+    city_path(city, return_to: current_return_path)
   end
 
   def city_form_submit_label(city_form)
@@ -53,7 +57,7 @@ module CitiesHelper
   def city_edit_button(city)
     return unless can?(:update, :cities)
 
-    link_to edit_city_path(city), class: 'btn btn-outline-secondary btn-round' do
+    link_to edit_city_path(city, return_to: return_origin), class: 'btn btn-outline-secondary btn-round' do
       concat icon(:pencil, class: 'me-2')
       concat t('cities.show.edit')
     end
@@ -78,11 +82,11 @@ module CitiesHelper
   end
 
   def city_show_menu(city)
-    Menu.new(name: :show, record: city, url: city_path(city), icon: :eye)
+    Menu.new(name: :show, record: city, url: city_return_path(city), icon: :eye)
   end
 
   def city_edit_menu(city)
-    Menu.new(name: :edit, record: city, url: edit_city_path(city), icon: :pencil)
+    Menu.new(name: :edit, record: city, url: edit_city_path(city, return_to: current_return_path), icon: :pencil)
   end
 
   def city_destroy_menu(city)

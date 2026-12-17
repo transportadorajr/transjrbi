@@ -30,6 +30,8 @@ RSpec.describe City do
       ipatinga = vale_do_aco.cities.first
 
       expect(described_class.by_name('ipat')).to eq([ipatinga])
+      expect(described_class.by_name('cubatao')).to eq([cubatao])
+      expect(described_class.by_name('CUBATÃO')).to eq([cubatao])
       expect(described_class.by_state('sp')).to eq([cubatao])
       expect(described_class.by_macro_region(vale_do_aco.id)).to eq([ipatinga])
       expect(described_class.by_macro_region(MacroRegion::OTHERS)).to eq([cubatao])

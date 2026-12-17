@@ -61,7 +61,7 @@ describe 'Work schedules', :hr do
         expect(html_table_to_rows).to eq(
           [
             ['Nome', 'Folgas na semana', 'Domingo de folga', 'Avisos', 'Ações'],
-            ['MARIA LIMA', '0 de 2 folgas', 'Sem domingo registrado', '', 'Opções Visualizar Lançar folga ou afastamento'],
+            ['MARIA LIMA', '2 de 2 folgas (férias)', 'Sem domingo registrado', '', 'Opções Visualizar Lançar folga ou afastamento'],
           ],
         )
 

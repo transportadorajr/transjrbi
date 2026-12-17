@@ -68,7 +68,7 @@ describe 'Logistics work schedules' do
           ['Nome', 'dom 22/11', 'seg 23/11', 'ter 24/11', 'qua 25/11', 'qui 26/11', 'sex 27/11', 'sáb 28/11', 'Folgas na semana'],
           ['JOSE SILVA', 'Folga na baseIpatinga/MG', 'Trabalho', 'Trabalho', 'Trabalho', 'Trabalho', 'AfastamentoAtestado médico', 'Trabalho',
            '1 de 2 folgas'],
-          ['MARIA LIMA', 'Trabalho', 'Trabalho', 'Trabalho', 'Férias', 'Férias', 'Férias', 'Férias', '0 de 2 folgas'],
+          ['MARIA LIMA', 'Trabalho', 'Trabalho', 'Trabalho', 'Férias', 'Férias', 'Férias', 'Férias', '2 de 2 folgas (férias)'],
         ],
       )
       expect(page).to have_no_text('ANA PAULA')

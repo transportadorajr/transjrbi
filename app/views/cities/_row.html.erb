@@ -1,6 +1,6 @@
 <tr id="<%= dom_id(item) %>">
   <td>
-    <%= link_to item.name, city_path(item), class: 'fw-semibold text-decoration-none text-body text-break' %>
+    <%= link_to item.name, city_return_path(item), class: 'fw-semibold text-decoration-none text-body text-break' %>
   </td>
   <td><%= item.state %></td>
   <td class="d-none d-md-table-cell"><%= city_macro_region_name(item) %></td>

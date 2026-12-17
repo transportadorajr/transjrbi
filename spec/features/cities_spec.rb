@@ -106,6 +106,30 @@ describe 'Cities' do
         )
       end
 
+      scenario 'finds the city typed without its accents' do
+        visit cities_path(name: 'cubatao')
+
+        expect(City.count).to eq(4)
+        expect(html_table_to_rows).to eq(
+          [
+            ['Nome', 'UF', 'Macro região', 'Base', 'Status', 'Ações'],
+            ['Cubatão', 'SP', 'Sem macro região', 'Base', 'Ativa', 'Opções Visualizar Alterar Inativar Excluir'],
+          ],
+        )
+      end
+
+      scenario 'keeps the search when going back from a city' do
+        visit cities_path(name: 'timoteo')
+        click_on 'Timóteo'
+
+        expect(page).to have_css('h1.page-title', text: 'Timóteo')
+
+        click_on 'Voltar para cidades'
+
+        expect(page).to have_current_path(cities_path(name: 'timoteo'))
+        expect(html_table_to_rows.drop(1).map(&:first)).to eq(['Timóteo'])
+      end
+
       scenario 'filters the base cities' do
         visit cities_path
         select 'Base', from: 'Base'
@@ -152,7 +176,7 @@ describe 'Cities' do
         visit cities_path
         click_on 'Ipatinga'
 
-        expect(page).to have_current_path(city_path(ipatinga))
+        expect(page).to have_current_path(city_path(ipatinga), ignore_query: true)
         expect(page).to have_css('h1.page-title', text: 'Ipatinga')
         expect(dl_to_hash('#city_data')).to eq(
           'Nome' => ipatinga.name,
@@ -283,7 +307,7 @@ describe 'Cities' do
         visit cities_path
         within("#city_#{ipatinga.id} .inline-actions") { click_on 'Alterar' }
 
-        expect(page).to have_current_path(edit_city_path(ipatinga))
+        expect(page).to have_current_path(edit_city_path(ipatinga), ignore_query: true)
         expect(page).to have_field('Nome', with: 'Ipatinga')
         expect(page).to have_select('Macro região', selected: 'VALE DO AÇO/MG (MG)')
         expect(page).to have_unchecked_field('Base')
@@ -294,7 +318,7 @@ describe 'Cities' do
         expect { click_on 'Salvar Alterações' }.to change(MacroRegion, :count).by(1)
 
         remaining_region = MacroRegion.last
-        expect(page).to have_current_path(city_path(ipatinga))
+        expect(page).to have_current_path(city_path(ipatinga), ignore_query: true)
         expect(page).to have_text('Cidade atualizada com sucesso.')
         expect(dl_to_hash).to include('Macro região' => 'RESTO DE MINAS GERAIS', 'Base' => 'Base')
         expect(remaining_region).to have_attributes(name: 'RESTO DE MINAS GERAIS', state: 'MG', remaining_state: true)
@@ -412,7 +436,7 @@ describe 'Cities' do
         click_on 'Alterar'
       end
 
-      expect(page).to have_current_path(edit_city_path(city))
+      expect(page).to have_current_path(edit_city_path(city), ignore_query: true)
       expect(page.evaluate_script('document.documentElement.scrollWidth <= window.innerWidth')).to be(true)
     end
   end

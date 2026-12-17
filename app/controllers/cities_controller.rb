@@ -1,5 +1,6 @@
 class CitiesController < BaseController
   include Activation
+  include ReturnPath
 
   has_scope :by_name, as: :name
   has_scope :by_status, as: :status
@@ -55,7 +56,7 @@ class CitiesController < BaseController
     @city_form.assign_attributes(city_params)
 
     if @city_form.save
-      redirect_to city_path(@city), notice: t('.success')
+      redirect_to city_path(@city, return_to: return_origin), notice: t('.success')
     else
       flash.now[:alert] = @city_form.errors.full_messages.to_sentence
       render :edit, status: :unprocessable_content
