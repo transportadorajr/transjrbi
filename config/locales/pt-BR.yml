@@ -5550,6 +5550,9 @@ pt-BR:
       never_synced: Nenhuma sincronização com a Atua até o momento
       period_label: Data
       group_by: Agrupar por
+      active_filters: Filtros ativos
+      filter_chip: '%{label}: %{value}'
+      remove_filter: Remover o filtro %{label}
       evolution_label: Evolução
       gross: Frete bruto
       net: Frete líquido

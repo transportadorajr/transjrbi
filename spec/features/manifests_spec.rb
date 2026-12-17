@@ -64,8 +64,8 @@ describe 'Manifests' do
         expect(Atua::TransportDocument.count).to eq(2)
         expect(html_table_to_rows).to eq(
           [
-            ['MDF-e', 'Placa', 'Motorista', 'Origem', 'Destino', 'Peso (kg)', 'Grupo de clientes', 'KM rodado', 'Total dos CT-es', 'Bruto/km', 'Duração', 'Ações'],
-            ['40772 - RHJ4E07 KM rodado - Total dos CT-es R$ 555,04 Bruto/km - Grupo de clientes - Origem - Destino -', 'RHJ4E07', '-', '-', '-', '-', '-', '-', 'R$ 555,04', '-', '-', ''],
+            ['MDF-e', 'Placa', 'Total dos CT-es', 'Bruto/km', 'Duração', 'KM rodado', 'Motorista', 'Origem', 'Destino', 'Peso (kg)', 'Grupo de clientes', 'Ações'],
+            ['40772 - RHJ4E07 KM rodado - Total dos CT-es R$ 555,04 Bruto/km - Grupo de clientes - Origem - Destino -', 'RHJ4E07', 'R$ 555,04', '-', '-', '-', '-', '-', '-', '-', '-', ''],
           ],
         )
         expect(all('.counter-card').map { |card| card.text.squish }).to eq(['Manifestos válidos 1'])
@@ -95,8 +95,8 @@ describe 'Manifests' do
           expect(Atua::Manifest.count).to eq(6)
           expect(html_table_to_rows).to eq(
             [
-              ['MDF-e', 'Placa', 'Motorista', 'Origem', 'Destino', 'Peso (kg)', 'Grupo de clientes', 'KM rodado', 'Total dos CT-es', 'Bruto/km', 'Duração', 'Ações'],
-              ['40772 - RHJ4E07 KM rodado - Total dos CT-es R$ 555,04 Bruto/km - Grupo de clientes - Origem - Destino -', 'RHJ4E07', '-', '-', '-', '-', '-', '-', 'R$ 555,04', '-', '-', ''],
+              ['MDF-e', 'Placa', 'Total dos CT-es', 'Bruto/km', 'Duração', 'KM rodado', 'Motorista', 'Origem', 'Destino', 'Peso (kg)', 'Grupo de clientes', 'Ações'],
+              ['40772 - RHJ4E07 KM rodado - Total dos CT-es R$ 555,04 Bruto/km - Grupo de clientes - Origem - Destino -', 'RHJ4E07', 'R$ 555,04', '-', '-', '-', '-', '-', '-', '-', '-', ''],
             ],
           )
           expect(page).to have_no_text('40771')
@@ -112,8 +112,8 @@ describe 'Manifests' do
 
         expect(html_table_to_rows).to eq(
           [
-            ['MDF-e', 'Placa', 'Motorista', 'Origem', 'Destino', 'Peso (kg)', 'Grupo de clientes', 'KM rodado', 'Total dos CT-es', 'Bruto/km', 'Duração', 'Ações'],
-            ['40772 - RHJ4E07 KM rodado - Total dos CT-es R$ 555,04 Bruto/km - Grupo de clientes - Origem - Destino -', 'RHJ4E07', '-', '-', '-', '-', '-', '-', 'R$ 555,04', '-', '-', ''],
+            ['MDF-e', 'Placa', 'Total dos CT-es', 'Bruto/km', 'Duração', 'KM rodado', 'Motorista', 'Origem', 'Destino', 'Peso (kg)', 'Grupo de clientes', 'Ações'],
+            ['40772 - RHJ4E07 KM rodado - Total dos CT-es R$ 555,04 Bruto/km - Grupo de clientes - Origem - Destino -', 'RHJ4E07', 'R$ 555,04', '-', '-', '-', '-', '-', '-', '-', '-', ''],
           ],
         )
       end
@@ -131,8 +131,8 @@ describe 'Manifests' do
 
         expect(html_table_to_rows).to eq(
           [
-            ['MDF-e', 'Placa', 'Motorista', 'Origem', 'Destino', 'Peso (kg)', 'Grupo de clientes', 'KM rodado', 'Total dos CT-es', 'Bruto/km', 'Duração', 'Ações'],
-            ['40773 - EXU0F72 KM rodado - Total dos CT-es R$ 555,04 Bruto/km - Grupo de clientes - Origem - Destino -', 'EXU0F72', '-', '-', '-', '-', '-', '-', 'R$ 555,04', '-', '-', ''],
+            ['MDF-e', 'Placa', 'Total dos CT-es', 'Bruto/km', 'Duração', 'KM rodado', 'Motorista', 'Origem', 'Destino', 'Peso (kg)', 'Grupo de clientes', 'Ações'],
+            ['40773 - EXU0F72 KM rodado - Total dos CT-es R$ 555,04 Bruto/km - Grupo de clientes - Origem - Destino -', 'EXU0F72', 'R$ 555,04', '-', '-', '-', '-', '-', '-', '-', '-', ''],
           ],
         )
         expect(all('.counter-card').map { |card| card.text.squish }).to eq(['Manifestos válidos 1'])
@@ -151,8 +151,8 @@ describe 'Manifests' do
           expect(page).to have_current_path(manifests_path(plate: 'RHJ4E07', sort: 'number', direction: 'desc'))
           expect(html_table_to_rows).to eq(
             [
-              ['MDF-e', 'Placa', 'Motorista', 'Origem', 'Destino', 'Peso (kg)', 'Grupo de clientes', 'KM rodado', 'Total dos CT-es', 'Bruto/km', 'Duração', 'Ações'],
-              ['40772 - RHJ4E07 KM rodado - Total dos CT-es R$ 555,04 Bruto/km - Grupo de clientes - Origem - Destino -', 'RHJ4E07', '-', '-', '-', '-', '-', '-', 'R$ 555,04', '-', '-', ''],
+              ['MDF-e', 'Placa', 'Total dos CT-es', 'Bruto/km', 'Duração', 'KM rodado', 'Motorista', 'Origem', 'Destino', 'Peso (kg)', 'Grupo de clientes', 'Ações'],
+              ['40772 - RHJ4E07 KM rodado - Total dos CT-es R$ 555,04 Bruto/km - Grupo de clientes - Origem - Destino -', 'RHJ4E07', 'R$ 555,04', '-', '-', '-', '-', '-', '-', '-', '-', ''],
             ],
           )
           expect(Atua::Manifest.where(tenant:).count).to eq(5)
@@ -209,9 +209,9 @@ describe 'Manifests' do
       let!(:maria_trip) do
         create(:atua_manifest, tenant:, code: 41_402, number: '40802', branch_name: 'JR', issued_on: Date.new(2026, 10, 2), plate: 'EXU0F72')
       end
-      let(:table_header) { ['MDF-e', 'Placa', 'Motorista', 'Origem', 'Destino', 'Peso (kg)', 'Grupo de clientes', 'KM rodado', 'Total dos CT-es', 'Bruto/km', 'Duração', 'Ações'] }
-      let(:jose_row) { ['40801 - RHJ4E07 KM rodado - Total dos CT-es R$ 1.000,00 Bruto/km - Grupo de clientes USIMINAS Origem - Destino -', 'RHJ4E07', 'JOSE SILVA', '-', '-', '-', 'USIMINAS', '-', 'R$ 1.000,00', '-', '-', ''] }
-      let(:maria_row) { ['40802 - EXU0F72 KM rodado - Total dos CT-es R$ 2.000,00 Bruto/km - Grupo de clientes GERDAU Origem - Destino -', 'EXU0F72', 'MARIA SOUZA', '-', '-', '-', 'GERDAU', '-', 'R$ 2.000,00', '-', '-', ''] }
+      let(:table_header) { ['MDF-e', 'Placa', 'Total dos CT-es', 'Bruto/km', 'Duração', 'KM rodado', 'Motorista', 'Origem', 'Destino', 'Peso (kg)', 'Grupo de clientes', 'Ações'] }
+      let(:jose_row) { ['40801 - RHJ4E07 KM rodado - Total dos CT-es R$ 1.000,00 Bruto/km - Grupo de clientes USIMINAS Origem - Destino -', 'RHJ4E07', 'R$ 1.000,00', '-', '-', '-', 'JOSE SILVA', '-', '-', '-', 'USIMINAS', ''] }
+      let(:maria_row) { ['40802 - EXU0F72 KM rodado - Total dos CT-es R$ 2.000,00 Bruto/km - Grupo de clientes GERDAU Origem - Destino -', 'EXU0F72', 'R$ 2.000,00', '-', '-', '-', 'MARIA SOUZA', '-', '-', '-', 'GERDAU', ''] }
 
       def add_document(manifest, number, **attributes)
         create(:atua_transport_document, tenant:, number:, series: 1, branch_name: 'JR', **attributes)
@@ -378,8 +378,7 @@ describe 'Manifests' do
       let!(:short_trip) { create_trip(41_702, '40902', 'BBB2B22', Time.zone.local(2026, 10, 2, 8), Time.zone.local(2026, 10, 3, 8), 360_000) }
       let!(:open_trip) { create_trip(41_703, '40903', 'CCC3C33', Time.zone.local(2026, 11, 8, 8), nil, 200_000) }
       let(:header) do
-        ['MDF-e', 'Placa', 'Motorista', 'Origem', 'Destino', 'Peso (kg)', 'Grupo de clientes', 'KM rodado', 'Total dos CT-es', 'Bruto/km', 'Líquido/km',
-         'Duração', 'Líquido/hora', 'Ações']
+        ['MDF-e', 'Placa', 'Total dos CT-es', 'Bruto/km', 'Líquido/km', 'Líquido/hora', 'Duração', 'KM rodado', 'Motorista', 'Origem', 'Destino', 'Peso (kg)', 'Grupo de clientes', 'Ações']
       end
 
       def create_trip(code, number, plate, started_at, closed_at, freight_cents)
@@ -391,7 +390,7 @@ describe 'Manifests' do
       end
 
       def duration_columns
-        html_table_to_rows.map { |row| [row.first.split.first, *row.values_at(-3, -2)] }
+        html_table_to_rows.map { |row| [row.first.split.first, *row.values_at(6, 5)] }
       end
 
       scenario 'shows the duration and the net freight per hour of each trip and the trip in progress apart' do
@@ -471,7 +470,7 @@ describe 'Manifests' do
           visit manifests_path
 
           expect(html_table_to_rows.first).to eq(
-            ['MDF-e', 'Placa', 'Motorista', 'Origem', 'Destino', 'Peso (kg)', 'Grupo de clientes', 'KM rodado', 'Total dos CT-es', 'Bruto/km', 'Duração', 'Ações'],
+            ['MDF-e', 'Placa', 'Total dos CT-es', 'Bruto/km', 'Duração', 'KM rodado', 'Motorista', 'Origem', 'Destino', 'Peso (kg)', 'Grupo de clientes', 'Ações'],
           )
           expect(page).to have_no_css('th', text: 'Líquido/hora')
 
@@ -510,8 +509,8 @@ describe 'Manifests' do
         expect(Atua::Manifest.count).to eq(1)
         expect(html_table_to_rows).to eq(
           [
-            ['MDF-e', 'Placa', 'Motorista', 'Origem', 'Destino', 'Peso (kg)', 'Grupo de clientes', 'KM rodado', 'Total dos CT-es', 'Bruto/km', 'Duração', 'Ações'],
-            ['40800 - RHJ4E07 KM rodado - Total dos CT-es R$ 10.000,00 Bruto/km - Grupo de clientes - Origem Ipatinga/MG Betim/MG Destino Santos/SP', 'RHJ4E07', '-', 'Ipatinga/MG Betim/MG', 'Santos/SP', '-', '-', '-', 'R$ 10.000,00', '-', '-', ''],
+            ['MDF-e', 'Placa', 'Total dos CT-es', 'Bruto/km', 'Duração', 'KM rodado', 'Motorista', 'Origem', 'Destino', 'Peso (kg)', 'Grupo de clientes', 'Ações'],
+            ['40800 - RHJ4E07 KM rodado - Total dos CT-es R$ 10.000,00 Bruto/km - Grupo de clientes - Origem Ipatinga/MG Betim/MG Destino Santos/SP', 'RHJ4E07', 'R$ 10.000,00', '-', '-', '-', '-', 'Ipatinga/MG Betim/MG', 'Santos/SP', '-', '-', ''],
           ],
         )
       end
@@ -560,9 +559,9 @@ describe 'Manifests' do
         expect(Atua::Manifest.count).to eq(2)
         expect(html_table_to_rows).to eq(
           [
-            ['MDF-e', 'Placa', 'Motorista', 'Origem', 'Destino', 'Peso (kg)', 'Grupo de clientes', 'KM rodado', 'Total dos CT-es', 'Bruto/km', 'Duração', 'Ações'],
-            ['40901 - BBB2B22 KM rodado 100,00 km Total dos CT-es R$ 3.000,00 Bruto/km R$ 30,00 Grupo de clientes USIMINAS Origem - Destino -', 'BBB2B22', 'MARIA', '-', '-', '5.000,00', 'USIMINAS', '100,00 km', 'R$ 3.000,00', 'R$ 30,00', '-', ''],
-            ['40900 - AAA1A11 KM rodado 500,00 km Total dos CT-es R$ 10.000,00 Bruto/km R$ 20,00 Grupo de clientes USIMINAS GERDAU Origem - Destino -', 'AAA1A11', 'JOSE SILVA', '-', '-', '30.000,00', 'USIMINAS GERDAU', '500,00 km', 'R$ 10.000,00', 'R$ 20,00', '-', ''],
+            ['MDF-e', 'Placa', 'Total dos CT-es', 'Bruto/km', 'Duração', 'KM rodado', 'Motorista', 'Origem', 'Destino', 'Peso (kg)', 'Grupo de clientes', 'Ações'],
+            ['40901 - BBB2B22 KM rodado 100,00 km Total dos CT-es R$ 3.000,00 Bruto/km R$ 30,00 Grupo de clientes USIMINAS Origem - Destino -', 'BBB2B22', 'R$ 3.000,00', 'R$ 30,00', '-', '100,00 km', 'MARIA', '-', '-', '5.000,00', 'USIMINAS', ''],
+            ['40900 - AAA1A11 KM rodado 500,00 km Total dos CT-es R$ 10.000,00 Bruto/km R$ 20,00 Grupo de clientes USIMINAS GERDAU Origem - Destino -', 'AAA1A11', 'R$ 10.000,00', 'R$ 20,00', '-', '500,00 km', 'JOSE SILVA', '-', '-', '30.000,00', 'USIMINAS GERDAU', ''],
           ],
         )
       end
@@ -586,11 +585,28 @@ describe 'Manifests' do
           expect(FreightExpense.count).to eq(1)
           expect(html_table_to_rows).to eq(
             [
-              ['MDF-e', 'Placa', 'Motorista', 'Origem', 'Destino', 'Peso (kg)', 'Grupo de clientes', 'KM rodado', 'Total dos CT-es', 'Bruto/km', 'Líquido/km', 'Duração', 'Líquido/hora', 'Ações'],
-              ['40901 - BBB2B22 KM rodado 100,00 km Total dos CT-es R$ 3.000,00 Bruto/km R$ 30,00 Líquido/km R$ 30,00 Grupo de clientes USIMINAS Origem - Destino -', 'BBB2B22', 'MARIA', '-', '-', '5.000,00', 'USIMINAS', '100,00 km', 'R$ 3.000,00', 'R$ 30,00', 'R$ 30,00', '-', '-', ''],
-              ['40900 - AAA1A11 KM rodado 500,00 km Total dos CT-es R$ 10.000,00 Bruto/km R$ 20,00 Líquido/km R$ 18,00 Grupo de clientes USIMINAS GERDAU Origem - Destino -', 'AAA1A11', 'JOSE SILVA', '-', '-', '30.000,00', 'USIMINAS GERDAU', '500,00 km', 'R$ 10.000,00', 'R$ 20,00', 'R$ 18,00', '-', '-', ''],
+              ['MDF-e', 'Placa', 'Total dos CT-es', 'Bruto/km', 'Líquido/km', 'Líquido/hora', 'Duração', 'KM rodado', 'Motorista', 'Origem', 'Destino', 'Peso (kg)', 'Grupo de clientes', 'Ações'],
+              ['40901 - BBB2B22 KM rodado 100,00 km Total dos CT-es R$ 3.000,00 Bruto/km R$ 30,00 Líquido/km R$ 30,00 Grupo de clientes USIMINAS Origem - Destino -', 'BBB2B22', 'R$ 3.000,00', 'R$ 30,00', 'R$ 30,00', '-', '-', '100,00 km', 'MARIA', '-', '-', '5.000,00', 'USIMINAS', ''],
+              ['40900 - AAA1A11 KM rodado 500,00 km Total dos CT-es R$ 10.000,00 Bruto/km R$ 20,00 Líquido/km R$ 18,00 Grupo de clientes USIMINAS GERDAU Origem - Destino -', 'AAA1A11', 'R$ 10.000,00', 'R$ 20,00', 'R$ 18,00', '-', '-', '500,00 km', 'JOSE SILVA', '-', '-', '30.000,00', 'USIMINAS GERDAU', ''],
             ],
           )
+        end
+
+        scenario 'shows the net freight per km and per hour without scrolling the table on a computer screen', :js do
+          page.current_window.resize_to(1363, 936)
+          visit manifests_path
+
+          expect(page).to have_css('th', text: 'LÍQUIDO/HORA')
+          expect(Atua::Manifest.count).to eq(2)
+          visible = page.evaluate_script(<<~JS)
+            (() => {
+              const container = document.querySelector('.table-responsive').getBoundingClientRect();
+              return [...document.querySelectorAll('thead th')]
+                .filter((th) => ['Líquido/km', 'Líquido/hora'].includes(th.textContent.trim()))
+                .map((th) => th.getBoundingClientRect().right <= container.right);
+            })()
+          JS
+          expect(visible).to eq([true, true])
         end
       end
 
@@ -641,8 +657,8 @@ describe 'Manifests' do
         expect(Atua::TransportDocument.count).to eq(1)
         expect(html_table_to_rows).to eq(
           [
-            ['MDF-e', 'Placa', 'Motorista', 'Origem', 'Destino', 'Peso (kg)', 'Grupo de clientes', 'KM rodado', 'Total dos CT-es', 'Bruto/km', 'Duração', 'Ações'],
-            ['41149 - BDC8D26 KM rodado 500,00 km Total dos CT-es R$ 10.000,00 Bruto/km R$ 20,00 Grupo de clientes - Origem - Destino -', 'BDC8D26', '-', '-', '-', '-', '-', '500,00 km', 'R$ 10.000,00', 'R$ 20,00', '-', ''],
+            ['MDF-e', 'Placa', 'Total dos CT-es', 'Bruto/km', 'Duração', 'KM rodado', 'Motorista', 'Origem', 'Destino', 'Peso (kg)', 'Grupo de clientes', 'Ações'],
+            ['41149 - BDC8D26 KM rodado 500,00 km Total dos CT-es R$ 10.000,00 Bruto/km R$ 20,00 Grupo de clientes - Origem - Destino -', 'BDC8D26', 'R$ 10.000,00', 'R$ 20,00', '-', '500,00 km', '-', '-', '-', '-', '-', ''],
           ],
         )
 
@@ -663,7 +679,7 @@ describe 'Manifests' do
         scenario 'adds the freight of the manifest to the net freight of the details' do
           visit manifests_path
 
-          expect(html_table_to_rows.second.last(5)).to eq(['R$ 20,00', 'R$ 20,00', '-', '-', ''])
+          expect(html_table_to_rows.second.values_at(3, 4, 6, 5, -1)).to eq(['R$ 20,00', 'R$ 20,00', '-', '-', ''])
 
           visit manifest_path(manifest)
 
@@ -789,9 +805,19 @@ describe 'Manifests' do
           expect(page).to have_current_path(manifests_path(plate: 'RHJ4E07'))
           expect(html_table_to_rows).to eq(
             [
-              ['MDF-e', 'Placa', 'Motorista', 'Origem', 'Destino', 'Peso (kg)', 'Grupo de clientes', 'KM rodado', 'Total dos CT-es', 'Bruto/km', 'Duração', 'Ações'],
+              ['MDF-e', 'Placa', 'Total dos CT-es', 'Bruto/km', 'Duração', 'KM rodado', 'Motorista', 'Origem', 'Destino', 'Peso (kg)', 'Grupo de clientes', 'Ações'],
               ['40772 - RHJ4E07 KM rodado 200,00 km Total dos CT-es R$ 555,04 Bruto/km R$ 2,78 Grupo de clientes USIMINAS Origem Ipatinga/MG Destino Betim/MG',
-               'RHJ4E07', '-', 'Ipatinga/MG', 'Betim/MG', '19.170,00', 'USIMINAS', '200,00 km', 'R$ 555,04', 'R$ 2,78', '1 dia e 12 horas', ''],
+               'RHJ4E07',
+               'R$ 555,04',
+               'R$ 2,78',
+               '1 dia e 12 horas',
+               '200,00 km',
+               '-',
+               'Ipatinga/MG',
+               'Betim/MG',
+               '19.170,00',
+               'USIMINAS',
+               ''],
             ],
           )
           expect(Atua::Manifest.where(tenant:).count).to eq(2)

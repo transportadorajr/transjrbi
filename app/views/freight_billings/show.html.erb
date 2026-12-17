@@ -23,6 +23,8 @@
     <% end %>
   </div>
 
+  <%= freight_billing_filter_chips(@filter_chips) %>
+
   <div class="dashboard-filter-bar mb-4">
     <span class="dashboard-filter-label"><%= t('.group_by') %></span>
 
@@ -51,5 +53,5 @@
   <%= freight_billing_empty_share_base(@dashboard) %>
   <%= freight_billing_awaiting_manifest_note(@dashboard, @rows) %>
 
-  <%= render freight_billing_content_partial(@dashboard), dashboard: @dashboard %>
+  <%= freight_billing_content(@dashboard) %>
 <% end %>

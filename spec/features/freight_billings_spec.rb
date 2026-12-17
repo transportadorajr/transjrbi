@@ -101,6 +101,68 @@ describe 'Freight billing' do
           ['Frete bruto R$ 0,00', 'Frete líquido R$ 0,00',
            'Viagens 0', 'Frete bruto por km -', 'Frete líquido por km -', 'KM rodado 0 km', 'KM vazio -', 'Vazio no percurso -'],
         )
+        expect(page).to have_text('Tente ajustar ou limpar os filtros. Se esperava dados aqui, confira a última sincronização com a Atua.')
+        expect(page).to have_no_text('crie um novo registro')
+      end
+    end
+
+    context 'when a truck is filtered and another truck billed in the period' do
+      before do
+        create(:atua_transport_document, tenant:, number: '74500', freight_cents: 1_274_786, plate: 'TBR1J01', issued_at: Time.zone.local(2026, 10, 3, 9))
+      end
+
+      scenario 'shows the filtered truck beside the period and removes it keeping the period and the grouping' do
+        visit freight_billing_path(october.merge(dimension: 'vehicle', plate: 'RHJ4A05'))
+        within('.dashboard-filter-bar', text: 'Agrupar por') { click_on 'Clientes' }
+
+        expect(Atua::TransportDocument.count).to eq(1)
+        expect(page).to have_css('.counter-card', text: "Frete bruto\nR$ 0,00")
+        within('#freight_billing_active_filters') do
+          expect(page).to have_text('Filtros ativos')
+          click_on 'Placa: RHJ4A05'
+        end
+
+        expect(page).to have_current_path(freight_billing_path(october.merge(dimension: 'customer_group')))
+        expect(page).to have_no_css('#freight_billing_active_filters')
+        expect(page).to have_css('.counter-card', text: "Frete bruto\nR$ 12.747,86")
+      end
+
+      context 'when the customer group has a long name', :js do
+        let!(:long_group) { create(:customer_group, tenant:, name: 'COMPANHIA SIDERURGICA DE EXPORTACAO DO VALE DO ACO E REGIAO METROPOLITANA') }
+
+        before do
+          create(:atua_customer, tenant:, code: 7300, customer_group: long_group)
+          Atua::TransportDocument.find_by!(number: '74500').update!(taker_code: 7300)
+        end
+
+        def actions_inside_card?
+          page.evaluate_script(<<~JS)
+            (() => {
+              const card = document.querySelector('.freight-billing-table').closest('.table-responsive').getBoundingClientRect();
+              const actions = document.querySelector('.freight-billing-table tbody tr td:last-child').getBoundingClientRect();
+              return actions.right <= card.right + 1 && actions.left >= card.left;
+            })()
+          JS
+        end
+
+        scenario 'keeps the actions of the table in sight on a computer screen' do
+          page.current_window.resize_to(1363, 936)
+          visit freight_billing_path(october.merge(dimension: 'customer_group'))
+
+          expect(page).to have_css('.freight-billing-table td', text: long_group.name)
+          expect(Atua::TransportDocument.count).to eq(1)
+          expect(actions_inside_card?).to be(true)
+        end
+
+        scenario 'keeps the actions of the table in sight on a phone without scrolling the page sideways' do
+          visit freight_billing_path(october.merge(dimension: 'customer_group'))
+          use_mobile_screen
+
+          expect(page).to have_css('.freight-billing-table td', text: long_group.name)
+          expect(Atua::TransportDocument.count).to eq(1)
+          expect(actions_inside_card?).to be(true)
+          expect(page.evaluate_script('document.documentElement.scrollWidth <= window.innerWidth')).to be(true)
+        end
       end
     end
 
