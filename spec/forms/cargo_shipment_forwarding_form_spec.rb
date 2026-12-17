@@ -4,8 +4,6 @@ RSpec.describe CargoShipmentForwardingForm do
   let!(:tenant) { create(:tenant) }
   let!(:driver_position) { create(:job_position, tenant:, area_type: 'driver') }
   let!(:north) { create(:macro_region, tenant:, name: 'NORTE DO PARANÁ', state: 'PR', city_names: ['Maringá']) }
-  let!(:ls) { create(:truck_group, :ls, tenant:) }
-  let!(:rodotrem) { create(:truck_group, tenant:) }
   let(:maringa) { tenant.cities.find_by!(name: 'Maringá') }
   let!(:carioca) do
     create(:employee, tenant:, name: 'JOSÉ DA SILVA', nickname: 'CARIOCA', legal_id: nil, job_position: driver_position,
@@ -26,7 +24,7 @@ RSpec.describe CargoShipmentForwardingForm do
   end
 
   context 'with an open shipment that accepts the truck' do
-    let!(:shipment) { create(:cargo_shipment, tenant:, origin_city: maringa, truck_group: rodotrem) }
+    let!(:shipment) { create(:cargo_shipment, tenant:, origin_city: maringa) }
 
     it 'forwards the shipment to the driver' do
       expect(form_with(cargo_shipment_id: shipment.id).save).to be(true)
@@ -34,8 +32,8 @@ RSpec.describe CargoShipmentForwardingForm do
     end
   end
 
-  context 'with a shipment that asks for another truck group' do
-    let!(:shipment) { create(:cargo_shipment, tenant:, origin_city: maringa, truck_group: ls) }
+  context 'with a shipment from another region' do
+    let!(:shipment) { create(:cargo_shipment, tenant:, origin_city: create(:city, tenant:, name: 'Paranavaí', state: 'PR')) }
 
     it 'does not forward the shipment' do
       form = form_with(cargo_shipment_id: shipment.id)

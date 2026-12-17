@@ -41,9 +41,6 @@
         <dt class="col-12 col-md-3"><%= CargoShipment.human_attribute_name(:weight_tons) %></dt>
         <dd class="col-12 col-md-9"><%= cargo_shipment_weight(@cargo_shipment) %></dd>
 
-        <dt class="col-12 col-md-3"><%= CargoShipment.human_attribute_name(:truck_group) %></dt>
-        <dd class="col-12 col-md-9"><%= @cargo_shipment.truck_group&.name %></dd>
-
         <dt class="col-12 col-md-3"><%= CargoShipment.human_attribute_name(:vehicle_type) %></dt>
         <dd class="col-12 col-md-9 text-break"><%= cargo_shipment_vehicle_type(@cargo_shipment) %></dd>
 

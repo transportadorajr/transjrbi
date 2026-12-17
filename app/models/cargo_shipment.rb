@@ -5,8 +5,9 @@ class CargoShipment < ApplicationRecord
   STATUSES = %i[open forwarded canceled].freeze
   VEHICLE_TYPES = %w[sider sider_low_side fourth_axle_low_side rodotrem ls].freeze
 
+  self.ignored_columns += %w[truck_group_id]
+
   export_field(:origin_city) { |shipment| shipment.origin_city.name }
-  export_field(:truck_group) { |shipment| shipment.truck_group&.name }
   export_field(:employee) { |shipment| shipment.employee&.name }
   export_field(:status) { |shipment| I18n.t(shipment.status, scope: 'cargo_shipments.statuses') }
   export_field(:customer_code) { |shipment| shipment.customer&.document }
@@ -17,7 +18,6 @@ class CargoShipment < ApplicationRecord
 
   belongs_to :tenant
   belongs_to :origin_city, class_name: 'City', inverse_of: :cargo_shipments
-  belongs_to :truck_group, optional: true, inverse_of: :cargo_shipments
   belongs_to :employee, optional: true, inverse_of: :cargo_shipments
   belongs_to :customer, class_name: 'Atua::Customer', foreign_key: %i[tenant_id customer_code], primary_key: %i[tenant_id code],
                         optional: true, inverse_of: false

@@ -30,16 +30,11 @@
           <%= f.input :destination_state, required: true, hint: t('cargo_shipments.form.destination_state_hint'),
                                           input_html: { class: 'form-control text-uppercase', autocomplete: 'off', maxlength: 2 } %>
         </div>
-        <div class="col-12 col-lg-4">
+        <div class="col-12 col-lg-6">
           <%= f.input :weight_tons, hint: t('cargo_shipments.form.weight_tons_hint'),
                                     input_html: { class: 'form-control', inputmode: 'decimal', autocomplete: 'off' } %>
         </div>
-        <div class="col-12 col-lg-4">
-          <%= f.input :truck_group_id, collection: cargo_shipment_form.truck_groups, label_method: :name, value_method: :id,
-                                       include_blank: t('helpers.select.prompt'), hint: t('cargo_shipments.form.truck_group_hint'),
-                                       input_html: { class: 'form-select' } %>
-        </div>
-        <div class="col-12 col-lg-4">
+        <div class="col-12 col-lg-6">
           <%= f.input :prioritized, as: :boolean, hint: t('cargo_shipments.form.prioritized_hint'),
                                     input_html: { class: 'form-check-input me-2' } %>
         </div>

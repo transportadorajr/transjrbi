@@ -4,7 +4,6 @@ RSpec.describe CargoShipmentForm do
   let(:tenant) { create(:tenant) }
   let(:other_tenant) { create(:tenant, name: 'Outra Transportadora Ltda', trade_name: 'Outra') }
   let(:maringa) { create(:city, tenant:, name: 'Maringá', state: 'PR') }
-  let(:rodotrem) { create(:truck_group, tenant:) }
   let(:driver_position) { create(:job_position, tenant:, area_type: 'driver') }
   let(:mechanic_position) { create(:job_position, tenant:, area_type: 'mechanic') }
   let(:carioca) { create(:employee, tenant:, name: 'JOSÉ DA SILVA', nickname: 'CARIOCA', job_position: driver_position) }
@@ -62,16 +61,14 @@ RSpec.describe CargoShipmentForm do
       end
     end
 
-    context 'with an origin city and a truck group of another tenant' do
+    context 'with an origin city of another tenant' do
       let!(:stranger_city) { create(:city, tenant: other_tenant) }
-      let!(:stranger_truck_group) { create(:truck_group, tenant: other_tenant) }
 
-      it 'does not accept them' do
-        form = form_with(origin_city_id: stranger_city.id, truck_group_id: stranger_truck_group.id)
+      it 'does not accept it' do
+        form = form_with(origin_city_id: stranger_city.id)
 
         expect(form).not_to be_valid
-        expect(form.errors.full_messages).to contain_exactly('Cidade de origem não pertence a esta empresa',
-                                                             'Tipo de conjunto não pertence a esta empresa')
+        expect(form.errors.full_messages).to eq(['Cidade de origem não pertence a esta empresa'])
       end
     end
 
@@ -91,7 +88,7 @@ RSpec.describe CargoShipmentForm do
 
   describe '#save' do
     it 'creates the shipment with the normalized fields and the name of the customer' do
-      form = form_with(destination_city: ' São  Paulo ', delivery_on: Date.new(2026, 12, 16), weight_tons: '37,5', truck_group_id: rodotrem.id,
+      form = form_with(destination_city: ' São  Paulo ', delivery_on: Date.new(2026, 12, 16), weight_tons: '37,5',
                        vehicle_type: ['', 'ls', 'sider_low_side', 'ls'], employee_id: carioca.id, forwarding_note: '  ',
                        notes: "  Carga paletizada\n", prioritized: '1')
 
@@ -100,7 +97,7 @@ RSpec.describe CargoShipmentForm do
       expect(CargoShipment.last).to have_attributes(
         tenant:, customer_code: 7101, customer_name: 'CONSOLATA MARIALVA', origin_city: maringa, destination_city: 'São Paulo',
         destination_state: 'SP', loading_on: Date.new(2026, 12, 14), delivery_on: Date.new(2026, 12, 16), weight_tons: BigDecimal('37.5'),
-        truck_group: rodotrem, vehicle_type: %w[ls sider_low_side], employee: carioca, forwarding_note: nil, notes: 'Carga paletizada',
+        vehicle_type: %w[ls sider_low_side], employee: carioca, forwarding_note: nil, notes: 'Carga paletizada',
         prioritized?: true, canceled?: false
       )
     end

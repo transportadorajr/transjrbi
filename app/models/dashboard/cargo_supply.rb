@@ -43,8 +43,7 @@ module Dashboard
     end
 
     def compatible_shipments(row)
-      shipments = tenant.cargo_shipments.open.loading_from(date.iso8601).preload(:origin_city, :truck_group).order(:loading_on, :id)
-      shipments = shipments.where(truck_group_id: [nil, row.truck_group.id]) if row.truck_group
+      shipments = tenant.cargo_shipments.open.loading_from(date.iso8601).preload(:origin_city).order(:loading_on, :id)
       regions = row.macro_region ? [row.macro_region.id] : region_ids
       regions.any? ? shipments.where(origin_city: tenant.cities.where(macro_region_id: regions)) : shipments
     end
