@@ -1,0 +1,54 @@
+module MaintenanceOrderAttachmentsHelper
+  DOCUMENT_ICONS = { 'application/pdf' => :'file-earmark-pdf' }.freeze
+  DEFAULT_DOCUMENT_ICON = :'file-earmark'
+
+  def maintenance_order_attachments_upload(maintenance_order)
+    return unless can?(:update, :maintenance_orders) && maintenance_order.attachable?
+    return content_tag(:p, t('maintenance_order_attachments.storage_not_configured'), class: 'alert alert-warning') unless gallery_storage_ready?(maintenance_order.tenant)
+
+    render 'maintenance_order_attachments/form', maintenance_order:
+  end
+
+  def maintenance_order_attachments_hint
+    t('maintenance_order_attachments.hint', count: MaintenanceOrderAttachmentForm::MAX_FILES,
+                                            size: MaintenanceOrderAttachmentForm::MAX_FILE_SIZE / 1.megabyte)
+  end
+
+  def maintenance_order_attachment_preview(maintenance_order, attachment)
+    if attachment.previewable?
+      image_tag(maintenance_order_attachment_path(maintenance_order, attachment), alt: attachment.filename, loading: :lazy,
+                                                                                  class: 'attachment-thumbnail')
+    else
+      content_tag(:span, icon(DOCUMENT_ICONS.fetch(attachment.content_type, DEFAULT_DOCUMENT_ICON)), class: 'attachment-document-icon')
+    end
+  end
+
+  def maintenance_order_attachment_details(attachment)
+    safe_join([number_to_human_size(attachment.byte_size), l(attachment.created_at, format: :short)], ' · ')
+  end
+
+  def maintenance_order_attachment_menu(maintenance_order, attachment)
+    return [] unless can?(:update, :maintenance_orders) && maintenance_order.attachable?
+
+    [maintenance_order_attachment_destroy_menu(maintenance_order, attachment)]
+  end
+
+  private
+
+  def gallery_storage_ready?(tenant)
+    R2.disk? || R2.configured?(tenant)
+  end
+
+  def maintenance_order_attachment_destroy_menu(maintenance_order, attachment)
+    Menu.new(
+      name: :destroy,
+      record: attachment,
+      url: maintenance_order_attachment_path(maintenance_order, attachment),
+      icon: :'x-circle',
+      data: {
+        turbo_confirm: t('maintenance_order_attachments.confirm_destroy', filename: attachment.filename),
+        turbo_method: :delete,
+      },
+    )
+  end
+end

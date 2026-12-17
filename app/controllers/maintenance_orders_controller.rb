@@ -29,6 +29,7 @@ class MaintenanceOrdersController < BaseController
     authorize!(:read, :maintenance_orders)
 
     load_maintenance_order_details
+    @attachments = listing_page(@maintenance_order.attachments.ordered, param_name: :attachments_page)
 
     respond_to do |format|
       format.html

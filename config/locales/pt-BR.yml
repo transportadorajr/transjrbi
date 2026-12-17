@@ -1,6 +1,12 @@
 pt-BR:
   activerecord:
     models:
+      gallery/folder:
+        one: Pasta
+        other: Pastas
+      gallery/item:
+        one: Arquivo
+        other: Arquivos
       vehicle_component_change:
         one: Troca na estrada
         other: Trocas na estrada
@@ -161,6 +167,21 @@ pt-BR:
         one: Motorista excluído
         other: Motoristas excluídos
     attributes:
+      gallery/folder:
+        tenant: Empresa
+        parent: Pasta superior
+        owner: Dono
+        name: Nome
+        path: Caminho
+        key: Identificador
+      gallery/item:
+        tenant: Empresa
+        folder: Pasta
+        uploaded_by: Enviado por
+        key: Chave
+        filename: Nome do arquivo
+        content_type: Tipo do arquivo
+        byte_size: Tamanho
       vehicle_component_change:
         plate: Placa
         component_type: Item
@@ -1486,6 +1507,8 @@ pt-BR:
         approved_by_name: Aprovado por
         invoice_number: Nº da NF
         notes: Observação
+      maintenance_order_attachment_form:
+        files: Arquivos
       maintenance_order_finish_form:
         finished_at: Data e hora de conclusão
         release_test_type: Teste de liberação
@@ -1820,6 +1843,14 @@ pt-BR:
               inclusion: contém funcionário que não está ativo na oficina
             estimated_completion_at:
               before_opening: não pode ser antes da abertura da OS
+        maintenance_order_attachment_form:
+          attributes:
+            base:
+              not_attachable: Não é possível anexar arquivos a uma OS cancelada.
+              content_type: O arquivo %{filename} não é uma imagem ou PDF.
+              too_large: O arquivo %{filename} passa de %{size} MB.
+            files:
+              too_many: 'devem ser no máximo %{count} por envio'
         maintenance_order_finish_form:
           attributes:
             base:
@@ -2386,6 +2417,8 @@ pt-BR:
       revenue_goals:
         update: Salvar Metas
     tooltips:
+      gallery/item:
+        destroy: Excluir
       vehicle_component_change:
         edit: Alterar
       emergency_contact:
@@ -4922,6 +4955,26 @@ pt-BR:
       counted_quantity: Quantidade contada
       counted_quantity_hint: A diferença para o saldo atual é registrada como ajuste.
       notes_hint: Explique o motivo do ajuste (ex. inventário, perda, avaria).
+  maintenance_order_attachments:
+    title: Anexos
+    empty: Nenhum arquivo anexado a esta OS.
+    files: Arquivos
+    upload: Enviar arquivos
+    hint: Fotos (JPG, PNG, WEBP, HEIC) ou PDF, até %{count} arquivos de %{size} MB por envio.
+    storage_not_configured: O armazenamento de arquivos (Cloudflare R2) não está configurado. Peça ao administrador para configurá-lo na tela de Integrações.
+    confirm_destroy: Tem certeza que deseja excluir o arquivo %{filename}?
+    locked: Não é possível alterar os anexos de uma OS cancelada.
+    create:
+      success:
+        one: Arquivo anexado com sucesso.
+        other: '%{count} arquivos anexados com sucesso.'
+    destroy:
+      success: Arquivo excluído com sucesso.
+  gallery:
+    roots:
+      maintenance: Manutenção
+    folders:
+      maintenance_order: OS %{number}
   maintenance_order_items:
     part:
       add: Adicionar peça

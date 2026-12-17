@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_17_195946) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_17_223224) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -988,6 +988,39 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_195946) do
     t.index ["transport_document_id"], name: "index_freight_splits_on_transport_document_id", unique: true
   end
 
+  create_table "gallery_folders", force: :cascade do |t|
+    t.bigint "tenant_id", null: false
+    t.bigint "parent_id"
+    t.string "owner_type"
+    t.bigint "owner_id"
+    t.string "name", null: false
+    t.string "path", null: false
+    t.string "key"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["owner_type", "owner_id"], name: "index_gallery_folders_on_owner", unique: true
+    t.index ["parent_id"], name: "index_gallery_folders_on_parent_id"
+    t.index ["tenant_id", "key"], name: "index_gallery_folders_on_tenant_id_and_key", unique: true
+    t.index ["tenant_id", "parent_id", "name"], name: "index_gallery_folders_on_tenant_id_and_parent_id_and_name", unique: true, nulls_not_distinct: true
+    t.index ["tenant_id"], name: "index_gallery_folders_on_tenant_id"
+  end
+
+  create_table "gallery_items", force: :cascade do |t|
+    t.bigint "tenant_id", null: false
+    t.bigint "folder_id", null: false
+    t.bigint "uploaded_by_id"
+    t.string "key", null: false
+    t.string "filename", null: false
+    t.string "content_type", null: false
+    t.bigint "byte_size", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["folder_id"], name: "index_gallery_items_on_folder_id"
+    t.index ["key"], name: "index_gallery_items_on_key", unique: true
+    t.index ["tenant_id"], name: "index_gallery_items_on_tenant_id"
+    t.index ["uploaded_by_id"], name: "index_gallery_items_on_uploaded_by_id"
+  end
+
   create_table "good_job_batches", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
@@ -1955,6 +1988,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_195946) do
   add_foreign_key "freight_splits", "atua_transport_documents", column: "transport_document_id"
   add_foreign_key "freight_splits", "freight_split_rules"
   add_foreign_key "freight_splits", "tenants"
+  add_foreign_key "gallery_folders", "gallery_folders", column: "parent_id"
+  add_foreign_key "gallery_folders", "tenants"
+  add_foreign_key "gallery_items", "gallery_folders", column: "folder_id"
+  add_foreign_key "gallery_items", "tenants"
+  add_foreign_key "gallery_items", "users", column: "uploaded_by_id"
   add_foreign_key "holidays", "tenants"
   add_foreign_key "insurance_rates", "tenants"
   add_foreign_key "job_positions", "tenants"
