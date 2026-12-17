@@ -19,9 +19,11 @@ RSpec.describe R2::Account do
     end
   end
 
-  it 'allows a single account per tenant' do
-    account = create(:r2_account)
+  context 'with an account of the tenant' do
+    let!(:account) { create(:r2_account) }
 
-    expect(build(:r2_account, tenant: account.tenant)).not_to be_valid
+    it 'allows a single account per tenant' do
+      expect(build(:r2_account, tenant: account.tenant)).not_to be_valid
+    end
   end
 end

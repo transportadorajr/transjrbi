@@ -266,5 +266,16 @@ describe 'Integrations' do
       expect(page).to have_button('Salvar Integração')
       expect(page.evaluate_script('document.documentElement.scrollWidth <= window.innerWidth')).to be(true)
     end
+
+    scenario 'stacks the Cloudflare R2 fields without scrolling horizontally' do
+      visit edit_integrations_r2_account_path
+      use_mobile_screen
+
+      expect(page).to have_field('ID da conta Cloudflare')
+      expect(page).to have_field('Bucket')
+      expect(page.evaluate_script("document.querySelector('#r2_account_bucket').getBoundingClientRect().top > " \
+                                  "document.querySelector('#r2_account_account_id').getBoundingClientRect().bottom")).to be(true)
+      expect(page.evaluate_script('document.documentElement.scrollWidth <= window.innerWidth')).to be(true)
+    end
   end
 end

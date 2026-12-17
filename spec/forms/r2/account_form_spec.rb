@@ -27,16 +27,19 @@ RSpec.describe R2::AccountForm do
       expect(form.errors.full_messages).to contain_exactly('ID da conta Cloudflare não é válido', 'Bucket não é válido')
     end
 
-    it 'loads and updates the stored account' do
-      account = create(:r2_account, tenant:, bucket: 'old-bucket')
-      form = described_class.for_tenant(tenant)
+    context 'with a stored account' do
+      let!(:account) { create(:r2_account, tenant:, bucket: 'old-bucket') }
 
-      expect(form.account_id).to eq(account.account_id)
+      it 'loads and updates the stored account' do
+        form = described_class.for_tenant(tenant)
 
-      form.bucket = 'new-bucket'
+        expect(form.account_id).to eq(account.account_id)
 
-      expect { expect(form.save).to be(true) }.not_to change(R2::Account, :count)
-      expect(account.reload.bucket).to eq('new-bucket')
+        form.bucket = 'new-bucket'
+
+        expect { expect(form.save).to be(true) }.not_to change(R2::Account, :count)
+        expect(account.reload.bucket).to eq('new-bucket')
+      end
     end
   end
 end
