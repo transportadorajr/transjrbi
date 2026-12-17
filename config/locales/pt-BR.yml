@@ -1517,6 +1517,7 @@ pt-BR:
         supervisor_id: Encarregado
         supervisor_signature: Assinatura do encarregado
       maintenance_order_form:
+        attachment_files: Arquivos
         plate: Placa
         opened_at: Data e hora de abertura
         estimated_completion_at: Previsão de término
@@ -1846,7 +1847,7 @@ pt-BR:
         maintenance_order_attachment_form:
           attributes:
             base:
-              not_attachable: Não é possível anexar arquivos a uma OS cancelada.
+              not_attachable: Só é possível anexar arquivos a uma OS pendente.
               content_type: O arquivo %{filename} não é uma imagem ou PDF.
               too_large: O arquivo %{filename} passa de %{size} MB.
             files:
@@ -4959,15 +4960,9 @@ pt-BR:
     title: Anexos
     empty: Nenhum arquivo anexado a esta OS.
     files: Arquivos
-    upload: Enviar arquivos
     hint: Fotos (JPG, PNG, WEBP, HEIC) ou PDF, até %{count} arquivos de %{size} MB por envio.
     storage_not_configured: O armazenamento de arquivos (Cloudflare R2) não está configurado. Peça ao administrador para configurá-lo na tela de Integrações.
     confirm_destroy: Tem certeza que deseja excluir o arquivo %{filename}?
-    locked: Não é possível alterar os anexos de uma OS cancelada.
-    create:
-      success:
-        one: Arquivo anexado com sucesso.
-        other: '%{count} arquivos anexados com sucesso.'
     destroy:
       success: Arquivo excluído com sucesso.
   gallery:

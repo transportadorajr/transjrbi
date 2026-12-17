@@ -13,6 +13,12 @@ RSpec.describe Gallery::FolderForCommand do
     expect(folder.parent).to have_attributes(tenant:, key: 'maintenance', name: 'Manutenção', path: 'manutencao', parent: nil)
   end
 
+  it 'leaves the folder on the order' do
+    folder = described_class.call(maintenance_order)
+
+    expect(maintenance_order.gallery_folder).to eq(folder)
+  end
+
   it 'returns the existing folder when called again' do
     folder = described_class.call(maintenance_order)
 

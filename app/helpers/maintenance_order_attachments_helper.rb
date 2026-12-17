@@ -2,11 +2,17 @@ module MaintenanceOrderAttachmentsHelper
   DOCUMENT_ICONS = { 'application/pdf' => :'file-earmark-pdf' }.freeze
   DEFAULT_DOCUMENT_ICON = :'file-earmark'
 
-  def maintenance_order_attachments_upload(maintenance_order)
-    return unless can?(:update, :maintenance_orders) && maintenance_order.attachable?
-    return content_tag(:p, t('maintenance_order_attachments.storage_not_configured'), class: 'alert alert-warning') unless gallery_storage_ready?(maintenance_order.tenant)
+  def maintenance_order_attachments_input(form_builder)
+    return content_tag(:p, t('maintenance_order_attachments.storage_not_configured'), class: 'alert alert-warning mb-0') unless gallery_storage_ready?(form_builder.object.tenant)
 
-    render 'maintenance_order_attachments/form', maintenance_order:
+    form_builder.input :attachment_files, as: :file, input_html: { multiple: true, accept: MaintenanceOrderAttachmentForm::ACCEPT,
+                                                                   class: 'form-control bg-light' }
+  end
+
+  def maintenance_order_form_attachments(maintenance_order_form, attachments)
+    return unless maintenance_order_form.persisted? && attachments.any?
+
+    render 'maintenance_order_attachments/grid', attachments:, maintenance_order: maintenance_order_form.maintenance_order, manageable: true
   end
 
   def maintenance_order_attachments_hint
@@ -27,8 +33,8 @@ module MaintenanceOrderAttachmentsHelper
     safe_join([number_to_human_size(attachment.byte_size), l(attachment.created_at, format: :short)], ' · ')
   end
 
-  def maintenance_order_attachment_menu(maintenance_order, attachment)
-    return [] unless can?(:update, :maintenance_orders) && maintenance_order.attachable?
+  def maintenance_order_attachment_menu(maintenance_order, attachment, manageable:)
+    return [] unless manageable && can?(:update, :maintenance_orders) && maintenance_order.editable?
 
     [maintenance_order_attachment_destroy_menu(maintenance_order, attachment)]
   end

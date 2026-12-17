@@ -1,5 +1,4 @@
 class MaintenanceOrderAttachmentForm < BaseForm
-  PERMITTED_ATTRIBUTES = [{ files: [] }].freeze
   ALLOWED_CONTENT_TYPES = %w[image/jpeg image/png image/webp image/heic image/heif application/pdf].freeze
   ACCEPT = 'image/*,application/pdf'.freeze
   MAX_FILE_SIZE = 20.megabytes
@@ -64,7 +63,7 @@ class MaintenanceOrderAttachmentForm < BaseForm
   end
 
   def order_must_accept_attachments
-    return if maintenance_order&.attachable?
+    return if maintenance_order&.editable?
 
     errors.add(:base, :not_attachable)
   end

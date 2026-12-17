@@ -1,0 +1,10 @@
+<div class="card form-card mb-4" id="attachments">
+  <div class="form-card-header">
+    <p class="form-card-title"><%= t('maintenance_order_attachments.title') %></p>
+    <p class="form-card-subtitle"><%= maintenance_order_attachments_hint %></p>
+  </div>
+  <div class="form-card-body">
+    <%= maintenance_order_attachments_input(f) %>
+    <%= maintenance_order_form_attachments(maintenance_order_form, attachments) %>
+  </div>
+</div>

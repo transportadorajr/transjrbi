@@ -58,15 +58,13 @@ RSpec.describe MaintenanceOrderAttachmentForm do
     expect(form.errors.full_messages).to eq(['Arquivos devem ser no máximo 1 por envio'])
   end
 
-  it 'refuses files on a cancelled order' do
-    form = build_form([photo], order: create(:maintenance_order, tenant:, status_type: 'cancelled'))
+  it 'refuses files on an order that is no longer pending' do
+    %w[finished cancelled].each do |status_type|
+      form = build_form([photo], order: create(:maintenance_order, tenant:, status_type:))
 
-    expect { expect(form.save).to be_falsey }.not_to change(Gallery::Item, :count)
-    expect(form.errors.full_messages).to eq(['Não é possível anexar arquivos a uma OS cancelada.'])
-  end
-
-  it 'accepts files on a finished order' do
-    expect(build_form([photo], order: create(:maintenance_order, tenant:, status_type: 'finished')).save).to be(true)
+      expect { expect(form.save).to be_falsey }.not_to change(Gallery::Item, :count)
+      expect(form.errors.full_messages).to eq(['Só é possível anexar arquivos a uma OS pendente.'])
+    end
   end
 
   context 'when the storage fails in the middle of the upload' do

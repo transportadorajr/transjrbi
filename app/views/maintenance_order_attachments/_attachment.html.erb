@@ -9,7 +9,7 @@
         <span class="attachment-name d-block fw-semibold"><%= attachment.filename %></span>
         <span class="text-muted"><%= maintenance_order_attachment_details(attachment) %></span>
       </p>
-      <%= responsive_actions_menu(maintenance_order_attachment_menu(maintenance_order, attachment)) %>
+      <%= responsive_actions_menu(maintenance_order_attachment_menu(maintenance_order, attachment, manageable:)) %>
     </div>
   </div>
 </div>

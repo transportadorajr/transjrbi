@@ -109,10 +109,6 @@ class MaintenanceOrder < ApplicationRecord
     I18n.t('gallery.folders.maintenance_order', number:)
   end
 
-  def attachable?
-    !cancelled?
-  end
-
   def editable?
     PENDING_STATUSES.include?(status_type.to_sym)
   end

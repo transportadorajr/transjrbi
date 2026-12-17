@@ -28,7 +28,7 @@ module Gallery
 
     def create_folder
       parent = root
-      Folder.transaction(requires_new: true) { Folder.create!(tenant:, parent:, owner:, name: owner.gallery_folder_name) }
+      Folder.transaction(requires_new: true) { owner.create_gallery_folder!(tenant:, parent:, name: owner.gallery_folder_name) }
     rescue ActiveRecord::RecordNotUnique
       owner.reload_gallery_folder
     end

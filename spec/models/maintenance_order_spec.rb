@@ -90,13 +90,6 @@ RSpec.describe MaintenanceOrder do
     end
   end
 
-  describe '#attachable?' do
-    it 'accepts attachments in every status but cancelled' do
-      expect(described_class::STATUSES.index_with { build(:maintenance_order, status_type: it).attachable? })
-        .to eq(open: true, in_progress: true, waiting_parts: true, finished: true, cancelled: false)
-    end
-  end
-
   describe '#gallery_folder_name' do
     it 'names the gallery folder after the order number' do
       expect(build(:maintenance_order, number: 15).gallery_folder_name).to eq('OS 15')

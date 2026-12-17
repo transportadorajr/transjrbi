@@ -14,6 +14,7 @@ class MaintenanceOrdersController < BaseController
   before_action :set_maintenance_order, only: %i[show edit update start wait_parts cancel finishing finish]
   before_action :require_editable_order, only: %i[edit update finishing finish]
   before_action :load_form_options, only: %i[new create edit update]
+  before_action :load_attachments, only: %i[show edit update]
 
   def index
     authorize!(:read, :maintenance_orders)
@@ -29,7 +30,6 @@ class MaintenanceOrdersController < BaseController
     authorize!(:read, :maintenance_orders)
 
     load_maintenance_order_details
-    @attachments = listing_page(@maintenance_order.attachments.ordered, param_name: :attachments_page)
 
     respond_to do |format|
       format.html
@@ -53,7 +53,8 @@ class MaintenanceOrdersController < BaseController
   def create
     authorize!(:create, :maintenance_orders)
 
-    @maintenance_order_form = MaintenanceOrderForm.new(tenant: current_tenant, opened_by: current_user, **new_maintenance_order_params)
+    @maintenance_order_form = MaintenanceOrderForm.new(tenant: current_tenant, opened_by: current_user, uploaded_by: current_user,
+                                                       **new_maintenance_order_params)
 
     if @maintenance_order_form.save
       redirect_to maintenance_order_path(@maintenance_order_form.maintenance_order),
@@ -68,7 +69,7 @@ class MaintenanceOrdersController < BaseController
     authorize!(:update, :maintenance_orders)
 
     @maintenance_order_form = MaintenanceOrderForm.for_maintenance_order(@maintenance_order)
-    @maintenance_order_form.assign_attributes(maintenance_order_params)
+    @maintenance_order_form.assign_attributes(uploaded_by: current_user, **maintenance_order_params)
 
     if @maintenance_order_form.save
       redirect_to maintenance_order_path(@maintenance_order), notice: t('.success')
@@ -141,6 +142,10 @@ class MaintenanceOrdersController < BaseController
     @maintenance_order = current_tenant.maintenance_orders.find(params.expect(:id))
   end
 
+  def load_attachments
+    @attachments = listing_page(@maintenance_order.attachments.ordered, param_name: :attachments_page)
+  end
+
   def load_form_options
     @plates = current_tenant.atua_vehicles.active.where.not(plate: [nil, '']).distinct.order(:plate).pluck(:plate)
     @drivers = current_tenant.atua_vehicles.drivers.order(:driver_name)
@@ -160,7 +165,7 @@ class MaintenanceOrdersController < BaseController
 
   def new_maintenance_order_params
     params.expect(maintenance_order: [*MaintenanceOrderForm::ORDER_ATTRIBUTES,
-                                      { mechanic_ids: [], parts_attributes: [MaintenanceOrderPartForm::PERMITTED_ATTRIBUTES],
+                                      { mechanic_ids: [], attachment_files: [], parts_attributes: [MaintenanceOrderPartForm::PERMITTED_ATTRIBUTES],
                                         services_attributes: [MaintenanceOrderServiceForm::PERMITTED_ATTRIBUTES] }])
   end
 end
