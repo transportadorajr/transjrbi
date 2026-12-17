@@ -1,7 +1,7 @@
 module TablesHelper
   def html_table_to_rows(table: nil)
     page.document.synchronize do
-      (table || first('table')).all('tr').map { |row| row.all('th,td').map { |cell| cell.text.squish } }
+      (table&.reload || first('table')).all('tr').map { |row| row.all('th,td').map { |cell| cell.text.squish } }
     end
   end
 
