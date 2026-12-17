@@ -943,6 +943,9 @@ pt-BR:
         admin_token: Token de administração
       tomtom/account:
         api_key: Chave da API
+      r2/account:
+        account_id: ID da conta Cloudflare
+        bucket: Bucket
       atua/device_registration:
         tenant: Empresa
         status_type: Situação
@@ -1208,6 +1211,9 @@ pt-BR:
         admin_token: Token de administração
       tomtom/account_form:
         api_key: Chave da API
+      r2/account_form:
+        account_id: ID da conta Cloudflare
+        bucket: Bucket
       user_confirmation_form:
         password: Senha
         password_confirmation: Confirme a senha
@@ -2647,10 +2653,12 @@ pt-BR:
       atua: Atua
       whatsapp: WhatsApp
       tomtom: TomTom
+      r2: Cloudflare R2
     descriptions:
       atua: Endereço, usuário e dispositivo autorizado usados para baixar os relatórios da Atua desta empresa.
       whatsapp: Tokens da API de WhatsApp da River usados para conectar os números dos usuários e enviar mensagens.
       tomtom: Chave da API usada para calcular as distâncias e os trechos vazios das viagens.
+      r2: Conta e bucket do Cloudflare R2 onde as imagens desta empresa são armazenadas.
     status:
       configured: Configurada
       not_configured: Não configurada
@@ -2666,6 +2674,8 @@ pt-BR:
         submit: Salvar Integração
         atua_url_hint: 'Ex.: https://suaempresa.atua.com.br/adm'
         whatsapp_url_hint: Deixe em branco para usar %{url}.
+        r2_account_id_hint: Os 32 caracteres exibidos no painel do R2, em Account Details.
+        r2_bucket_hint: 'Nome do bucket criado no R2. Ex.: river-imagens'
         secret_stored_hint: Por segurança o valor atual não é exibido. Deixe em branco para mantê-lo.
         secret_missing_hint: Ainda não configurado.
     atua_accounts:
@@ -2675,6 +2685,9 @@ pt-BR:
       update:
         success: Integração com %{integration} salva com sucesso.
     tomtom_accounts:
+      update:
+        success: Integração com %{integration} salva com sucesso.
+    r2_accounts:
       update:
         success: Integração com %{integration} salva com sucesso.
   users:
@@ -6794,6 +6807,13 @@ pt-BR:
       rate_limited: O TomTom recusou a requisição por excesso de consultas (HTTP 429).
       unexpected_status: O TomTom respondeu HTTP %{status}.
       request_failed: 'A requisição para o TomTom em %{path} falhou: %{reason}.'
+  r2:
+    errors:
+      missing_account: 'Configuração do Cloudflare R2 incompleta: falta a conta ou o bucket. Configure a integração na aba Integrações.'
+      missing_credential: 'Configuração do Cloudflare R2 incompleta: falta %{key} nas credentials.'
+      request_failed: 'A requisição para o Cloudflare R2 do arquivo %{key} falhou: %{reason}.'
+      invalid_key: 'O nome do arquivo %{key} não é válido para o Cloudflare R2.'
+      file_not_found: Arquivo não encontrado.
   whatsapp:
     errors:
       missing_credential: 'Configuração do WhatsApp incompleta: falta %{key}. Configure a integração na aba Integrações.'

@@ -43,6 +43,8 @@ describe 'Integrations' do
         expect(card_text(:whatsapp)).to start_with('WhatsApp Não configurada')
         expect(card_text(:tomtom)).to start_with('TomTom Configurada')
         expect(card_text(:tomtom)).to include('Alterada em 10/12/2026 09:30')
+        expect(card_text(:r2)).to eq('Cloudflare R2 Não configurada Conta e bucket do Cloudflare R2 onde as imagens desta empresa são armazenadas. ' \
+                                     'Configurar')
         expect(page).to have_no_text('tenant-tomtom-key')
         expect(Tomtom::Account.where(tenant:).count).to eq(1)
         expect(Atua::Account.where(tenant:).count).to eq(0)
@@ -132,6 +134,62 @@ describe 'Integrations' do
         expect(tenant.reload.tomtom_account.api_key).to eq('tomtom-key')
       end
     end
+
+    context 'without a Cloudflare R2 account' do
+      before { stub_r2_credentials }
+
+      scenario 'configures the R2 account and bucket' do
+        visit integrations_path
+        within('#integration_r2') { click_on 'Configurar' }
+
+        expect(page).to have_current_path(edit_integrations_r2_account_path)
+
+        fill_in 'ID da conta Cloudflare', with: ' 0123456789abcdef0123456789abcdef '
+        fill_in 'Bucket', with: 'river-images'
+
+        expect { click_on 'Salvar Integração' }.to change(R2::Account, :count).by(1)
+
+        expect(page).to have_current_path(integrations_path)
+        expect(page).to have_text('Integração com Cloudflare R2 salva com sucesso.')
+        expect(card_text(:r2)).to start_with('Cloudflare R2 Configurada')
+        expect(tenant.reload.r2_account).to have_attributes(account_id: '0123456789abcdef0123456789abcdef', bucket: 'river-images')
+        expect(other_tenant.reload.r2_account).to be_nil
+      end
+
+      scenario 'shows the errors of an invalid account' do
+        visit edit_integrations_r2_account_path
+        fill_in 'ID da conta Cloudflare', with: 'my-account'
+
+        expect { click_on 'Salvar Integração' }.not_to change(R2::Account, :count)
+
+        expect(page).to have_text('ID da conta Cloudflare não é válido')
+        expect(page).to have_text('Bucket não pode ficar em branco')
+      end
+    end
+
+    context 'with a Cloudflare R2 account and without the credentials' do
+      let!(:account) { create(:r2_account, tenant:, bucket: 'old-bucket') }
+
+      before { stub_r2_credentials(access_key_id: nil, secret_access_key: nil) }
+
+      scenario 'shows the integration as not configured until the keys are in the credentials' do
+        visit integrations_path
+
+        expect(card_text(:r2)).to start_with('Cloudflare R2 Não configurada')
+
+        within('#integration_r2') { click_on 'Configurar' }
+
+        expect(page).to have_field('ID da conta Cloudflare', with: account.account_id)
+        expect(page).to have_field('Bucket', with: 'old-bucket')
+
+        fill_in 'Bucket', with: 'new-bucket'
+
+        expect { click_on 'Salvar Integração' }.not_to change(R2::Account, :count)
+
+        expect(page).to have_text('Integração com Cloudflare R2 salva com sucesso.')
+        expect(account.reload.bucket).to eq('new-bucket')
+      end
+    end
   end
 
   context 'when an operator with read access is signed in on the app host', :app do
@@ -206,6 +264,17 @@ describe 'Integrations' do
       within('#integration_atua') { click_on 'Configurar' }
 
       expect(page).to have_button('Salvar Integração')
+      expect(page.evaluate_script('document.documentElement.scrollWidth <= window.innerWidth')).to be(true)
+    end
+
+    scenario 'stacks the Cloudflare R2 fields without scrolling horizontally' do
+      visit edit_integrations_r2_account_path
+      use_mobile_screen
+
+      expect(page).to have_field('ID da conta Cloudflare')
+      expect(page).to have_field('Bucket')
+      expect(page.evaluate_script("document.querySelector('#r2_account_bucket').getBoundingClientRect().top > " \
+                                  "document.querySelector('#r2_account_account_id').getBoundingClientRect().bottom")).to be(true)
       expect(page.evaluate_script('document.documentElement.scrollWidth <= window.innerWidth')).to be(true)
     end
   end
