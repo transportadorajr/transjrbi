@@ -18,7 +18,7 @@ primeira entrega, de propósito).
 | --- | --- | --- |
 | Integração com IA | Adiado | Diretoria |
 | Número que envia as mensagens geradas pela IA | Pendente | Diretoria |
-| Versão da Evolution | Pendente (recomendação: `v2.3.8`) | Desenvolvimento, com aval da diretoria |
+| Versão da Evolution | Decidido em 2026-12-18: `v2.3.8` | Desenvolvimento, com aval da diretoria |
 | Chips de produção e de homologação | Pendente | Administrativo |
 | Perfis e usuários iniciais | Pendente | Operação |
 | Prazo de retenção (LGPD) | Pendente (recomendação: 180 dias) | Jurídico / RH |
@@ -51,9 +51,9 @@ Consequências no plano:
 A empresa precisa decidir de qual número saem as respostas do Copiloto (um chip novo e dedicado,
 como o plano recomenda, ou outro). Esta decisão destrava a 2.1.
 
-### 2.3 Versão da Evolution: recomendação `v2.3.8`
+### 2.3 Versão da Evolution: decidido em 2026-12-18, `v2.3.8`
 
-Recomendação: imagem `evoapicloud/evolution-api:v2.3.8`, publicada em 2026-11-23, sempre com a
+Decisão: imagem `evoapicloud/evolution-api:v2.3.8`, publicada em 2026-11-23, sempre com a
 tag fixa (nunca `latest`).
 
 - A linha 2.3.x não exige ativação de licença.
