@@ -1,4 +1,4 @@
-<%= tag.div class: 'attachment-gallery', data: { controller: 'attachment-carousel' } do %>
+<%= tag.div class: ['attachment-gallery', gallery_class], data: { controller: 'attachment-carousel' } do %>
   <%= maintenance_order_attachment_carousel(maintenance_order, viewable) %>
   <div class="row g-2 attachment-grid">
     <%= render partial: 'maintenance_order_attachments/attachment', collection: attachments, as: :attachment,

@@ -5,18 +5,20 @@ module MaintenanceOrderAttachmentsHelper
   def maintenance_order_attachments_input(form_builder)
     return content_tag(:p, t('maintenance_order_attachments.storage_not_configured'), class: 'alert alert-warning mb-0') unless gallery_storage_ready?(form_builder.object.tenant)
 
-    form_builder.input :attachment_files, as: :file, input_html: { multiple: true, accept: MaintenanceOrderAttachmentForm::ACCEPT,
-                                                                   class: 'form-control bg-light' }
+    form_builder.input :attachment_files, as: :file, wrapper_html: { class: 'mb-0' }, input_html: { multiple: true, accept: MaintenanceOrderAttachmentForm::ACCEPT,
+                                                                                                    class: 'form-control bg-light' }
   end
 
   def maintenance_order_form_attachments(maintenance_order_form, attachments)
     return unless maintenance_order_form.persisted? && attachments.any?
 
-    maintenance_order_attachments_grid(attachments, maintenance_order: maintenance_order_form.maintenance_order, manageable: true)
+    maintenance_order_attachments_grid(attachments, maintenance_order: maintenance_order_form.maintenance_order, manageable: true,
+                                                    gallery_class: 'mb-2')
   end
 
-  def maintenance_order_attachments_grid(attachments, maintenance_order:, manageable:)
-    render 'maintenance_order_attachments/grid', attachments:, maintenance_order:, manageable:, viewable: attachments.select(&:viewable?)
+  def maintenance_order_attachments_grid(attachments, maintenance_order:, manageable:, gallery_class: nil)
+    render 'maintenance_order_attachments/grid', attachments:, maintenance_order:, manageable:, gallery_class:,
+                                                 viewable: attachments.select(&:viewable?)
   end
 
   def maintenance_order_attachment_carousel(maintenance_order, viewable)

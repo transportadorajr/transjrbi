@@ -1379,8 +1379,20 @@ $counter-accent-colors: (
   }
 
   .btn-close {
-    filter: var(--bs-btn-close-white-filter);
-    opacity: 0.9;
+    filter: invert(1) grayscale(100%) brightness(200%);
+    opacity: 1;
+  }
+
+  .btn-light {
+    --bs-btn-color: var(--bs-dark);
+    --bs-btn-bg: var(--bs-white);
+    --bs-btn-border-color: var(--bs-white);
+    --bs-btn-hover-color: var(--bs-dark);
+    --bs-btn-hover-bg: var(--bs-gray-200);
+    --bs-btn-hover-border-color: var(--bs-gray-200);
+    --bs-btn-active-color: var(--bs-dark);
+    --bs-btn-active-bg: var(--bs-gray-300);
+    --bs-btn-active-border-color: var(--bs-gray-300);
   }
 }
 
@@ -1435,7 +1447,6 @@ $counter-accent-colors: (
   top: calc(var(--attachment-carousel-height) / 2);
   z-index: 2;
   transform: translateY(-50%);
-  opacity: 0.85;
 }
 
 .attachment-carousel-prev {

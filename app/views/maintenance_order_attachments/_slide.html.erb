@@ -9,7 +9,7 @@
         <%= t('maintenance_order_attachments.carousel.counter', current: attachment_counter + 1, total:) %>
       </span>
     </p>
-    <%= link_to maintenance_order_attachment_path(maintenance_order, attachment), class: 'btn btn-sm btn-outline-light text-nowrap',
+    <%= link_to maintenance_order_attachment_path(maintenance_order, attachment), class: 'btn btn-sm btn-light text-nowrap',
                                                                                   target: '_blank', rel: 'noopener', data: { turbo: false } do %>
       <%= icon(:'box-arrow-up-right', class: 'me-1') %>
       <%= t('maintenance_order_attachments.carousel.open') %>

@@ -388,6 +388,30 @@ describe 'Maintenance order attachments', :maintenance, flipper: :maintenance do
       expect(page).to have_no_css('#attachment_lightbox.show')
     end
 
+    scenario 'shows every button of the lightbox in white' do
+      visit maintenance_order_path(maintenance_order)
+      open_thumbnail('freio.jpg')
+
+      within('#attachment_lightbox') { expect(page).to have_link('Abrir em nova aba') }
+      colors = page.evaluate_script(<<~JS)
+        Array.from(document.querySelectorAll('#attachment_lightbox .carousel-item.active .btn, #attachment_lightbox .attachment-carousel-nav'))
+          .map(button => getComputedStyle(button).backgroundColor)
+      JS
+      expect(colors).to eq(['rgb(255, 255, 255)'] * 3)
+      expect(page.evaluate_script("getComputedStyle(document.querySelector('#attachment_lightbox .btn-close')).filter"))
+        .to include('invert(1)')
+    end
+
+    scenario 'places the upload field right below the thumbnails when editing' do
+      visit edit_maintenance_order_path(maintenance_order)
+
+      gap = page.evaluate_script(<<~JS)
+        document.querySelector('#attachments .input.file').getBoundingClientRect().top -
+          document.querySelector('#attachments .attachment-grid').getBoundingClientRect().bottom
+      JS
+      expect(gap).to be_between(0, 8)
+    end
+
     scenario 'keeps a file the browser cannot show out of the lightbox' do
       visit maintenance_order_path(maintenance_order)
 
