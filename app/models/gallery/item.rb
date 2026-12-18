@@ -1,6 +1,7 @@
 module Gallery
   class Item < ApplicationRecord
     PREVIEWABLE_CONTENT_TYPES = %w[image/jpeg image/png image/webp image/gif].freeze
+    PDF_CONTENT_TYPE = 'application/pdf'.freeze
 
     paginates_per 12
 
@@ -17,6 +18,14 @@ module Gallery
 
     def previewable?
       PREVIEWABLE_CONTENT_TYPES.include?(content_type)
+    end
+
+    def pdf?
+      content_type == PDF_CONTENT_TYPE
+    end
+
+    def viewable?
+      previewable? || pdf?
     end
 
     def confirmation_name

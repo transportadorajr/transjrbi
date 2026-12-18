@@ -1,0 +1,18 @@
+<%= tag.div class: maintenance_order_attachment_slide_class(attachment_counter), id: "slide_#{dom_id(attachment)}" do %>
+  <div class="attachment-carousel-stage">
+    <%= maintenance_order_attachment_slide_media(maintenance_order, attachment) %>
+  </div>
+  <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-2 pt-2">
+    <p class="small mb-0 text-break">
+      <span class="attachment-carousel-name fw-semibold"><%= attachment.filename %></span>
+      <span class="text-muted ms-1">
+        <%= t('maintenance_order_attachments.carousel.counter', current: attachment_counter + 1, total:) %>
+      </span>
+    </p>
+    <%= link_to maintenance_order_attachment_path(maintenance_order, attachment), class: 'btn btn-sm btn-outline-secondary text-nowrap',
+                                                                                  target: '_blank', rel: 'noopener', data: { turbo: false } do %>
+      <%= icon(:'box-arrow-up-right', class: 'me-1') %>
+      <%= t('maintenance_order_attachments.carousel.open') %>
+    <% end %>
+  </div>
+<% end %>

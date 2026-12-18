@@ -4,7 +4,7 @@
   </div>
   <div class="detail-card-body">
     <% if attachments.any? %>
-      <%= render 'maintenance_order_attachments/grid', attachments:, maintenance_order:, manageable: false %>
+      <%= maintenance_order_attachments_grid(attachments, maintenance_order:, manageable: false) %>
     <% else %>
       <p class="text-muted mb-0"><%= t('maintenance_order_attachments.empty') %></p>
     <% end %>

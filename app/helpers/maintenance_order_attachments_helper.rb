@@ -12,7 +12,36 @@ module MaintenanceOrderAttachmentsHelper
   def maintenance_order_form_attachments(maintenance_order_form, attachments)
     return unless maintenance_order_form.persisted? && attachments.any?
 
-    render 'maintenance_order_attachments/grid', attachments:, maintenance_order: maintenance_order_form.maintenance_order, manageable: true
+    maintenance_order_attachments_grid(attachments, maintenance_order: maintenance_order_form.maintenance_order, manageable: true)
+  end
+
+  def maintenance_order_attachments_grid(attachments, maintenance_order:, manageable:)
+    render 'maintenance_order_attachments/grid', attachments:, maintenance_order:, manageable:, viewable: attachments.select(&:viewable?)
+  end
+
+  def maintenance_order_attachment_carousel(maintenance_order, viewable)
+    return if viewable.empty?
+
+    render 'maintenance_order_attachments/carousel', maintenance_order:, viewable:
+  end
+
+  def maintenance_order_attachment_carousel_controls(viewable)
+    return unless viewable.many?
+
+    safe_join([attachment_carousel_control(:prev, :'chevron-left', :previous), attachment_carousel_control(:next, :'chevron-right', :next)])
+  end
+
+  def maintenance_order_attachment_slide_class(index)
+    ['carousel-item', ('active' if index.zero?)]
+  end
+
+  def maintenance_order_attachment_slide_media(maintenance_order, attachment)
+    path = maintenance_order_attachment_path(maintenance_order, attachment)
+    return image_tag(path, alt: attachment.filename, loading: :lazy, class: 'attachment-carousel-image') unless attachment.pdf?
+
+    content_tag(:object, attachment_document_fallback, type: Gallery::Item::PDF_CONTENT_TYPE, class: 'attachment-carousel-document',
+                                                       aria: { label: attachment.filename },
+                                                       data: { attachment_carousel_target: 'document', src: path })
   end
 
   def maintenance_order_attachments_hint
@@ -29,17 +58,11 @@ module MaintenanceOrderAttachmentsHelper
     end
   end
 
-  def maintenance_order_attachment_link_data(attachment)
-    return { turbo: false } unless attachment.previewable?
+  def maintenance_order_attachment_link_data(attachment, viewable)
+    index = viewable.index(attachment)
+    return { turbo: false } unless index
 
-    {
-      turbo: false,
-      bs_toggle: 'modal',
-      bs_target: '#attachment_viewer',
-      image_viewer_target: 'image',
-      image_viewer_name: attachment.filename,
-      action: 'image-viewer#open',
-    }
+    { turbo: false, action: 'attachment-carousel#show:prevent', attachment_carousel_index_param: index }
   end
 
   def maintenance_order_attachment_details(attachment)
@@ -53,6 +76,20 @@ module MaintenanceOrderAttachmentsHelper
   end
 
   private
+
+  def attachment_carousel_control(slide, icon_name, label)
+    title = t("maintenance_order_attachments.carousel.#{label}")
+
+    button_tag icon(icon_name), type: 'button', title:, aria: { label: title },
+                                class: "btn btn-light btn-icon attachment-carousel-nav attachment-carousel-#{slide}",
+                                data: { bs_target: '#attachment_carousel', bs_slide: slide }
+  end
+
+  def attachment_document_fallback
+    content_tag(:span, class: 'attachment-carousel-fallback') do
+      safe_join([icon(:'file-earmark-pdf', class: 'attachment-document-icon'), t('maintenance_order_attachments.carousel.document_unavailable')])
+    end
+  end
 
   def gallery_storage_ready?(tenant)
     R2.disk? || R2.configured?(tenant)

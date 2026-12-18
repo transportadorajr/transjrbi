@@ -1,0 +1,9 @@
+<%= tag.div id: 'attachment_carousel', class: 'carousel slide attachment-carousel mb-3', tabindex: 0,
+            aria: { label: t('maintenance_order_attachments.carousel.label') },
+            data: { attachment_carousel_target: 'carousel', bs_interval: 'false', bs_wrap: 'true' } do %>
+  <div class="carousel-inner">
+    <%= render partial: 'maintenance_order_attachments/slide', collection: viewable, as: :attachment,
+               locals: { maintenance_order:, total: viewable.size } %>
+  </div>
+  <%= maintenance_order_attachment_carousel_controls(viewable) %>
+<% end %>

@@ -70,5 +70,5 @@ application.register('toggle-fields', ToggleFieldsController);
 import FramePollingController from './frame_polling_controller';
 application.register('frame-polling', FramePollingController);
 
-import ImageViewerController from './image_viewer_controller';
-application.register('image-viewer', ImageViewerController);
+import AttachmentCarouselController from './attachment_carousel_controller';
+application.register('attachment-carousel', AttachmentCarouselController);
