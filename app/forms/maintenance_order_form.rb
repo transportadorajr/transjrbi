@@ -34,7 +34,7 @@ class MaintenanceOrderForm < BaseForm
 
   before_validation :normalize_fields
 
-  validates :plate, :opened_at, :equipment_type, :maintenance_type, :priority_type, :execution_place_type,
+  validates :plate, :opened_at, :odometer_km, :equipment_type, :maintenance_type, :priority_type, :execution_place_type,
             :affected_system_type, :reported_defect, presence: true
   validates :equipment_type, inclusion: { in: MaintenanceOrder::EQUIPMENTS.map(&:to_s) }, allow_blank: true
   validates :maintenance_type, inclusion: { in: MaintenanceOrder::MAINTENANCES.map(&:to_s) }, allow_blank: true
@@ -42,7 +42,7 @@ class MaintenanceOrderForm < BaseForm
   validates :execution_place_type, inclusion: { in: MaintenanceOrder::EXECUTION_PLACES.map(&:to_s) }, allow_blank: true
   validates :affected_system_type, inclusion: { in: MaintenanceOrder::AFFECTED_SYSTEMS.map(&:to_s) }, allow_blank: true
   validates :equipment_other, presence: true, if: :equipment_type_other?
-  validates :odometer_km, numericality: { only_integer: true, greater_than_or_equal_to: 0 }, allow_nil: true
+  validates :odometer_km, numericality: { only_integer: true, greater_than: 0 }, allow_nil: true
   validates :hour_meter, numericality: { greater_than_or_equal_to: 0 }, allow_nil: true
   validate :estimated_completion_after_opening
   validate :plate_must_be_registered

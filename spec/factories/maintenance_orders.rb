@@ -4,6 +4,7 @@ FactoryBot.define do
     sequence(:number) { |n| 1000 + n }
     plate { 'EXU1A23' }
     opened_at { Time.zone.local(2026, 11, 11, 8, 30) }
+    odometer_km { 452_300 }
     equipment_type { 'truck_tractor' }
     maintenance_type { 'corrective' }
     priority_type { 'medium' }

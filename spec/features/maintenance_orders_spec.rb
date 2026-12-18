@@ -59,7 +59,8 @@ describe 'Maintenance orders', :maintenance do
         create(:maintenance_order, tenant:, number: 2, plate: 'GKT4567', opened_at: Time.zone.local(2026, 11, 5, 14, 0),
                                    equipment_type: 'other', equipment_other: 'GUINDASTE', maintenance_type: 'preventive',
                                    priority_type: 'low', affected_system_type: 'tires', status_type: 'finished',
-                                   finished_at: Time.zone.local(2026, 11, 6, 9), reported_defect: 'Rodízio de pneus')
+                                   finished_at: Time.zone.local(2026, 11, 6, 9), reported_defect: 'Rodízio de pneus',
+                                   odometer_km: nil)
       end
       let!(:engine_order) do
         create(:maintenance_order, tenant:, number: 3, plate: 'EXU9B87', opened_at: Time.zone.local(2026, 11, 10, 16, 40),
@@ -336,6 +337,7 @@ describe 'Maintenance orders', :maintenance do
           find('.select2-search').fill_in(with: 'aaop')
           find('.select2-option', text: 'AAOP898').click
         end
+        fill_in 'KM', with: '98500'
         select 'Carreta / Semirreboque', from: 'Tipo de equipamento'
         select 'Preventiva', from: 'Tipo de manutenção'
         select 'Pneus / Rodas', from: 'Sistema afetado'
@@ -344,7 +346,7 @@ describe 'Maintenance orders', :maintenance do
 
         expect(page).to have_text('OS 42 aberta com sucesso.')
         expect(MaintenanceOrder.count).to eq(2)
-        expect(MaintenanceOrder.last).to have_attributes(tenant:, number: 42, plate: 'AAOP898', equipment_type: 'trailer',
+        expect(MaintenanceOrder.last).to have_attributes(tenant:, number: 42, plate: 'AAOP898', odometer_km: 98_500, equipment_type: 'trailer',
                                                          maintenance_type: 'preventive', affected_system_type: 'tires')
       end
 
@@ -361,6 +363,7 @@ describe 'Maintenance orders', :maintenance do
             find('.select2-trigger').click
             find('.select2-option', text: 'EXU1A23').click
           end
+          fill_in 'KM', with: '452300'
           select 'Cavalo mecânico', from: 'Tipo de equipamento'
           select 'Corretiva', from: 'Tipo de manutenção'
           select 'Freios', from: 'Sistema afetado'
@@ -473,6 +476,27 @@ describe 'Maintenance orders', :maintenance do
 
         expect(page).to have_text('Placa não pode ficar em branco')
         expect(page).to have_text('Defeito relatado não pode ficar em branco')
+      end
+
+      scenario 'does not open an order without the odometer' do
+        visit new_maintenance_order_path
+        find('input[name="maintenance_order[plate]"]', visible: false).set('EXU1A23')
+        select 'Cavalo mecânico', from: 'Tipo de equipamento'
+        select 'Corretiva', from: 'Tipo de manutenção'
+        select 'Freios', from: 'Sistema afetado'
+        fill_in 'Defeito relatado', with: 'Freio puxando para a direita'
+
+        expect { click_on 'Abrir OS' }.not_to change(MaintenanceOrder, :count)
+
+        expect(page).to have_text('KM não pode ficar em branco')
+        expect(MaintenanceOrder.count).to eq(1)
+
+        fill_in 'KM', with: '452300'
+
+        expect { click_on 'Abrir OS' }.to change(MaintenanceOrder, :count).by(1)
+
+        expect(page).to have_text('OS 42 aberta com sucesso.')
+        expect(MaintenanceOrder.last).to have_attributes(number: 42, plate: 'EXU1A23', odometer_km: 452_300)
       end
     end
   end
