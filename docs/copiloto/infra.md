@@ -1,0 +1,206 @@
+# Evolution API no VPS: subir, atualizar e restaurar
+
+A Evolution API é o gateway do WhatsApp do Copiloto JR. Ela roda no mesmo VPS do JR BI, pelo
+mesmo `deploy/compose.yaml`, com banco e cache próprios, separados do banco do JR BI. As decisões
+que levaram a este desenho (versão, subdomínio, chaves, recursos do servidor) estão em
+[decisoes.md](decisoes.md).
+
+Este guia descreve como a Evolution vai rodar. Os serviços entram no compose na etapa
+"Subir Evolution, Postgres e Redis no compose"; até lá, nada aqui está em produção.
+
+Fontes conferidas em 2026-12-18: o `docker-compose.yaml`, o `.env.example` e o `Dockerfile` da tag
+`2.3.8` do repositório oficial (`evolution-foundation/evolution-api`) e a tag `v2.3.8` da imagem
+`evoapicloud/evolution-api` no Docker Hub.
+
+---
+
+## 1. Desenho
+
+| Serviço | Imagem | O que faz | Volume |
+| --- | --- | --- | --- |
+| `evolution` | `evoapicloud/evolution-api:v2.3.8` | API e manager (porta interna 8080) | `evolution_instances` em `/evolution/instances` |
+| `evolution-db` | `postgres:15` (a versão do compose oficial) | Banco da Evolution | `evolution_pgdata` em `/var/lib/postgresql/data` |
+| `evolution-redis` | `redis` com tag fixa | Cache da Evolution | `evolution_redis` em `/data` |
+
+Regras:
+
+- **Tag fixa em todas as imagens**, nunca `latest`. A atualização é sempre uma troca de tag
+  testada antes (seção 5).
+- **Nenhum `ports`** nesses serviços. Só o Traefik publica portas.
+- **Limite de memória e CPU** em cada serviço (`deploy.resources.limits`), para que um problema
+  na Evolution não derrube o JR BI.
+- **O banco da Evolution não é o `db` do JR BI.** Cada um tem seu container, sua senha e seu
+  volume.
+- **Sem `docker rollout`.** A Evolution mantém uma única sessão do WhatsApp por instância: dois
+  containers ao mesmo tempo disputariam a mesma sessão. Ela é recriada com
+  `docker compose up -d --no-deps`, o que leva alguns segundos sem conexão. O WhatsApp entrega as
+  mensagens recebidas nesse intervalo quando a sessão volta.
+
+### Manager
+
+O manager vem dentro da própria imagem e é servido em `/manager`, na mesma porta da API. O
+Traefik publica o host `whatsapp.<APP_DOMAIN>` com HTTPS (Let's Encrypt), num roteador próprio,
+separado do roteador do `web`. O acesso é restrito por um middleware `ipAllowList` (IPs do
+escritório) e, se a diretoria preferir, também por `basicAuth`. Os dois não conflitam com a
+Evolution, que autentica pelo cabeçalho `apikey`.
+
+O manager chama a API pelo navegador. Por isso o host inteiro fica atrás da restrição, e não só o
+caminho `/manager`.
+
+### Webhook da Evolution para o JR BI
+
+O webhook (`POST /webhooks/evolution`) é uma rota do host `app`, como o webhook atual do WhatsApp.
+A Evolution não deve chamar `http://web:3000`, por dois motivos:
+
+- o Rails só atende a rota no host `app.<APP_DOMAIN>`;
+- durante um deploy existem dois containers `web`, e o que está sendo desligado já responde 503.
+
+Então a Evolution chama `https://app.<APP_DOMAIN>/webhooks/evolution`, e o serviço `traefik` ganha
+o apelido de rede `app.${APP_DOMAIN}` (`networks.default.aliases`). Dentro do Docker esse nome
+aponta para o Traefik, o certificado continua válido e o Traefik só entrega a requisição a um
+`web` saudável. A chamada não sai do servidor.
+
+O webhook é configurado por instância (não pelo webhook global), com os eventos de mensagem e de
+conexão, na etapa do webhook. O token que o JR BI confere fica no `Evolution::Account` do tenant.
+
+## 2. Variáveis
+
+### `.env` do VPS
+
+Adicione ao `.env` do `VPS_APP_PATH`, **antes** do primeiro deploy que traz os serviços:
+
+```bash
+EVOLUTION_API_KEY=<chave global da Evolution>
+EVOLUTION_DATABASE_PASSWORD=<senha do banco da Evolution>
+EVOLUTION_MANAGER_ALLOWED_IPS=<IPs que abrem o manager, separados por vírgula>
+```
+
+Gere a chave e a senha com:
+
+```bash
+openssl rand -hex 32
+```
+
+Nunca escreva esses valores no repositório, em specs ou em documentos.
+
+### Ambiente do container `evolution`
+
+Os nomes abaixo são os do `.env.example` oficial da `2.3.8`. O compose monta cada valor a partir
+do `.env` do VPS:
+
+| Variável | Valor |
+| --- | --- |
+| `SERVER_URL` | `https://whatsapp.${APP_DOMAIN}` |
+| `AUTHENTICATION_API_KEY` | `${EVOLUTION_API_KEY}` |
+| `AUTHENTICATION_EXPOSE_IN_FETCH_INSTANCES` | `false` (não lista os tokens das instâncias) |
+| `TELEMETRY_ENABLED` | `false` (o padrão da imagem é `true`) |
+| `DATABASE_PROVIDER` | `postgresql` |
+| `DATABASE_CONNECTION_URI` | `postgresql://evolution:${EVOLUTION_DATABASE_PASSWORD}@evolution-db:5432/evolution?schema=evolution_api` |
+| `DATABASE_CONNECTION_CLIENT_NAME` | `transjrbi` |
+| `CACHE_REDIS_ENABLED` | `true` |
+| `CACHE_REDIS_URI` | `redis://evolution-redis:6379/6` |
+| `CACHE_REDIS_PREFIX_KEY` | `evolution` |
+| `CACHE_LOCAL_ENABLED` | `false` |
+| `DEL_INSTANCE` | `false` (a instância não é apagada quando a conexão cai) |
+| `WEBHOOK_GLOBAL_ENABLED` | `false` (o webhook é por instância) |
+| `CONFIG_SESSION_PHONE_CLIENT` | `Copiloto JR` (nome mostrado em "Aparelhos conectados") |
+| `LOG_LEVEL` | `ERROR,WARN,INFO` |
+| `LOG_BAILEYS` | `error` |
+| `LANGUAGE` | `pt-BR` |
+
+O `DATABASE_SAVE_*` fica no padrão da imagem. O histórico que vale para o JR BI é o da tabela
+`whatsapp_messages`; o banco da Evolution só guarda o estado dela.
+
+### No JR BI
+
+O JR BI não lê nenhuma variável de ambiente da Evolution. A URL, a chave, o nome da instância e o
+token do webhook são cadastrados no submenu da Evolution, no menu Integrações (regra no
+`AGENTS.md`). A chave cadastrada é a mesma `EVOLUTION_API_KEY` do `.env` do VPS.
+
+## 3. Preparar o VPS (uma vez)
+
+1. Adicione as variáveis da seção 2 ao `.env` do VPS.
+2. Crie o registro DNS `whatsapp.<APP_DOMAIN>` apontando para o VPS.
+3. Confira a folga de memória antes de subir (`free -h` e `docker stats --no-stream`). A medição de
+   2026-12-18 está em [decisoes.md](decisoes.md).
+
+## 4. Subir
+
+O `deploy/release` sobe os três serviços antes do `web`, sem `docker rollout`:
+
+```bash
+docker compose up -d --no-deps evolution-db evolution-redis evolution
+```
+
+Na primeira subida, a imagem cria as tabelas no banco da Evolution sozinha (script
+`deploy_database.sh` do entrypoint).
+
+Depois de subir, confira:
+
+1. `https://whatsapp.<APP_DOMAIN>/` responde, a partir de um IP liberado.
+2. O manager (`https://whatsapp.<APP_DOMAIN>/manager`) não abre a partir de outro IP.
+3. Os logs não têm erro de banco ou de Redis:
+
+   ```bash
+   docker compose logs --tail 100 evolution
+   ```
+
+A instância do Copiloto e a leitura do QR Code são feitas pela tela do JR BI, nas etapas
+seguintes. O QR Code dá acesso ao número: nunca o registre em log nem o compartilhe por print.
+
+## 5. Atualizar
+
+1. Leia as notas da versão nova em https://github.com/evolution-foundation/evolution-api/releases.
+   Mudanças que exigem migração, licença (2.4.x) ou variável nova precisam de um card antes.
+2. Teste a versão nova com o número de homologação, nunca direto em produção.
+3. Faça o backup da seção 6.
+4. Troque a tag da imagem `evolution` no `deploy/compose.yaml`, num PR, e faça o deploy.
+5. Confira os mesmos itens da seção 4 e se a instância continua conectada.
+
+**Voltar atrás:** volte a tag anterior no compose e faça o deploy de novo. Se a versão nova
+migrou o banco de um jeito que a anterior não lê, restaure o dump feito no passo 3 (seção 7).
+
+## 6. Backup
+
+A política de backup do servidor ainda está em discussão (https://trello.com/c/ZL2mSPMQ). Até lá,
+faça o backup à mão antes de toda atualização, no `VPS_APP_PATH`:
+
+```bash
+docker compose exec -T evolution-db pg_dump -U evolution -Fc evolution > evolution-$(date +%F).dump
+```
+
+```bash
+docker run --rm -v transjrbi_evolution_instances:/data -v "$PWD:/backup" alpine tar czf /backup/evolution-instances-$(date +%F).tar.gz -C /data .
+```
+
+O volume se chama `transjrbi_evolution_instances` porque o projeto do compose é `transjrbi` (o mesmo prefixo dos containers). Guarde os arquivos fora do VPS. O Redis é só cache e não precisa de backup.
+
+## 7. Restaurar
+
+1. Pare a Evolution:
+
+   ```bash
+   docker compose stop evolution
+   ```
+
+2. Restaure o banco:
+
+   ```bash
+   docker compose exec -T evolution-db pg_restore -U evolution -d evolution --clean --if-exists < evolution-<data>.dump
+   ```
+
+3. Restaure as sessões:
+
+   ```bash
+   docker run --rm -v transjrbi_evolution_instances:/data -v "$PWD:/backup" alpine sh -c "rm -rf /data/* && tar xzf /backup/evolution-instances-<data>.tar.gz -C /data"
+   ```
+
+4. Suba de novo e confira a seção 4:
+
+   ```bash
+   docker compose up -d --no-deps evolution
+   ```
+
+Se a sessão não voltar conectada (o WhatsApp pode invalidar uma sessão antiga), leia o QR Code de
+novo pela tela do JR BI, com o celular do chip da instância. As mensagens recebidas enquanto a
+instância estava fora são entregues quando ela reconecta.
