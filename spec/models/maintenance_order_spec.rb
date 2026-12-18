@@ -90,6 +90,12 @@ RSpec.describe MaintenanceOrder do
     end
   end
 
+  describe '#gallery_folder_name' do
+    it 'names the gallery folder after the order number' do
+      expect(build(:maintenance_order, number: 15).gallery_folder_name).to eq('OS 15')
+    end
+  end
+
   describe '#overdue?' do
     let(:now) { Time.zone.local(2026, 11, 11, 10) }
 

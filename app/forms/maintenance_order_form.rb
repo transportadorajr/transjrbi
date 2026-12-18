@@ -3,7 +3,7 @@ class MaintenanceOrderForm < BaseForm
                         equipment_type equipment_other maintenance_type priority_type vehicle_stopped
                         execution_place_type affected_system_type
                         reported_defect diagnosis performed_service].freeze
-  PERMITTED_ATTRIBUTES = [*ORDER_ATTRIBUTES, { mechanic_ids: [] }].freeze
+  PERMITTED_ATTRIBUTES = [*ORDER_ATTRIBUTES, { mechanic_ids: [], attachment_files: [] }].freeze
   ITEM_FORMS = { parts: MaintenanceOrderPartForm, services: MaintenanceOrderServiceForm }.freeze
 
   attribute :plate, :string
@@ -24,6 +24,7 @@ class MaintenanceOrderForm < BaseForm
   attribute :reported_defect, :string
   attribute :diagnosis, :string
   attribute :performed_service, :string
+  attribute :attachment_files, default: -> { [] }
 
   enum :equipment_type, MaintenanceOrder::EQUIPMENTS
   enum :maintenance_type, MaintenanceOrder::MAINTENANCES
@@ -49,8 +50,9 @@ class MaintenanceOrderForm < BaseForm
   validate :supervisor_must_exist
   validate :mechanics_must_exist
   validate :items_must_be_valid, unless: :persisted?
+  validate :attachments_must_be_valid, if: :attachments?
 
-  attr_accessor :tenant, :opened_by
+  attr_accessor :tenant, :opened_by, :uploaded_by
   attr_writer :maintenance_order
 
   delegate :id, :persisted?, to: :maintenance_order
@@ -92,13 +94,42 @@ class MaintenanceOrderForm < BaseForm
     transaction do
       maintenance_order.number ||= MaintenanceOrder.next_number(tenant)
       maintenance_order.opened_by ||= opened_by
-      maintenance_order.update!(attributes.except('mechanic_ids').merge('driver_name' => driver_name, 'equipment_other' => equipment_other_value))
+      maintenance_order.update!(order_attributes)
       save_mechanics
       save_items
+      save_attachments
     end
   end
 
   private
+
+  def order_attributes
+    attributes.except('mechanic_ids', 'attachment_files').merge('driver_name' => driver_name, 'equipment_other' => equipment_other_value)
+  end
+
+  def attachments?
+    attachment_files.any? { |file| file.respond_to?(:original_filename) }
+  end
+
+  def attachment_form
+    @attachment_form ||= MaintenanceOrderAttachmentForm.new(maintenance_order:, uploaded_by: uploaded_by || opened_by,
+                                                            files: attachment_files)
+  end
+
+  def attachments_must_be_valid
+    merge_attachment_errors unless attachment_form.valid?
+  end
+
+  def save_attachments
+    return if !attachments? || attachment_form.save
+
+    merge_attachment_errors
+    raise ActiveRecord::Rollback
+  end
+
+  def merge_attachment_errors
+    attachment_form.errors.full_messages.each { |message| errors.add(:base, message) }
+  end
 
   def items_attributes
     @items_attributes ||= {}

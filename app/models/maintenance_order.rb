@@ -13,6 +13,7 @@ class MaintenanceOrder < ApplicationRecord
   RELEASE_TESTS = %i[road_test yard_test not_applicable].freeze
   STATUSES = %i[open in_progress waiting_parts finished cancelled].freeze
   PENDING_STATUSES = %i[open in_progress waiting_parts].freeze
+  GALLERY_ROOT_KEY = 'maintenance'.freeze
   STATUS_BADGES = { open: :primary, in_progress: :warning, waiting_parts: :secondary, finished: :success,
                     cancelled: :danger }.freeze
 
@@ -34,6 +35,8 @@ class MaintenanceOrder < ApplicationRecord
   has_many :signatures, class_name: 'MaintenanceOrderSignature', dependent: :delete_all
   has_many :mechanic_assignments, class_name: 'MaintenanceOrderMechanic', dependent: :delete_all
   has_many :mechanics, -> { order(:name) }, through: :mechanic_assignments, source: :workshop_employee
+  has_one :gallery_folder, class_name: 'Gallery::Folder', as: :owner, dependent: :restrict_with_error
+  has_many :attachments, through: :gallery_folder, source: :items
 
   enum :equipment_type, EQUIPMENTS.index_with(&:to_s), validate: true, prefix: true
   enum :maintenance_type, MAINTENANCES.index_with(&:to_s), validate: true, prefix: true
@@ -100,6 +103,10 @@ class MaintenanceOrder < ApplicationRecord
 
   def status_badge_kind
     STATUS_BADGES.fetch(status_type.to_sym)
+  end
+
+  def gallery_folder_name
+    I18n.t('gallery.folders.maintenance_order', number:)
   end
 
   def editable?

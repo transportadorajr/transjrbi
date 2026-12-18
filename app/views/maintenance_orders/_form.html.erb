@@ -91,6 +91,8 @@
 
   <%= maintenance_order_items_fields(f, maintenance_order_form) %>
 
+  <%= render 'attachments_fields', f:, maintenance_order_form:, attachments: @attachments %>
+
   <div class="card form-card">
     <div class="form-card-header">
       <p class="form-card-title"><%= t('maintenance_orders.form.description') %></p>

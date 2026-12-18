@@ -1,0 +1,15 @@
+<div class="col-6 col-md-4 col-lg-3" id="<%= dom_id(attachment) %>">
+  <div class="card h-100 attachment-card">
+    <%= link_to maintenance_order_attachment_path(maintenance_order, attachment), class: 'attachment-preview', target: '_blank',
+                                                                                  rel: 'noopener', data: { turbo: false } do %>
+      <%= maintenance_order_attachment_preview(maintenance_order, attachment) %>
+    <% end %>
+    <div class="card-body p-2 d-flex align-items-start justify-content-between gap-2">
+      <p class="small text-break mb-0">
+        <span class="attachment-name d-block fw-semibold"><%= attachment.filename %></span>
+        <span class="text-muted"><%= maintenance_order_attachment_details(attachment) %></span>
+      </p>
+      <%= responsive_actions_menu(maintenance_order_attachment_menu(maintenance_order, attachment, manageable:)) %>
+    </div>
+  </div>
+</div>

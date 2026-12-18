@@ -1,0 +1,12 @@
+<div class="card detail-card mb-4" id="attachments">
+  <div class="detail-card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+    <p class="detail-card-title mb-0"><%= t('maintenance_order_attachments.title') %></p>
+  </div>
+  <div class="detail-card-body">
+    <% if attachments.any? %>
+      <%= render 'maintenance_order_attachments/grid', attachments:, maintenance_order:, manageable: false %>
+    <% else %>
+      <p class="text-muted mb-0"><%= t('maintenance_order_attachments.empty') %></p>
+    <% end %>
+  </div>
+</div>

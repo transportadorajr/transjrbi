@@ -1,0 +1,5 @@
+<div class="row g-3 attachment-grid">
+  <%= render partial: 'maintenance_order_attachments/attachment', collection: attachments, as: :attachment,
+             locals: { maintenance_order:, manageable: } %>
+</div>
+<%= paginate attachments, param_name: :attachments_page %>

@@ -173,6 +173,49 @@ RSpec.describe MaintenanceOrderForm do
       end
     end
 
+    context 'with attachments' do
+      let(:photo) { fixture_file_upload('gallery/truck.jpg', 'image/jpeg') }
+      let(:notes) { fixture_file_upload('gallery/notes.txt', 'text/plain') }
+
+      it 'opens the order with its files in the folder of the order' do
+        form = described_class.new(tenant:, opened_by: user, **attributes, attachment_files: ['', photo])
+
+        expect { expect(form.save).to be(true) }.to change(MaintenanceOrder, :count).by(1).and change(Gallery::Item, :count).by(1)
+
+        order = form.maintenance_order
+        expect(order.gallery_folder).to have_attributes(name: "OS #{order.number}", path: "manutencao/os-#{order.number}")
+        expect(order.attachments.sole).to have_attributes(filename: 'truck.jpg', content_type: 'image/jpeg', uploaded_by: user)
+      end
+
+      it 'opens the order without a folder when no file is chosen' do
+        form = described_class.new(tenant:, opened_by: user, **attributes, attachment_files: [''])
+
+        expect { expect(form.save).to be(true) }.not_to change(Gallery::Folder, :count)
+      end
+
+      it 'does not open the order with an invalid file' do
+        form = described_class.new(tenant:, opened_by: user, **attributes, attachment_files: [notes])
+
+        expect { expect(form.save).to be_falsey }.not_to change(MaintenanceOrder, :count)
+        expect(form.errors.full_messages).to eq(['O arquivo notes.txt não é uma imagem ou PDF.'])
+      end
+
+      context 'when the storage refuses the file' do
+        before do
+          client = R2::Client.for(tenant)
+          allow(R2::Client).to receive(:for).with(tenant).and_return(client)
+          allow(client).to receive(:upload).and_raise(R2::RequestError, 'Falha no R2.')
+        end
+
+        it 'does not open the order nor its folder' do
+          form = described_class.new(tenant:, opened_by: user, **attributes, attachment_files: [photo])
+
+          expect { expect(form.save).to be(false) }.to not_change(MaintenanceOrder, :count).and not_change(Gallery::Folder, :count)
+          expect(form.errors.full_messages).to eq(['Falha no R2.'])
+        end
+      end
+    end
+
     context 'when the order already exists' do
       let!(:maintenance_order) { create(:maintenance_order, tenant:, number: 3, opened_by: user) }
 
@@ -208,6 +251,15 @@ RSpec.describe MaintenanceOrderForm do
 
         expect(form.save).to be(true)
         expect(maintenance_order.reload).to have_attributes(plate: 'EXU1A23', diagnosis: 'Lonas gastas')
+      end
+
+      it 'adds files to the order with who uploaded them' do
+        uploader = create(:user, tenant:)
+        form = described_class.for_maintenance_order(maintenance_order)
+        form.assign_attributes(uploaded_by: uploader, attachment_files: [fixture_file_upload('gallery/invoice.pdf', 'application/pdf')])
+
+        expect { expect(form.save).to be(true) }.to change(Gallery::Item, :count).by(1)
+        expect(maintenance_order.attachments.sole).to have_attributes(filename: 'invoice.pdf', uploaded_by: uploader)
       end
 
       it 'updates the order keeping its number and who opened it' do
