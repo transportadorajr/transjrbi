@@ -5,8 +5,8 @@ mesmo `deploy/compose.yaml`, com banco e cache próprios, separados do banco do 
 que levaram a este desenho (versão, subdomínio, chaves, recursos do servidor) estão em
 [decisoes.md](decisoes.md).
 
-Este guia descreve como a Evolution vai rodar. Os serviços entram no compose na etapa
-"Subir Evolution, Postgres e Redis no compose"; até lá, nada aqui está em produção.
+Os três serviços estão no `deploy/compose.yaml` e sobem no `deploy/release`. As variáveis que o
+compose lê estão listadas, sem valores, em `deploy/.env.example`.
 
 Fontes conferidas em 2026-12-18: o `docker-compose.yaml`, o `.env.example` e o `Dockerfile` da tag
 `2.3.8` do repositório oficial (`evolution-foundation/evolution-api`) e a tag `v2.3.8` da imagem
@@ -20,7 +20,7 @@ Fontes conferidas em 2026-12-18: o `docker-compose.yaml`, o `.env.example` e o `
 | --- | --- | --- | --- |
 | `evolution` | `evoapicloud/evolution-api:v2.3.8` | API e manager (porta interna 8080) | `evolution_instances` em `/evolution/instances` |
 | `evolution-db` | `postgres:15` (a versão do compose oficial) | Banco da Evolution | `evolution_pgdata` em `/var/lib/postgresql/data` |
-| `evolution-redis` | `redis` com tag fixa | Cache da Evolution | `evolution_redis` em `/data` |
+| `evolution-redis` | `redis:7.4-alpine` | Cache da Evolution (até 200 MB, com AOF) | `evolution_redis` em `/data` |
 
 Regras:
 
@@ -28,7 +28,8 @@ Regras:
   testada antes (seção 5).
 - **Nenhum `ports`** nesses serviços. Só o Traefik publica portas.
 - **Limite de memória e CPU** em cada serviço (`deploy.resources.limits`), para que um problema
-  na Evolution não derrube o JR BI.
+  na Evolution não derrube o JR BI: `evolution` 1 GiB e 1 CPU, `evolution-db` 512 MiB e 0,5 CPU,
+  `evolution-redis` 256 MiB e 0,25 CPU.
 - **O banco da Evolution não é o `db` do JR BI.** Cada um tem seu container, sua senha e seu
   volume.
 - **Sem `docker rollout`.** A Evolution mantém uma única sessão do WhatsApp por instância: dois
@@ -41,8 +42,9 @@ Regras:
 O manager vem dentro da própria imagem e é servido em `/manager`, na mesma porta da API. O
 Traefik publica o host `whatsapp.<APP_DOMAIN>` com HTTPS (Let's Encrypt), num roteador próprio,
 separado do roteador do `web`. O acesso é restrito por um middleware `ipAllowList` (IPs do
-escritório) e, se a diretoria preferir, também por `basicAuth`. Os dois não conflitam com a
-Evolution, que autentica pelo cabeçalho `apikey`.
+escritório), alimentado pela variável `EVOLUTION_MANAGER_ALLOWED_IPS`. De qualquer outro IP o
+Traefik responde 403. Se a diretoria preferir, dá para somar um `basicAuth`; nenhum dos dois
+conflita com a Evolution, que autentica pelo cabeçalho `apikey`.
 
 O `whatsapp` não é um subdomínio do JR BI: não entra no `HostModule`, no `config.hosts` nem na regra do roteador do `web`.
 
@@ -69,12 +71,13 @@ conexão, na etapa do webhook. O token que o JR BI confere fica no `Evolution::A
 
 ### `.env` do VPS
 
-Adicione ao `.env` do `VPS_APP_PATH`, **antes** do primeiro deploy que traz os serviços:
+Adicione ao `.env` do `VPS_APP_PATH`, **antes** do primeiro deploy que traz os serviços. Sem
+elas o `docker compose` recusa subir qualquer serviço e o deploy falha antes de trocar o `web`:
 
 ```bash
 EVOLUTION_API_KEY=<chave global da Evolution>
 EVOLUTION_DATABASE_PASSWORD=<senha do banco da Evolution>
-EVOLUTION_MANAGER_ALLOWED_IPS=<IPs que abrem o manager, separados por vírgula>
+EVOLUTION_MANAGER_ALLOWED_IPS=<IPs ou faixas CIDR que abrem o manager, separados por vírgula>
 ```
 
 Gere a chave e a senha com:
@@ -128,11 +131,19 @@ token do webhook são cadastrados no submenu da Evolution, no menu Integrações
 
 ## 4. Subir
 
-O `deploy/release` sobe os três serviços antes do `web`, sem `docker rollout`:
+O `deploy/release` sobe os três serviços antes do `web`, sem `docker rollout`. Primeiro o banco e o
+Redis, esperando o healthcheck dos dois, e depois a API:
 
 ```bash
-docker compose up -d --no-deps evolution-db evolution-redis evolution
+docker compose up -d --wait --no-deps evolution-db evolution-redis
 ```
+
+```bash
+docker compose up -d --no-deps evolution
+```
+
+O compose só recria um container quando a imagem ou a configuração dele mudou, então um deploy
+comum do JR BI não derruba a sessão do WhatsApp.
 
 Na primeira subida, a imagem cria as tabelas no banco da Evolution sozinha (script
 `deploy_database.sh` do entrypoint).

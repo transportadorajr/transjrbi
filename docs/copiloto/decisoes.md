@@ -23,7 +23,7 @@ primeira entrega, de propósito).
 | Perfis e usuários iniciais | Pendente | Operação |
 | Prazo de retenção (LGPD) | Pendente (recomendação: 180 dias) | Jurídico / RH |
 | Fonte da próxima carga | Pendente | Operação |
-| Subdomínio do manager da Evolution | Pendente (recomendação: `whatsapp.<APP_DOMAIN>`) | Desenvolvimento |
+| Subdomínio do manager da Evolution | Decidido em 2026-12-18: `whatsapp.<APP_DOMAIN>` | Desenvolvimento |
 | Onde ficam as chaves da Evolution | Decidido em 2026-12-18 | Desenvolvimento |
 | Recursos do servidor | Decidido em 2026-12-18: o VPS atual comporta | Desenvolvimento |
 | Backup do servidor | Pendente, em discussão em card próprio | Desenvolvimento + diretoria |
@@ -94,11 +94,12 @@ O JR BI só tem os manifestos (MDF-e) já emitidos, ou seja, depois que a carga 
 precisa dizer de onde vem a programação de cargas (Atua, planilha ou outro sistema). Sem essa
 fonte, a consulta de "próxima carga" não tem de onde ler.
 
-### 2.8 Subdomínio do manager: recomendação `whatsapp.<APP_DOMAIN>`
+### 2.8 Subdomínio do manager: decidido em 2026-12-18, `whatsapp.<APP_DOMAIN>`
 
 O manager da Evolution fica num subdomínio próprio, com HTTPS emitido pelo Traefik e acesso
-restrito por IP ou senha. A API da Evolution não é publicada: o JR BI fala com ela pela rede
-interna do Docker. Precisa de um registro DNS novo apontando para o VPS.
+restrito por IP (`ipAllowList` do Traefik). Como o manager chama a API pelo navegador, o host
+inteiro fica atrás dessa restrição; fora dele a API não é publicada, e o JR BI fala com ela pela
+rede interna do Docker. Precisa de um registro DNS novo apontando para o VPS.
 
 ### 2.9 Onde ficam as chaves da Evolution: decidido em 2026-12-18
 

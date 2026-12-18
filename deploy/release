@@ -16,6 +16,8 @@ fi
 docker compose pull
 docker compose up -d db
 docker compose up -d --no-deps xlsx
+docker compose up -d --wait --no-deps evolution-db evolution-redis
+docker compose up -d --no-deps evolution
 docker compose run --rm --no-deps --label traefik.enable=false web ./bin/rails db:prepare
 
 docker rollout web \
