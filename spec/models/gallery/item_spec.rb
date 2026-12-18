@@ -7,6 +7,17 @@ RSpec.describe Gallery::Item do
     expect(build(:gallery_item, content_type: 'application/pdf')).not_to be_previewable
   end
 
+  it 'tells a PDF apart from the other files' do
+    expect(build(:gallery_item, content_type: 'application/pdf')).to be_pdf
+    expect(build(:gallery_item, content_type: 'image/jpeg')).not_to be_pdf
+  end
+
+  it 'views the browser images and the PDFs, but not the other files' do
+    expect(build(:gallery_item, content_type: 'image/png')).to be_viewable
+    expect(build(:gallery_item, content_type: 'application/pdf')).to be_viewable
+    expect(build(:gallery_item, content_type: 'image/heic')).not_to be_viewable
+  end
+
   it 'requires a unique key' do
     item = create(:gallery_item)
 

@@ -1,8 +1,8 @@
-<%= tag.div class: 'attachment-gallery', data: { controller: 'image-viewer', image_viewer_counter_value: t('maintenance_order_attachments.viewer.counter') } do %>
+<%= tag.div class: ['attachment-gallery', gallery_class], data: { controller: 'attachment-carousel' } do %>
+  <%= maintenance_order_attachment_carousel(maintenance_order, viewable) %>
   <div class="row g-2 attachment-grid">
     <%= render partial: 'maintenance_order_attachments/attachment', collection: attachments, as: :attachment,
-               locals: { maintenance_order:, manageable: } %>
+               locals: { maintenance_order:, manageable:, viewable: } %>
   </div>
-  <%= render 'maintenance_order_attachments/viewer' %>
 <% end %>
 <%= paginate attachments, param_name: :attachments_page %>

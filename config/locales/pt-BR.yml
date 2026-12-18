@@ -4974,12 +4974,13 @@ pt-BR:
     hint: Fotos (JPG, PNG, WEBP, HEIC) ou PDF, até %{count} arquivos de %{size} MB por envio.
     storage_not_configured: O armazenamento de arquivos (Cloudflare R2) não está configurado. Peça ao administrador para configurá-lo na tela de Integrações.
     confirm_destroy: Tem certeza que deseja excluir o arquivo %{filename}?
-    viewer:
-      title: Visualizar imagem
+    carousel:
+      label: Visualizar anexos
       counter: '%{current} de %{total}'
-      previous: Imagem anterior
-      next: Próxima imagem
+      previous: Anexo anterior
+      next: Próximo anexo
       open: Abrir em nova aba
+      document_unavailable: Não foi possível exibir o PDF nesta tela.
     destroy:
       success: Arquivo excluído com sucesso.
   gallery:

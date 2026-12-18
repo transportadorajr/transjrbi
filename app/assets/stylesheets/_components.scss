@@ -1365,36 +1365,99 @@ $counter-accent-colors: (
   min-width: 0;
 }
 
-.attachment-viewer-stage {
+.attachment-lightbox {
+  background-color: rgba(var(--bs-black-rgb), 0.85);
+
+  .modal-content {
+    background-color: transparent;
+    box-shadow: none !important;
+  }
+
+  .modal-title,
+  .modal-title .bi {
+    color: var(--bs-white) !important;
+  }
+
+  .btn-close {
+    filter: invert(1) grayscale(100%) brightness(200%);
+    opacity: 1;
+  }
+
+  .btn-light {
+    --bs-btn-color: var(--bs-dark);
+    --bs-btn-bg: var(--bs-white);
+    --bs-btn-border-color: var(--bs-white);
+    --bs-btn-hover-color: var(--bs-dark);
+    --bs-btn-hover-bg: var(--bs-gray-200);
+    --bs-btn-hover-border-color: var(--bs-gray-200);
+    --bs-btn-active-color: var(--bs-dark);
+    --bs-btn-active-bg: var(--bs-gray-300);
+    --bs-btn-active-border-color: var(--bs-gray-300);
+  }
+}
+
+.attachment-carousel {
+  --attachment-carousel-height: calc(100dvh - 9rem);
+
   position: relative;
+  outline: 0;
+}
+
+.attachment-carousel-counter {
+  color: rgba(var(--bs-white-rgb), 0.6);
+}
+
+.attachment-carousel-stage {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 40vh;
+  height: var(--attachment-carousel-height);
   overflow: hidden;
-  background-color: var(--bs-dark);
   border-radius: var(--bs-border-radius);
   touch-action: pan-y;
 }
 
-.attachment-viewer-image {
+.attachment-carousel-image {
   display: block;
   max-width: 100%;
-  max-height: 70vh;
+  max-height: 100%;
   object-fit: contain;
 }
 
-.attachment-viewer-nav {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  opacity: 0.85;
+.attachment-carousel-document {
+  width: 100%;
+  height: 100%;
+  background-color: var(--bs-white);
 }
 
-.attachment-viewer-previous {
+.attachment-carousel-fallback {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  height: 100%;
+  padding: 1rem;
+  text-align: center;
+  color: var(--bs-secondary-color);
+}
+
+.attachment-carousel-nav {
+  position: absolute;
+  top: calc(var(--attachment-carousel-height) / 2);
+  z-index: 2;
+  transform: translateY(-50%);
+}
+
+.attachment-carousel-prev {
   left: 0.5rem;
 }
 
-.attachment-viewer-next {
+.attachment-carousel-next {
   right: 0.5rem;
 }
+
+.attachment-carousel:focus-visible .attachment-carousel-stage {
+  box-shadow: 0 0 0 0.25rem rgba(var(--bs-primary-rgb), 0.25);
+}
+

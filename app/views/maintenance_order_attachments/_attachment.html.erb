@@ -2,7 +2,7 @@
   <div class="card h-100 attachment-card">
     <%= link_to maintenance_order_attachment_path(maintenance_order, attachment), class: 'attachment-preview', target: '_blank',
                                                                                   rel: 'noopener', title: attachment.filename,
-                                                                                  data: maintenance_order_attachment_link_data(attachment) do %>
+                                                                                  data: maintenance_order_attachment_link_data(attachment, viewable) do %>
       <%= maintenance_order_attachment_preview(maintenance_order, attachment) %>
     <% end %>
     <div class="card-body p-2 d-flex align-items-start justify-content-between gap-1">
