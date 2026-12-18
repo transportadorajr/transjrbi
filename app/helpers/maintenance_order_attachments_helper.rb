@@ -32,7 +32,14 @@ module MaintenanceOrderAttachmentsHelper
   def maintenance_order_attachment_link_data(attachment)
     return { turbo: false } unless attachment.previewable?
 
-    { turbo: false, image_viewer_target: 'image', image_viewer_name: attachment.filename, action: 'image-viewer#open' }
+    {
+      turbo: false,
+      bs_toggle: 'modal',
+      bs_target: '#attachment_viewer',
+      image_viewer_target: 'image',
+      image_viewer_name: attachment.filename,
+      action: 'image-viewer#open',
+    }
   end
 
   def maintenance_order_attachment_details(attachment)

@@ -1,5 +1,4 @@
 import { Controller } from '@hotwired/stimulus';
-import { Modal } from 'bootstrap';
 
 const SWIPE_DISTANCE = 50;
 
@@ -21,7 +20,6 @@ export default class extends Controller {
     event.preventDefault();
     this.index = this.imageTargets.indexOf(event.currentTarget);
     this.render();
-    Modal.getOrCreateInstance(this.modalElement).show();
   }
 
   previous() {

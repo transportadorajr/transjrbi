@@ -1,12 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it } from 'bun:test';
 import { Application } from '@hotwired/stimulus';
+import 'bootstrap';
 import ImageViewerController from '../../../app/javascript/controllers/image_viewer_controller';
 
 const tick = () => new Promise(resolve => setTimeout(resolve, 0));
 
 const imageLink = (id, name) => `
   <a href="/maintenance_orders/1/attachments/${id}" id="image_${id}" data-image-viewer-target="image"
-     data-image-viewer-name="${name}" data-action="image-viewer#open">${name}</a>
+     data-image-viewer-name="${name}" data-bs-toggle="modal" data-bs-target="#attachment_viewer"
+     data-action="image-viewer#open">${name}</a>
 `;
 
 const html = links => `
