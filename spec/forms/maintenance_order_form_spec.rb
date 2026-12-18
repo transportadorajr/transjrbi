@@ -97,7 +97,7 @@ RSpec.describe MaintenanceOrderForm do
 
       expect { expect(form.save).to be_falsey }.not_to change(MaintenanceOrder, :count)
       expect(form.errors.full_messages).to contain_exactly(
-        'Placa não pode ficar em branco', 'Data e hora de abertura não pode ficar em branco',
+        'Placa não pode ficar em branco', 'Data e hora de abertura não pode ficar em branco', 'KM não pode ficar em branco',
         'Tipo de equipamento não pode ficar em branco', 'Tipo de manutenção não pode ficar em branco',
         'Local de execução não pode ficar em branco', 'Sistema afetado não pode ficar em branco',
         'Defeito relatado não pode ficar em branco', 'Prioridade não está incluído na lista'
@@ -112,8 +112,22 @@ RSpec.describe MaintenanceOrderForm do
       expect(form.errors.full_messages).to contain_exactly(
         'Placa não está cadastrada no Atua', 'Motorista não foi encontrado no Atua',
         'Encarregado responsável não está cadastrado como encarregado', 'Outro equipamento não pode ficar em branco',
-        'KM deve ser maior ou igual a 0'
+        'KM deve ser maior que 0'
       )
+    end
+
+    it 'rejects an order without the odometer' do
+      form = described_class.new(tenant:, **attributes, odometer_km: '')
+
+      expect { expect(form.save).to be_falsey }.not_to change(MaintenanceOrder, :count)
+      expect(form.errors.full_messages).to eq(['KM não pode ficar em branco'])
+    end
+
+    it 'rejects an order with a zero odometer' do
+      form = described_class.new(tenant:, **attributes, odometer_km: '0')
+
+      expect { expect(form.save).to be_falsey }.not_to change(MaintenanceOrder, :count)
+      expect(form.errors.full_messages).to eq(['KM deve ser maior que 0'])
     end
 
     it 'accepts a foreign plate registered in Atua' do
@@ -218,6 +232,21 @@ RSpec.describe MaintenanceOrderForm do
 
     context 'when the order already exists' do
       let!(:maintenance_order) { create(:maintenance_order, tenant:, number: 3, opened_by: user) }
+
+      it 'requires the odometer when editing an order opened without it' do
+        maintenance_order.update!(odometer_km: nil)
+        form = described_class.for_maintenance_order(maintenance_order)
+        form.assign_attributes(diagnosis: 'Lonas gastas')
+
+        expect(form.save).to be_falsey
+        expect(form.errors.full_messages).to eq(['KM não pode ficar em branco'])
+        expect(maintenance_order.reload.diagnosis).to be_nil
+
+        form.assign_attributes(odometer_km: '452300')
+
+        expect(form.save).to be(true)
+        expect(maintenance_order.reload).to have_attributes(odometer_km: 452_300, diagnosis: 'Lonas gastas')
+      end
 
       it 'keeps a mechanic after the employee is deactivated' do
         create(:maintenance_order_mechanic, maintenance_order:, workshop_employee: mechanic)

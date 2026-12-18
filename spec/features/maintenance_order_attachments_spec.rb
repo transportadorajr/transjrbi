@@ -24,6 +24,7 @@ describe 'Maintenance order attachments', :maintenance, flipper: :maintenance do
       scenario 'saves the files with the new order' do
         visit new_maintenance_order_path
         find('input[name="maintenance_order[plate]"]', visible: false).set('GKT4567')
+        fill_in 'KM', with: '452300'
         select 'Cavalo mecânico', from: 'Tipo de equipamento'
         select 'Corretiva', from: 'Tipo de manutenção'
         select 'Freios', from: 'Sistema afetado'

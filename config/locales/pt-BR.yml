@@ -1856,6 +1856,7 @@ pt-BR:
           attributes:
             base:
               not_pending: A OS não pode ser encerrada porque está %{status}.
+              odometer_missing: Informe o KM da OS antes de encerrá-la.
               no_mechanic: Lance a mão de obra ou indique os mecânicos antes de encerrar a OS.
               mechanic_signature_missing: Falta a assinatura de %{name}.
             finished_at:

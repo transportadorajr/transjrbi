@@ -18,6 +18,7 @@ class MaintenanceOrderFinishForm < BaseForm
   validates :release_test_type, inclusion: { in: MaintenanceOrder::RELEASE_TESTS.map(&:to_s) }, allow_blank: true
   validates :next_preventive_km, numericality: { only_integer: true, greater_than: 0 }, allow_nil: true
   validate :order_must_be_pending
+  validate :order_must_have_odometer
   validate :finished_at_must_not_precede_opening
   validate :next_preventive_must_be_ahead
   validate :supervisor_must_sign, if: :signatures_required?
@@ -113,6 +114,10 @@ class MaintenanceOrderFinishForm < BaseForm
     return if maintenance_order.may_finish?
 
     errors.add(:base, :not_pending, status: maintenance_order.status_type_name.downcase)
+  end
+
+  def order_must_have_odometer
+    errors.add(:base, :odometer_missing) if maintenance_order.odometer_km.blank?
   end
 
   def finished_at_must_not_precede_opening

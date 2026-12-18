@@ -131,7 +131,7 @@ describe 'Vehicle availability' do
         expect(page).to have_css('h1', text: 'OS 5 · EXU1A23')
         expect(dl_to_hash('#vehicle_data')).to eq(
           'Nº da OS' => '5', 'Situação' => 'Em execução', 'Abertura' => '09/11/2026 08:00',
-          'Previsão de término' => '10/11/2026 18:00 Atrasada', 'Placa' => 'EXU1A23', 'KM' => '-', 'Horímetro' => '-',
+          'Previsão de término' => '10/11/2026 18:00 Atrasada', 'Placa' => 'EXU1A23', 'KM' => '452.300 km', 'Horímetro' => '-',
           'Motorista' => '-', 'Encarregado responsável' => '-', 'Mecânicos' => '-', 'Tipo de equipamento' => 'Cavalo mecânico',
           'Aberta por' => '-'
         )
