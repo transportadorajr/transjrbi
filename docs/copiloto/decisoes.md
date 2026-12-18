@@ -112,8 +112,9 @@ Isso corrige o plano, que previa as chaves em `Rails.application.credentials.evo
 provedor em `credentials.whatsapp.provider`: o `AGENTS.md` proíbe ler o acesso de uma integração
 das credentials ou de variáveis de ambiente.
 
-A única cópia fora da conta é a `AUTHENTICATION_API_KEY` do próprio container da Evolution, no
-`.env` do VPS, porque o servidor precisa dela para subir.
+A única cópia fora da conta é a `AUTHENTICATION_API_KEY` do próprio container da Evolution, que o
+`deploy/compose.yaml` lê da variável `EVOLUTION_API_KEY` do `.env` do VPS, porque o servidor
+precisa dela para subir.
 
 ### 2.10 Recursos do servidor: o VPS atual comporta
 
