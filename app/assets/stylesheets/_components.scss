@@ -1343,7 +1343,7 @@ $counter-accent-colors: (
   display: flex;
   align-items: center;
   justify-content: center;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 1 / 1;
   overflow: hidden;
   background-color: var(--bs-light);
   border-top-left-radius: inherit;
@@ -1357,10 +1357,44 @@ $counter-accent-colors: (
 }
 
 .attachment-document-icon {
-  font-size: 2.5rem;
+  font-size: 2rem;
   color: var(--bs-danger);
 }
 
-.attachment-name {
-  overflow-wrap: anywhere;
+.attachment-caption {
+  min-width: 0;
+}
+
+.attachment-viewer-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40vh;
+  overflow: hidden;
+  background-color: var(--bs-dark);
+  border-radius: var(--bs-border-radius);
+  touch-action: pan-y;
+}
+
+.attachment-viewer-image {
+  display: block;
+  max-width: 100%;
+  max-height: 70vh;
+  object-fit: contain;
+}
+
+.attachment-viewer-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  opacity: 0.85;
+}
+
+.attachment-viewer-previous {
+  left: 0.5rem;
+}
+
+.attachment-viewer-next {
+  right: 0.5rem;
 }

@@ -153,8 +153,7 @@ describe 'Maintenance order attachments', :maintenance, flipper: :maintenance do
       end
 
       scenario 'opens the file through a signed link' do
-        visit maintenance_order_path(maintenance_order)
-        within('#attachments') { find('a.attachment-preview').click }
+        visit maintenance_order_attachment_path(maintenance_order, photo)
 
         expect(page).to have_current_path(%r{\A/r2_files/})
         expect(page.response_headers['Content-Type']).to eq('image/jpeg')
@@ -283,6 +282,57 @@ describe 'Maintenance order attachments', :maintenance, flipper: :maintenance do
     end
   end
 
+  context 'when the order has several images', :js do
+    let!(:owner) { create(:user, tenant:, user_type: :owner) }
+    let(:folder) { Gallery::FolderForCommand.call(maintenance_order) }
+    let(:client) { R2::Client.for(tenant) }
+    let!(:images) do
+      %w[freio.jpg pneu.jpg].map.with_index do |filename, index|
+        File.open(file_fixture('gallery/truck.jpg')) do |io|
+          Gallery::UploadCommand.call(folder:, io:, filename:, content_type: 'image/jpeg', client:).tap do |item|
+            item.update!(created_at: (index + 1).hours.ago)
+          end
+        end
+      end
+    end
+    let!(:invoice) do
+      create(:gallery_item, folder:, key: 'manutencao/os-7/nota.pdf', filename: 'nota.pdf', content_type: 'application/pdf')
+    end
+
+    before { login_as(owner, scope: :user) }
+
+    scenario 'opens an image in the viewer and moves to the next one' do
+      visit maintenance_order_path(maintenance_order)
+
+      expect(maintenance_order.attachments.count).to eq(3)
+      within('#attachments') { find("img.attachment-thumbnail[alt='freio.jpg']").click }
+
+      within('#attachment_viewer') do
+        expect(page).to have_css('.modal-title', text: 'Visualizar imagem')
+        expect(page).to have_css('.attachment-viewer-name', text: 'freio.jpg')
+        expect(page).to have_text('1 de 2')
+        expect(find('.attachment-viewer-image')[:src]).to end_with(maintenance_order_attachment_path(maintenance_order, images.first))
+
+        click_on 'Próxima imagem'
+
+        expect(page).to have_css('.attachment-viewer-name', text: 'pneu.jpg')
+        expect(page).to have_text('2 de 2')
+        expect(find('.attachment-viewer-image')[:src]).to end_with(maintenance_order_attachment_path(maintenance_order, images.last))
+        expect(page).to have_link('Abrir em nova aba', href: maintenance_order_attachment_path(maintenance_order, images.last))
+      end
+    end
+
+    scenario 'closes the viewer' do
+      visit maintenance_order_path(maintenance_order)
+      within('#attachments') { find("img.attachment-thumbnail[alt='pneu.jpg']").click }
+      expect(page).to have_css('#attachment_viewer.show')
+
+      within('#attachment_viewer') { find('.btn-close').click }
+
+      expect(page).to have_no_css('#attachment_viewer.show')
+    end
+  end
+
   context 'when the form is opened on a phone', :js do
     let!(:owner) { create(:user, tenant:, user_type: :owner) }
     let!(:photo) do
@@ -292,12 +342,12 @@ describe 'Maintenance order attachments', :maintenance, flipper: :maintenance do
 
     before { login_as(owner, scope: :user) }
 
-    scenario 'shows the files in two columns and fits the screen' do
+    scenario 'shows the files in three columns and fits the screen' do
       visit edit_maintenance_order_path(maintenance_order)
       use_mobile_screen
 
       within('#attachments') do
-        expect(page).to have_css('.col-6 .attachment-card')
+        expect(page).to have_css('.col-4 .attachment-card')
         expect(page).to have_field('Arquivos')
       end
       expect(page.evaluate_script('document.documentElement.scrollWidth <= window.innerWidth')).to be(true)
