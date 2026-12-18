@@ -110,21 +110,23 @@ describe 'Maintenance order closing', :maintenance, flipper: :maintenance do
       expect(maintenance_order.reload.status_type).to eq('open')
     end
 
-    scenario 'does not finish an order opened without the odometer', :js do
-      maintenance_order.update!(odometer_km: nil)
+    context 'when the order was opened without the odometer' do
+      before { maintenance_order.update!(odometer_km: nil) }
 
-      visit maintenance_order_path(maintenance_order)
-      click_on 'Encerrar OS'
-
-      within_modal('#maintenance_order_finish_modal') do
-        select 'Rodagem', from: 'Teste de liberação'
-        fill_in 'Serviço executado', with: 'Troca das lonas'
+      scenario 'does not finish the order', :js do
+        visit maintenance_order_path(maintenance_order)
         click_on 'Encerrar OS'
 
-        expect(page).to have_css('.alert-danger', text: 'Informe o KM da OS antes de encerrá-la.')
-      end
+        within_modal('#maintenance_order_finish_modal') do
+          select 'Rodagem', from: 'Teste de liberação'
+          fill_in 'Serviço executado', with: 'Troca das lonas'
+          click_on 'Encerrar OS'
 
-      expect(maintenance_order.reload).to have_attributes(status_type: 'open', finished_at: nil)
+          expect(page).to have_css('.alert-danger', text: 'Informe o KM da OS antes de encerrá-la.')
+        end
+
+        expect(maintenance_order.reload).to have_attributes(status_type: 'open', finished_at: nil)
+      end
     end
 
     scenario 'opens the finish modal through a turbo stream' do
