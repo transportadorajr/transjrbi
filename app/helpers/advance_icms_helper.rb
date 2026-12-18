@@ -3,6 +3,7 @@ module AdvanceIcmsHelper
 
   MONTHLY_SERIES_COLORS = [BRAND_BLUE, CATEGORY_ORANGE].freeze
   ADVANCE_ICMS_STATUS_KINDS = { paid: :success, divergent: :danger, pending: :warning, not_expected: :secondary }.freeze
+  ADVANCE_ICMS_EXPECTED_STATUSES = %i[paid divergent pending].freeze
 
   def advance_icms_menu(transport_document)
     menus = []
@@ -51,12 +52,21 @@ module AdvanceIcmsHelper
   end
 
   def advance_icms_counter_cards(totals)
-    col_class = 'col-12 col-md-6 col-xl-3'
+    col_class = 'col-12 col-md-4 col-xl'
 
     safe_join([counter_card(:dark, t('advance_icms.index.total'), totals[:count], col_class:),
                counter_card(:success, t('advance_icms.statuses.paid'), totals[:counts][:paid], col_class:),
                counter_card(:danger, t('advance_icms.statuses.divergent'), totals[:counts][:divergent], col_class:),
-               counter_card(:warning, t('advance_icms.statuses.pending'), totals[:counts][:pending], col_class:)])
+               counter_card(:warning, t('advance_icms.statuses.pending'), totals[:counts][:pending], col_class:),
+               counter_card(:cyan, t('advance_icms.statuses.not_expected'), totals[:counts][:not_expected], icon: 'dash-circle', col_class:)])
+  end
+
+  def advance_icms_summary(totals)
+    { t('advance_icms.index.icms_total') => totals[:icms],
+      t('advance_icms.index.guide_total') => totals[:guide],
+      t('advance_icms.index.expected_difference_total') => advance_icms_expected_difference(totals),
+      t('advance_icms.index.pending_total') => totals[:icms_by_status][:pending],
+      t('advance_icms.index.not_expected_total') => totals[:icms_by_status][:not_expected] }
   end
 
   def advance_icms_status_options
@@ -71,6 +81,7 @@ module AdvanceIcmsHelper
     PdfReport.new(
       title: t('advance_icms.index.pdf.header'),
       columns: advance_icms_pdf_columns,
+      highlights: advance_icms_summary(totals).map { |label, value| pdf_highlight(label, tax_money(value)) },
       rows: transport_documents.map do |transport_document|
         [transport_document.number, tax_time(transport_document.issued_at), tax_value(transport_document.taker_name),
          tax_city(transport_document.origin_city, transport_document.origin_state), tax_money(transport_document.icms),
@@ -100,6 +111,10 @@ module AdvanceIcmsHelper
   end
 
   private
+
+  def advance_icms_expected_difference(totals)
+    ADVANCE_ICMS_EXPECTED_STATUSES.sum(Money.zero) { |status| totals[:guide_by_status][status] - totals[:icms_by_status][status] }
+  end
 
   def advance_icms_monthly_series(series)
     series.zip(MONTHLY_SERIES_COLORS).map do |serie, color|

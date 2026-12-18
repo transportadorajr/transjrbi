@@ -5917,7 +5917,9 @@ pt-BR:
       total: CT-es
       icms_total: ICMS dos CT-es
       guide_total: Guias de ICMS lançadas
-      difference_total: Diferença entre guias e ICMS
+      expected_difference_total: Diferença nos CT-es com guia esperada
+      pending_total: ICMS com guia pendente (provisionado)
+      not_expected_total: ICMS dos CT-es sem guia esperada (fora das pendências)
       monthly_title: Guias de ICMS por mês
       monthly_subtitle: Guias lançadas e ICMS com guia pendente, pelo mês de emissão dos CT-es.
       pdf:

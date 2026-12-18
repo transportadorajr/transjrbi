@@ -41,7 +41,14 @@ module Atua
         counts = rows.to_h { |status, count| [status.to_sym, count] }
 
         { count: counts.values.sum, counts: ADVANCE_ICMS_STATUSES.index_with { |status| counts.fetch(status, 0) },
-          icms: Money.from_cents(rows.sum { |row| row[2].to_i }), guide: Money.from_cents(rows.sum { |row| row[3].to_i }) }
+          icms: Money.from_cents(rows.sum { |row| row[2].to_i }), guide: Money.from_cents(rows.sum { |row| row[3].to_i }),
+          icms_by_status: advance_icms_money_by_status(rows, 2), guide_by_status: advance_icms_money_by_status(rows, 3) }
+      end
+
+      def advance_icms_money_by_status(rows, index)
+        cents = rows.to_h { |row| [row[0].to_sym, row[index].to_i] }
+
+        ADVANCE_ICMS_STATUSES.index_with { |status| Money.from_cents(cents.fetch(status, 0)) }
       end
 
       def advance_icms_guide_total

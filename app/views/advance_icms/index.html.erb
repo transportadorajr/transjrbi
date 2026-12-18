@@ -61,12 +61,10 @@
   <div class="card detail-card mt-4">
     <div class="detail-card-body">
       <dl class="row detail-list mb-0" id="advance_icms_totals">
-        <dt class="col-12 col-md-6"><%= t('.icms_total') %></dt>
-        <dd class="col-12 col-md-6 text-md-end fw-semibold"><%= tax_money(@totals[:icms]) %></dd>
-        <dt class="col-12 col-md-6"><%= t('.guide_total') %></dt>
-        <dd class="col-12 col-md-6 text-md-end fw-semibold"><%= tax_money(@totals[:guide]) %></dd>
-        <dt class="col-12 col-md-6"><%= t('.difference_total') %></dt>
-        <dd class="col-12 col-md-6 text-md-end fw-semibold"><%= tax_money(@totals[:guide] - @totals[:icms]) %></dd>
+        <% advance_icms_summary(@totals).each do |label, value| %>
+          <dt class="col-12 col-md-6"><%= label %></dt>
+          <dd class="col-12 col-md-6 text-md-end fw-semibold"><%= tax_money(value) %></dd>
+        <% end %>
       </dl>
     </div>
   </div>
