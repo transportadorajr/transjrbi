@@ -44,6 +44,8 @@ separado do roteador do `web`. O acesso é restrito por um middleware `ipAllowLi
 escritório) e, se a diretoria preferir, também por `basicAuth`. Os dois não conflitam com a
 Evolution, que autentica pelo cabeçalho `apikey`.
 
+O `whatsapp` não é um subdomínio do JR BI: não entra no `HostModule`, no `config.hosts` nem na regra do roteador do `web`.
+
 O manager chama a API pelo navegador. Por isso o host inteiro fica atrás da restrição, e não só o
 caminho `/manager`.
 
