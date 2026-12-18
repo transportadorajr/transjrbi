@@ -2,7 +2,7 @@ require 'rails_helper'
 
 RSpec.describe Dashboard::ThirdPartyReturn do
   subject(:dashboard) do
-    described_class.new(tenant.billable_freights, customer_groups: tenant.customer_groups.where(name: 'GERDAU'), own_fleet: tenant.own_fleet,
+    described_class.new(tenant.billable_freights, customer_groups: tenant.customer_groups.where(name: 'GERDAU'), vehicle_ownership: VehicleOwnership.for(tenant),
                                                   period: december)
   end
 
@@ -27,9 +27,29 @@ RSpec.describe Dashboard::ThirdPartyReturn do
     before { create_document(number: '76196', plate: 'MAM5101', freight_cents: 378_388, paid_cents: 276_933) }
 
     it 'cannot tell the third parties apart, so it lists nothing' do
-      expect(dashboard).not_to be_own_fleet_registered
+      expect(dashboard).not_to be_ownership_known
       expect(dashboard).to be_empty
       expect(dashboard.total).to have_attributes(documents_count: 0, gross: Money.from_cents(0), paid: Money.from_cents(0), margin: nil)
+    end
+
+    it 'lists the CT-e when Atua says the truck belongs to a third party' do
+      Atua::TransportDocument.update_all(vehicle_ownership: 'Terceiro')
+
+      expect(dashboard).to be_ownership_known
+      expect(dashboard.total).to have_attributes(documents_count: 1, gross: Money.from_cents(378_388), paid: Money.from_cents(276_933))
+    end
+  end
+
+  context 'with an own truck missing from the own fleet list' do
+    before do
+      create(:own_fleet, tenant:, plates: %w[NLP6A36])
+      create_document(number: '76510', plate: 'APN7H75', freight_cents: 895_327, vehicle_ownership: 'Próprio')
+      create_document(number: '76196', plate: 'MAM5101', freight_cents: 378_388, paid_cents: 276_933, vehicle_ownership: 'Agregado')
+    end
+
+    it 'does not treat it as third party' do
+      expect(dashboard.sorted_rows(nil, nil).map(&:plate)).to eq(%w[MAM5101])
+      expect(dashboard.total.pending_count).to eq(0)
     end
   end
 

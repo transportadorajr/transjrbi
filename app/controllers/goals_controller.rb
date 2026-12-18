@@ -8,7 +8,7 @@ class GoalsController < BaseController
     return redirect_to(goals_path, alert: @filter_form.errors.full_messages.to_sentence) if @filter_form.invalid?
 
     @last_synced_at = current_tenant.last_synced_at
-    @dashboard = Dashboard::Goals.new(current_tenant.billable_freights, targets:, pace:, week:, own_fleet: current_tenant.own_fleet)
+    @dashboard = Dashboard::Goals.new(current_tenant.billable_freights, targets:, pace:, week:, vehicle_ownership: VehicleOwnership.for(current_tenant))
     @rows = listing_page(dimension_rows)
     @gauge_rows = listing_page(gauge_rows, param_name: :gauges_page)
     @day_rows = listing_page(@dashboard.day_rows, param_name: :days_page)

@@ -545,7 +545,8 @@ RSpec.describe Dashboard::Freight do
 
   context 'with a third party truck whose trip has an empty leg' do
     subject(:dashboard) do
-      described_class.new(tenant.atua_transport_documents, manifests: tenant.atua_manifests, dimension:, period: october, own_fleet: tenant.own_fleet)
+      described_class.new(tenant.atua_transport_documents, manifests: tenant.atua_manifests, dimension:, period: october,
+                                                           vehicle_ownership: VehicleOwnership.for(tenant))
     end
 
     before do
@@ -567,6 +568,14 @@ RSpec.describe Dashboard::Freight do
       expect(dashboard.total).to have_attributes(trips_count: 2, loaded_km: BigDecimal('900'), gross: Money.from_cents(1_100_000),
                                                  empty_km: BigDecimal('100'), empty_base_km: BigDecimal('400'), empty_share: BigDecimal('20'),
                                                  empty_unmeasured_trips: 0)
+    end
+
+    it 'does not treat an own truck missing from the own fleet list as third party' do
+      Atua::TransportDocument.where(plate: 'MAM5101').update_all(vehicle_ownership: 'Próprio')
+
+      expect(dashboard.row_for('third_party')).to be_nil
+      expect(dashboard.row_for('MAM5101')).to have_attributes(label: 'MAM5101', trips_count: 1, gross: Money.from_cents(600_000),
+                                                              empty_km: BigDecimal('300'))
     end
   end
 

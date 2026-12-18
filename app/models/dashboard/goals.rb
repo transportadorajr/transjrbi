@@ -118,11 +118,11 @@ module Dashboard
       end
     end
 
-    def initialize(documents, targets:, pace:, own_fleet: nil, week: nil)
+    def initialize(documents, targets:, pace:, vehicle_ownership: nil, week: nil)
       @documents = documents
       @targets = targets
       @pace = pace
-      @own_fleet = own_fleet
+      @vehicle_ownership = vehicle_ownership
       @week = week
     end
 
@@ -181,9 +181,9 @@ module Dashboard
     end
 
     def third_party_row(section = :vehicles)
-      return unless own_fleet&.plates&.any?
+      return unless vehicle_ownership&.known?
 
-      realized = breakdown_realized(section).select { |plate, _| own_fleet.third_party?(plate) }.values.sum
+      realized = breakdown_realized(section).select { |plate, _| vehicle_ownership.third_party?(plate) }.values.sum
       build_row(THIRD_PARTY_KEY, I18n.t('own_fleets.third_party'), nil, realized)
     end
 
@@ -223,7 +223,7 @@ module Dashboard
 
     private
 
-    attr_reader :documents, :targets, :own_fleet
+    attr_reader :documents, :targets, :vehicle_ownership
 
     delegate :goals, to: :targets
 

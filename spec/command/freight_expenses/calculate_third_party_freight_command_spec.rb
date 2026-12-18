@@ -20,6 +20,30 @@ RSpec.describe FreightExpenses::CalculateThirdPartyFreightCommand do
       expect(described_class.call(tenant)).to eq(described_class::Result.new(saved: 0, removed: 0))
       expect(FreightExpense.count).to eq(0)
     end
+
+    it 'subtracts the driver freight when Atua says the truck belongs to a third party' do
+      Atua::TransportDocument.update_all(vehicle_ownership: 'Terceiro')
+
+      expect(described_class.call(tenant)).to eq(described_class::Result.new(saved: 1, removed: 0))
+      expect(FreightExpense.third_party_freight.sum(:amount_cents)).to eq(381_000)
+    end
+  end
+
+  context 'with an own truck missing from the own fleet list' do
+    let!(:own_truck) do
+      create(:atua_transport_document, tenant:, number: '76510', taker_code: 6678, plate: 'APN7H75', manifest_numbers: ['42194'], freight_cents: 895_327,
+                                       driver_freight_cents: 100_000, vehicle_ownership: 'Próprio')
+    end
+
+    before do
+      create(:own_fleet, tenant:, plates: %w[NLP6A36])
+      create(:atua_customer, tenant:, code: 6678, customer_group: create(:customer_group, tenant:, name: 'GERDAU'))
+    end
+
+    it 'does not treat it as third party' do
+      expect(described_class.call(tenant)).to eq(described_class::Result.new(saved: 0, removed: 0))
+      expect(own_truck.freight_expenses).to be_empty
+    end
   end
 
   context 'with Gerdau trips of third party trucks' do

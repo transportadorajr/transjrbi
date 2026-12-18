@@ -87,7 +87,7 @@ class FreightBillingsController < BaseController
                                         manifests: current_tenant.atua_manifests,
                                         dimension: @filter_form.dimension,
                                         period: @filter_form.period,
-                                        own_fleet: current_tenant.own_fleet,
+                                        vehicle_ownership: VehicleOwnership.for(current_tenant),
                                         comparison: Dashboard::Freight.comparison_enabled?(current_tenant))
   end
 

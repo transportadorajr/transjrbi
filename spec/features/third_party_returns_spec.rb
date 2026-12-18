@@ -111,6 +111,25 @@ describe 'Third party return' do
       expect(page).to have_current_path(transport_document_path(first_contract), ignore_query: true)
     end
 
+    context 'with a Gerdau load of an own truck missing from the own fleet list' do
+      before do
+        create_document(number: '76510', plate: 'APN7H75', freight_cents: 895_327, driver_name: 'MARCOS DA FROTA', vehicle_ownership: 'Próprio',
+                        issued_at: Time.zone.local(2026, 12, 15, 9))
+        Atua::TransportDocument.where(tenant:, number: '76391').update_all(vehicle_ownership: 'Agregado')
+      end
+
+      scenario 'does not list it as third party nor warn about its missing third party freight' do
+        visit third_party_return_path
+
+        expect(Atua::TransportDocument.where(tenant:).count).to eq(8)
+        expect(html_table_to_rows(table: find('#third_party_return_vehicles table')).drop(1).map(&:first))
+          .to eq(['BOO1099 PAULO AGREGADO', 'MAM5101 JOAO TERCEIRO'])
+        expect(page).to have_text('1 CT-e ainda não tem o frete do terceiro informado no contrato de frete, então o retorno dele está maior do que o real.')
+        expect(page).to have_no_text('APN7H75')
+        expect(page).to have_no_text('76510')
+      end
+    end
+
     scenario 'sorts the plates by what the third party got' do
       visit third_party_return_path
 

@@ -11,7 +11,8 @@ module Dashboard
       'margin' => ->(row) { row.margin || BigDecimal('-Infinity') },
     }.freeze
 
-    Document = Data.define(:id, :number, :issued_at, :plate, :driver_name, :freight_cents, :paid_cents, :complemented_transport_document_id) do
+    Document = Data.define(:id, :number, :issued_at, :plate, :driver_name, :freight_cents, :paid_cents, :complemented_transport_document_id,
+                           :vehicle_ownership) do
       def gross
         Money.from_cents(freight_cents.to_i)
       end
@@ -31,10 +32,10 @@ module Dashboard
 
     Row = Data.define(:plate, :driver_names, :documents_count, :gross, :paid, :profit, :margin, :pending_count)
 
-    def initialize(documents, customer_groups:, own_fleet:, period:)
+    def initialize(documents, customer_groups:, vehicle_ownership:, period:)
       @documents = documents
       @customer_groups = customer_groups
-      @own_fleet = own_fleet
+      @vehicle_ownership = vehicle_ownership
       @period = period
     end
 
@@ -42,8 +43,8 @@ module Dashboard
 
     delegate :empty?, to: :third_party_documents
 
-    def own_fleet_registered?
-      own_fleet.present? && own_fleet.plates.any?
+    def ownership_known?
+      vehicle_ownership.known? || fetched_documents.any? { |document| document.vehicle_ownership.present? }
     end
 
     def total
@@ -68,16 +69,16 @@ module Dashboard
 
     private
 
-    attr_reader :documents, :customer_groups, :own_fleet
+    attr_reader :documents, :customer_groups, :vehicle_ownership
 
     def third_party_documents
-      @third_party_documents ||= own_fleet_registered? ? fetched_documents.select { |document| own_fleet.third_party?(document.plate) } : []
+      @third_party_documents ||= fetched_documents.select { |document| vehicle_ownership.third_party?(document.plate, document.vehicle_ownership) }
     end
 
     def fetched_documents
-      documents.active.not_canceled.by_period(period.first, period.last)
+      @fetched_documents ||= documents.active.not_canceled.by_period(period.first, period.last)
         .joins(:taker).where(atua_customers: { customer_group_id: customer_groups.select(:id) })
-        .pluck(:id, :number, :issued_at, :plate, :driver_name, :freight_cents, paid_cents, :complemented_transport_document_id)
+        .pluck(:id, :number, :issued_at, :plate, :driver_name, :freight_cents, paid_cents, :complemented_transport_document_id, :vehicle_ownership)
         .map { |id, number, issued_at, plate, *values| Document.new(id, number, issued_at, Atua::TransportDocument.normalize_plate(plate), *values) }
     end
 

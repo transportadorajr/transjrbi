@@ -161,6 +161,20 @@ RSpec.describe FreightExpenses::CalculateFuelCommand do
       expect(described_class.call(tenant)).to eq(described_class::Result.new(saved: 1, removed: 1))
       expect(FreightExpense.fuel.pluck(:transport_document_id)).to eq([own.id])
     end
+
+    it 'does not treat an own truck missing from the own fleet list as third party' do
+      third_party.update!(vehicle_ownership: 'Próprio')
+
+      expect(described_class.call(tenant)).to eq(described_class::Result.new(saved: 2, removed: 0))
+      expect(FreightExpense.fuel.pluck(:transport_document_id)).to contain_exactly(own.id, third_party.id)
+    end
+
+    it 'does not charge fuel when the transport document says the truck is aggregated' do
+      own.update!(vehicle_ownership: 'Agregado')
+
+      expect(described_class.call(tenant)).to eq(described_class::Result.new(saved: 0, removed: 0))
+      expect(FreightExpense.count).to eq(0)
+    end
   end
 
   context 'with an own fleet without plates' do

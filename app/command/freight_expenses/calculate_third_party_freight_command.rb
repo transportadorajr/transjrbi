@@ -4,7 +4,7 @@ module FreightExpenses
     COMPARED_ATTRIBUTES = %i[base_cents amount_cents].freeze
 
     Result = Data.define(:saved, :removed)
-    Document = Data.define(:id, :plate, :manifest_numbers, :freight_cents, :driver_freight_cents)
+    Document = Data.define(:id, :plate, :manifest_numbers, :freight_cents, :driver_freight_cents, :vehicle_ownership)
 
     class << self
       def call(tenant)
@@ -61,16 +61,15 @@ module FreightExpenses
     end
 
     def documents
-      own_fleet = tenant.own_fleet
-      return [] unless own_fleet
+      ownership = VehicleOwnership.for(tenant)
 
-      third_party_documents.map { |row| Document.new(*row) }.select { |document| own_fleet.third_party?(document.plate) }
+      third_party_documents.map { |row| Document.new(*row) }.select { |document| ownership.third_party?(document.plate, document.vehicle_ownership) }
     end
 
     def third_party_documents
       tenant.atua_transport_documents.active.not_canceled.where(complemented_transport_document_id: nil)
         .joins(:taker).where(atua_customers: { customer_group_id: tenant.customer_groups.where(name: CUSTOMER_GROUP_NAMES).select(:id) })
-        .pluck(:id, :plate, :manifest_numbers, :freight_cents, :driver_freight_cents)
+        .pluck(:id, :plate, :manifest_numbers, :freight_cents, :driver_freight_cents, :vehicle_ownership)
     end
 
     def allocate(trip, driver_freight_cents)

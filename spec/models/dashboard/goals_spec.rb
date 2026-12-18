@@ -11,7 +11,7 @@ RSpec.describe Dashboard::Goals do
   end
 
   def dashboard
-    described_class.new(tenant.billable_freights, targets: RevenueGoal::Targets.new(tenant, month), pace:, own_fleet:)
+    described_class.new(tenant.billable_freights, targets: RevenueGoal::Targets.new(tenant, month), pace:, vehicle_ownership: VehicleOwnership.for(own_fleet.tenant))
   end
 
   before do
@@ -141,7 +141,7 @@ RSpec.describe Dashboard::Goals do
     let(:week) { RevenueGoal::Week.new(Date.new(2026, 11, 10), goals: tenant.revenue_goals.to_a, holidays: {}) }
 
     def dashboard_with_breakdowns
-      described_class.new(tenant.billable_freights, targets: RevenueGoal::Targets.new(tenant, month), pace:, own_fleet:, week:)
+      described_class.new(tenant.billable_freights, targets: RevenueGoal::Targets.new(tenant, month), pace:, vehicle_ownership: VehicleOwnership.for(own_fleet.tenant), week:)
     end
 
     before do
@@ -281,7 +281,7 @@ RSpec.describe Dashboard::Goals do
   it 'leaves a holiday without a goal of the day' do
     holiday = create(:holiday, tenant:, date: Date.new(2026, 11, 2))
     pace = RevenueGoal::Pace.new(month, reference_date: Date.new(2026, 11, 10), holidays: { holiday.date => holiday })
-    goals = described_class.new(tenant.billable_freights, targets: RevenueGoal::Targets.new(tenant, month), pace:, own_fleet:)
+    goals = described_class.new(tenant.billable_freights, targets: RevenueGoal::Targets.new(tenant, month), pace:, vehicle_ownership: VehicleOwnership.for(own_fleet.tenant))
 
     expect(goals.daily_goal_cents).to eq(416_667)
     expect(goals.day_rows.find { it.date.day == 2 }.status).to eq(:no_goal)
@@ -296,15 +296,15 @@ RSpec.describe Dashboard::Goals do
 
   it 'has no day in progress in a closed month' do
     pace = RevenueGoal::Pace.new(month, reference_date: Date.new(2026, 12, 2), holidays: {})
-    goals = described_class.new(tenant.billable_freights, targets: RevenueGoal::Targets.new(tenant, month), pace:, own_fleet:)
+    goals = described_class.new(tenant.billable_freights, targets: RevenueGoal::Targets.new(tenant, month), pace:, vehicle_ownership: VehicleOwnership.for(own_fleet.tenant))
 
     expect(goals.day_rows.size).to eq(30)
     expect(goals.day_rows.map(&:status)).not_to include(:in_progress)
   end
 
-  it 'has no third party row without an own fleet' do
+  it 'has no third party row without the vehicle ownership' do
     tenant.revenue_goals.delete_all
-    goals = described_class.new(tenant.billable_freights, targets: RevenueGoal::Targets.new(tenant, month), pace:, own_fleet: nil)
+    goals = described_class.new(tenant.billable_freights, targets: RevenueGoal::Targets.new(tenant, month), pace:, vehicle_ownership: nil)
 
     expect(goals.third_party_row).to be_nil
     expect(goals.vehicle_rows).to be_empty

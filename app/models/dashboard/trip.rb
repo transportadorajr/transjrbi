@@ -53,11 +53,11 @@ module Dashboard
       end
     end
 
-    def initialize(manifests, dimension:, period:, own_fleet: nil)
+    def initialize(manifests, dimension:, period:, vehicle_ownership: nil)
       @manifests = manifests
       @dimension = self.class.sanitize_dimension(dimension)
       @period = period
-      @own_fleet = own_fleet
+      @vehicle_ownership = vehicle_ownership
     end
 
     delegate :empty?, to: :period_facts
@@ -261,7 +261,7 @@ module Dashboard
     end
 
     def vehicle_key(plate)
-      @own_fleet&.third_party?(plate) ? THIRD_PARTY_KEY : plate
+      @vehicle_ownership&.third_party?(plate) ? THIRD_PARTY_KEY : plate
     end
 
     def vehicle_label(key)

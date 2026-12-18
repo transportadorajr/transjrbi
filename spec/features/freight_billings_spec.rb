@@ -1871,7 +1871,7 @@ describe 'Freight billing' do
               ['Veículo', 'Frete bruto', 'Frete líquido'],
               ['RVR2C34', 'R$ 15.000,00', 'R$ 14.100,00'],
               ['RVR8J90', 'R$ 5.000,00', 'R$ 5.000,00'],
-              ['PUR1A81', 'R$ 3.000,00', 'R$ 3.000,00'],
+              ['Terceiro', 'R$ 3.000,00', 'R$ 3.000,00'],
               ['Total', 'R$ 23.000,00', 'R$ 22.100,00'],
             ],
           )
@@ -1898,7 +1898,7 @@ describe 'Freight billing' do
           create(:own_fleet, tenant: other_tenant, plates: %w[PUR1A81 BYA5A86])
         end
 
-        scenario 'sums the vehicles outside the own fleet in a single third party row' do
+        scenario 'sums the vehicles Atua marks as third party in a single row, keeping an own truck missing from the list by its plate' do
           visit freight_billing_path(october_by_truck)
 
           expect(OwnFleet.count).to eq(2)
@@ -1907,7 +1907,8 @@ describe 'Freight billing' do
               ['Veículo', 'Frete bruto'],
               ['RVR2C34', 'R$ 15.000,00'],
               ['RVR8J90', 'R$ 5.000,00'],
-              ['Terceiro', 'R$ 5.000,00'],
+              ['PUR1A81', 'R$ 3.000,00'],
+              ['Terceiro', 'R$ 2.000,00'],
               ['INT6R00', 'R$ 1.000,00'],
               ['Total', 'R$ 26.000,00'],
             ],
@@ -1917,8 +1918,8 @@ describe 'Freight billing' do
         scenario 'lists the transport documents of every third party vehicle' do
           visit freights_freight_billing_path(october_by_truck.merge(key: 'third_party'))
 
-          expect(page).to have_text('74004')
           expect(page).to have_text('74005')
+          expect(page).to have_no_text('74004')
           expect(page).to have_no_text('74006')
         end
 
