@@ -98,6 +98,15 @@ RSpec.describe VehicleComponentChangeForm do
         expect { expect(form.save).to be(true) }.not_to change(VehicleComponentChange, :count)
         expect(oil_change.reload).to have_attributes(odometer_km: 401_000, interval_km: 50_000)
       end
+
+      it 'clears the review mark of an estimated odometer' do
+        oil_change.update!(odometer_review: true)
+        form = described_class.for_change(oil_change)
+        form.assign_attributes(odometer_km: 401_000)
+
+        expect(form.save).to be(true)
+        expect(oil_change.reload).to have_attributes(odometer_km: 401_000, odometer_review_at: nil)
+      end
     end
   end
 end

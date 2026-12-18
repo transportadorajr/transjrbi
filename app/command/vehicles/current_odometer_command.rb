@@ -9,14 +9,15 @@ module Vehicles
     end
 
     class << self
-      def call(tenant, plates)
-        new(tenant, plates).call
+      def call(tenant, plates, on: nil)
+        new(tenant, plates, on:).call
       end
     end
 
-    def initialize(tenant, plates)
+    def initialize(tenant, plates, on: nil)
       @tenant = tenant
       @plates = plates.compact_blank.uniq
+      @on = on
     end
 
     def call
@@ -28,7 +29,7 @@ module Vehicles
 
     private
 
-    attr_reader :tenant, :plates
+    attr_reader :tenant, :plates, :on
 
     def calculated_odometer(plate)
       read_on, reading_km = readings[plate]
@@ -38,12 +39,12 @@ module Vehicles
     end
 
     def readings
-      @readings ||= (change_readings + order_readings).group_by(&:first)
+      @readings ||= (change_readings + order_readings).select { |_plate, read_on, _km| on.nil? || read_on <= on }.group_by(&:first)
         .transform_values { |rows| rows.map { |row| row.drop(1) }.max_by { |read_on, km| [read_on, km] } }
     end
 
     def change_readings
-      tenant.vehicle_component_changes.where(plate: plates).group(:plate, :changed_on).maximum(:odometer_km)
+      tenant.vehicle_component_changes.not_odometer_review.where(plate: plates).group(:plate, :changed_on).maximum(:odometer_km)
         .map { |(plate, read_on), km| [plate, read_on, km] }
     end
 
@@ -53,7 +54,7 @@ module Vehicles
     end
 
     def atua_odometers
-      @atua_odometers ||= tenant.atua_vehicles.active.where(plate: plates).where(Atua::Vehicle.arel_table[:odometer_km].gt(0))
+      @atua_odometers ||= atua_vehicles_read_on_time
         .pluck(:plate, :odometer_updated_at, :odometer_km).group_by(&:first)
         .transform_values do |rows|
           _plate, updated_at, km = rows.max_by(&:last)
@@ -61,8 +62,13 @@ module Vehicles
         end
     end
 
+    def atua_vehicles_read_on_time
+      vehicles = tenant.atua_vehicles.active.where(plate: plates).where(Atua::Vehicle.arel_table[:odometer_km].gt(0))
+      on ? vehicles.where(odometer_updated_at: ..on.end_of_day) : vehicles
+    end
+
     def driven_km(plate, read_on)
-      trips.fetch(plate, []).sum(BigDecimal('0')) { |trip_on, km| trip_on > read_on ? km : 0 }.round.to_i
+      trips.fetch(plate, []).sum(BigDecimal('0')) { |trip_on, km| trip_on > read_on && (on.nil? || trip_on <= on) ? km : 0 }.round.to_i
     end
 
     def trips

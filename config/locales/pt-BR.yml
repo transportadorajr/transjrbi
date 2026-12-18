@@ -191,6 +191,9 @@ pt-BR:
         next_change_km: Próxima troca (km)
         notes: Observação
         created_by: Registrado por
+        atua_expense: Despesa no Atua
+        cost: Custo
+        odometer_review_at: KM a conferir desde
         created_at: Criado em
         updated_at: Atualizado em
       excluded_driver:
@@ -4867,7 +4870,7 @@ pt-BR:
   vehicle_component_changes:
     index:
       title: Trocas na estrada
-      subtitle: Trocas de óleo, bateria e filtro de Arla feitas fora da oficina, que definem a próxima troca de cada cavalo.
+      subtitle: Trocas de óleo, bateria e filtro de Arla feitas fora da oficina, que definem a próxima troca de cada cavalo. As trocas de óleo e de bateria lançadas como despesa no Atua entram sozinhas.
       new_change: Nova Troca
       alerts: Alertas de troca
     new:
@@ -4883,6 +4886,13 @@ pt-BR:
     filters:
       plate: Placa
       component_type: Item
+      source: Origem
+    sources:
+      atua: Despesa do Atua
+      manual: Registrada no sistema
+    row:
+      odometer_review: KM a conferir
+      odometer_review_hint: O KM da nota não foi encontrado ou é menor que o último KM do cavalo. O KM mostrado é estimado; corrija-o para que conte como leitura.
     form:
       change_data: Dados da Troca
       change_text: Informe o KM do painel no momento da troca. A próxima troca é o KM da troca somado ao intervalo.

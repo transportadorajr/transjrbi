@@ -39,6 +39,24 @@ module VehicleComponentChangesHelper
     t('vehicle_component_changes.form.interval_hint', interval: number_with_delimiter(VehicleComponentChange.default_interval_km(:oil)))
   end
 
+  def vehicle_component_change_source_options
+    VehicleComponentChange.sources
+  end
+
+  def vehicle_component_change_cost(change)
+    cost = tax_money(change.cost)
+    return cost unless change.atua_expense && can?(:read, :expenses)
+
+    link_to cost, expense_path(change.atua_expense)
+  end
+
+  def vehicle_component_change_review_badge(change)
+    return unless change.odometer_review?
+
+    content_tag(:span, status_badge(t('vehicle_component_changes.row.odometer_review'), kind: :warning),
+                title: t('vehicle_component_changes.row.odometer_review_hint'), class: 'd-inline-block ms-1')
+  end
+
   def component_change_km(distance)
     return tax_value(nil) if distance.nil?
 
