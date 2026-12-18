@@ -8,12 +8,6 @@ class OwnFleet < ApplicationRecord
   def goal_plates
     plates - goal_excluded_plates
   end
-
-  def third_party?(plate)
-    normalized = Atua::TransportDocument.normalize_plate(plate)
-
-    plates.any? && normalized.present? && INTERNATIONAL_BILLING_PLATES.exclude?(normalized) && plates.exclude?(normalized)
-  end
 end
 
 # == Schema Information

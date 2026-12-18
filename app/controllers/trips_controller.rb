@@ -46,7 +46,7 @@ class TripsController < BaseController
 
     load_filter_options
     @dashboard = Dashboard::Trip.new(manifests, dimension: @filter_form.dimension, period: @filter_form.period,
-                                                own_fleet: current_tenant.own_fleet)
+                                                vehicle_ownership: VehicleOwnership.for(current_tenant))
   end
 
   def opened_detail_row

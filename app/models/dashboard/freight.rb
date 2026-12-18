@@ -24,11 +24,11 @@ module Dashboard
     COLUMNS = %i[id manifest_code issued_at loaded_km empty_km freight_cents freight_expenses_cents expenses_cents
                  toll_cents undiscounted_toll_cents plate driver_code driver_name customer_group_id product_group_id product_subgroup_id origin_city
                  origin_state origin_macro_region_id export_origin document_kind fleet_amount_cents international_plate international_driver_code
-                 international_driver_name issue_kind].freeze
+                 international_driver_name issue_kind vehicle_ownership].freeze
     SPLIT_MONEY_COLUMNS = %i[freight_expenses_cents expenses_cents toll_cents undiscounted_toll_cents].freeze
     ENTRY_ATTRIBUTES = %i[document_ids manifest_code weight loaded_km empty_km freight_cents freight_expenses_cents expenses_cents toll_cents
                           undiscounted_toll_cents plate driver_code driver_name customer_group_id product_group_id product_subgroup_id origin_city origin_state
-                          origin_macro_region_id export_origin document_kind issue_kind].freeze
+                          origin_macro_region_id export_origin document_kind issue_kind vehicle_ownership].freeze
 
     Fact = Data.define(*COLUMNS) do
       def trip?
@@ -129,12 +129,12 @@ module Dashboard
       end
     end
 
-    def initialize(documents, manifests:, dimension:, period:, own_fleet: nil, comparison: false, today: Date.current)
+    def initialize(documents, manifests:, dimension:, period:, vehicle_ownership: nil, comparison: false, today: Date.current)
       @documents = documents
       @manifests = manifests
       @dimension = self.class.sanitize_dimension(dimension)
       @period = period
-      @own_fleet = own_fleet
+      @vehicle_ownership = vehicle_ownership
       @comparison = comparison
       @today = today
     end
@@ -538,7 +538,7 @@ module Dashboard
         plate: fact.plate, driver_code: fact.driver_code, driver_name: fact.driver_name, customer_group_id: fact.customer_group_id,
         product_group_id: fact.product_group_id, product_subgroup_id: fact.product_subgroup_id, origin_city: fact.origin_city,
         origin_state: fact.origin_state, origin_macro_region_id: fact.origin_macro_region_id, export_origin: fact.export_origin,
-        document_kind: fact.document_kind, issue_kind: fact.issue_kind
+        document_kind: fact.document_kind, issue_kind: fact.issue_kind, vehicle_ownership: fact.vehicle_ownership
       }
     end
 
@@ -578,7 +578,7 @@ module Dashboard
       fleet = fact.with(freight_cents: fact.fleet_amount_cents,
                         **SPLIT_MONEY_COLUMNS.index_with { |column| (fact.public_send(column).to_i * ratio).round(0, BigDecimal::ROUND_HALF_UP).to_i })
       international = fact.with(manifest_code: nil, loaded_km: nil, empty_km: nil, plate: fact.international_plate,
-                                driver_code: fact.international_driver_code, driver_name: fact.international_driver_name,
+                                driver_code: fact.international_driver_code, driver_name: fact.international_driver_name, vehicle_ownership: nil,
                                 freight_cents: fact.freight_cents - fleet.freight_cents,
                                 **SPLIT_MONEY_COLUMNS.index_with { |column| fact.public_send(column).to_i - fleet.public_send(column) })
 
@@ -613,6 +613,7 @@ module Dashboard
         FreightSplit.arel_table[:international_driver_code],
         FreightSplit.arel_table[:international_driver_name],
         table[:issue_kind],
+        table[:vehicle_ownership],
       ]
     end
 
@@ -691,7 +692,7 @@ module Dashboard
 
     def key_for(entry)
       case dimension
-      when 'vehicle' then vehicle_key(entry.plate.presence)
+      when 'vehicle' then vehicle_key(entry)
       when 'driver' then entry.driver_code
       when 'customer_group' then entry.customer_group_id
       when 'product_group' then entry.product_group_id
@@ -702,11 +703,11 @@ module Dashboard
     end
 
     def third_party?(entry)
-      @own_fleet&.third_party?(entry.plate) || false
+      @vehicle_ownership&.third_party?(entry.plate, entry.vehicle_ownership) || false
     end
 
-    def vehicle_key(plate)
-      @own_fleet&.third_party?(plate) ? THIRD_PARTY_KEY : plate
+    def vehicle_key(entry)
+      third_party?(entry) ? THIRD_PARTY_KEY : entry.plate.presence
     end
 
     def vehicle_label(key)

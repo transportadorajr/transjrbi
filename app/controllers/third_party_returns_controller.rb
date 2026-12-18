@@ -7,7 +7,7 @@ class ThirdPartyReturnsController < BaseController
 
     @dashboard = Dashboard::ThirdPartyReturn.new(current_tenant.billable_freights,
                                                  customer_groups: current_tenant.customer_groups.where(name: Dashboard::ThirdPartyReturn::CUSTOMER_GROUP_NAMES),
-                                                 own_fleet: current_tenant.own_fleet, period: @filter_form.period)
+                                                 vehicle_ownership: VehicleOwnership.for(current_tenant), period: @filter_form.period)
     @rows = listing_page(@dashboard.sorted_rows(params[:sort], params[:direction]), param_name: :vehicles_page)
     @documents = listing_page(@dashboard.documents_list, param_name: :documents_page)
 

@@ -41,8 +41,8 @@ module FreightExpenses
       fueled_groups = truck_groups.select(&:fueled?)
       return {} if fueled_groups.empty?
 
-      documents(fueled_groups).each_with_object({}) do |(document_id, plate, axles, freight_cents, issued_at), expenses|
-        next if third_party?(plate)
+      documents(fueled_groups).each_with_object({}) do |(document_id, plate, axles, freight_cents, issued_at, ownership), expenses|
+        next if vehicle_ownership.third_party?(plate, ownership)
 
         truck_group = TruckGroup.for_document(truck_groups, plate:, axles:)
         next if truck_group.nil?
@@ -58,17 +58,11 @@ module FreightExpenses
     def documents(fueled_groups)
       documents = tenant.atua_transport_documents.commissionable
       documents = of_groups(documents, fueled_groups) if fueled_groups.none?(&:remaining_axles?)
-      documents.pluck(:id, :plate, :axles, :freight_cents, :issued_at)
+      documents.pluck(:id, :plate, :axles, :freight_cents, :issued_at, :vehicle_ownership)
     end
 
-    def third_party?(plate)
-      own_fleet&.third_party?(plate) || false
-    end
-
-    def own_fleet
-      return @own_fleet if defined?(@own_fleet)
-
-      @own_fleet = tenant.own_fleet
+    def vehicle_ownership
+      @vehicle_ownership ||= VehicleOwnership.for(tenant)
     end
 
     def of_groups(documents, truck_groups)

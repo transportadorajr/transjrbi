@@ -48,7 +48,7 @@ module ThirdPartyReturnsHelper
   end
 
   def third_party_return_notice(dashboard)
-    return third_party_return_alert(t('third_party_returns.show.own_fleet_missing')) unless dashboard.own_fleet_registered?
+    return third_party_return_alert(t('third_party_returns.show.own_fleet_missing')) unless dashboard.ownership_known?
 
     pending_count = dashboard.total.pending_count
     third_party_return_alert(t('third_party_returns.show.pending_notice', count: pending_count)) if pending_count.positive?
