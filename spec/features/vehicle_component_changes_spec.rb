@@ -46,9 +46,9 @@ describe 'Vehicle component changes', :maintenance do
         expect(VehicleComponentChange.count).to eq(3)
         expect(html_table_to_rows).to eq(
           [
-            ['Placa', 'Item', 'Data da troca', 'KM na troca', 'Intervalo (km)', 'Próxima troca (km)', 'Ações'],
-            ['RHJ4E07', 'Óleo', '23/11/2026', '462.512 km', '40.000 km', '502.512 km', ''],
-            ['TBR2J02', 'Filtro de Arla', '19/11/2026', '283.000 km', '60.000 km', '343.000 km', ''],
+            ['Placa', 'Item', 'Data da troca', 'KM na troca', 'Intervalo (km)', 'Próxima troca (km)', 'Custo', 'Ações'],
+            ['RHJ4E07', 'Óleo', '23/11/2026', '462.512 km', '40.000 km', '502.512 km', '-', ''],
+            ['TBR2J02', 'Filtro de Arla', '19/11/2026', '283.000 km', '60.000 km', '343.000 km', '-', ''],
           ],
         )
         expect(page).to have_no_text('ZZZ9Z99')
@@ -81,6 +81,64 @@ describe 'Vehicle component changes', :maintenance do
         visit edit_vehicle_component_change_path(stranger)
 
         expect(page.status_code).to eq(404)
+      end
+    end
+
+    context 'when changes came from the Atua expenses' do
+      let!(:oil_expense) do
+        create(:atua_expense, tenant:, plate: 'TBR2J02', history_code: 512, history_name: 'TROCA DE OLEO', total_cents: 485_717,
+                              posted_on: Date.new(2026, 11, 25), description: 'O.S.:282034-PLACA:TBR2J02-KM: 283275 ATRASO NOS PAGAMENTOS')
+      end
+      let!(:battery_expense) do
+        create(:atua_expense, tenant:, plate: 'RHJ4E07', history_code: 330, history_name: 'BATERIA VEICULOS', total_cents: 287_000,
+                              posted_on: Date.new(2026, 11, 26), description: 'PLACA RHJ1G06 BATERIA')
+      end
+      let!(:manual) do
+        create(:vehicle_component_change, tenant:, plate: 'RHJ4E07', component_type: :oil, changed_on: Date.new(2026, 11, 10), odometer_km: 462_000)
+      end
+
+      before { Atua::SaveComponentChangesCommand.call(tenant) }
+
+      scenario 'lists the cost and marks the estimated odometer to be reviewed' do
+        visit vehicle_component_changes_path
+
+        expect(VehicleComponentChange.count).to eq(3)
+        expect(html_table_to_rows).to eq(
+          [
+            ['Placa', 'Item', 'Data da troca', 'KM na troca', 'Intervalo (km)', 'Próxima troca (km)', 'Custo', 'Ações'],
+            ['RHJ4E07', 'Bateria', '26/11/2026', '462.000 km KM a conferir', '0 km', '462.000 km', 'R$ 2.870,00', ''],
+            ['TBR2J02', 'Óleo', '25/11/2026', '283.275 km', '40.000 km', '323.275 km', 'R$ 4.857,17', ''],
+            ['RHJ4E07', 'Óleo', '10/11/2026', '462.000 km', '40.000 km', '502.000 km', '-', ''],
+          ],
+        )
+      end
+
+      scenario 'filters the changes by their origin' do
+        visit vehicle_component_changes_path
+        select 'Despesa do Atua', from: 'Origem'
+        click_on 'Aplicar Filtros'
+
+        expect(html_table_to_rows.drop(1).map { |row| row.first(2) }).to eq([%w[RHJ4E07 Bateria], %w[TBR2J02 Óleo]])
+
+        select 'Registrada no sistema', from: 'Origem'
+        click_on 'Aplicar Filtros'
+
+        expect(html_table_to_rows.drop(1).map { |row| row.first(2) }).to eq([%w[RHJ4E07 Óleo]])
+      end
+
+      scenario 'clears the review mark once the odometer is corrected' do
+        battery = battery_expense.vehicle_component_change
+
+        visit vehicle_component_changes_path
+        within("#vehicle_component_change_#{battery.id}") { click_on 'Alterar' }
+        fill_in 'KM na troca', with: '462800'
+        fill_in 'Intervalo (km)', with: '150000'
+
+        expect { click_on 'Salvar Alterações' }.not_to change(VehicleComponentChange, :count)
+
+        expect(page).to have_text('Troca atualizada com sucesso.')
+        expect(battery.reload).to have_attributes(odometer_km: 462_800, interval_km: 150_000, odometer_review_at: nil, atua_expense: battery_expense)
+        expect(page).to have_no_text('KM a conferir')
       end
     end
 
@@ -155,9 +213,9 @@ describe 'Vehicle component changes', :maintenance do
         expect(downloaded_xlsx_rows).to eq(
           [
             ['Placa', 'Item', 'Data da troca', 'KM na troca', 'Intervalo (km)', 'Observação', 'Registrado por', 'Criado em', 'Atualizado em',
-             'Próxima troca (km)'],
+             'KM a conferir desde', 'Próxima troca (km)', 'Custo'],
             [oil.plate, 'Óleo', Date.new(2026, 11, 23), 462_512, 40_000, nil, 'Bruna Dona', Time.utc(2026, 12, 2, 10),
-             Time.utc(2026, 12, 2, 10), 502_512],
+             Time.utc(2026, 12, 2, 10), nil, 502_512, nil],
           ],
         )
       end

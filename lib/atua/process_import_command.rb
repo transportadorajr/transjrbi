@@ -4,6 +4,7 @@ module Atua
     EXPENSE_LINK_REPORTS = %w[expenses transport_documents vehicles].freeze
     COMMISSION_REPORTS = %w[customers manifests transport_documents].freeze
     COMPLEMENT_LINK_REPORT = 'transport_documents'.freeze
+    COMPONENT_CHANGE_REPORTS = %w[expenses vehicles].freeze
 
     class << self
       def call(import, raise_errors: false)
@@ -28,6 +29,7 @@ module Atua
       calculate_empty_legs
       link_complements
       link_expenses
+      save_component_changes
       calculate_commissions
       ImportNewDriversCommand.call(import)
       import
@@ -58,6 +60,12 @@ module Atua
       return unless EXPENSE_LINK_REPORTS.include?(import.report_type)
 
       LinkExpensesJob.perform_later(import.tenant_id)
+    end
+
+    def save_component_changes
+      return unless COMPONENT_CHANGE_REPORTS.include?(import.report_type)
+
+      SaveComponentChangesJob.perform_later(import.tenant_id)
     end
 
     def calculate_commissions

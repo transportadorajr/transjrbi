@@ -13,6 +13,7 @@ module Atua
     UNLOADING_HISTORY_CODES = [72, 474, 476].freeze
     FUEL_HISTORY_CODES = [11, 396, 482].freeze
     ADVANCE_ICMS_HISTORY_CODES = [503].freeze
+    COMPONENT_CHANGE_HISTORY_CODES = { 512 => :oil, 330 => :battery }.freeze
     UNLOADING_DOCUMENT_NUMBER = /\A\s*(?:(\d{3,7})(?:\.0)?\s*|(\d{4,7})(?:\.0)?\D.*)\z/im
 
     export_field(:allocation, &:allocation_name)
@@ -26,6 +27,7 @@ module Atua
     belongs_to :payee, class_name: 'Atua::Customer', foreign_key: %i[tenant_id payee_code], primary_key: %i[tenant_id code],
                        optional: true, inverse_of: :expenses
     has_many :allocations, class_name: 'Atua::ExpenseAllocation', inverse_of: :expense, dependent: :delete_all
+    has_one :vehicle_component_change, foreign_key: :atua_expense_id, inverse_of: :atua_expense, dependent: nil
 
     monetize :amount_cents, :discount_cents, :total_cents, :net_amount_cents, :pis_credit_cents, :cofins_credit_cents,
              :withholdings_cents, :paid_cents, :icms_cents, :icms_credit_cents, allow_nil: true
@@ -58,6 +60,7 @@ module Atua
     scope :unloading, -> { where(history_code: UNLOADING_HISTORY_CODES) }
     scope :fuel, -> { where(history_code: FUEL_HISTORY_CODES) }
     scope :advance_icms, -> { where(history_code: ADVANCE_ICMS_HISTORY_CODES) }
+    scope :component_changes, -> { where(history_code: COMPONENT_CHANGE_HISTORY_CODES.keys) }
     scope :by_spent_period, ->(period) { where(spent_on.between(period)) }
 
     class << self
@@ -82,6 +85,10 @@ module Atua
 
         UNLOADING_DOCUMENT_NUMBER.match(document_number.to_s)&.captures&.compact&.first&.to_i
       end
+    end
+
+    def component_type
+      COMPONENT_CHANGE_HISTORY_CODES[history_code]
     end
 
     def split?

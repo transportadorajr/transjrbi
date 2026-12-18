@@ -50,7 +50,7 @@ class VehicleComponentChangeForm < BaseForm
   end
 
   def submit
-    vehicle_component_change.update!(plate:, component_type:, changed_on:, odometer_km:, interval_km:, notes:)
+    vehicle_component_change.update!(plate:, component_type:, changed_on:, odometer_km:, interval_km:, notes:, odometer_review: false)
   end
 
   private

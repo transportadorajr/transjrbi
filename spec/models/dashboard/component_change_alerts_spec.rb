@@ -24,6 +24,15 @@ RSpec.describe Dashboard::ComponentChangeAlerts do
   end
 
   describe '#rows' do
+    it 'does not alert a change without an interval' do
+      create(:vehicle_component_change, tenant:, plate: 'RHJ4E07', component_type: :battery, changed_on: Date.new(2026, 11, 20),
+                                        odometer_km: 460_500, interval_km: 0)
+
+      alerts = described_class.new(tenant:, vehicles:, component_type: 'battery')
+
+      expect(summary(alerts.rows)).to include(['RHJ4E07', :battery, 460_500, nil, :unregistered])
+    end
+
     it 'lists every component of the tractors from the closest change to the furthest, with the unregistered ones last' do
       alerts = described_class.new(tenant:, vehicles:)
 

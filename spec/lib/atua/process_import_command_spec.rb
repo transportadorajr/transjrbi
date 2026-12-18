@@ -40,6 +40,22 @@ RSpec.describe Atua::ProcessImportCommand do
     end
   end
 
+  %w[expenses vehicles].each do |report_type|
+    context "when importing #{report_type} for the component changes" do
+      let(:import) { create(:atua_import, tenant:, report_type:, status_type: 'running', started_at: Time.current) }
+
+      before { import.file.attach(io: atua_fixture_path(report_type).open, filename: "#{report_type}.xls") }
+
+      it 'saves the oil and battery changes of the expenses' do
+        expect { described_class.call(import) }.to have_enqueued_job(Atua::SaveComponentChangesJob).with(tenant.id)
+      end
+    end
+  end
+
+  it 'does not save the component changes after importing manifests' do
+    expect { described_class.call(import) }.not_to have_enqueued_job(Atua::SaveComponentChangesJob)
+  end
+
   it 'does not link the value complements after importing manifests' do
     allow(Atua::LinkComplementsCommand).to receive(:call)
 

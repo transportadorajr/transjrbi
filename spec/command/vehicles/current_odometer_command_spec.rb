@@ -88,6 +88,36 @@ RSpec.describe Vehicles::CurrentOdometerCommand do
     end
   end
 
+  context 'when a change has an estimated odometer to be reviewed' do
+    before do
+      create(:vehicle_component_change, tenant:, plate: 'RHJ4E07', changed_on: Date.new(2026, 11, 1), odometer_km: 450_000)
+      create(:vehicle_component_change, tenant:, plate: 'RHJ4E07', component_type: :battery, changed_on: Date.new(2026, 11, 15), odometer_km: 999_000,
+                                        odometer_review_at: Time.current)
+    end
+
+    it 'does not use it as a reading' do
+      odometer = described_class.call(tenant, %w[RHJ4E07]).fetch('RHJ4E07')
+
+      expect(odometer).to have_attributes(reading_km: 450_000, read_on: Date.new(2026, 11, 1))
+    end
+  end
+
+  context 'when the odometer is asked on a past day' do
+    before do
+      create(:vehicle_component_change, tenant:, plate: 'RHJ4E07', changed_on: Date.new(2026, 11, 1), odometer_km: 450_000)
+      create(:vehicle_component_change, tenant:, plate: 'RHJ4E07', changed_on: Date.new(2026, 11, 20), odometer_km: 456_000)
+      create_trip(on: Date.new(2026, 11, 5), km: 1_000)
+      create_trip(on: Date.new(2026, 11, 12), km: 900)
+      create(:atua_vehicle, tenant:, plate: 'RHJ4E07', odometer_km: 461_500, odometer_updated_at: Time.zone.local(2026, 12, 3, 5, 30))
+    end
+
+    it 'uses only the readings and trips up to that day' do
+      odometer = described_class.call(tenant, %w[RHJ4E07], on: Date.new(2026, 11, 10)).fetch('RHJ4E07')
+
+      expect(odometer).to have_attributes(reading_km: 450_000, read_on: Date.new(2026, 11, 1), driven_km: 1_000, current_km: 451_000, source: :calculated)
+    end
+  end
+
   context 'when the plate has no reading' do
     before { create_trip(on: Date.new(2026, 11, 16), km: 700) }
 

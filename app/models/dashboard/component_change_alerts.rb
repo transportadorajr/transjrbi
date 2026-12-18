@@ -13,7 +13,7 @@ module Dashboard
       end
 
       def remaining_km
-        change.next_change_km - current_km if change && odometer
+        change.next_change_km - current_km if change&.km_alert? && odometer
       end
 
       def overdue?

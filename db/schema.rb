@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_17_223224) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_18_174304) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -1811,6 +1811,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_223224) do
     t.bigint "created_by_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "atua_expense_id"
+    t.datetime "odometer_review_at"
+    t.index ["atua_expense_id"], name: "index_vehicle_component_changes_on_atua_expense_id", unique: true
     t.index ["created_by_id"], name: "index_vehicle_component_changes_on_created_by_id"
     t.index ["tenant_id", "plate", "component_type", "changed_on"], name: "idx_on_tenant_id_plate_component_type_changed_on_5d56fe75f1"
     t.index ["tenant_id"], name: "index_vehicle_component_changes_on_tenant_id"
@@ -2069,6 +2072,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_223224) do
   add_foreign_key "users", "tenants"
   add_foreign_key "vacations", "employees"
   add_foreign_key "vacations", "tenants"
+  add_foreign_key "vehicle_component_changes", "atua_expenses", on_delete: :cascade
   add_foreign_key "vehicle_component_changes", "tenants"
   add_foreign_key "vehicle_component_changes", "users", column: "created_by_id"
   add_foreign_key "vehicle_positions", "tenants"

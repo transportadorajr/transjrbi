@@ -36,6 +36,33 @@ RSpec.describe VehicleComponentChange do
     end
   end
 
+  describe '.by_source' do
+    let!(:manual) { create(:vehicle_component_change, tenant:) }
+    let!(:from_atua) { create(:vehicle_component_change, tenant:, atua_expense: create(:atua_expense, tenant:, history_code: 512)) }
+
+    it 'separates the changes of the Atua expenses from the ones registered by hand' do
+      expect(described_class.by_source('atua')).to eq([from_atua])
+      expect(described_class.by_source('manual')).to eq([manual])
+      expect(described_class.by_source('other')).to contain_exactly(manual, from_atua)
+    end
+  end
+
+  describe '#cost' do
+    it 'is the total of the Atua expense of the change' do
+      expense = build(:atua_expense, total_cents: 485_717)
+
+      expect(build(:vehicle_component_change, atua_expense: expense).cost).to eq(Money.from_cents(485_717))
+      expect(build(:vehicle_component_change).cost).to be_nil
+    end
+  end
+
+  describe '#km_alert?' do
+    it 'alerts by km only when the change has an interval' do
+      expect(build(:vehicle_component_change, interval_km: 40_000)).to be_km_alert
+      expect(build(:vehicle_component_change, interval_km: 0)).not_to be_km_alert
+    end
+  end
+
   describe '.components_for' do
     it 'adds the arla filter only for Mercedes-Benz vehicles' do
       mercedes = build(:atua_vehicle, brand: 'MERCEDES-BENZ')

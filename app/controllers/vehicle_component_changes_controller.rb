@@ -3,13 +3,14 @@ class VehicleComponentChangesController < BaseController
 
   has_scope :by_plate, as: :plate
   has_scope :by_component_type, as: :component_type
+  has_scope :by_source, as: :source
 
   before_action :set_change, only: %i[edit update]
 
   def index
     authorize!(:read, :vehicle_component_changes)
 
-    changes = apply_scopes(current_tenant.vehicle_component_changes).preload(:created_by)
+    changes = apply_scopes(current_tenant.vehicle_component_changes).preload(:created_by, :atua_expense)
     @changes = listing_page(apply_sort(changes, changed_on: :desc, id: :desc))
 
     respond_with_listing(pdf: false, xlsx: @changes)
