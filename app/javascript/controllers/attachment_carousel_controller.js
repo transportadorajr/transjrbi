@@ -1,5 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
-import { Carousel } from 'bootstrap';
+import { Carousel, Modal } from 'bootstrap';
 
 export default class extends Controller {
   static targets = ['carousel', 'document'];
@@ -14,14 +14,16 @@ export default class extends Controller {
       keyboard: true,
     });
     this.handleSlide = this.handleSlide.bind(this);
+    this.handleShown = this.handleShown.bind(this);
     this.carouselTarget.addEventListener('slide.bs.carousel', this.handleSlide);
-    this.loadDocuments(this.carouselTarget.querySelector('.carousel-item.active'));
+    this.modalElement.addEventListener('shown.bs.modal', this.handleShown);
   }
 
   disconnect() {
     if (!this.carousel) return;
 
     this.carouselTarget.removeEventListener('slide.bs.carousel', this.handleSlide);
+    this.modalElement.removeEventListener('shown.bs.modal', this.handleShown);
     this.carousel.dispose();
     this.carousel = null;
   }
@@ -29,9 +31,19 @@ export default class extends Controller {
   show({ params: { index } }) {
     if (!this.carousel) return;
 
-    this.carousel.to(index);
+    this.activate(this.items[index]);
+    Modal.getOrCreateInstance(this.modalElement).show();
+  }
+
+  activate(item) {
+    if (!item) return;
+
+    this.items.forEach(slide => slide.classList.toggle('active', slide === item));
+    this.loadDocuments(item);
+  }
+
+  handleShown() {
     this.carouselTarget.focus({ preventScroll: true });
-    this.carouselTarget.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' });
   }
 
   handleSlide(event) {
@@ -44,5 +56,13 @@ export default class extends Controller {
     this.documentTargets
       .filter(document => item.contains(document) && !document.hasAttribute('data'))
       .forEach(document => document.setAttribute('data', document.dataset.src));
+  }
+
+  get items() {
+    return Array.from(this.carouselTarget.querySelectorAll('.carousel-item'));
+  }
+
+  get modalElement() {
+    return this.carouselTarget.closest('.modal');
   }
 }

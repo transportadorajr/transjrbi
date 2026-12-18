@@ -314,36 +314,56 @@ describe 'Maintenance order attachments', :maintenance, flipper: :maintenance do
       maintenance_order_attachment_path(maintenance_order, item)
     end
 
-    scenario 'shows the images and the PDF in a carousel on the page instead of a modal' do
+    def open_thumbnail(filename)
+      within('#attachments') { find(".attachment-preview[title='#{filename}']").click }
+      expect(page).to have_css('#attachment_lightbox.show')
+    end
+
+    scenario 'opens the clicked image in a dark lightbox with the carousel' do
       visit maintenance_order_path(maintenance_order)
 
       expect(maintenance_order.attachments.count).to eq(4)
-      within('#attachments') do
-        expect(page).to have_css('#attachment_carousel .carousel-item', count: 3, visible: :all)
-        expect(page).to have_no_css('.modal', visible: :all)
+      expect(page).to have_css('#attachment_lightbox.attachment-lightbox', visible: :hidden)
 
+      open_thumbnail('freio.jpg')
+
+      within('#attachment_lightbox') do
+        expect(page).to have_css('.modal-title', text: 'Visualizar anexos')
+        expect(page).to have_css('#attachment_carousel .carousel-item', count: 3, visible: :all)
         within(active_slide) do
-          expect(page).to have_css('.attachment-carousel-name', text: 'nota.pdf')
-          expect(page).to have_text('1 de 3')
-          expect(find('object.attachment-carousel-document')[:data]).to end_with(attachment_path_of(invoice))
-          expect(page).to have_link('Abrir em nova aba', href: attachment_path_of(invoice))
+          expect(page).to have_css('.attachment-carousel-name', text: 'freio.jpg')
+          expect(page).to have_text('2 de 3')
+          expect(find('img.attachment-carousel-image')[:src]).to end_with(attachment_path_of(images.first))
+          expect(page).to have_link('Abrir em nova aba', href: attachment_path_of(images.first))
         end
+      end
+      expect(page.evaluate_script("getComputedStyle(document.getElementById('attachment_lightbox')).backgroundColor"))
+        .to eq('rgba(0, 0, 0, 0.85)')
+    end
+
+    scenario 'shows the PDF inside the lightbox' do
+      visit maintenance_order_path(maintenance_order)
+
+      open_thumbnail('nota.pdf')
+
+      within(active_slide) do
+        expect(page).to have_css('.attachment-carousel-name', text: 'nota.pdf')
+        expect(page).to have_text('1 de 3')
+        expect(find('object.attachment-carousel-document')[:data]).to end_with(attachment_path_of(invoice))
       end
     end
 
     scenario 'moves through the files going around the ends' do
       visit maintenance_order_path(maintenance_order)
+      open_thumbnail('freio.jpg')
 
-      within('#attachments') do
+      within('#attachment_lightbox') do
         click_on 'Próximo anexo'
         within(active_slide) do
-          expect(page).to have_css('.attachment-carousel-name', text: 'freio.jpg')
-          expect(page).to have_text('2 de 3')
-          expect(find('img.attachment-carousel-image')[:src]).to end_with(attachment_path_of(images.first))
+          expect(page).to have_css('.attachment-carousel-name', text: 'pneu.jpg')
+          expect(page).to have_text('3 de 3')
+          expect(find('img.attachment-carousel-image')[:src]).to end_with(attachment_path_of(images.last))
         end
-
-        click_on 'Próximo anexo'
-        within(active_slide) { expect(page).to have_css('.attachment-carousel-name', text: 'pneu.jpg') }
 
         click_on 'Próximo anexo'
         within(active_slide) do
@@ -352,52 +372,40 @@ describe 'Maintenance order attachments', :maintenance, flipper: :maintenance do
         end
 
         click_on 'Anexo anterior'
-        within(active_slide) do
-          expect(page).to have_css('.attachment-carousel-name', text: 'pneu.jpg')
-          expect(page).to have_text('3 de 3')
-        end
-      end
-    end
-
-    scenario 'shows the clicked thumbnail in the carousel' do
-      visit maintenance_order_path(maintenance_order)
-
-      within('#attachments') do
-        find("img.attachment-thumbnail[alt='pneu.jpg']").click
-
-        within(active_slide) do
-          expect(page).to have_css('.attachment-carousel-name', text: 'pneu.jpg')
-          expect(find('img.attachment-carousel-image')[:src]).to end_with(attachment_path_of(images.last))
-        end
+        within(active_slide) { expect(page).to have_css('.attachment-carousel-name', text: 'pneu.jpg') }
       end
       expect(page).to have_current_path(maintenance_order_path(maintenance_order))
     end
 
-    scenario 'moves with the arrow keys' do
+    scenario 'moves with the arrow keys and closes the lightbox' do
       visit maintenance_order_path(maintenance_order)
+      open_thumbnail('nota.pdf')
 
       find_by_id('attachment_carousel').send_keys(:left)
-
       within(active_slide) { expect(page).to have_css('.attachment-carousel-name', text: 'pneu.jpg') }
+
+      within('#attachment_lightbox') { find('.btn-close').click }
+      expect(page).to have_no_css('#attachment_lightbox.show')
     end
 
-    scenario 'keeps a file the browser cannot show out of the carousel' do
+    scenario 'keeps a file the browser cannot show out of the lightbox' do
       visit maintenance_order_path(maintenance_order)
 
       within('#attachments') do
         expect(find_link(title: 'motor.heic')[:target]).to eq('_blank')
         expect(find_link(title: 'motor.heic')['data-action']).to be_nil
-        expect(page).to have_no_css('.attachment-carousel-name', text: 'motor.heic', visible: :all)
       end
+      expect(page).to have_no_css('.attachment-carousel-name', text: 'motor.heic', visible: :all)
     end
 
-    scenario 'fits the carousel on a phone' do
+    scenario 'fits the lightbox on a phone' do
       visit maintenance_order_path(maintenance_order)
       use_mobile_screen
+      open_thumbnail('freio.jpg')
 
-      within('#attachments') do
+      within('#attachment_lightbox') do
         click_on 'Próximo anexo'
-        within(active_slide) { expect(page).to have_css('.attachment-carousel-name', text: 'freio.jpg') }
+        within(active_slide) { expect(page).to have_css('.attachment-carousel-name', text: 'pneu.jpg') }
       end
       expect(page.evaluate_script('document.documentElement.scrollWidth <= window.innerWidth')).to be(true)
     end

@@ -1365,11 +1365,34 @@ $counter-accent-colors: (
   min-width: 0;
 }
 
+.attachment-lightbox {
+  background-color: rgba(var(--bs-black-rgb), 0.85);
+
+  .modal-content {
+    background-color: transparent;
+    box-shadow: none !important;
+  }
+
+  .modal-title,
+  .modal-title .bi {
+    color: var(--bs-white) !important;
+  }
+
+  .btn-close {
+    filter: var(--bs-btn-close-white-filter);
+    opacity: 0.9;
+  }
+}
+
 .attachment-carousel {
-  --attachment-carousel-height: 60vh;
+  --attachment-carousel-height: calc(100dvh - 9rem);
 
   position: relative;
   outline: 0;
+}
+
+.attachment-carousel-counter {
+  color: rgba(var(--bs-white-rgb), 0.6);
 }
 
 .attachment-carousel-stage {
@@ -1378,7 +1401,6 @@ $counter-accent-colors: (
   justify-content: center;
   height: var(--attachment-carousel-height);
   overflow: hidden;
-  background-color: var(--bs-dark);
   border-radius: var(--bs-border-radius);
   touch-action: pan-y;
 }
@@ -1428,8 +1450,3 @@ $counter-accent-colors: (
   box-shadow: 0 0 0 0.25rem rgba(var(--bs-primary-rgb), 0.25);
 }
 
-@media (min-width: 992px) {
-  .attachment-carousel {
-    --attachment-carousel-height: 70vh;
-  }
-}

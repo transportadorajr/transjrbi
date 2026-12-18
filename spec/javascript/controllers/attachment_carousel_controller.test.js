@@ -25,12 +25,18 @@ const thumbnail = (id, index) => `
 
 const html = (slides, thumbnails) => `
   <div data-controller="attachment-carousel">
-    <div id="attachment_carousel" class="carousel slide" tabindex="0" data-attachment-carousel-target="carousel">
-      <div class="carousel-inner">${slides}</div>
-      <button type="button" id="previous" data-bs-target="#attachment_carousel" data-bs-slide="prev"></button>
-      <button type="button" id="next" data-bs-target="#attachment_carousel" data-bs-slide="next"></button>
-    </div>
     ${thumbnails}
+    <div class="modal" id="attachment_lightbox" tabindex="-1">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div id="attachment_carousel" class="carousel slide" tabindex="0" data-attachment-carousel-target="carousel">
+            <div class="carousel-inner">${slides}</div>
+            <button type="button" id="previous" data-bs-target="#attachment_carousel" data-bs-slide="prev"></button>
+            <button type="button" id="next" data-bs-target="#attachment_carousel" data-bs-slide="next"></button>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 `;
 
@@ -62,20 +68,23 @@ describe('AttachmentCarouselController', () => {
       );
     });
 
-    it('loads only the PDF of the slide on screen', () => {
-      expect(activeSlide()).toBe('slide_1');
-      expect(element('document_1').getAttribute('data')).toBe('/maintenance_orders/1/attachments/1');
+    it('loads no PDF before the lightbox is opened', () => {
+      expect(element('attachment_lightbox').classList.contains('show')).toBe(false);
+      expect(element('document_1').hasAttribute('data')).toBe(false);
       expect(element('document_3').hasAttribute('data')).toBe(false);
     });
 
-    it('shows the clicked thumbnail in the carousel instead of following the link', async () => {
+    it('opens the clicked thumbnail in the lightbox instead of following the link', async () => {
       const event = new MouseEvent('click', { bubbles: true, cancelable: true });
       element('thumbnail_3').dispatchEvent(event);
-      await wait();
+      await wait(400);
 
       expect(event.defaultPrevented).toBe(true);
+      expect(element('attachment_lightbox').classList.contains('show')).toBe(true);
       expect(activeSlide()).toBe('slide_3');
+      expect(document.querySelectorAll('.carousel-item.active')).toHaveLength(1);
       expect(element('document_3').getAttribute('data')).toBe('/maintenance_orders/1/attachments/3');
+      expect(element('document_1').hasAttribute('data')).toBe(false);
       expect(document.activeElement).toBe(element('attachment_carousel'));
     });
 
@@ -91,6 +100,17 @@ describe('AttachmentCarouselController', () => {
       element('next').click();
       await wait();
       expect(activeSlide()).toBe('slide_2');
+    });
+
+    it('loads the PDF of the slide reached with the arrows', async () => {
+      element('thumbnail_2').click();
+      await wait();
+
+      element('next').click();
+      await wait();
+
+      expect(activeSlide()).toBe('slide_3');
+      expect(element('document_3').getAttribute('data')).toBe('/maintenance_orders/1/attachments/3');
     });
 
     it('loads a PDF a single time', async () => {
