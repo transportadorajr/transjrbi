@@ -1,0 +1,163 @@
+# Copiloto JR no WhatsApp: decisões
+
+Registro das decisões que precisam estar fechadas antes do desenvolvimento do Copiloto JR. Cada
+uma traz a recomendação, a situação e quem decide. O plano completo, com as fases e as etapas,
+está no documento "Plano de desenvolvimento: Copiloto JR no WhatsApp"
+(https://claude.ai/artifact/ETj8UfjUSAwd35CiYtWxVb).
+
+O guia para subir, atualizar e restaurar a Evolution está em [infra.md](infra.md).
+
+Situações possíveis: **Decidido**, **Pendente** (aguardando quem decide) e **Adiado** (fora da
+primeira entrega, de propósito).
+
+---
+
+## 1. Resumo
+
+| Decisão | Situação | Quem decide |
+| --- | --- | --- |
+| Integração com IA | Adiado | Diretoria |
+| Número que envia as mensagens geradas pela IA | Pendente | Diretoria |
+| Versão da Evolution | Decidido em 2026-12-18: `v2.3.8` | Desenvolvimento, com aval da diretoria |
+| Chips de produção e de homologação | Pendente | Administrativo |
+| Perfis e usuários iniciais | Pendente | Operação |
+| Prazo de retenção (LGPD) | Pendente (recomendação: 180 dias) | Jurídico / RH |
+| Fonte da próxima carga | Pendente | Operação |
+| Subdomínio do manager da Evolution | Pendente (recomendação: `whatsapp.<APP_DOMAIN>`) | Desenvolvimento |
+| Onde ficam as chaves da Evolution | Decidido em 2026-12-18 | Desenvolvimento |
+| Recursos do servidor | Decidido em 2026-12-18: o VPS atual comporta | Desenvolvimento |
+| Backup do servidor | Pendente, em discussão em card próprio | Desenvolvimento + diretoria |
+
+## 2. Decisões
+
+### 2.1 Integração com IA: adiada
+
+A primeira entrega **não terá nenhuma integração com IA**. A empresa ainda não decidiu qual número
+vai enviar as mensagens geradas pela IA, e sem isso não faz sentido contratar o provedor nem
+construir o orquestrador.
+
+Consequências no plano:
+
+- Ficam bloqueadas as etapas do núcleo do Copiloto que dependem do modelo: cliente do provedor de
+  IA, orquestrador, ferramentas, "digitando"/divisão de respostas e "falar com atendente" (etapas
+  11 a 16 do plano), e as telas do painel que dependem delas.
+- Seguem normalmente as etapas que não dependem da IA: infraestrutura da Evolution, o
+  `Whatsapp::Adapter`, o cliente da Evolution, a criação da instância e o webhook (etapas 2 a 9).
+- O provedor de IA, o limite mensal de gasto e a chave em nome da empresa voltam a ser discutidos
+  quando o número for decidido.
+
+### 2.2 Número que envia as mensagens da IA: pendente
+
+A empresa precisa decidir de qual número saem as respostas do Copiloto (um chip novo e dedicado,
+como o plano recomenda, ou outro). Esta decisão destrava a 2.1.
+
+### 2.3 Versão da Evolution: decidido em 2026-12-18, `v2.3.8`
+
+Decisão: imagem `evoapicloud/evolution-api:v2.3.8`, publicada em 2026-11-23, sempre com a
+tag fixa (nunca `latest`).
+
+- A linha 2.3.x não exige ativação de licença.
+- **Correção ao plano:** a 2.3.x envia telemetria por padrão (`TELEMETRY_ENABLED=true` no
+  `.env.example` oficial). No nosso servidor ela fica desligada com `TELEMETRY_ENABLED=false`.
+- A 2.4.0 traz uma mudança que quebra a instalação: sem ativar a licença, os endpoints de negócio
+  respondem 503 (`LICENSE_REQUIRED`). A ativação envia os dados do operador ao fornecedor e exige
+  avisar os administradores de que o sistema usa a Evolution. Em 2026-12-18 a 2.4.0 ainda está em
+  versão candidata (`2.4.0-rc3`), que o próprio fornecedor indica só para validação.
+- Só migrar para a 2.4.x se precisarmos de algo que só ela tenha, e com aval da diretoria para a
+  licença.
+
+### 2.4 Chips de produção e de homologação: pendente
+
+Recomendação: um chip novo só para o bot (nunca o número principal) e um segundo chip para
+homologação. Os números não são escritos neste repositório: aqui fica só quem guarda cada chip.
+
+| Chip | Uso | Quem guarda |
+| --- | --- | --- |
+| Produção | Número do Copiloto | a definir |
+| Homologação | Testes antes de cada atualização e do piloto | a definir |
+
+### 2.5 Perfis e usuários iniciais: pendente
+
+Recomendação do plano: dois perfis, **motorista** (vê só os próprios dados) e **administrativo**.
+Falta a operação dizer quem usa no início (só motoristas, só administrativo ou ambos) e a lista de
+pessoas do piloto (3 a 5). Os nomes e telefones são cadastrados no sistema, não neste documento.
+
+### 2.6 Prazo de retenção (LGPD): pendente
+
+Recomendação: guardar as conversas por 180 dias e apagá-las depois por um job de limpeza. Antes de
+liberar, os usuários recebem o aviso de que as conversas são registradas e, quando houver IA, de
+que o texto é enviado ao provedor.
+
+### 2.7 Fonte da próxima carga: pendente
+
+O JR BI só tem os manifestos (MDF-e) já emitidos, ou seja, depois que a carga sai. A operação
+precisa dizer de onde vem a programação de cargas (Atua, planilha ou outro sistema). Sem essa
+fonte, a consulta de "próxima carga" não tem de onde ler.
+
+### 2.8 Subdomínio do manager: recomendação `whatsapp.<APP_DOMAIN>`
+
+O manager da Evolution fica num subdomínio próprio, com HTTPS emitido pelo Traefik e acesso
+restrito por IP ou senha. A API da Evolution não é publicada: o JR BI fala com ela pela rede
+interna do Docker. Precisa de um registro DNS novo apontando para o VPS.
+
+### 2.9 Onde ficam as chaves da Evolution: decidido em 2026-12-18
+
+As chaves que o JR BI usa para falar com a Evolution ficam numa **integração nova**, o
+`Evolution::Account` de cada tenant, editado num **submenu próprio do menu Integrações** (não é um
+card da tela de Integrações). Os segredos são criptografados e nunca aparecem de volta na tela. A
+regra está no `AGENTS.md`.
+
+Isso corrige o plano, que previa as chaves em `Rails.application.credentials.evolution` e o
+provedor em `credentials.whatsapp.provider`: o `AGENTS.md` proíbe ler o acesso de uma integração
+das credentials ou de variáveis de ambiente.
+
+A única cópia fora da conta é a `AUTHENTICATION_API_KEY` do próprio container da Evolution, no
+`.env` do VPS, porque o servidor precisa dela para subir.
+
+### 2.10 Recursos do servidor: o VPS atual comporta
+
+Medição feita em 2026-12-18, com o VPS no ar havia 55 dias:
+
+| Recurso | Total | Em uso | Livre |
+| --- | --- | --- | --- |
+| Memória | 7,7 GiB | 1,8 GiB | 5,9 GiB disponíveis |
+| Swap | nenhum | | |
+| CPU | 2 vCPUs | carga média 0,02 / 0,09 / 0,09 | |
+| Disco (`/`) | 96 GB | 28 GB (29%) | 69 GB |
+
+Memória por container no momento da medição:
+
+| Container | Memória |
+| --- | --- |
+| `db` (Postgres do JR BI) | 456 MiB |
+| `jobs` (GoodJob) | 337 MiB |
+| `web` | 315 MiB |
+| `traefik` | 93 MiB |
+| `xlsx` | 1 MiB |
+| **Total** | **cerca de 1,2 GiB** |
+
+Conclusão:
+
+- Evolution, Postgres e Redis próprios somam de 1 a 1,5 GiB pela estimativa do plano. Somando o
+  segundo `web` que roda durante cada deploy (cerca de 315 MiB), o pico fica perto de 3 GiB dos
+  7,7 GiB. Não é preciso subir o plano do servidor.
+- A CPU está ociosa e o disco tem folga para o banco e as sessões da Evolution.
+- Mesmo com folga, cada serviço novo entra com limite de memória e CPU no compose, para que um
+  problema na Evolution não derrube o JR BI.
+- O VPS não tem swap. Sem ele, um pico de memória faz o sistema matar um processo. Vale avaliar
+  um swap pequeno junto com o card de backup.
+
+### 2.11 Backup do servidor: pendente
+
+O repositório não documenta nenhum backup do VPS. A política (o que copiar, para onde, com que
+frequência e como testar a restauração) está em discussão no card
+https://trello.com/c/ZL2mSPMQ. Até lá, o [infra.md](infra.md) descreve como fazer o dump e a
+restauração da Evolution à mão.
+
+## 3. Perguntas que continuam em aberto
+
+- Onde está o código do serviço river-whatsapp (Baileys) e quem o mantém? É necessário para
+  planejar a migração do gateway atual.
+- O número de cada usuário, hoje conectado pelo river-whatsapp em `/whatsapp_device`, também passa
+  para a Evolution?
+- Qual o patamar de acerto exigido para a liberação geral (quando houver IA)?
