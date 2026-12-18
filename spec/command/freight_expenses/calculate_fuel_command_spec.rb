@@ -139,6 +139,44 @@ RSpec.describe FreightExpenses::CalculateFuelCommand do
     end
   end
 
+  context 'with a registered own fleet' do
+    let!(:own) { create(:atua_transport_document, tenant:, number: '81001', plate: 'AJR4391', axles: 9, freight_cents: 1_000_000) }
+    let!(:third_party) { create(:atua_transport_document, tenant:, number: '81002', plate: 'ABV5G65', axles: 9, freight_cents: 1_000_000) }
+
+    before do
+      create(:truck_group, tenant:, axles: [9], fuel_percentage: BigDecimal('35'))
+      create(:own_fleet, tenant:, plates: %w[AJR4391])
+    end
+
+    it 'does not charge fuel on a third-party truck' do
+      expect(described_class.call(tenant)).to eq(described_class::Result.new(saved: 1, removed: 0))
+
+      expect(FreightExpense.count).to eq(1)
+      expect(FreightExpense.pluck(:transport_document_id)).to eq([own.id])
+    end
+
+    it 'removes the fuel already saved for a third-party truck' do
+      create(:freight_expense, :fuel, tenant:, transport_document: third_party)
+
+      expect(described_class.call(tenant)).to eq(described_class::Result.new(saved: 1, removed: 1))
+      expect(FreightExpense.fuel.pluck(:transport_document_id)).to eq([own.id])
+    end
+  end
+
+  context 'with an own fleet without plates' do
+    let!(:document) { create(:atua_transport_document, tenant:, plate: 'ABV5G65', axles: 9, freight_cents: 1_000_000) }
+
+    before do
+      create(:truck_group, tenant:, axles: [9], fuel_percentage: BigDecimal('35'))
+      create(:own_fleet, tenant:, plates: [])
+    end
+
+    it 'keeps charging fuel on every truck' do
+      expect(described_class.call(tenant)).to eq(described_class::Result.new(saved: 1, removed: 0))
+      expect(FreightExpense.fuel.pluck(:transport_document_id)).to eq([document.id])
+    end
+  end
+
   context 'with a group of the remaining axles' do
     let!(:others) { create(:truck_group, :others, tenant:) }
     let!(:rodotrem) { create(:truck_group, tenant:, axles: [9], fuel_percentage: BigDecimal('29')) }
