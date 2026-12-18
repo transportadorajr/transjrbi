@@ -45,12 +45,6 @@ module Atua
           icms_by_status: advance_icms_money_by_status(rows, 2), guide_by_status: advance_icms_money_by_status(rows, 3) }
       end
 
-      def advance_icms_money_by_status(rows, index)
-        cents = rows.to_h { |row| [row[0].to_sym, row[index].to_i] }
-
-        ADVANCE_ICMS_STATUSES.index_with { |status| Money.from_cents(cents.fetch(status, 0)) }
-      end
-
       def advance_icms_guide_total
         allocations = ExpenseAllocation.arel_table
 
@@ -90,6 +84,14 @@ module Atua
 
       def advance_icms_condition
         arel_table[:cfop].in(ADVANCE_ICMS_CFOPS).and(arel_table[:icms_cents].gt(0)).or(advance_icms_guides.arel.exists)
+      end
+
+      private
+
+      def advance_icms_money_by_status(rows, index)
+        cents = rows.to_h { |row| [row[0].to_sym, row[index].to_i] }
+
+        ADVANCE_ICMS_STATUSES.index_with { |status| Money.from_cents(cents.fetch(status, 0)) }
       end
     end
 
