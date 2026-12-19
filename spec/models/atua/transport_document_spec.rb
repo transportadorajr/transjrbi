@@ -797,10 +797,14 @@ RSpec.describe Atua::TransportDocument do
       expect(tenant.atua_transport_documents.advance_icms.by_advance_icms_status(:not_expected)).to contain_exactly(pending, not_expected)
     end
 
-    it 'totals the CT-es by status, the ICMS and the guides' do
+    it 'totals the CT-es, the ICMS and the guides overall and by status' do
       expect(tenant.atua_transport_documents.advance_icms.advance_icms_totals).to eq(
         count: 5, counts: { paid: 1, divergent: 2, pending: 1, not_expected: 1 },
-        icms: Money.from_cents(95_461), guide: Money.from_cents(37_047)
+        icms: Money.from_cents(95_461), guide: Money.from_cents(37_047),
+        icms_by_status: { paid: Money.from_cents(20_447), divergent: Money.from_cents(61_333), pending: Money.from_cents(8_681),
+                          not_expected: Money.from_cents(5_000) },
+        guide_by_status: { paid: Money.from_cents(20_447), divergent: Money.from_cents(16_600), pending: Money.zero,
+                           not_expected: Money.zero }
       )
     end
 

@@ -135,9 +135,41 @@ describe 'Advance ICMS' do
              'Guia divergente', ''],
           ],
         )
+        expect(page).to have_css('.counter-card', text: "Sem guia esperada\n0")
         expect(dl_to_hash('#advance_icms_totals')).to eq(
-          'ICMS dos CT-es' => 'R$ 651,28', 'Guias de ICMS lançadas' => 'R$ 504,47', 'Diferença entre guias e ICMS' => '-R$ 146,81',
+          'ICMS dos CT-es' => 'R$ 651,28', 'Guias de ICMS lançadas' => 'R$ 504,47',
+          'Diferença nos CT-es com guia esperada' => '-R$ 146,81', 'ICMS com guia pendente (provisionado)' => 'R$ 86,81',
+          'ICMS dos CT-es sem guia esperada (fora das pendências)' => 'R$ 0,00'
         )
+      end
+
+      context 'when a CT-e has no guide expected' do
+        let!(:not_expected) do
+          create(:atua_transport_document, tenant:, number: '75420', cfop: 6932, taker_code: 602, taker_name: 'ARCELORMITTAL BRASIL S.A',
+                                           origin_city: 'RESENDE', origin_state: 'RJ', issued_at: Time.zone.local(2026, 11, 12, 9),
+                                           posted_on: Date.new(2026, 11, 12), freight_cents: 100_000, icms_cents: 12_000)
+        end
+
+        scenario 'does not count CT-es without an expected guide in the guide difference' do
+          visit advance_icms_path
+
+          expect(tenant.atua_transport_documents.advance_icms.count).to eq(4)
+          expect(page).to have_css('.counter-card', text: "CT-es\n4")
+          expect(page).to have_css('.counter-card', text: /Sem guia esperada\n1/i)
+          expect(dl_to_hash('#advance_icms_totals')).to eq(
+            'ICMS dos CT-es' => 'R$ 771,28', 'Guias de ICMS lançadas' => 'R$ 504,47',
+            'Diferença nos CT-es com guia esperada' => '-R$ 146,81', 'ICMS com guia pendente (provisionado)' => 'R$ 86,81',
+            'ICMS dos CT-es sem guia esperada (fora das pendências)' => 'R$ 120,00'
+          )
+        end
+
+        scenario 'shows the same summary on the PDF' do
+          visit advance_icms_path(format: :pdf)
+
+          text = PDF::Inspector::Text.analyze(page.body).strings.join
+          expect(text).to include('75420', 'Sem guia esperada', 'ICMS com guia pendente (provisionado)', 'R$ 86,81', 'R$ 120,00',
+                                  '-R$ 146,81', 'R$ 771,28')
+        end
       end
 
       context 'when the group no longer has the guides paid by the carrier' do
@@ -174,7 +206,9 @@ describe 'Advance ICMS' do
         expect(documents_rows.drop(1).map(&:first)).to eq(%w[75845])
         expect(page).to have_css('.counter-card', text: "CT-es\n1")
         expect(dl_to_hash('#advance_icms_totals')).to eq(
-          'ICMS dos CT-es' => 'R$ 86,81', 'Guias de ICMS lançadas' => 'R$ 0,00', 'Diferença entre guias e ICMS' => '-R$ 86,81',
+          'ICMS dos CT-es' => 'R$ 86,81', 'Guias de ICMS lançadas' => 'R$ 0,00',
+          'Diferença nos CT-es com guia esperada' => '-R$ 86,81', 'ICMS com guia pendente (provisionado)' => 'R$ 86,81',
+          'ICMS dos CT-es sem guia esperada (fora das pendências)' => 'R$ 0,00'
         )
       end
 
@@ -280,6 +314,7 @@ describe 'Advance ICMS' do
 
       expect(page).to have_link('75830')
       expect(page).to have_css('td', text: 'Sem guia esperada')
+      expect(page).to have_css('.counter-card', text: /Sem guia esperada\n1/i)
       expect(page).to have_no_css('th', text: 'Tomador')
       expect(page).to have_no_css('th', text: 'Guia de ICMS')
       expect(page.evaluate_script('document.documentElement.scrollWidth <= window.innerWidth')).to be(true)
