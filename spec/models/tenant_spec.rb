@@ -16,8 +16,12 @@ RSpec.describe Tenant do
   end
 
   describe '#whatsapp_provider_type' do
-    it 'is river-whatsapp by default' do
-      expect(create(:tenant).reload).to be_whatsapp_provider_river_whatsapp
+    context 'with a tenant created without a provider' do
+      let!(:tenant) { create(:tenant) }
+
+      it 'is river-whatsapp by default' do
+        expect(tenant.reload).to be_whatsapp_provider_river_whatsapp
+      end
     end
 
     it 'refuses an unknown provider' do
