@@ -144,6 +144,7 @@ Rails.application.routes.draw do
 
     namespace :webhooks do
       resource :whatsapp, only: :create, controller: :whatsapp
+      resource :evolution, only: :create, controller: :evolution
     end
   end
 

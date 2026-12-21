@@ -967,6 +967,10 @@ pt-BR:
         instance_name: Nome da instância
         instance_token: Token da instância
         webhook_token: Token do webhook
+        connection_status_type: Situação da conexão
+        connection_changed_at: Situação desde
+        connection_lost_at: Conexão perdida em
+        connection_reported_at: Último aviso de conexão
       whatsapp/account:
         url: URL da API
         api_token: Token da API
@@ -2020,6 +2024,11 @@ pt-BR:
       whatsapp_provider_type:
         river_whatsapp: River WhatsApp
         evolution: Evolution API
+    evolution/account:
+      connection_status_type:
+        connecting: Conectando
+        open: Conectado
+        closed: Desconectado
     whatsapp/message:
       direction_type:
         received: Recebida
@@ -6897,6 +6906,8 @@ pt-BR:
       rejected: 'A Evolution API recusou a requisição em %{path} (HTTP %{status}): %{message}'
       unknown_instance_token: 'A instância %{name} já existe na Evolution API, mas o token dela não está na conta. Informe o token da instância ou apague-a no manager.'
       request_failed: 'A requisição para a Evolution API em %{path} falhou: %{reason}.'
+      connection_closed: 'O WhatsApp da instância %{instance} da %{tenant} foi desconectado (motivo %{reason}) e não volta sozinho: leia o QR Code de novo.'
+      still_reconnecting: 'O WhatsApp da instância %{instance} da %{tenant} caiu em %{since} e ainda não conseguiu reconectar.'
   tomtom:
     errors:
       missing_api_key: 'Configuração do TomTom incompleta: falta a chave da API. Configure a integração na aba Integrações.'
@@ -6912,6 +6923,8 @@ pt-BR:
       invalid_key: 'O nome do arquivo %{key} não é válido para o Cloudflare R2.'
       file_not_found: Arquivo não encontrado.
   whatsapp:
+    echo:
+      text: 'recebi: %{text}'
     errors:
       missing_credential: 'Configuração do WhatsApp incompleta: falta %{key}. Configure a integração na aba Integrações.'
       unauthorized: A API do WhatsApp recusou o token de acesso (HTTP 401).

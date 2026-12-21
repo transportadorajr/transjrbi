@@ -11,12 +11,21 @@ module Whatsapp
     end
 
     def call
-      Adapter.for(tenant, device:, provider: Adapter::RIVER_WHATSAPP).receive_message(incoming_message)
+      Message.transaction do
+        message = adapter.receive_message(incoming_message)
+        EchoMessageCommand.call(message) if message.previously_new_record?
+
+        message
+      end
     end
 
     private
 
     attr_reader :incoming_message
+
+    def adapter
+      Adapter.for(tenant, device:, provider: incoming_message.provider || Adapter::RIVER_WHATSAPP)
+    end
 
     def device
       @device ||= Device.find_by(external_id: incoming_message.client_id) if incoming_message.client_id.present?

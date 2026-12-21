@@ -3,6 +3,7 @@ module Evolution
   CONNECTION_STATES = { open: 'open', connecting: 'connecting', closed: 'close' }.freeze
 
   class ConfigurationError < Whatsapp::ConfigurationError; end
+  class DisconnectedError < Whatsapp::Error; end
 
   class << self
     def configured?(tenant)

@@ -27,6 +27,18 @@ RSpec.describe Evolution::Account do
     end
   end
 
+  describe '.for_webhook' do
+    let!(:account) { create(:evolution_account) }
+    let!(:other_account) { create(:evolution_account, webhook_token: 'other-token') }
+
+    it 'finds the account of the token and the instance' do
+      expect(described_class.for_webhook('other-token', instance_name: 'copiloto-jr')).to eq(other_account)
+      expect(described_class.for_webhook('other-token', instance_name: 'other')).to be_nil
+      expect(described_class.for_webhook('wrong-token', instance_name: 'copiloto-jr')).to be_nil
+      expect(described_class.for_webhook('', instance_name: 'copiloto-jr')).to be_nil
+    end
+  end
+
   describe 'encryption' do
     let!(:account) { create(:evolution_account) }
 
