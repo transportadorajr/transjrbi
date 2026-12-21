@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_21_215351) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_21_220717) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -34,6 +34,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_215351) do
   create_enum "employee_gender_type", ["female", "male"]
   create_enum "employee_work_schedule_type", ["five_two", "not_scheduled"]
   create_enum "empty_leg_status_type", ["calculated", "unlocated", "unrouted"]
+  create_enum "evolution_account_connection_status_type", ["connecting", "open", "closed"]
   create_enum "freight_expense_kind_type", ["commission", "tonnage", "insurance", "tarp_lining", "fuel", "advance_icms", "third_party_freight"]
   create_enum "holiday_kind_type", ["holiday", "bridge_day", "optional"]
   create_enum "holiday_scope_type", ["national", "state", "municipal"]
@@ -865,6 +866,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_215351) do
     t.text "webhook_token"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.enum "connection_status_type", enum_type: "evolution_account_connection_status_type"
+    t.datetime "connection_changed_at"
+    t.datetime "connection_lost_at"
+    t.datetime "connection_reported_at"
     t.index ["tenant_id"], name: "index_evolution_accounts_on_tenant_id", unique: true
   end
 

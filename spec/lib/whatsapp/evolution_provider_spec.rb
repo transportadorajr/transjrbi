@@ -37,4 +37,20 @@ RSpec.describe Whatsapp::EvolutionProvider do
       expect(provider.qr_code.code).to be_nil
     end
   end
+
+  describe '.incoming_message' do
+    it 'converts the message of the webhook to the common entity' do
+      message = Evolution::ReceivedMessage.cast(
+        'data' => {
+          'key' => { 'id' => '1', 'remoteJid' => '5511999999999@s.whatsapp.net' }, 'pushName' => 'Maria',
+          'message' => { 'conversation' => 'Oi' }, 'messageType' => 'conversation', 'messageTimestamp' => 1_765_459_200
+        },
+      )
+
+      expect(described_class.incoming_message(message, tenant_id: 7)).to have_attributes(
+        provider: :evolution, tenant_id: 7, external_id: '1', sender: '5511999999999@s.whatsapp.net', phone: '5511999999999',
+        sender_name: 'Maria', content_type: 'conversation', body: 'Oi', timestamp: 1_765_459_200, client_id: nil
+      )
+    end
+  end
 end

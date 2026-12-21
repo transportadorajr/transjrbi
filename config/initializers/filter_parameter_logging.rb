@@ -8,3 +8,4 @@ Rails.application.config.filter_parameters += %i[
 ]
 
 Rails.application.config.filter_parameters += %w[data.from data.phone data.pushName data.text]
+Rails.application.config.filter_parameters += [/\Aapikey\z/i, /\Asender\z/, /\Adata\.key\./, /\Adata\.(message|contextInfo|wuid|profileName|profilePictureUrl)\z/]

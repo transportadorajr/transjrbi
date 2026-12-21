@@ -6,8 +6,22 @@ module Evolution
     encrypts :instance_token
     encrypts :webhook_token
 
+    enum :connection_status_type, %i[connecting open closed].index_with(&:to_s), prefix: :connection, validate: { allow_nil: true }
+
     validates :tenant_id, uniqueness: true
     validates :url, format: { with: URI::RFC2396_PARSER.make_regexp(%w[http https]) }, allow_blank: true
+
+    class << self
+      def for_webhook(token, instance_name:)
+        return if token.blank? || instance_name.blank?
+
+        where(instance_name:).find_each.find { |account| account.webhook_token_matches?(token) }
+      end
+    end
+
+    def webhook_token_matches?(token)
+      webhook_token.present? && ActiveSupport::SecurityUtils.secure_compare(token, webhook_token)
+    end
 
     def configured?
       url.present? && api_key.present? && instance_name.present?
@@ -19,15 +33,19 @@ end
 #
 # Table name: evolution_accounts
 #
-#  id             :bigint           not null, primary key
-#  api_key        :text
-#  instance_name  :string
-#  instance_token :text
-#  url            :string
-#  webhook_token  :text
-#  created_at     :datetime         not null
-#  updated_at     :datetime         not null
-#  tenant_id      :bigint           not null
+#  id                     :bigint           not null, primary key
+#  api_key                :text
+#  connection_changed_at  :datetime
+#  connection_lost_at     :datetime
+#  connection_reported_at :datetime
+#  connection_status_type :enum
+#  instance_name          :string
+#  instance_token         :text
+#  url                    :string
+#  webhook_token          :text
+#  created_at             :datetime         not null
+#  updated_at             :datetime         not null
+#  tenant_id              :bigint           not null
 #
 # Indexes
 #

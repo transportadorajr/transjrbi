@@ -185,8 +185,31 @@ em produção: eles criam a instância de verdade e mudam por onde saem as mensa
 A troca vale só para o número compartilhado. O número de cada usuário (`/whatsapp_device`) continua
 no river-whatsapp. Para voltar atrás, grave `:river_whatsapp` no mesmo campo.
 
-A rota `/webhooks/evolution` é criada na etapa do webhook. Até lá, a Evolution recebe 404 e as
-mensagens recebidas não são gravadas no JR BI.
+### Validar o recebimento com o eco
+
+A Evolution entrega as mensagens recebidas e os eventos de conexão em `/webhooks/evolution`. Se ela
+receber um erro 4xx, não tenta de novo, então rode os passos acima só depois do deploy que traz a rota.
+
+1. Ligue a flag `evolution_echo` só para o tenant do teste, no painel do Flipper ou no console:
+
+   ```ruby
+   Flipper.enable_actor(:evolution_echo, tenant)
+   ```
+
+2. De outro celular, mande uma mensagem de texto para o número da instância. A resposta
+   "recebi: <texto>" chega uma única vez, e as duas mensagens ficam em `whatsapp_messages`.
+3. Desligue a flag. Com ela ligada, qualquer pessoa que escrever para o número recebe o eco:
+
+   ```ruby
+   Flipper.disable_actor(:evolution_echo, tenant)
+   ```
+
+### Alerta de conexão
+
+Em produção, a queda da conexão é avisada no Discord: na hora, quando o WhatsApp desconecta o
+aparelho e é preciso ler o QR Code de novo, e depois de 5 minutos, quando a Evolution continua
+tentando reconectar. Se o container `evolution` estiver fora do ar, nenhum evento chega e não há
+aviso.
 
 ## 5. Atualizar
 

@@ -1,7 +1,6 @@
 module Evolution
   class ProvisionInstanceCommand
     DEFAULT_INSTANCE_NAME = 'copiloto-jr'.freeze
-    WEBHOOK_PATH = '/webhooks/evolution'.freeze
     NAME_IN_USE = 403
 
     class << self
@@ -61,11 +60,10 @@ module Evolution
     end
 
     def webhook_url
-      ActionDispatch::Http::URL.full_url_for(
+      Rails.application.routes.url_helpers.webhooks_evolution_url(
         **Rails.application.config.action_mailer.default_url_options,
         host: Rails.application.config.x.app_host,
         protocol: Rails.application.config.force_ssl ? 'https' : 'http',
-        path: WEBHOOK_PATH,
       )
     end
   end

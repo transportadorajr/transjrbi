@@ -89,6 +89,7 @@ Flipper.add(Dashboard::Trip::FEATURE)
 Flipper.add(MaintenanceOrder::FEATURE)
 Flipper.add(Hr::FEATURE)
 Flipper.add(ExportPlant::FEATURE)
+Flipper.add(Whatsapp::EchoMessageCommand::FEATURE)
 
 Tenant.find_each do |tenant|
   EmptyLegs::CalculateAllCommand.call(tenant) if Tomtom.configured?(tenant)
