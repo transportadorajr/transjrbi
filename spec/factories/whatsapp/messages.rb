@@ -8,6 +8,7 @@ FactoryBot.define do
     body { 'Olá!' }
     sent_at { Time.current }
     provider_type { 'river_whatsapp' }
+    tenant { device&.tenant || association(:tenant) }
 
     trait :sent do
       direction_type { 'sent' }

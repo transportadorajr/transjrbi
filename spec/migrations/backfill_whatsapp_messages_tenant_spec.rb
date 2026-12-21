@@ -1,5 +1,6 @@
 require 'rails_helper'
 require Rails.root.join('db/migrate/20261221172504_backfill_whatsapp_messages_tenant')
+require Rails.root.join('db/migrate/20261221180202_make_tenant_required_on_whatsapp_messages')
 
 RSpec.describe BackfillWhatsappMessagesTenant do
   subject(:migration) { described_class.new.tap { |instance| instance.verbose = false } }
@@ -10,7 +11,12 @@ RSpec.describe BackfillWhatsappMessagesTenant do
   let!(:shared_message) { create(:whatsapp_message, device: nil) }
   let!(:sent_message) { create(:whatsapp_message, :sent, device:) }
 
-  before { Whatsapp::Message.update_all(tenant_id: nil, status_type: nil) }
+  before do
+    MakeTenantRequiredOnWhatsappMessages.new.tap { |instance| instance.verbose = false }.down
+    Whatsapp::Message.update_all(tenant_id: nil, status_type: nil)
+  end
+
+  after { Whatsapp::Message.reset_column_information }
 
   it 'fills the tenant of a message by its device' do
     migration.up
