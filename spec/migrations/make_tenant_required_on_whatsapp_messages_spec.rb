@@ -46,12 +46,14 @@ RSpec.describe MakeTenantRequiredOnWhatsappMessages do
       expect(shared_message.reload.tenant_id).to be_nil
     end
 
-    it 'requires the tenant once the message is assigned' do
-      shared_message.update_columns(tenant_id: other_account.tenant_id)
+    context 'when the message is assigned to a tenant' do
+      before { shared_message.update_columns(tenant_id: other_account.tenant_id) }
 
-      migration.up
+      it 'requires the tenant' do
+        migration.up
 
-      expect(tenant_required?).to be(true)
+        expect(tenant_required?).to be(true)
+      end
     end
   end
 end
