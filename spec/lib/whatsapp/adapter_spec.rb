@@ -37,12 +37,14 @@ RSpec.describe Whatsapp::Adapter do
       end
     end
 
-    it 'does not need the admin token' do
-      account.update!(admin_token: nil)
+    context 'without the admin token' do
+      let!(:account) { create(:whatsapp_account, api_token: 'shared-token', admin_token: nil, url: 'https://whatsapp.example.test') }
 
-      described_class.for(tenant).send_message(phone: '5511999999999', text: 'Olá!')
+      it 'sends the message without the registrations client' do
+        described_class.for(tenant).send_message(phone: '5511999999999', text: 'Olá!')
 
-      expect(Whatsapp::RegistrationsClient).not_to have_received(:new)
+        expect(Whatsapp::RegistrationsClient).not_to have_received(:new)
+      end
     end
 
     it 'raises the error of the client' do
@@ -51,9 +53,13 @@ RSpec.describe Whatsapp::Adapter do
       expect { described_class.for(tenant).send_message(phone: '5511999999999', text: 'Olá!') }.to raise_error(Whatsapp::UnavailableError)
     end
 
-    it 'refuses to send without the account of the tenant' do
-      expect { described_class.for(create(:tenant)).send_message(phone: '5511999999999', text: 'Olá!') }
-        .to raise_error(Whatsapp::ConfigurationError)
+    context 'with a tenant without the account' do
+      let!(:other_tenant) { create(:tenant) }
+
+      it 'refuses to send the message' do
+        expect { described_class.for(other_tenant).send_message(phone: '5511999999999', text: 'Olá!') }
+          .to raise_error(Whatsapp::ConfigurationError)
+      end
     end
   end
 
@@ -90,11 +96,13 @@ RSpec.describe Whatsapp::Adapter do
       expect(registrations_client).to have_received(:delete).with('client-1')
     end
 
-    it 'refuses to register without the admin token' do
-      account.update!(admin_token: nil)
+    context 'without the admin token' do
+      let!(:account) { create(:whatsapp_account, admin_token: nil, url: 'https://whatsapp.example.test') }
 
-      expect { described_class.for(tenant).register_device(name: 'user', webhook_url: 'https://app.example.test/webhooks/whatsapp') }
-        .to raise_error(Whatsapp::ConfigurationError)
+      it 'refuses to register the device' do
+        expect { described_class.for(tenant).register_device(name: 'user', webhook_url: 'https://app.example.test/webhooks/whatsapp') }
+          .to raise_error(Whatsapp::ConfigurationError)
+      end
     end
   end
 end

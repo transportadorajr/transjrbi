@@ -2,7 +2,7 @@ require 'rails_helper'
 
 RSpec.describe Whatsapp::SendMessageCommand do
   let(:client) { instance_double(Whatsapp::Adapter, send_message: true) }
-  let(:tenant) { create(:tenant) }
+  let!(:tenant) { create(:tenant) }
 
   before { allow(Whatsapp::Adapter).to receive(:for).and_return(client) }
 
