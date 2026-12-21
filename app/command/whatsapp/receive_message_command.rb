@@ -11,7 +11,7 @@ module Whatsapp
     end
 
     def call
-      Adapter.for(tenant, device:).receive_message(incoming_message)
+      Adapter.for(tenant, device:, provider: Adapter::RIVER_WHATSAPP).receive_message(incoming_message)
     end
 
     private

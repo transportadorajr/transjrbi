@@ -1,6 +1,8 @@
 module Evolution
   class InstancesClient < BaseClient
     CREATE_PATH = '/instance/create'.freeze
+    CONNECTION_STATE_PATH = 'instance/connectionState'.freeze
+    NOT_FOUND = 404
     WEBHOOK_PATH = 'webhook/set'.freeze
     WEBHOOK_EVENTS = %w[MESSAGES_UPSERT CONNECTION_UPDATE].freeze
     CREATED_SECRETS = [%w[hash], %w[qrcode code], %w[qrcode base64], %w[qrcode pairingCode]].freeze
@@ -9,18 +11,29 @@ module Evolution
       def for(tenant)
         new(
           api_key: Evolution.api_key(tenant), url: Evolution.url(tenant), instance_name: Evolution.instance_name(tenant),
-          webhook_token: tenant.evolution_account.webhook_token
+          instance_token: tenant.evolution_account.instance_token, webhook_token: tenant.evolution_account.webhook_token
         )
       end
     end
 
-    def initialize(api_key:, url:, instance_name:, webhook_token: nil)
+    def initialize(api_key:, url:, instance_name:, instance_token: nil, webhook_token: nil)
       super(api_key:, url:, instance_name:)
+      @instance_token = instance_token
       @webhook_token = webhook_token
     end
 
+    def exists?
+      request(Net::HTTP::Get, instance_path(CONNECTION_STATE_PATH))
+      true
+    rescue Whatsapp::RequestError => e
+      raise unless e.status == NOT_FOUND
+
+      false
+    end
+
     def create
-      body = Entity.serialize(InstanceRequest.new(name: instance_name, integration: WHATSAPP_INTEGRATION, qr_code: true))
+      attributes = { name: instance_name, token: instance_token.presence, integration: WHATSAPP_INTEGRATION, qr_code: true }.compact
+      body = Entity.serialize(InstanceRequest.new(**attributes))
 
       CreatedInstance.cast(request(Net::HTTP::Post, CREATE_PATH, body:, response_secrets: CREATED_SECRETS))
     end
@@ -36,10 +49,10 @@ module Evolution
 
     private
 
-    attr_reader :webhook_token
+    attr_reader :instance_token, :webhook_token
 
     def secrets
-      [api_key, webhook_token]
+      [api_key, instance_token, webhook_token]
     end
   end
 end

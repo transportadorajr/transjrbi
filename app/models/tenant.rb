@@ -76,6 +76,8 @@ class Tenant < ApplicationRecord
   has_many :employees, dependent: :delete_all
   has_many :job_positions, dependent: :delete_all
 
+  enum :whatsapp_provider_type, %i[river_whatsapp evolution].index_with(&:to_s), prefix: :whatsapp_provider, validate: true
+
   validates :name, :legal_id, :trade_name, presence: true
   validates :legal_id, uniqueness: true
 
@@ -97,12 +99,13 @@ end
 #
 # Table name: tenants
 #
-#  id         :bigint           not null, primary key
-#  name       :string           not null
-#  trade_name :string           not null
-#  created_at :datetime         not null
-#  updated_at :datetime         not null
-#  legal_id   :string           not null
+#  id                     :bigint           not null, primary key
+#  name                   :string           not null
+#  trade_name             :string           not null
+#  whatsapp_provider_type :enum             default("river_whatsapp"), not null
+#  created_at             :datetime         not null
+#  updated_at             :datetime         not null
+#  legal_id               :string           not null
 #
 # Indexes
 #

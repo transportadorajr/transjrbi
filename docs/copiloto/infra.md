@@ -160,6 +160,34 @@ Depois de subir, confira:
 A instância do Copiloto e a leitura do QR Code são feitas pela tela do JR BI, nas etapas
 seguintes. O QR Code dá acesso ao número: nunca o registre em log nem o compartilhe por print.
 
+### Criar a instância e trocar o provedor
+
+Enquanto não houver tela para isso, os passos são feitos no console do Rails. Combine antes de rodar
+em produção: eles criam a instância de verdade e mudam por onde saem as mensagens.
+
+1. Cadastre no `Evolution::Account` do tenant a `url` (`https://whatsapp.<APP_DOMAIN>`) e a `api_key`
+   (a `EVOLUTION_API_KEY` do VPS). O nome da instância é opcional: vazio, ele vira `copiloto-jr`.
+2. Crie a instância e configure o webhook. O comando pode ser repetido sem duplicar nada:
+
+   ```ruby
+   Evolution::ProvisionInstanceCommand.call(tenant)
+   ```
+
+   Ele gera e guarda os tokens da instância e do webhook na conta. Se a instância já existir e o
+   token dela não estiver na conta, ele para com um erro e não altera nada.
+3. Leia o QR Code pelo manager, com o celular do chip da instância.
+4. Troque o provedor do tenant:
+
+   ```ruby
+   tenant.update!(whatsapp_provider_type: :evolution)
+   ```
+
+A troca vale só para o número compartilhado. O número de cada usuário (`/whatsapp_device`) continua
+no river-whatsapp. Para voltar atrás, grave `:river_whatsapp` no mesmo campo.
+
+A rota `/webhooks/evolution` é criada na etapa do webhook. Até lá, a Evolution recebe 404 e as
+mensagens recebidas não são gravadas no JR BI.
+
 ## 5. Atualizar
 
 1. Leia as notas da versão nova em https://github.com/evolution-foundation/evolution-api/releases.

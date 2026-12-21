@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_21_183156) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_21_215351) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -1677,6 +1677,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_183156) do
     t.string "atua_url"
     t.text "atua_device_token"
     t.text "atua_device_hash"
+    t.enum "whatsapp_provider_type", default: "river_whatsapp", null: false, enum_type: "whatsapp_message_provider_type"
     t.index ["legal_id"], name: "index_tenants_on_legal_id", unique: true
   end
 
