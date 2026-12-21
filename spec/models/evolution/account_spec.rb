@@ -1,0 +1,41 @@
+require 'rails_helper'
+
+RSpec.describe Evolution::Account do
+  describe 'validations' do
+    it 'rejects a url that is not an http url' do
+      account = build(:evolution_account, url: 'whatsapp.example.test')
+
+      expect(account).not_to be_valid
+      expect(account.errors.full_messages).to eq(['URL da Evolution API não é válido'])
+    end
+
+    context 'with an account of the tenant' do
+      let!(:account) { create(:evolution_account) }
+
+      it 'allows a single account per tenant' do
+        expect(build(:evolution_account, tenant: account.tenant)).not_to be_valid
+      end
+    end
+  end
+
+  describe '#configured?' do
+    it 'needs the url, the global key and the instance name' do
+      expect(build(:evolution_account, instance_token: nil, webhook_token: nil)).to be_configured
+      expect(build(:evolution_account, url: nil)).not_to be_configured
+      expect(build(:evolution_account, api_key: '')).not_to be_configured
+      expect(build(:evolution_account, instance_name: nil)).not_to be_configured
+    end
+  end
+
+  describe 'encryption' do
+    let!(:account) { create(:evolution_account) }
+
+    it 'encrypts the keys and the tokens' do
+      stored = described_class.connection.select_one("SELECT api_key, instance_token, webhook_token FROM evolution_accounts WHERE id = #{account.id}")
+
+      expect(stored.values).to all(be_present)
+      expect(stored.values.join).not_to match(/global-api-key|instance-token|webhook-token/)
+      expect(account.reload).to have_attributes(api_key: 'global-api-key', instance_token: 'instance-token', webhook_token: 'webhook-token')
+    end
+  end
+end

@@ -10,14 +10,14 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_21_180202) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_21_183156) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
 
   # Custom types defined in this database.
   # Note that some types may not work with other database engines. Be careful if changing database.
-  create_enum "admin_http_request_integration_type", ["atua", "tomtom", "gerensat", "whatsapp"]
+  create_enum "admin_http_request_integration_type", ["atua", "tomtom", "gerensat", "whatsapp", "evolution"]
   create_enum "atua_customer_country_type", ["argentina", "paraguay", "uruguay", "chile", "bolivia", "other", "united_states", "italy"]
   create_enum "atua_device_registration_status_type", ["code_sent", "confirmed", "failed"]
   create_enum "atua_import_error_type", ["configuration", "authentication", "device_verification", "session", "download", "spreadsheet", "layout", "conversion", "unexpected"]
@@ -854,6 +854,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_180202) do
     t.index ["tenant_id", "plate"], name: "index_empty_legs_on_tenant_id_and_plate"
     t.index ["tenant_id", "previous_manifest_code"], name: "index_empty_legs_on_tenant_id_and_previous_manifest_code"
     t.index ["tenant_id", "previous_transport_document_code"], name: "idx_on_tenant_id_previous_transport_document_code_d369482e16"
+  end
+
+  create_table "evolution_accounts", force: :cascade do |t|
+    t.bigint "tenant_id", null: false
+    t.string "url"
+    t.text "api_key"
+    t.string "instance_name"
+    t.text "instance_token"
+    t.text "webhook_token"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["tenant_id"], name: "index_evolution_accounts_on_tenant_id", unique: true
   end
 
   create_table "excluded_drivers", force: :cascade do |t|
@@ -1984,6 +1996,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_180202) do
   add_foreign_key "empty_legs", "locations", column: "origin_id"
   add_foreign_key "empty_legs", "road_routes"
   add_foreign_key "empty_legs", "tenants"
+  add_foreign_key "evolution_accounts", "tenants"
   add_foreign_key "excluded_drivers", "tenants"
   add_foreign_key "excluded_issuers", "tenants"
   add_foreign_key "export_plants", "customer_groups"

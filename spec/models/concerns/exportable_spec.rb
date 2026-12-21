@@ -14,6 +14,13 @@ RSpec.describe Exportable do
     end
   end
 
+  let(:exportable_evolution_accounts) do
+    Class.new(ApplicationRecord) do
+      self.table_name = 'evolution_accounts'
+      include Exportable
+    end
+  end
+
   describe '.export_field' do
     let!(:tenant) { create(:tenant) }
     let!(:macro_region) { create(:macro_region, tenant:, name: 'Vale do Aço', state: 'MG', city_names: ['Ipatinga']) }
@@ -40,6 +47,10 @@ RSpec.describe Exportable do
       expect(names).to include('name', 'email', 'user_type', 'last_sign_in_at')
       expect(names).not_to include('id', 'tenant_id', 'encrypted_password', 'reset_password_token', 'confirmation_token',
                                    'current_sign_in_ip', 'last_sign_in_ip')
+    end
+
+    it 'never exports the keys and the tokens of an integration account' do
+      expect(exportable_evolution_accounts.export_columns.map(&:name)).to eq(%w[url instance_name created_at updated_at])
     end
 
     it 'has a translated header for every exported column of every listing' do

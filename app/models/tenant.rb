@@ -17,6 +17,7 @@ class Tenant < ApplicationRecord
   has_many :whatsapp_messages, class_name: 'Whatsapp::Message', dependent: :delete_all
   has_one :r2_account, class_name: 'R2::Account', dependent: :destroy
   has_one :tomtom_account, class_name: 'Tomtom::Account', dependent: :destroy
+  has_one :evolution_account, class_name: 'Evolution::Account', dependent: :destroy
   has_many :gallery_items, class_name: 'Gallery::Item', dependent: :delete_all
   has_many :gallery_folders, class_name: 'Gallery::Folder', dependent: :delete_all
   has_many :freight_expenses, dependent: :delete_all
