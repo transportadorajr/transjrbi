@@ -45,7 +45,51 @@ RSpec.describe Evolution::InstancesClient do
     end
   end
 
+  describe '#exists?' do
+    let(:state_url) { 'https://whatsapp.example.test/instance/connectionState/copiloto-jr' }
+
+    it 'is true when the API knows the instance, asking with the global key' do
+      stub_request(:get, state_url).to_return(status: 200, body: { instance: { instanceName: 'copiloto-jr', state: 'close' } }.to_json)
+
+      expect(client.exists?).to be(true)
+      expect(WebMock).to have_requested(:get, state_url).with(headers: { 'apikey' => 'global-api-key' }).once
+    end
+
+    it 'is false when the API does not find the instance' do
+      stub_request(:get, state_url).to_return(status: 404, body: { status: 404, error: 'Not Found' }.to_json)
+
+      expect(client.exists?).to be(false)
+    end
+
+    it 'raises the other errors' do
+      stub_request(:get, state_url).to_return(status: 401, body: { status: 401, error: 'Unauthorized' }.to_json)
+
+      expect { client.exists? }.to raise_error(Whatsapp::AuthenticationError)
+    end
+  end
+
   describe '#create' do
+    context 'with an instance token' do
+      let(:client) do
+        described_class.new(api_key: 'global-api-key', url: 'https://whatsapp.example.test', instance_name: 'copiloto-jr', instance_token: 'chosen-token')
+      end
+
+      it 'creates the instance with that token' do
+        stub_request(:post, create_url).to_return(status: 201, body: created_payload.to_json)
+
+        client.create
+
+        expect(WebMock).to have_requested(:post, create_url).with(body: hash_including(token: 'chosen-token')).once
+      end
+
+      it 'records the request without the token when the read times out' do
+        stub_request(:post, create_url).to_raise(Net::ReadTimeout)
+
+        expect { client.create }.to raise_error(Whatsapp::UnknownDeliveryError).and change(Admin::HttpRequest.evolution, :count).by(1)
+        expect(Admin::HttpRequest.last.attributes.to_json).not_to include('chosen-token')
+      end
+    end
+
     it 'creates a Baileys instance with a QR code and returns its token' do
       stub_request(:post, create_url).to_return(status: 201, body: created_payload.to_json)
 

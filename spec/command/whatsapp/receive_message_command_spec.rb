@@ -48,6 +48,14 @@ RSpec.describe Whatsapp::ReceiveMessageCommand do
     end
   end
 
+  context 'when the tenant sends through the Evolution API' do
+    let!(:tenant) { create(:tenant, whatsapp_provider_type: :evolution) }
+
+    it 'keeps river-whatsapp as the provider of the message it delivered' do
+      expect(described_class.call(payload)).to have_attributes(tenant:, provider_type: 'river_whatsapp')
+    end
+  end
+
   it 'stores a media message without phone, text and timestamp' do
     freeze_time do
       message = described_class.call(payload.merge('from' => '123@lid', 'phone' => nil, 'type' => 'audioMessage', 'text' => nil, 'timestamp' => nil))

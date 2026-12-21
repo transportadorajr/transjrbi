@@ -1037,6 +1037,7 @@ pt-BR:
         trade_name: Nome fantasia
         users: Usuários
         owner: Usuário administrador
+        whatsapp_provider_type: Provedor do WhatsApp
       user:
         tenant: Empresa
         name: Nome
@@ -2015,6 +2016,10 @@ pt-BR:
         fourth_axle_low_side: QUARTO EIXO GRADE BAIXA
         rodotrem: RODOTREM
         ls: LS
+    tenant:
+      whatsapp_provider_type:
+        river_whatsapp: River WhatsApp
+        evolution: Evolution API
     whatsapp/message:
       direction_type:
         received: Recebida
@@ -6890,6 +6895,7 @@ pt-BR:
       missing_credential: 'Configuração da Evolution API incompleta: falta %{key}. Configure a integração no menu Integrações.'
       unauthorized: A Evolution API recusou a chave de acesso (HTTP 401).
       rejected: 'A Evolution API recusou a requisição em %{path} (HTTP %{status}): %{message}'
+      unknown_instance_token: 'A instância %{name} já existe na Evolution API, mas o token dela não está na conta. Informe o token da instância ou apague-a no manager.'
       request_failed: 'A requisição para a Evolution API em %{path} falhou: %{reason}.'
   tomtom:
     errors:

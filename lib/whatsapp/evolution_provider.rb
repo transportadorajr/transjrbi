@@ -1,0 +1,29 @@
+module Whatsapp
+  class EvolutionProvider
+    class << self
+      def for(tenant)
+        new(Evolution::Client.for(tenant))
+      end
+    end
+
+    def initialize(client)
+      @client = client
+    end
+
+    def send_message(phone:, text:)
+      Result.new(success: true, external_id: client.send_text(phone:, text:).external_id)
+    end
+
+    def connection
+      Connection.new(status: client.connection_state.state || :closed)
+    end
+
+    def qr_code
+      QrCode.new(code: client.qr_code.code)
+    end
+
+    private
+
+    attr_reader :client
+  end
+end

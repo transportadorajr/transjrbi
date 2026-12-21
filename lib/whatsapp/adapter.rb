@@ -1,23 +1,25 @@
 module Whatsapp
   class Adapter
     RIVER_WHATSAPP = :river_whatsapp
+    EVOLUTION = :evolution
     SENT_CONTENT_TYPE = 'conversation'.freeze
 
     delegate :connection, :qr_code, to: :messaging_client
 
     class << self
-      def for(tenant, device: nil)
-        new(tenant: device&.tenant || tenant, device:)
+      def for(tenant, device: nil, provider: nil)
+        new(tenant: device&.tenant || tenant, device:, provider:)
       end
     end
 
-    def initialize(tenant:, device: nil)
+    def initialize(tenant:, device: nil, provider: nil)
       @tenant = tenant
       @device = device
+      @provider = provider
     end
 
     def provider
-      RIVER_WHATSAPP
+      @provider ||= device || tenant.nil? ? RIVER_WHATSAPP : tenant.whatsapp_provider_type.to_sym
     end
 
     def send_message(phone:, text:, delivery_id: nil)
@@ -68,7 +70,7 @@ module Whatsapp
     end
 
     def messaging_client
-      @messaging_client ||= RiverWhatsapp::Client.for(tenant, device:)
+      @messaging_client ||= provider == EVOLUTION ? EvolutionProvider.for(tenant) : RiverWhatsapp::Client.for(tenant, device:)
     end
 
     def registrations_client
