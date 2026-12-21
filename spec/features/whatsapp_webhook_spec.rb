@@ -23,12 +23,21 @@ describe 'WhatsApp webhook', :inline_jobs do
       expect(Whatsapp::Message.last).to have_attributes(external_id: '3EB0C767D26A1D8F5B4A', phone: '5511999999999', sender_name: 'Maria', body: 'Olá!')
     end
 
+    context 'with the account of another tenant' do
+      let!(:other_account) { create(:whatsapp_account, webhook_token: 'other-token') }
+
+      scenario 'stores a message of the shared number in the tenant of the account of the token' do
+        expect { deliver({ event: 'message', clientId: 'shared-number', data: }) }.to change(Whatsapp::Message, :count).by(1)
+        expect(Whatsapp::Message.last).to have_attributes(tenant: account.tenant, device: nil, provider_type: 'river_whatsapp')
+      end
+    end
+
     context 'with the device of the client' do
       let!(:device) { create(:whatsapp_device, external_id: 'client-1', user: create(:user, tenant: account.tenant)) }
 
       scenario 'stores the message in it' do
         expect { deliver({ event: 'message', clientId: 'client-1', data: }) }.to change(Whatsapp::Message, :count).by(1)
-        expect(Whatsapp::Message.last).to have_attributes(device:, direction_type: 'received')
+        expect(Whatsapp::Message.last).to have_attributes(device:, tenant: account.tenant, direction_type: 'received')
       end
 
       scenario 'refuses the webhook token of another tenant' do
@@ -40,7 +49,7 @@ describe 'WhatsApp webhook', :inline_jobs do
 
       scenario 'enqueues a single argument, so the version before the deploy can perform the job', inline_jobs: false do
         expect { deliver({ event: 'message', clientId: 'client-1', data: }) }
-          .to have_enqueued_job(Whatsapp::ReceiveMessageJob).with(hash_including('clientId' => 'client-1', 'id' => data[:id]))
+          .to have_enqueued_job(Whatsapp::ReceiveMessageJob).with(hash_including('clientId' => 'client-1', 'tenantId' => account.tenant_id, 'id' => data[:id]))
       end
     end
 

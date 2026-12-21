@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_21_141809) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_21_172504) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -60,6 +60,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_141809) do
   create_enum "vehicle_component_change_component_type", ["oil", "battery", "arla_filter"]
   create_enum "weekday_type", ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday"]
   create_enum "whatsapp_message_direction_type", ["received", "sent"]
+  create_enum "whatsapp_message_provider_type", ["river_whatsapp", "evolution"]
+  create_enum "whatsapp_message_status_type", ["pending", "sent", "failed", "unknown"]
   create_enum "work_schedule_day_kind_type", ["day_off", "leave"]
   create_enum "work_schedule_day_leave_reason_type", ["medical_appointment", "medical_certificate"]
   create_enum "workshop_employee_role_type", ["mechanic", "supervisor"]
@@ -1879,10 +1881,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_141809) do
     t.datetime "updated_at", null: false
     t.bigint "device_id"
     t.enum "direction_type", default: "received", null: false, enum_type: "whatsapp_message_direction_type"
+    t.bigint "tenant_id"
+    t.enum "provider_type", default: "river_whatsapp", enum_type: "whatsapp_message_provider_type"
+    t.enum "status_type", enum_type: "whatsapp_message_status_type"
+    t.text "error_message"
+    t.string "delivery_id"
+    t.index ["delivery_id"], name: "index_whatsapp_messages_on_delivery_id", unique: true, where: "(delivery_id IS NOT NULL)"
     t.index ["device_id", "sender", "external_id"], name: "index_whatsapp_messages_on_device_sender_and_external_id", unique: true, where: "(external_id IS NOT NULL)", nulls_not_distinct: true
     t.index ["device_id"], name: "index_whatsapp_messages_on_device_id"
     t.index ["phone"], name: "index_whatsapp_messages_on_phone"
     t.index ["sent_at"], name: "index_whatsapp_messages_on_sent_at"
+    t.index ["tenant_id"], name: "index_whatsapp_messages_on_tenant_id"
   end
 
   create_table "work_schedule_days", force: :cascade do |t|
@@ -2080,6 +2089,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_141809) do
   add_foreign_key "whatsapp_accounts", "tenants"
   add_foreign_key "whatsapp_devices", "tenants"
   add_foreign_key "whatsapp_devices", "users"
+  add_foreign_key "whatsapp_messages", "tenants"
   add_foreign_key "whatsapp_messages", "whatsapp_devices", column: "device_id"
   add_foreign_key "work_schedule_days", "cities", on_delete: :nullify
   add_foreign_key "work_schedule_days", "employees"

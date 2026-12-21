@@ -17,7 +17,7 @@ RSpec.describe Whatsapp::SendMessageCommand do
     it "sends the message for #{phone} to #{recipient}" do
       described_class.call(phone:, text: ' Olá! ', tenant:)
 
-      expect(client).to have_received(:send_message).with(phone: recipient, text: 'Olá!')
+      expect(client).to have_received(:send_message).with(phone: recipient, text: 'Olá!', delivery_id: nil)
     end
   end
 
@@ -32,13 +32,10 @@ RSpec.describe Whatsapp::SendMessageCommand do
   context 'with a registered device' do
     let!(:device) { create(:whatsapp_device, api_token: 'device-token', user: create(:user, tenant:)) }
 
-    it 'sends through the device and records the sent message' do
-      freeze_time do
-        expect { described_class.call(phone: '11999999999', text: 'Olá!', device:) }.to change(Whatsapp::Message, :count).by(1)
+    it 'sends through the adapter of the device' do
+      described_class.call(phone: '11999999999', text: 'Olá!', device:)
 
-        expect(Whatsapp::Adapter).to have_received(:for).with(tenant, device:)
-        expect(Whatsapp::Message.last).to have_attributes(device:, direction_type: 'sent', phone: '5511999999999', body: 'Olá!', sent_at: Time.current)
-      end
+      expect(Whatsapp::Adapter).to have_received(:for).with(tenant, device:)
     end
   end
 
@@ -48,11 +45,16 @@ RSpec.describe Whatsapp::SendMessageCommand do
     expect(Whatsapp::Adapter).to have_received(:for).with(tenant, device: nil)
   end
 
-  it 'does not record a message that was not sent' do
+  it 'passes the delivery to the adapter, so the attempts of a job share one message' do
+    described_class.call(phone: '11999999999', text: 'Olá!', tenant:, delivery_id: 'job-1')
+
+    expect(client).to have_received(:send_message).with(phone: '5511999999999', text: 'Olá!', delivery_id: 'job-1')
+  end
+
+  it 'raises the error of the adapter' do
     allow(client).to receive(:send_message).and_raise(Whatsapp::UnavailableError)
 
-    expect { expect { described_class.call(phone: '11999999999', text: 'Olá!', tenant:) }.to raise_error(Whatsapp::UnavailableError) }
-      .not_to change(Whatsapp::Message, :count)
+    expect { described_class.call(phone: '11999999999', text: 'Olá!', tenant:) }.to raise_error(Whatsapp::UnavailableError)
   end
 
   context 'with a disconnected device' do

@@ -2013,6 +2013,14 @@ pt-BR:
       direction_type:
         received: Recebida
         sent: Enviada
+      provider_type:
+        river_whatsapp: River WhatsApp
+        evolution: Evolution API
+      status_type:
+        pending: Pendente
+        sent: Enviada
+        failed: Falhou
+        unknown: Indefinida
     vehicle_component_change:
       component_type:
         oil: Óleo

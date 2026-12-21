@@ -1,6 +1,7 @@
 module Whatsapp
   class Adapter
     RIVER_WHATSAPP = :river_whatsapp
+    SENT_CONTENT_TYPE = 'conversation'.freeze
 
     delegate :connection, :qr_code, to: :messaging_client
 
@@ -19,8 +20,30 @@ module Whatsapp
       RIVER_WHATSAPP
     end
 
-    def send_message(phone:, text:)
-      messaging_client.send_message(phone:, text:)
+    def send_message(phone:, text:, delivery_id: nil)
+      client = messaging_client
+      message = pending_message(phone:, text:, delivery_id:)
+      result = client.send_message(phone:, text:)
+      message.update!(status_type: :sent, external_id: result.external_id, error_message: nil, sent_at: Time.current)
+
+      result
+    rescue RequestError => e
+      message&.update!(status_type: e.is_a?(UnknownDeliveryError) ? :unknown : :failed, error_message: e.message)
+      raise
+    end
+
+    def receive_message(incoming_message)
+      Message.create_or_find_by!(device:, sender: incoming_message.sender, external_id: incoming_message.external_id) do |message|
+        message.assign_attributes(
+          tenant:,
+          provider_type: provider,
+          phone: incoming_message.phone,
+          sender_name: incoming_message.sender_name,
+          content_type: incoming_message.content_type,
+          body: incoming_message.body,
+          sent_at: incoming_message.sent_at || Time.current,
+        )
+      end
     end
 
     def register_device(name:, webhook_url:)
@@ -34,6 +57,15 @@ module Whatsapp
     private
 
     attr_reader :tenant, :device
+
+    def pending_message(phone:, text:, delivery_id:)
+      message = delivery_id ? Message.find_or_initialize_by(delivery_id:) : Message.new
+      message.update!(
+        direction_type: :sent, tenant:, device:, provider_type: provider, phone:, body: text, content_type: SENT_CONTENT_TYPE,
+        sent_at: Time.current, status_type: :pending, error_message: nil
+      )
+      message
+    end
 
     def messaging_client
       @messaging_client ||= RiverWhatsapp::Client.for(tenant, device:)
