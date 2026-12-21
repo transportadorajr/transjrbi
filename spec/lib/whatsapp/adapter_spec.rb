@@ -27,6 +27,65 @@ RSpec.describe Whatsapp::Adapter do
       expect(client).to have_received(:send_message).with(phone: '5511999999999', text: 'Olá!')
     end
 
+    it 'records an accepted message as sent' do
+      freeze_time do
+        expect { described_class.for(tenant).send_message(phone: '5511999999999', text: 'Olá!') }.to change(Whatsapp::Message.sent, :count).by(1)
+
+        expect(Whatsapp::Message.last).to have_attributes(
+          tenant:, device: nil, provider_type: 'river_whatsapp', status_type: 'sent', phone: '5511999999999', body: 'Olá!',
+          content_type: 'conversation', external_id: nil, error_message: nil, sent_at: Time.current
+        )
+      end
+    end
+
+    it 'records the external id returned by the provider' do
+      allow(client).to receive(:send_message).and_return(Whatsapp::Result.new(success: true, external_id: 'message-1'))
+
+      described_class.for(tenant).send_message(phone: '5511999999999', text: 'Olá!')
+
+      expect(Whatsapp::Message.last).to have_attributes(status_type: 'sent', external_id: 'message-1')
+    end
+
+    it 'records the message as pending before calling the provider' do
+      allow(client).to receive(:send_message) do
+        expect(Whatsapp::Message.last).to have_attributes(status_type: 'pending', phone: '5511999999999', body: 'Olá!')
+        result
+      end
+
+      described_class.for(tenant).send_message(phone: '5511999999999', text: 'Olá!')
+
+      expect(client).to have_received(:send_message)
+    end
+
+    it 'records a refused message as failed with the error' do
+      allow(client).to receive(:send_message).and_raise(Whatsapp::RequestError, 'A API do WhatsApp recusou a requisição')
+
+      expect { described_class.for(tenant).send_message(phone: '5511999999999', text: 'Olá!') }
+        .to raise_error(Whatsapp::RequestError).and change(Whatsapp::Message.sent, :count).by(1)
+      expect(Whatsapp::Message.last).to have_attributes(status_type: 'failed', error_message: 'A API do WhatsApp recusou a requisição')
+    end
+
+    it 'records a message as unknown when the read times out' do
+      allow(client).to receive(:send_message).and_raise(Whatsapp::UnknownDeliveryError, 'Net::ReadTimeout')
+
+      expect { described_class.for(tenant).send_message(phone: '5511999999999', text: 'Olá!') }
+        .to raise_error(Whatsapp::UnknownDeliveryError).and change(Whatsapp::Message.sent, :count).by(1)
+      expect(Whatsapp::Message.last).to have_attributes(status_type: 'unknown', error_message: 'Net::ReadTimeout')
+    end
+
+    it 'keeps a single message across the attempts of the same delivery' do
+      allow(client).to receive(:send_message).and_raise(Whatsapp::UnavailableError, 'indisponível')
+      adapter = described_class.for(tenant)
+
+      expect { adapter.send_message(phone: '5511999999999', text: 'Olá!', delivery_id: 'job-1') }.to raise_error(Whatsapp::UnavailableError)
+      expect(Whatsapp::Message.last).to have_attributes(status_type: 'failed', error_message: 'indisponível', delivery_id: 'job-1')
+
+      allow(client).to receive(:send_message).and_return(result)
+
+      expect { adapter.send_message(phone: '5511999999999', text: 'Olá!', delivery_id: 'job-1') }.not_to change(Whatsapp::Message, :count)
+      expect(Whatsapp::Message.last).to have_attributes(status_type: 'sent', error_message: nil)
+    end
+
     context 'with a device' do
       let!(:device) { create(:whatsapp_device, api_token: 'device-token', user: create(:user, tenant:)) }
 
@@ -34,6 +93,7 @@ RSpec.describe Whatsapp::Adapter do
         described_class.for(nil, device:).send_message(phone: '5511999999999', text: 'Olá!')
 
         expect(RiverWhatsapp::Client).to have_received(:new).with(api_token: 'device-token', url: 'https://whatsapp.example.test')
+        expect(Whatsapp::Message.last).to have_attributes(device:, tenant:, status_type: 'sent')
       end
     end
 
@@ -58,8 +118,27 @@ RSpec.describe Whatsapp::Adapter do
 
       it 'refuses to send the message' do
         expect { described_class.for(other_tenant).send_message(phone: '5511999999999', text: 'Olá!') }
-          .to raise_error(Whatsapp::ConfigurationError)
+          .to raise_error(Whatsapp::ConfigurationError).and not_change(Whatsapp::Message, :count)
       end
+    end
+  end
+
+  describe '#receive_message' do
+    let(:incoming_message) do
+      Whatsapp::IncomingMessage.new(
+        external_id: '3EB0C767D26A1D8F5B4A', sender: '5511999999999@s.whatsapp.net', phone: '5511999999999', sender_name: 'Maria',
+        content_type: 'conversation', body: 'Olá!', timestamp: 1_765_459_200
+      )
+    end
+
+    it 'records a received message with the tenant and the provider' do
+      expect { described_class.for(tenant).receive_message(incoming_message) }.to change(Whatsapp::Message.received, :count).by(1)
+
+      expect(Whatsapp::Message.last).to have_attributes(
+        tenant:, device: nil, provider_type: 'river_whatsapp', status_type: nil, external_id: '3EB0C767D26A1D8F5B4A',
+        sender: '5511999999999@s.whatsapp.net', body: 'Olá!', sent_at: Time.zone.at(1_765_459_200)
+      )
+      expect(RiverWhatsapp::Client).not_to have_received(:new)
     end
   end
 

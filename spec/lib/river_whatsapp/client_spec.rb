@@ -64,10 +64,10 @@ RSpec.describe RiverWhatsapp::Client do
       expect { send_message }.to raise_error(Whatsapp::AuthenticationError, 'A API do WhatsApp recusou o token de acesso (HTTP 401).')
     end
 
-    it 'does not report a read timeout as unavailable, since the message may have been sent' do
+    it 'reports a read timeout as an unknown delivery, since the message may have been sent' do
       stub_request(:post, send_url).to_raise(Net::ReadTimeout)
 
-      expect { send_message }.to raise_error(an_instance_of(Whatsapp::RequestError))
+      expect { send_message }.to raise_error(an_instance_of(Whatsapp::UnknownDeliveryError))
     end
 
     it 'does not report a proxy timeout as unavailable, since the message may have been sent' do

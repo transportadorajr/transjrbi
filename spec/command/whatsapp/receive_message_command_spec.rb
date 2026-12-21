@@ -29,6 +29,17 @@ RSpec.describe Whatsapp::ReceiveMessageCommand do
       expect { devices.each { |device| described_class.call(payload.merge('clientId' => device.external_id)) } }
         .to change(Whatsapp::Message.received, :count).by(2)
       expect(Whatsapp::Message.order(:id).map(&:device)).to eq(devices)
+      expect(Whatsapp::Message.order(:id).map(&:tenant)).to eq(devices.map(&:tenant))
+    end
+  end
+
+  context 'with the tenant of the account that received it on the shared number' do
+    let!(:tenant) { create(:tenant) }
+
+    it 'stores the message in the tenant' do
+      message = described_class.call(payload.merge('tenantId' => tenant.id))
+
+      expect(message).to have_attributes(tenant:, device: nil, provider_type: 'river_whatsapp', status_type: nil)
     end
   end
 

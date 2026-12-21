@@ -9,7 +9,7 @@ module Webhooks
     before_action :authenticate
 
     def create
-      ::Whatsapp::ReceiveMessageJob.perform_later(message_params.to_h.merge(clientId: params[:clientId].to_s)) if params[:event] == MESSAGE_EVENT
+      ::Whatsapp::ReceiveMessageJob.perform_later(message_params.to_h.merge(clientId: client_id, tenantId: @account.tenant_id)) if params[:event] == MESSAGE_EVENT
 
       head :ok
     end
@@ -18,8 +18,12 @@ module Webhooks
 
     def authenticate
       authenticate_or_request_with_http_token do |token|
-        ::Whatsapp::Account.webhook_token_valid?(token, client_id: params[:clientId].to_s)
+        @account = ::Whatsapp::Account.for_webhook(token, client_id:)
       end
+    end
+
+    def client_id
+      params[:clientId].to_s
     end
 
     def message_params

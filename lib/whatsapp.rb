@@ -16,6 +16,7 @@ module Whatsapp
   class RequestError < Error; end
   class AuthenticationError < RequestError; end
   class UnavailableError < RequestError; end
+  class UnknownDeliveryError < RequestError; end
 
   class << self
     def configured?(tenant)

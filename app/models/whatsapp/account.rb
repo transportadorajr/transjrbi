@@ -10,10 +10,10 @@ module Whatsapp
     validates :url, format: { with: URI::RFC2396_PARSER.make_regexp(%w[http https]) }, allow_blank: true
 
     class << self
-      def webhook_token_valid?(token, client_id:)
-        return false if token.blank?
+      def for_webhook(token, client_id:)
+        return if token.blank?
 
-        accounts_for_webhook(client_id).find_each.any? { |account| account.webhook_token_matches?(token) }
+        accounts_for_webhook(client_id).find_each.find { |account| account.webhook_token_matches?(token) }
       end
 
       private

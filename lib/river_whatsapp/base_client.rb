@@ -31,6 +31,8 @@ module RiverWhatsapp
       payload(perform(uri, http_request, response_secret), path)
     rescue *CONNECTION_ERRORS => e
       raise Whatsapp::UnavailableError, I18n.t('whatsapp.errors.request_failed', path:, reason: e.message)
+    rescue Net::ReadTimeout => e
+      raise Whatsapp::UnknownDeliveryError, I18n.t('whatsapp.errors.request_failed', path:, reason: e.message)
     rescue *NETWORK_ERRORS => e
       raise Whatsapp::RequestError, I18n.t('whatsapp.errors.request_failed', path:, reason: e.message)
     end

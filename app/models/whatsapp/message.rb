@@ -1,12 +1,15 @@
 module Whatsapp
   class Message < ApplicationRecord
+    belongs_to :tenant, optional: true
     belongs_to :device, optional: true
 
     enum :direction_type, %i[received sent].index_with(&:to_s), validate: true
+    enum :provider_type, %i[river_whatsapp evolution].index_with(&:to_s), validate: { allow_nil: true }
+    enum :status_type, %i[pending sent failed unknown].index_with(&:to_s), prefix: :status, validate: { allow_nil: true }
 
     validates :content_type, :sent_at, presence: true
     validates :external_id, :sender, presence: true, if: :received?
-    validates :phone, :body, presence: true, if: :sent?
+    validates :phone, :body, :status_type, presence: true, if: :sent?
   end
 end
 
@@ -18,23 +21,31 @@ end
 #  body           :text
 #  content_type   :string           not null
 #  direction_type :enum             default("received"), not null
+#  error_message  :text
 #  phone          :string
+#  provider_type  :enum             default("river_whatsapp")
 #  sender         :string
 #  sender_name    :string
 #  sent_at        :datetime         not null
+#  status_type    :enum
 #  created_at     :datetime         not null
 #  updated_at     :datetime         not null
+#  delivery_id    :string
 #  device_id      :bigint
 #  external_id    :string
+#  tenant_id      :bigint
 #
 # Indexes
 #
+#  index_whatsapp_messages_on_delivery_id                    (delivery_id) UNIQUE WHERE (delivery_id IS NOT NULL)
 #  index_whatsapp_messages_on_device_id                      (device_id)
 #  index_whatsapp_messages_on_device_sender_and_external_id  (device_id,sender,external_id) UNIQUE NULLS NOT DISTINCT WHERE (external_id IS NOT NULL)
 #  index_whatsapp_messages_on_phone                          (phone)
 #  index_whatsapp_messages_on_sent_at                        (sent_at)
+#  index_whatsapp_messages_on_tenant_id                      (tenant_id)
 #
 # Foreign Keys
 #
 #  fk_rails_...  (device_id => whatsapp_devices.id)
+#  fk_rails_...  (tenant_id => tenants.id)
 #

@@ -7,5 +7,14 @@ FactoryBot.define do
     content_type { 'conversation' }
     body { 'Olá!' }
     sent_at { Time.current }
+    provider_type { 'river_whatsapp' }
+
+    trait :sent do
+      direction_type { 'sent' }
+      status_type { 'sent' }
+      external_id { nil }
+      sender { nil }
+      sender_name { nil }
+    end
   end
 end

@@ -31,24 +31,24 @@ RSpec.describe Whatsapp::Account do
     end
   end
 
-  describe '.webhook_token_valid?' do
+  describe '.for_webhook' do
     let!(:account) { create(:whatsapp_account, webhook_token: 'token-a') }
     let!(:other_account) { create(:whatsapp_account, webhook_token: 'token-b') }
     let!(:device) { create(:whatsapp_device, external_id: 'client-a', user: create(:user, tenant: account.tenant)) }
 
     it 'accepts only the token of the tenant of the device of the client' do
-      expect(described_class.webhook_token_valid?('token-a', client_id: 'client-a')).to be(true)
-      expect(described_class.webhook_token_valid?('token-b', client_id: 'client-a')).to be(false)
+      expect(described_class.for_webhook('token-a', client_id: 'client-a')).to eq(account)
+      expect(described_class.for_webhook('token-b', client_id: 'client-a')).to be_nil
     end
 
-    it 'accepts the token of any account when the client belongs to no device' do
-      expect(described_class.webhook_token_valid?('token-b', client_id: 'shared-number')).to be(true)
-      expect(described_class.webhook_token_valid?('token-a', client_id: '')).to be(true)
+    it 'returns the account of the token when the client belongs to no device' do
+      expect(described_class.for_webhook('token-b', client_id: 'shared-number')).to eq(other_account)
+      expect(described_class.for_webhook('token-a', client_id: '')).to eq(account)
     end
 
     it 'refuses a blank or unknown token' do
-      expect(described_class.webhook_token_valid?('', client_id: 'client-a')).to be(false)
-      expect(described_class.webhook_token_valid?('token-c', client_id: '')).to be(false)
+      expect(described_class.for_webhook('', client_id: 'client-a')).to be_nil
+      expect(described_class.for_webhook('token-c', client_id: '')).to be_nil
     end
   end
 end
