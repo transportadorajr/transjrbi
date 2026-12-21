@@ -103,8 +103,6 @@ services:
       traefik.http.routers.evolution.rule: "Host(`whatsapp.${APP_DOMAIN}`)"
       traefik.http.routers.evolution.entrypoints: websecure
       traefik.http.routers.evolution.tls.certresolver: letsencrypt
-      traefik.http.routers.evolution.middlewares: evolution-allowlist
-      traefik.http.middlewares.evolution-allowlist.ipallowlist.sourcerange: ${EVOLUTION_MANAGER_ALLOWED_IPS:?EVOLUTION_MANAGER_ALLOWED_IPS must be set in .env}
       traefik.http.services.evolution.loadbalancer.server.port: "8080"
 
   evolution-db:

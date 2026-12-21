@@ -51,7 +51,6 @@ CSS/JS ao container antigo, que não tem esses arquivos.
    XLSX_EXPORT_TOKEN=<segredo compartilhado entre o web e o serviço de planilhas>
    EVOLUTION_API_KEY=<chave global da Evolution API>
    EVOLUTION_DATABASE_PASSWORD=<senha do banco da Evolution>
-   EVOLUTION_MANAGER_ALLOWED_IPS=<IPs ou faixas CIDR que abrem o manager, separados por vírgula>
    ```
 
    A lista, sem valores, está em `deploy/.env.example`. Gere os segredos com
@@ -60,8 +59,8 @@ CSS/JS ao container antigo, que não tem esses arquivos.
    traz o serviço correspondente.
 
    O Traefik atende `app.<APP_DOMAIN>`, `logistica.<APP_DOMAIN>`, `admin.<APP_DOMAIN>`, `manutencao.<APP_DOMAIN>`,
-   `rh.<APP_DOMAIN>`, `docs.<APP_DOMAIN>` e `whatsapp.<APP_DOMAIN>` (o manager da Evolution, só para os IPs de
-   `EVOLUTION_MANAGER_ALLOWED_IPS`). Os sete registros DNS precisam apontar para a VPS. O `logistica` é o endereço da equipe da
+   `rh.<APP_DOMAIN>`, `docs.<APP_DOMAIN>` e `whatsapp.<APP_DOMAIN>` (o manager da Evolution, protegido pela
+   `EVOLUTION_API_KEY`). Os sete registros DNS precisam apontar para a VPS. O `logistica` é o endereço da equipe da
    logística; o `app` reúne todos os módulos e só aceita quem tem o acesso `app` (os proprietários já têm).
 
 2. Confira se a VPS tem o Docker Engine 25 ou mais novo (`docker version`). O healthcheck do

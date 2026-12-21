@@ -41,15 +41,15 @@ Regras:
 
 O manager vem dentro da própria imagem e é servido em `/manager`, na mesma porta da API. O
 Traefik publica o host `whatsapp.<APP_DOMAIN>` com HTTPS (Let's Encrypt), num roteador próprio,
-separado do roteador do `web`. O acesso é restrito por um middleware `ipAllowList` (IPs do
-escritório), alimentado pela variável `EVOLUTION_MANAGER_ALLOWED_IPS`. De qualquer outro IP o
-Traefik responde 403. Se a diretoria preferir, dá para somar um `basicAuth`; nenhum dos dois
-conflita com a Evolution, que autentica pelo cabeçalho `apikey`.
+separado do roteador do `web`. O host não tem restrição por IP: a API e o manager só respondem a
+quem envia a `EVOLUTION_API_KEY` (cabeçalho `apikey`, ou o login do manager), então ela precisa ser
+um segredo longo e aleatório. Se a diretoria preferir uma camada a mais, dá para somar um
+`basicAuth` no roteador, que não conflita com a Evolution.
 
 O `whatsapp` não é um subdomínio do JR BI: não entra no `HostModule`, no `config.hosts` nem na regra do roteador do `web`.
 
-O manager chama a API pelo navegador. Por isso o host inteiro fica atrás da restrição, e não só o
-caminho `/manager`.
+O manager chama a API pelo navegador. Por isso o host inteiro é publicado, e não só o caminho
+`/manager`.
 
 ### Webhook da Evolution para o JR BI
 
@@ -77,7 +77,6 @@ elas o `docker compose` recusa subir qualquer serviço e o deploy falha antes de
 ```bash
 EVOLUTION_API_KEY=<chave global da Evolution>
 EVOLUTION_DATABASE_PASSWORD=<senha do banco da Evolution>
-EVOLUTION_MANAGER_ALLOWED_IPS=<IPs ou faixas CIDR que abrem o manager, separados por vírgula>
 ```
 
 Gere a chave e a senha com:
