@@ -9,14 +9,21 @@ RSpec.describe Whatsapp::Message do
     message = described_class.new
 
     expect(message).not_to be_valid
-    expect(message.errors.attribute_names).to contain_exactly(:external_id, :sender, :content_type, :sent_at)
+    expect(message.errors.attribute_names).to contain_exactly(:tenant, :external_id, :sender, :content_type, :sent_at)
   end
 
   it 'requires the recipient, the text and the status of a sent message' do
     message = described_class.new(direction_type: :sent, status_type: nil)
 
     expect(message).not_to be_valid
-    expect(message.errors.attribute_names).to contain_exactly(:phone, :body, :status_type, :content_type, :sent_at)
+    expect(message.errors.attribute_names).to contain_exactly(:tenant, :phone, :body, :status_type, :content_type, :sent_at)
+  end
+
+  it 'requires the tenant' do
+    message = build(:whatsapp_message, tenant: nil)
+
+    expect(message).not_to be_valid
+    expect(message.errors.attribute_names).to contain_exactly(:tenant)
   end
 
   it 'accepts a received message without status' do

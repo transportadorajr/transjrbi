@@ -1,10 +1,12 @@
 require 'rails_helper'
 
 RSpec.describe Whatsapp::ReceiveMessageCommand do
+  let!(:tenant) { create(:tenant) }
   let(:payload) do
     {
       'id' => '3EB0C767D26A1D8F5B4A', 'from' => '5511999999999@s.whatsapp.net', 'phone' => '5511999999999',
-      'pushName' => 'Maria', 'type' => 'conversation', 'text' => 'Olá!', 'timestamp' => 1_765_459_200
+      'pushName' => 'Maria', 'type' => 'conversation', 'text' => 'Olá!', 'timestamp' => 1_765_459_200,
+      'tenantId' => tenant.id
     }
   end
 
@@ -12,7 +14,7 @@ RSpec.describe Whatsapp::ReceiveMessageCommand do
     expect { described_class.call(payload) }.to change(Whatsapp::Message, :count).by(1)
     expect(Whatsapp::Message.last).to have_attributes(
       external_id: '3EB0C767D26A1D8F5B4A', sender: '5511999999999@s.whatsapp.net', phone: '5511999999999',
-      sender_name: 'Maria', content_type: 'conversation', body: 'Olá!', sent_at: Time.zone.at(1_765_459_200)
+      sender_name: 'Maria', content_type: 'conversation', body: 'Olá!', sent_at: Time.zone.at(1_765_459_200), tenant:
     )
   end
 
@@ -33,11 +35,14 @@ RSpec.describe Whatsapp::ReceiveMessageCommand do
     end
   end
 
-  context 'with the tenant of the account that received it on the shared number' do
-    let!(:tenant) { create(:tenant) }
+  it 'refuses a message of the shared number without a tenant' do
+    expect { described_class.call(payload.except('tenantId')) }
+      .to raise_error(ActiveRecord::RecordInvalid).and not_change(Whatsapp::Message, :count)
+  end
 
+  context 'with the tenant of the account that received it on the shared number' do
     it 'stores the message in the tenant' do
-      message = described_class.call(payload.merge('tenantId' => tenant.id))
+      message = described_class.call(payload)
 
       expect(message).to have_attributes(tenant:, device: nil, provider_type: 'river_whatsapp', status_type: nil)
     end

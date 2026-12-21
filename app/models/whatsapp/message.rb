@@ -1,6 +1,6 @@
 module Whatsapp
   class Message < ApplicationRecord
-    belongs_to :tenant, optional: true
+    belongs_to :tenant
     belongs_to :device, optional: true
 
     enum :direction_type, %i[received sent].index_with(&:to_s), validate: true
@@ -33,7 +33,7 @@ end
 #  delivery_id    :string
 #  device_id      :bigint
 #  external_id    :string
-#  tenant_id      :bigint
+#  tenant_id      :bigint           not null
 #
 # Indexes
 #
