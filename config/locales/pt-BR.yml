@@ -961,6 +961,12 @@ pt-BR:
         password: Senha
         device_cookie: Token do dispositivo
         device_hash: Hash do dispositivo
+      evolution/account:
+        url: URL da Evolution API
+        api_key: Chave global da API
+        instance_name: Nome da instância
+        instance_token: Token da instância
+        webhook_token: Token do webhook
       whatsapp/account:
         url: URL da API
         api_token: Token da API
@@ -2247,6 +2253,7 @@ pt-BR:
         tomtom: TomTom
         gerensat: Gerensat
         whatsapp: WhatsApp
+        evolution: Evolution API
     atua/customer:
       country_type:
         argentina: Argentina
@@ -6878,6 +6885,12 @@ pt-BR:
       last_positions: Lista a última posição de cada veículo. Com statusViagem true, traz também a viagem em andamento.
       last_position: Busca a última posição de um veículo. Com statusViagem true, traz também a viagem em andamento.
       position_history: Lista o histórico de posições de um veículo entre duas datas.
+  evolution:
+    errors:
+      missing_credential: 'Configuração da Evolution API incompleta: falta %{key}. Configure a integração no menu Integrações.'
+      unauthorized: A Evolution API recusou a chave de acesso (HTTP 401).
+      rejected: 'A Evolution API recusou a requisição em %{path} (HTTP %{status}): %{message}'
+      request_failed: 'A requisição para a Evolution API em %{path} falhou: %{reason}.'
   tomtom:
     errors:
       missing_api_key: 'Configuração do TomTom incompleta: falta a chave da API. Configure a integração na aba Integrações.'
