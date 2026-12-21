@@ -279,9 +279,16 @@ describe 'Freight billing' do
               { 'Veículo' => 'RVR3A11', 'Viagens' => 2, 'KM rodado' => 1000, 'KM vazio' => 100, 'Vazio no percurso' => 0.2 },
               { 'Veículo' => 'RVR5A33', 'Viagens' => 0, 'KM rodado' => 0, 'KM vazio' => 0, 'Vazio no percurso' => 0 },
               { 'Veículo' => 'INT6R00', 'Viagens' => 0, 'KM rodado' => 0, 'KM vazio' => 0, 'Vazio no percurso' => 0 },
-              { 'Veículo' => 'Total', 'Viagens' => 2, 'KM rodado' => 1000, 'KM vazio' => 100, 'Vazio no percurso' => 0.2 },
             ],
           )
+      end
+
+      scenario 'does not export the total as a data row, so summing the filtered column matches the dashboard' do
+        visit freight_billing_path(october_by_truck.merge(format: :xlsx))
+
+        expect(Atua::TransportDocument.count).to eq(4)
+        expect(downloaded_xlsx_records.pluck('Veículo')).to eq(%w[RVR3A11 RVR5A33 INT6R00])
+        expect(downloaded_xlsx_records.sum { |row| row['Frete bruto'] }).to eq(14_000)
       end
     end
 

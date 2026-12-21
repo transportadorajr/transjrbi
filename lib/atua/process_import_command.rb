@@ -1,6 +1,6 @@
 module Atua
   class ProcessImportCommand
-    EMPTY_LEG_REPORTS = %w[manifests transport_documents].freeze
+    EMPTY_LEG_REPORTS = %w[manifests transport_documents disagreed_transport_documents].freeze
     EXPENSE_LINK_REPORTS = %w[expenses transport_documents vehicles].freeze
     COMMISSION_REPORTS = %w[customers manifests transport_documents].freeze
     COMPLEMENT_LINK_REPORT = 'transport_documents'.freeze

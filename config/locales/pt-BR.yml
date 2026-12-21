@@ -673,6 +673,7 @@ pt-BR:
         situation: Situação
         cte_status: Situação na SEFAZ
         canceled_at: Cancelado em
+        disagreed_at: Em desacordo desde
         cancellation_reason: Motivo do cancelamento
         issue_kind: Tipo de emissão
         service_kind: Tipo do serviço
@@ -2264,6 +2265,7 @@ pt-BR:
         manifests: Manifestos
         expenses: Despesas
         toll_vouchers: Vale-pedágio
+        disagreed_transport_documents: CT-es em desacordo
         customers: Clientes
         vehicles: Veículos
         fleet_vehicles: Frota própria (km dos cavalos)

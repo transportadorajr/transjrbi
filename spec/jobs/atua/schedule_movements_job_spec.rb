@@ -12,13 +12,13 @@ RSpec.describe Atua::ScheduleMovementsJob do
     it 'enqueues the current day of movements and the last week of manifests only for the enabled tenant' do
       described_class.perform_now
 
-      %w[transport_documents expenses toll_vouchers].each do |report_type|
+      %w[transport_documents expenses toll_vouchers disagreed_transport_documents].each do |report_type|
         expect(Atua::ImportReportJob).to have_been_enqueued
           .with(enabled_tenant.id, report_type, Date.new(2026, 10, 14), Date.new(2026, 10, 14))
       end
       expect(Atua::ImportReportJob).to have_been_enqueued
         .with(enabled_tenant.id, 'manifests', Date.new(2026, 10, 8), Date.new(2026, 10, 14))
-      expect(Atua::ImportReportJob).to have_been_enqueued.exactly(4).times
+      expect(Atua::ImportReportJob).to have_been_enqueued.exactly(5).times
       expect(Atua::ImportReportJob).not_to have_been_enqueued.with(disabled_tenant.id, any_args)
     end
 
@@ -93,7 +93,7 @@ RSpec.describe Atua::ScheduleMovementsJob do
     it 'enqueues the movements of every tenant' do
       described_class.perform_now
 
-      expect(Atua::ImportReportJob).to have_been_enqueued.exactly(8).times
+      expect(Atua::ImportReportJob).to have_been_enqueued.exactly(10).times
       expect(Atua::ImportReportJob).to have_been_enqueued.with(disabled_tenant.id, 'expenses', any_args)
     end
   end

@@ -68,6 +68,8 @@ module Atua
 
     enum :cargo_destination_type, CARGO_DESTINATIONS.index_with(&:to_s), prefix: :cargo, validate: { allow_nil: true }
 
+    time_based_flag :disagreed, scheduled: false
+
     sortable :customer_name, -> { sort_text(customer_group_name) }
     sortable :driver_name
     sortable :taker_name
@@ -540,6 +542,7 @@ end
 #  destination_city                   :string
 #  destination_city_code              :bigint
 #  destination_state                  :string
+#  disagreed_at                       :datetime
 #  distance_adjusted_at               :datetime
 #  distance_edited_at                 :datetime
 #  distance_km                        :decimal(14, 2)
