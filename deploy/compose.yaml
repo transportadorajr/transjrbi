@@ -63,6 +63,87 @@ services:
       - pgdata:/var/lib/postgresql
     restart: unless-stopped
 
+  evolution:
+    image: evoapicloud/evolution-api:v2.3.8
+    environment:
+      SERVER_URL: https://whatsapp.${APP_DOMAIN}
+      AUTHENTICATION_API_KEY: ${EVOLUTION_API_KEY:?EVOLUTION_API_KEY must be set in .env}
+      AUTHENTICATION_EXPOSE_IN_FETCH_INSTANCES: "false"
+      TELEMETRY_ENABLED: "false"
+      DATABASE_PROVIDER: postgresql
+      DATABASE_CONNECTION_URI: postgresql://evolution:${EVOLUTION_DATABASE_PASSWORD:?EVOLUTION_DATABASE_PASSWORD must be set in .env}@evolution-db:5432/evolution?schema=evolution_api
+      DATABASE_CONNECTION_CLIENT_NAME: transjrbi
+      CACHE_REDIS_ENABLED: "true"
+      CACHE_REDIS_URI: redis://evolution-redis:6379/6
+      CACHE_REDIS_PREFIX_KEY: evolution
+      CACHE_LOCAL_ENABLED: "false"
+      DEL_INSTANCE: "false"
+      WEBHOOK_GLOBAL_ENABLED: "false"
+      CONFIG_SESSION_PHONE_CLIENT: Copiloto JR
+      LOG_LEVEL: ERROR,WARN,INFO
+      LOG_BAILEYS: error
+      LANGUAGE: pt-BR
+    volumes:
+      - evolution_instances:/evolution/instances
+    depends_on: [evolution-db, evolution-redis]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO /dev/null http://localhost:8080/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          memory: 1g
+          cpus: "1"
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.evolution.rule: "Host(`whatsapp.${APP_DOMAIN}`)"
+      traefik.http.routers.evolution.entrypoints: websecure
+      traefik.http.routers.evolution.tls.certresolver: letsencrypt
+      traefik.http.routers.evolution.middlewares: evolution-allowlist
+      traefik.http.middlewares.evolution-allowlist.ipallowlist.sourcerange: ${EVOLUTION_MANAGER_ALLOWED_IPS:?EVOLUTION_MANAGER_ALLOWED_IPS must be set in .env}
+      traefik.http.services.evolution.loadbalancer.server.port: "8080"
+
+  evolution-db:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: evolution
+      POSTGRES_PASSWORD: ${EVOLUTION_DATABASE_PASSWORD:?EVOLUTION_DATABASE_PASSWORD must be set in .env}
+      POSTGRES_DB: evolution
+    volumes:
+      - evolution_pgdata:/var/lib/postgresql/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U evolution -d evolution"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          memory: 512m
+          cpus: "0.5"
+
+  evolution-redis:
+    image: redis:7.4-alpine
+    command: redis-server --appendonly yes --maxmemory 200mb --maxmemory-policy allkeys-lru
+    volumes:
+      - evolution_redis:/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          memory: 256m
+          cpus: "0.25"
+
   traefik:
     image: traefik:v3.7
     command:
@@ -82,6 +163,10 @@ services:
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
       - letsencrypt:/letsencrypt
+    networks:
+      default:
+        aliases:
+          - app.${APP_DOMAIN}
     healthcheck:
       test: ["CMD", "traefik", "healthcheck", "--ping"]
       interval: 10s
@@ -92,3 +177,6 @@ services:
 volumes:
   pgdata:
   letsencrypt:
+  evolution_instances:
+  evolution_pgdata:
+  evolution_redis:

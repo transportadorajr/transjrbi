@@ -18,9 +18,13 @@ O script `deploy/release` executa, em ordem:
 3. Sobe o serviço de planilhas Excel (`xlsx`) com a imagem nova. Ele só é acessado pela rede
    interna do Docker (sem porta publicada e sem Traefik); a troca leva poucos segundos e, nesse
    intervalo, só a exportação para Excel mostra um aviso de erro.
-4. Roda `db:prepare` num container avulso, uma única vez. As migrations rodam enquanto a
-   versão antiga continua atendendo (por isso precisam ser retrocompatíveis, ver o item 4).
-5. `docker rollout web`:
+4. Sobe a Evolution API (`evolution-db` e `evolution-redis`, esperando o healthcheck dos dois, e
+   depois `evolution`), sem `docker rollout`: a sessão do WhatsApp não pode estar em dois
+   containers ao mesmo tempo. O compose só recria o que mudou de imagem ou de configuração. O guia
+   completo está em `docs/copiloto/infra.md`.
+5. Roda `db:prepare` num container avulso, uma única vez. As migrations rodam enquanto a
+   versão antiga continua atendendo (por isso precisam ser retrocompatíveis, ver a seção 4).
+6. `docker rollout web`:
    - sobe um segundo container `web` com a versão nova;
    - espera o healthcheck (`/up`) passar, por até 180 segundos. Se não passar, o container
      novo é removido, o antigo continua no ar e o deploy falha;
@@ -28,8 +32,8 @@ O script `deploy/release` executa, em ordem:
    - cria `tmp/drain` no container antigo: o `/up` passa a responder 503, o Traefik para de
      mandar tráfego para ele e, depois de 20 segundos, o container é parado. O Puma termina as
      requisições em andamento (até 30 segundos).
-6. Sobe o Traefik (só recria se a configuração mudou).
-7. Recria o container `jobs` com a versão nova. O GoodJob espera até 25 segundos pelos jobs em
+7. Sobe o Traefik (só recria se a configuração mudou).
+8. Recria o container `jobs` com a versão nova. O GoodJob espera até 25 segundos pelos jobs em
    execução antes de sair.
 
 O Traefik usa um cookie (`transjrbi_server`) para manter cada usuário no mesmo container
@@ -43,14 +47,21 @@ CSS/JS ao container antigo, que não tem esses arquivos.
    ```bash
    APP_DOMAIN=<domínio, sem o app. na frente>
    ACME_EMAIL=<e-mail que recebe os avisos do Let's Encrypt>
+   TRANSJRBI_DATABASE_PASSWORD=<senha do banco do JR BI>
    XLSX_EXPORT_TOKEN=<segredo compartilhado entre o web e o serviço de planilhas>
+   EVOLUTION_API_KEY=<chave global da Evolution API>
+   EVOLUTION_DATABASE_PASSWORD=<senha do banco da Evolution>
+   EVOLUTION_MANAGER_ALLOWED_IPS=<IPs ou faixas CIDR que abrem o manager, separados por vírgula>
    ```
 
-   Gere o `XLSX_EXPORT_TOKEN` com `openssl rand -hex 32`. Sem ele o `docker compose` recusa
-   subir os serviços, então adicione-o **antes** do primeiro deploy que traz o serviço `xlsx`.
+   A lista, sem valores, está em `deploy/.env.example`. Gere os segredos com
+   `openssl rand -hex 32`. Sem o `XLSX_EXPORT_TOKEN` ou as variáveis da Evolution o
+   `docker compose` recusa subir os serviços, então adicione-os **antes** do primeiro deploy que
+   traz o serviço correspondente.
 
-   O Traefik atende `app.<APP_DOMAIN>`, `logistica.<APP_DOMAIN>`, `admin.<APP_DOMAIN>`, `manutencao.<APP_DOMAIN>` e
-   `rh.<APP_DOMAIN>`. Os cinco registros DNS precisam apontar para a VPS. O `logistica` é o endereço da equipe da
+   O Traefik atende `app.<APP_DOMAIN>`, `logistica.<APP_DOMAIN>`, `admin.<APP_DOMAIN>`, `manutencao.<APP_DOMAIN>`,
+   `rh.<APP_DOMAIN>`, `docs.<APP_DOMAIN>` e `whatsapp.<APP_DOMAIN>` (o manager da Evolution, só para os IPs de
+   `EVOLUTION_MANAGER_ALLOWED_IPS`). Os sete registros DNS precisam apontar para a VPS. O `logistica` é o endereço da equipe da
    logística; o `app` reúne todos os módulos e só aceita quem tem o acesso `app` (os proprietários já têm).
 
 2. Confira se a VPS tem o Docker Engine 25 ou mais novo (`docker version`). O healthcheck do
