@@ -1,4 +1,4 @@
-module Whatsapp
+module RiverWhatsapp
   class Client < BaseClient
     STATUS_PATH = '/status'.freeze
     QR_CODE_PATH = '/qr-code'.freeze
@@ -11,15 +11,15 @@ module Whatsapp
     end
 
     def connection
-      Connection.cast(request(Net::HTTP::Get, STATUS_PATH))
+      Whatsapp::Connection.cast(request(Net::HTTP::Get, STATUS_PATH))
     end
 
     def qr_code
-      QrCode.cast(request(Net::HTTP::Get, QR_CODE_PATH, response_secret: 'qr'))
+      Whatsapp::QrCode.cast(request(Net::HTTP::Get, QR_CODE_PATH, response_secret: 'qr'))
     end
 
     def send_message(phone:, text:)
-      Result.cast(request(Net::HTTP::Post, SEND_MESSAGE_PATH, body: Entity.serialize(OutgoingMessage.new(phone:, text:))))
+      Whatsapp::Result.cast(request(Net::HTTP::Post, SEND_MESSAGE_PATH, body: Entity.serialize(OutgoingMessage.new(phone:, text:))))
     end
   end
 end

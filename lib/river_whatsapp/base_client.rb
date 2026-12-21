@@ -1,6 +1,6 @@
 require 'net/http'
 
-module Whatsapp
+module RiverWhatsapp
   class BaseClient
     SUCCESS = (200..299)
     UNAUTHORIZED = 401
@@ -30,9 +30,9 @@ module Whatsapp
 
       payload(perform(uri, http_request, response_secret), path)
     rescue *CONNECTION_ERRORS => e
-      raise UnavailableError, I18n.t('whatsapp.errors.request_failed', path:, reason: e.message)
+      raise Whatsapp::UnavailableError, I18n.t('whatsapp.errors.request_failed', path:, reason: e.message)
     rescue *NETWORK_ERRORS => e
-      raise RequestError, I18n.t('whatsapp.errors.request_failed', path:, reason: e.message)
+      raise Whatsapp::RequestError, I18n.t('whatsapp.errors.request_failed', path:, reason: e.message)
     end
 
     def perform(uri, http_request, response_secret)
@@ -51,9 +51,9 @@ module Whatsapp
       status = response.code.to_i
       payload = parse(response)
       return payload if SUCCESS.cover?(status)
-      raise AuthenticationError.new(I18n.t('whatsapp.errors.unauthorized'), status:) if status == UNAUTHORIZED
+      raise Whatsapp::AuthenticationError.new(I18n.t('whatsapp.errors.unauthorized'), status:) if status == UNAUTHORIZED
 
-      error_class = UNAVAILABLE.include?(status) ? UnavailableError : RequestError
+      error_class = UNAVAILABLE.include?(status) ? Whatsapp::UnavailableError : Whatsapp::RequestError
       message = payload['detail'].presence || payload['error'].presence || '-'
       raise error_class.new(I18n.t('whatsapp.errors.rejected', path:, status:, message:), status:)
     end

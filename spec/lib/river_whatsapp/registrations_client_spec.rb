@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.describe Whatsapp::RegistrationsClient do
+RSpec.describe RiverWhatsapp::RegistrationsClient do
   let(:client) { described_class.new(api_token: 'admin-token', url: 'https://whatsapp.example.test', webhook_token: 'webhook-token') }
   let(:clients_url) { 'https://whatsapp.example.test/clients' }
 
