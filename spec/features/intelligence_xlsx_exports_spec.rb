@@ -36,7 +36,7 @@ describe 'Intelligence Excel exports', :xlsx_service do
         expect(page).to have_link('Exportar Excel', href: freight_billing_path(**october, dimension: 'vehicle', format: :xlsx))
       end
 
-      scenario 'exports every indicator of each row of the grouping and the total' do
+      scenario 'exports every indicator of each row of the grouping without the total' do
         visit freight_billing_path(**october, dimension: 'vehicle', sort: 'gross', direction: 'desc')
         click_on 'Exportar Excel'
 
@@ -52,9 +52,7 @@ describe 'Intelligence Excel exports', :xlsx_service do
             [{ 'Veículo' => 'RVR2C34', 'Viagens' => 1, 'KM rodado' => 500, 'Frete bruto' => 15_000, 'Frete líquido' => 14_100, 'Bruto/km' => 30,
                'Participação' => 0.75 },
              { 'Veículo' => 'RVR8J90', 'Viagens' => 1, 'KM rodado' => 200, 'Frete bruto' => 5_000, 'Frete líquido' => 5_000, 'Bruto/km' => 25,
-               'Participação' => 0.25 },
-             { 'Veículo' => 'Total', 'Viagens' => 2, 'KM rodado' => 700, 'Frete bruto' => 20_000, 'Frete líquido' => 19_100,
-               'Bruto/km' => 28.57, 'Participação' => 1 }],
+               'Participação' => 0.25 }],
           )
       end
     end
@@ -72,8 +70,7 @@ describe 'Intelligence Excel exports', :xlsx_service do
         expect(Atua::TransportDocument.count).to eq(2)
         expect(downloaded_xlsx_rows.first.last(2)).to eq(['Bruto mês passado', 'Variação'])
         expect(downloaded_xlsx_records.map { |record| record.slice('Grupo de clientes', 'Frete bruto', 'Bruto mês passado', 'Variação') }).to eq(
-          [{ 'Grupo de clientes' => 'ARCELOR', 'Frete bruto' => 15_000, 'Bruto mês passado' => 10_000, 'Variação' => 0.5 },
-           { 'Grupo de clientes' => 'Total', 'Frete bruto' => 15_000, 'Bruto mês passado' => 10_000, 'Variação' => 0.5 }],
+          [{ 'Grupo de clientes' => 'ARCELOR', 'Frete bruto' => 15_000, 'Bruto mês passado' => 10_000, 'Variação' => 0.5 }],
         )
       end
 
@@ -88,8 +85,7 @@ describe 'Intelligence Excel exports', :xlsx_service do
           expect(Atua::TransportDocument.count).to eq(3)
           expect(downloaded_xlsx_rows.first.last(2)).to eq(['Bruto semana passada', 'Variação'])
           expect(downloaded_xlsx_records.map { |record| record.slice('Grupo de clientes', 'Frete bruto', 'Bruto semana passada') }).to eq(
-            [{ 'Grupo de clientes' => 'ARCELOR', 'Frete bruto' => 15_000, 'Bruto semana passada' => 5_000 },
-             { 'Grupo de clientes' => 'Total', 'Frete bruto' => 15_000, 'Bruto semana passada' => 5_000 }],
+            [{ 'Grupo de clientes' => 'ARCELOR', 'Frete bruto' => 15_000, 'Bruto semana passada' => 5_000 }],
           )
         end
       end
