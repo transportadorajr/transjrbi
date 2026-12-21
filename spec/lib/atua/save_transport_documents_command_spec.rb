@@ -18,6 +18,35 @@ RSpec.describe Atua::SaveTransportDocumentsCommand do
     end
   end
 
+  context 'with a document of the period that left the Atua after an earlier import' do
+    let!(:vanished) do
+      create(:atua_transport_document, tenant:, code: 999_001, number: '76227', freight_cents: 951_408, issued_at: Time.zone.local(2026, 10, 6, 9))
+    end
+
+    it 'leaves the document out of the active ones when the period is imported again' do
+      described_class.call(import, spreadsheet)
+
+      expect(vanished.reload.removed_from_atua_at).to be_present
+      expect(tenant.atua_transport_documents.active.where(number: '76227')).to be_empty
+    end
+  end
+
+  context 'with a disagreed document of the period in the file' do
+    let(:first_record) { Atua::MapTransportDocumentsCommand.call(tenant, spreadsheet).first }
+    let!(:disagreed) do
+      create(:atua_transport_document, tenant:, code: first_record[:code], disagreed_at: Time.zone.local(2026, 10, 8),
+                                       removed_from_atua_at: Time.zone.local(2026, 10, 8))
+    end
+
+    it 'keeps the disagreed document out of the active ones after importing it again' do
+      described_class.call(import, spreadsheet)
+
+      expect(disagreed.reload).to be_disagreed
+      expect(disagreed.removed_from_atua_at).to be_present
+      expect(tenant.atua_transport_documents.active.where(code: first_record[:code])).to be_empty
+    end
+  end
+
   context 'with a Transjr CNPJ among the takers of the file' do
     let(:first_record) { Atua::MapTransportDocumentsCommand.call(tenant, spreadsheet).first }
     let!(:taker) { create(:atua_customer, tenant:, code: first_record[:taker_code], document_digits: '51628145000172') }

@@ -10,6 +10,7 @@ module Atua
         DiscardInternalTakerDocumentsCommand.call(tenant)
         DiscardExcludedPlatesCommand.call(tenant)
         DiscardIcmsComplementsCommand.call(tenant)
+        DiscardDisagreedDocumentsCommand.call(tenant)
         Cities::RegisterOriginsCommand.call(tenant)
         MacroRegions::AssignCommand.call(tenant)
         Customers::AssignCountryCommand.call(tenant)

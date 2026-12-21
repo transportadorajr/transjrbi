@@ -403,7 +403,7 @@ module FreightBillingsHelper
                xlsx_field(t('freight_billings.columns.share'), :percentage, &:share),
                *freight_billing_comparison_xlsx_fields(dashboard)]
 
-    [Export::Sheet.new(name: freight_billing_table_title(dashboard), columns:, rows: dashboard.empty? ? rows : [*rows, dashboard.total])]
+    [Export::Sheet.new(name: freight_billing_table_title(dashboard), columns:, rows:)]
   end
 
   private
