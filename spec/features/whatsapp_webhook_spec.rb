@@ -23,11 +23,13 @@ describe 'WhatsApp webhook', :inline_jobs do
       expect(Whatsapp::Message.last).to have_attributes(external_id: '3EB0C767D26A1D8F5B4A', phone: '5511999999999', sender_name: 'Maria', body: 'Olá!')
     end
 
-    scenario 'stores a message of the shared number in the tenant of the account of the token' do
-      create(:whatsapp_account, webhook_token: 'other-token')
+    context 'with the account of another tenant' do
+      let!(:other_account) { create(:whatsapp_account, webhook_token: 'other-token') }
 
-      expect { deliver({ event: 'message', clientId: 'shared-number', data: }) }.to change(Whatsapp::Message, :count).by(1)
-      expect(Whatsapp::Message.last).to have_attributes(tenant: account.tenant, device: nil, provider_type: 'river_whatsapp')
+      scenario 'stores a message of the shared number in the tenant of the account of the token' do
+        expect { deliver({ event: 'message', clientId: 'shared-number', data: }) }.to change(Whatsapp::Message, :count).by(1)
+        expect(Whatsapp::Message.last).to have_attributes(tenant: account.tenant, device: nil, provider_type: 'river_whatsapp')
+      end
     end
 
     context 'with the device of the client' do
