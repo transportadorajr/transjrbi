@@ -1,6 +1,18 @@
 pt-BR:
   activerecord:
     models:
+      copilot/contact:
+        one: Contato do Copiloto
+        other: Contatos do Copiloto
+      copilot/conversation:
+        one: Conversa do Copiloto
+        other: Conversas do Copiloto
+      copilot/message:
+        one: Mensagem do Copiloto
+        other: Mensagens do Copiloto
+      copilot/faq:
+        one: Pergunta frequente
+        other: Perguntas frequentes
       gallery/folder:
         one: Pasta
         other: Pastas
@@ -971,6 +983,35 @@ pt-BR:
         connection_changed_at: Situação desde
         connection_lost_at: Conexão perdida em
         connection_reported_at: Último aviso de conexão
+      copilot/contact:
+        tenant: Empresa
+        name: Nome
+        phone: Telefone
+        profile_type: Perfil
+        employee: Funcionário
+        driver: Motorista
+        default_plate: Placa padrão
+        activated_at: Ativo desde
+      copilot/conversation:
+        tenant: Empresa
+        contact: Contato
+        started_at: Iniciada em
+        last_activity_at: Última atividade em
+        summary: Resumo
+      copilot/message:
+        tenant: Empresa
+        conversation: Conversa
+        whatsapp_message: Mensagem do WhatsApp
+        input_tokens: Tokens de entrada
+        output_tokens: Tokens de saída
+        tools_used: Ferramentas usadas
+        error_message: Erro da IA
+      copilot/faq:
+        tenant: Empresa
+        question: Pergunta
+        answer: Resposta
+        category: Categoria
+        activated_at: Ativa desde
       whatsapp/account:
         url: URL da API
         api_token: Token da API
@@ -1070,6 +1111,23 @@ pt-BR:
         creates: Leitura e Edição
     errors:
       models:
+        copilot/contact:
+          attributes:
+            employee:
+              other_tenant: deve ser da mesma empresa do contato
+            driver:
+              other_tenant: deve ser da mesma empresa do contato
+              other_employee: não é o motorista vinculado ao funcionário
+        copilot/conversation:
+          attributes:
+            contact:
+              other_tenant: deve ser da mesma empresa da conversa
+        copilot/message:
+          attributes:
+            conversation:
+              other_tenant: deve ser da mesma empresa da mensagem
+            whatsapp_message:
+              other_tenant: deve ser da mesma empresa da mensagem
         time_card:
           attributes:
             end_on:
@@ -2029,6 +2087,10 @@ pt-BR:
         connecting: Conectando
         open: Conectado
         closed: Desconectado
+    copilot/contact:
+      profile_type:
+        driver: Motorista
+        administrative: Administrativo
     whatsapp/message:
       direction_type:
         received: Recebida

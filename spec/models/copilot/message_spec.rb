@@ -1,0 +1,57 @@
+require 'rails_helper'
+
+RSpec.describe Copilot::Message do
+  it 'requires the tenant, the conversation and the WhatsApp message' do
+    message = described_class.new
+
+    expect(message).not_to be_valid
+    expect(message.errors.attribute_names).to contain_exactly(:tenant, :conversation, :whatsapp_message)
+  end
+
+  it 'starts without tools, tokens and error' do
+    expect(create(:copilot_message).reload).to have_attributes(tools_used: [], input_tokens: nil, output_tokens: nil, error_message: nil)
+  end
+
+  it 'stores the tokens, the tools and the error of the AI' do
+    tools_used = [{ 'name' => 'agenda_manutencao', 'arguments' => { 'plate' => 'ABC1D23' } }]
+    message = create(:copilot_message, input_tokens: 120, output_tokens: 0, tools_used:, error_message: 'Timeout')
+
+    expect(message.reload).to have_attributes(input_tokens: 120, output_tokens: 0, tools_used:, error_message: 'Timeout')
+  end
+
+  it 'refuses negative tokens and a missing list of tools' do
+    message = build(:copilot_message, input_tokens: -1, output_tokens: 1.5, tools_used: nil)
+
+    expect(message).not_to be_valid
+    expect(message.errors.attribute_names).to contain_exactly(:input_tokens, :output_tokens, :tools_used)
+  end
+
+  it 'refuses a conversation and a WhatsApp message of another tenant' do
+    message = build(:copilot_message, tenant: create(:tenant), whatsapp_message: create(:whatsapp_message))
+
+    expect(message).not_to be_valid
+    expect(message.errors.to_hash).to eq(
+      conversation: ['deve ser da mesma empresa da mensagem'], whatsapp_message: ['deve ser da mesma empresa da mensagem'],
+    )
+  end
+
+  context 'with a WhatsApp message already in a conversation' do
+    let!(:message) { create(:copilot_message) }
+    let(:whatsapp_message) { message.whatsapp_message }
+
+    it 'refuses to use it again' do
+      duplicate = build(:copilot_message, conversation: message.conversation, whatsapp_message:)
+
+      expect(duplicate).not_to be_valid
+      expect(duplicate.errors.attribute_names).to contain_exactly(:whatsapp_message_id)
+    end
+
+    it 'is removed with it, even without callbacks' do
+      expect { Whatsapp::Message.where(id: whatsapp_message.id).delete_all }.to change(described_class, :count).by(-1)
+    end
+
+    it 'is reached from it' do
+      expect(whatsapp_message.reload.copilot_message).to eq(message)
+    end
+  end
+end

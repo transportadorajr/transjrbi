@@ -11,6 +11,10 @@ class Tenant < ApplicationRecord
   has_many :accesses, dependent: :restrict_with_error
   has_many :atua_imports, class_name: 'Atua::Import', dependent: :destroy
   has_many :atua_device_registrations, class_name: 'Atua::DeviceRegistration', dependent: :destroy
+  has_many :copilot_messages, class_name: 'Copilot::Message', dependent: :delete_all
+  has_many :copilot_conversations, class_name: 'Copilot::Conversation', dependent: :delete_all
+  has_many :copilot_contacts, class_name: 'Copilot::Contact', dependent: :delete_all
+  has_many :copilot_faqs, class_name: 'Copilot::Faq', dependent: :delete_all
   has_many :whatsapp_devices, class_name: 'Whatsapp::Device', dependent: :destroy
   has_one :atua_account, class_name: 'Atua::Account', dependent: :destroy
   has_one :whatsapp_account, class_name: 'Whatsapp::Account', dependent: :destroy

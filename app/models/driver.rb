@@ -1,6 +1,7 @@
 class Driver < ApplicationRecord
   belongs_to :tenant
   has_one :employee, dependent: :nullify
+  has_many :copilot_contacts, class_name: 'Copilot::Contact', dependent: :nullify
 
   validates :code, presence: true, uniqueness: { scope: :tenant_id }
 end
