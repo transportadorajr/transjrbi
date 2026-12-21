@@ -13,7 +13,7 @@ module Whatsapp
     def call
       return device unless device.registered?
 
-      RegistrationsClient.for(device.tenant).delete(device.external_id)
+      Adapter.for(device.tenant, device:).unregister_device(device.external_id)
       device.update!(external_id: nil, api_token: nil)
 
       device

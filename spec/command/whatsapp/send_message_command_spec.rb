@@ -1,11 +1,10 @@
 require 'rails_helper'
 
 RSpec.describe Whatsapp::SendMessageCommand do
-  let(:client) { instance_double(Whatsapp::Client, send_message: true) }
-  let!(:account) { create(:whatsapp_account, api_token: 'shared-token', url: 'https://whatsapp.example.test') }
-  let(:tenant) { account.tenant }
+  let(:client) { instance_double(Whatsapp::Adapter, send_message: true) }
+  let!(:tenant) { create(:tenant) }
 
-  before { allow(Whatsapp::Client).to receive(:new).and_return(client) }
+  before { allow(Whatsapp::Adapter).to receive(:for).and_return(client) }
 
   {
     '(11) 99999-9999' => '5511999999999',
@@ -37,21 +36,16 @@ RSpec.describe Whatsapp::SendMessageCommand do
       freeze_time do
         expect { described_class.call(phone: '11999999999', text: 'Olá!', device:) }.to change(Whatsapp::Message, :count).by(1)
 
-        expect(Whatsapp::Client).to have_received(:new).with(api_token: 'device-token', url: 'https://whatsapp.example.test')
+        expect(Whatsapp::Adapter).to have_received(:for).with(tenant, device:)
         expect(Whatsapp::Message.last).to have_attributes(device:, direction_type: 'sent', phone: '5511999999999', body: 'Olá!', sent_at: Time.current)
       end
     end
   end
 
-  it 'sends the message from the shared number of the account of the tenant' do
+  it 'sends the message through the adapter of the tenant without a device' do
     described_class.call(phone: '11999999999', text: 'Olá!', tenant:)
 
-    expect(Whatsapp::Client).to have_received(:new).with(api_token: 'shared-token', url: 'https://whatsapp.example.test')
-  end
-
-  it 'refuses to send without the account of the tenant' do
-    expect { described_class.call(phone: '11999999999', text: 'Olá!', tenant: create(:tenant)) }.to raise_error(Whatsapp::ConfigurationError)
-    expect(client).not_to have_received(:send_message)
+    expect(Whatsapp::Adapter).to have_received(:for).with(tenant, device: nil)
   end
 
   it 'does not record a message that was not sent' do

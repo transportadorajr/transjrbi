@@ -9,17 +9,17 @@ module Whatsapp
     end
 
     def initialize(device)
-      @client = Client.for(device.tenant, device:)
+      @adapter = Adapter.for(device.tenant, device:)
     end
 
     def call
-      connection = client.connection
+      connection = adapter.connection
 
-      Result.new(status: connection.status, qr_code: connection.qr? ? client.qr_code.code : nil)
+      Result.new(status: connection.status, qr_code: connection.qr? ? adapter.qr_code.code : nil)
     end
 
     private
 
-    attr_reader :client
+    attr_reader :adapter
   end
 end
