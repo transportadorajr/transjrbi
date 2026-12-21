@@ -2,9 +2,9 @@ require 'rails_helper'
 
 RSpec.describe Whatsapp::CheckConnectionCommand do
   let(:device) { build(:whatsapp_device, api_token: 'device-token') }
-  let(:client) { instance_double(Whatsapp::Client, qr_code: Whatsapp::QrCode.new(code: '2@code')) }
+  let(:client) { instance_double(Whatsapp::Adapter, qr_code: Whatsapp::QrCode.new(code: '2@code')) }
 
-  before { allow(Whatsapp::Client).to receive(:new).with(api_token: 'device-token', url: 'https://wpp.riversoftware.tech').and_return(client) }
+  before { allow(Whatsapp::Adapter).to receive(:for).with(device.tenant, device:).and_return(client) }
 
   it 'returns the QR code while the device waits for the scan' do
     allow(client).to receive(:connection).and_return(Whatsapp::Connection.new(status: :qr))

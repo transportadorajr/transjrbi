@@ -25,7 +25,7 @@ module Whatsapp
 
       raise DisconnectedDeviceError, I18n.t('whatsapp.errors.disconnected_device') if device && !device.registered?
 
-      result = client.send_message(phone: recipient, text:)
+      result = Adapter.for(tenant, device:).send_message(phone: recipient, text:)
       Message.sent.create!(device:, phone: recipient, body: text, content_type: CONTENT_TYPE, sent_at: Time.current)
 
       result
@@ -34,10 +34,6 @@ module Whatsapp
     private
 
     attr_reader :phone, :text, :device, :tenant
-
-    def client
-      Client.for(tenant, device:)
-    end
 
     def recipient
       return digits if phone.start_with?(INTERNATIONAL_PREFIX) && INTERNATIONAL_LENGTHS.cover?(digits.size)

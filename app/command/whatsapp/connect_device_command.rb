@@ -13,8 +13,8 @@ module Whatsapp
     def call
       return device if device.registered?
 
-      registration = client.create(name:, webhook_url:)
-      client.delete(registration.external_id) unless save(registration)
+      registration = adapter.register_device(name:, webhook_url:)
+      adapter.unregister_device(registration.external_id) unless save(registration)
 
       device
     end
@@ -27,8 +27,8 @@ module Whatsapp
       @device ||= Device.find_by(user:) || Device.create_or_find_by!(user:, tenant: user.tenant)
     end
 
-    def client
-      @client ||= RegistrationsClient.for(user.tenant)
+    def adapter
+      @adapter ||= Adapter.for(user.tenant)
     end
 
     def save(registration)
