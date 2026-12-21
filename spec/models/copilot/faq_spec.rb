@@ -12,13 +12,15 @@ RSpec.describe Copilot::Faq do
     expect(build(:copilot_faq, category: nil)).to be_valid
   end
 
-  it 'is active by default and can be deactivated' do
-    faq = create(:copilot_faq)
+  context 'with a question created without a status' do
+    let!(:faq) { create(:copilot_faq) }
 
-    expect(described_class.activated).to eq([faq])
+    it 'is active by default and can be deactivated' do
+      expect(described_class.activated).to eq([faq])
 
-    faq.update!(activated: false)
+      faq.update!(activated: false)
 
-    expect(described_class.not_activated).to eq([faq])
+      expect(described_class.not_activated).to eq([faq])
+    end
   end
 end

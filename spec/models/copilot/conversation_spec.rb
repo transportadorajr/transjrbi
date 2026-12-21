@@ -12,11 +12,16 @@ RSpec.describe Copilot::Conversation do
     expect(build(:copilot_conversation, summary: nil)).to be_valid
   end
 
-  it 'refuses a contact of another tenant' do
-    conversation = build(:copilot_conversation, tenant: create(:tenant))
+  context 'with a contact of another tenant' do
+    let!(:tenant) { create(:tenant) }
+    let!(:contact) { create(:copilot_contact) }
 
-    expect(conversation).not_to be_valid
-    expect(conversation.errors[:contact]).to eq(['deve ser da mesma empresa da conversa'])
+    it 'refuses the contact' do
+      conversation = build(:copilot_conversation, tenant:, contact:)
+
+      expect(conversation).not_to be_valid
+      expect(conversation.errors[:contact]).to eq(['deve ser da mesma empresa da conversa'])
+    end
   end
 
   context 'with a message' do

@@ -26,13 +26,19 @@ RSpec.describe Copilot::Message do
     expect(message.errors.attribute_names).to contain_exactly(:input_tokens, :output_tokens, :tools_used)
   end
 
-  it 'refuses a conversation and a WhatsApp message of another tenant' do
-    message = build(:copilot_message, tenant: create(:tenant), whatsapp_message: create(:whatsapp_message))
+  context 'with a conversation and a WhatsApp message of another tenant' do
+    let!(:tenant) { create(:tenant) }
+    let!(:conversation) { create(:copilot_conversation) }
+    let!(:whatsapp_message) { create(:whatsapp_message) }
 
-    expect(message).not_to be_valid
-    expect(message.errors.to_hash).to eq(
-      conversation: ['deve ser da mesma empresa da mensagem'], whatsapp_message: ['deve ser da mesma empresa da mensagem'],
-    )
+    it 'refuses both' do
+      message = build(:copilot_message, tenant:, conversation:, whatsapp_message:)
+
+      expect(message).not_to be_valid
+      expect(message.errors.to_hash).to eq(
+        conversation: ['deve ser da mesma empresa da mensagem'], whatsapp_message: ['deve ser da mesma empresa da mensagem'],
+      )
+    end
   end
 
   context 'with a WhatsApp message already in a conversation' do

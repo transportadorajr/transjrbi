@@ -17,14 +17,16 @@ RSpec.describe Copilot::Contact do
     expect(described_class.human_attribute_name(:default_plate)).to eq('Placa padrão')
   end
 
-  it 'is active by default and can be deactivated' do
-    contact = create(:copilot_contact)
+  context 'with a contact created without a status' do
+    let!(:contact) { create(:copilot_contact) }
 
-    expect(described_class.activated).to eq([contact])
+    it 'is active by default and can be deactivated' do
+      expect(described_class.activated).to eq([contact])
 
-    contact.update!(activated: false)
+      contact.update!(activated: false)
 
-    expect(described_class.not_activated).to eq([contact])
+      expect(described_class.not_activated).to eq([contact])
+    end
   end
 
   it 'normalizes the default plate' do
@@ -72,8 +74,18 @@ RSpec.describe Copilot::Contact do
 
       it 'finds the contact when WhatsApp omits the ninth digit' do
         expect(described_class.by_phone('551188887777')).to eq([contact])
+        expect(described_class.by_phone('+551188887777')).to eq([contact])
         expect(described_class.by_phone('551188886666')).to be_empty
         expect(described_class.by_phone(nil)).to be_empty
+      end
+    end
+
+    context 'with a foreign contact' do
+      let!(:contact) { create(:copilot_contact, phone: '+1 555 123-4567') }
+
+      it 'is found only by the number with the international prefix' do
+        expect(described_class.by_phone('+15551234567')).to eq([contact])
+        expect(described_class.by_phone('15551234567')).to be_empty
       end
     end
   end
@@ -100,11 +112,15 @@ RSpec.describe Copilot::Contact do
       expect(contact).to be_valid
     end
 
-    it 'cannot be different from the driver of the employee' do
-      contact = build(:copilot_contact, tenant:, employee:, driver: create(:driver, tenant:))
+    context 'with another driver in the tenant' do
+      let!(:other_driver) { create(:driver, tenant:) }
 
-      expect(contact).not_to be_valid
-      expect(contact.errors[:driver]).to eq(['não é o motorista vinculado ao funcionário'])
+      it 'cannot be different from the driver of the employee' do
+        contact = build(:copilot_contact, tenant:, employee:, driver: other_driver)
+
+        expect(contact).not_to be_valid
+        expect(contact.errors[:driver]).to eq(['não é o motorista vinculado ao funcionário'])
+      end
     end
   end
 
