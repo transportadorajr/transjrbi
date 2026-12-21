@@ -96,10 +96,11 @@ fonte, a consulta de "próxima carga" não tem de onde ler.
 
 ### 2.8 Subdomínio do manager: decidido em 2026-12-18, `whatsapp.<APP_DOMAIN>`
 
-O manager da Evolution fica num subdomínio próprio, com HTTPS emitido pelo Traefik e acesso
-restrito por IP (`ipAllowList` do Traefik). Como o manager chama a API pelo navegador, o host
-inteiro fica atrás dessa restrição; fora dele a API não é publicada, e o JR BI fala com ela pela
-rede interna do Docker. Precisa de um registro DNS novo apontando para o VPS.
+O manager da Evolution fica num subdomínio próprio, com HTTPS emitido pelo Traefik. Em
+2026-12-21 a restrição por IP (`ipAllowList`) foi retirada: o acesso não será controlado por
+faixas de IP, e o host fica protegido pela chave global da Evolution (`apikey`). Como o manager
+chama a API pelo navegador, o host inteiro é publicado; fora dele a API não é publicada, e o JR BI
+fala com ela pela rede interna do Docker. Precisa de um registro DNS novo apontando para o VPS.
 
 ### 2.9 Onde ficam as chaves da Evolution: decidido em 2026-12-18
 
