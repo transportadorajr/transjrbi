@@ -65,7 +65,7 @@ aponta para o Traefik, o certificado continua válido e o Traefik só entrega a 
 `web` saudável. A chamada não sai do servidor.
 
 O webhook é configurado por instância (não pelo webhook global), com os eventos de mensagem e de
-conexão, na etapa do webhook. O token que o JR BI confere fica no `Evolution::Account` do tenant.
+conexão, pelo `Evolution::ProvisionInstanceCommand`. O token que o JR BI confere fica no `Evolution::Account` do tenant.
 
 ## 2. Variáveis
 
