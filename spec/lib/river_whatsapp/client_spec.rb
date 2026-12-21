@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.describe Whatsapp::Client do
+RSpec.describe RiverWhatsapp::Client do
   let(:client) { described_class.new(api_token: 'api-token', url: 'https://whatsapp.example.test') }
   let(:status_url) { 'https://whatsapp.example.test/status' }
   let(:send_url) { 'https://whatsapp.example.test/send-message' }
@@ -79,7 +79,7 @@ RSpec.describe Whatsapp::Client do
 
   describe '#inspect' do
     it 'does not expose the token' do
-      expect(client.inspect).to eq('#<Whatsapp::Client url=https://whatsapp.example.test api_token=[FILTERED]>')
+      expect(client.inspect).to eq('#<RiverWhatsapp::Client url=https://whatsapp.example.test api_token=[FILTERED]>')
     end
   end
 end

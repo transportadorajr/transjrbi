@@ -36,11 +36,11 @@ module Whatsapp
     attr_reader :tenant, :device
 
     def messaging_client
-      @messaging_client ||= Client.for(tenant, device:)
+      @messaging_client ||= RiverWhatsapp::Client.for(tenant, device:)
     end
 
     def registrations_client
-      @registrations_client ||= RegistrationsClient.for(tenant)
+      @registrations_client ||= RiverWhatsapp::RegistrationsClient.for(tenant)
     end
   end
 end

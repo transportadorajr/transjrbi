@@ -3,12 +3,12 @@ require 'rails_helper'
 RSpec.describe Whatsapp::Adapter do
   let!(:account) { create(:whatsapp_account, api_token: 'shared-token', admin_token: 'admin-token', url: 'https://whatsapp.example.test') }
   let(:tenant) { account.tenant }
-  let(:client) { instance_double(Whatsapp::Client) }
-  let(:registrations_client) { instance_double(Whatsapp::RegistrationsClient) }
+  let(:client) { instance_double(RiverWhatsapp::Client) }
+  let(:registrations_client) { instance_double(RiverWhatsapp::RegistrationsClient) }
 
   before do
-    allow(Whatsapp::Client).to receive(:new).and_return(client)
-    allow(Whatsapp::RegistrationsClient).to receive(:new).and_return(registrations_client)
+    allow(RiverWhatsapp::Client).to receive(:new).and_return(client)
+    allow(RiverWhatsapp::RegistrationsClient).to receive(:new).and_return(registrations_client)
   end
 
   it 'uses the river-whatsapp provider' do
@@ -23,7 +23,7 @@ RSpec.describe Whatsapp::Adapter do
     it 'sends from the shared number of the account of the tenant and returns the result' do
       expect(described_class.for(tenant).send_message(phone: '5511999999999', text: 'Olá!')).to eq(result)
 
-      expect(Whatsapp::Client).to have_received(:new).with(api_token: 'shared-token', url: 'https://whatsapp.example.test')
+      expect(RiverWhatsapp::Client).to have_received(:new).with(api_token: 'shared-token', url: 'https://whatsapp.example.test')
       expect(client).to have_received(:send_message).with(phone: '5511999999999', text: 'Olá!')
     end
 
@@ -33,7 +33,7 @@ RSpec.describe Whatsapp::Adapter do
       it 'sends from the number of the device' do
         described_class.for(nil, device:).send_message(phone: '5511999999999', text: 'Olá!')
 
-        expect(Whatsapp::Client).to have_received(:new).with(api_token: 'device-token', url: 'https://whatsapp.example.test')
+        expect(RiverWhatsapp::Client).to have_received(:new).with(api_token: 'device-token', url: 'https://whatsapp.example.test')
       end
     end
 
@@ -43,7 +43,7 @@ RSpec.describe Whatsapp::Adapter do
       it 'sends the message without the registrations client' do
         described_class.for(tenant).send_message(phone: '5511999999999', text: 'Olá!')
 
-        expect(Whatsapp::RegistrationsClient).not_to have_received(:new)
+        expect(RiverWhatsapp::RegistrationsClient).not_to have_received(:new)
       end
     end
 
@@ -72,7 +72,7 @@ RSpec.describe Whatsapp::Adapter do
 
       expect(adapter.connection).to have_attributes(status: :qr)
       expect(adapter.qr_code).to have_attributes(code: '2@code')
-      expect(Whatsapp::Client).to have_received(:new).with(api_token: 'device-token', url: 'https://whatsapp.example.test').once
+      expect(RiverWhatsapp::Client).to have_received(:new).with(api_token: 'device-token', url: 'https://whatsapp.example.test').once
     end
   end
 
@@ -86,7 +86,7 @@ RSpec.describe Whatsapp::Adapter do
 
       expect(adapter.register_device(name: 'user', webhook_url: 'https://app.example.test/webhooks/whatsapp')).to eq(registration)
       expect(registrations_client).to have_received(:create).with(name: 'user', webhook_url: 'https://app.example.test/webhooks/whatsapp')
-      expect(Whatsapp::RegistrationsClient).to have_received(:new)
+      expect(RiverWhatsapp::RegistrationsClient).to have_received(:new)
         .with(api_token: 'admin-token', url: 'https://whatsapp.example.test', webhook_token: 'webhook-token')
     end
 

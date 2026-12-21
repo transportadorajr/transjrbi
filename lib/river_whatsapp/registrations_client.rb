@@ -1,4 +1,4 @@
-module Whatsapp
+module RiverWhatsapp
   class RegistrationsClient < BaseClient
     CLIENTS_PATH = '/clients'.freeze
     NOT_FOUND = 404
@@ -15,13 +15,13 @@ module Whatsapp
     end
 
     def create(name:, webhook_url:)
-      Registration.cast(request(Net::HTTP::Post, CLIENTS_PATH, body: Entity.serialize(Registration.new(name:, webhook_url:, webhook_token:)),
-                                                               response_secret: 'apiToken'))
+      body = Entity.serialize(Whatsapp::Registration.new(name:, webhook_url:, webhook_token:))
+      Whatsapp::Registration.cast(request(Net::HTTP::Post, CLIENTS_PATH, body:, response_secret: 'apiToken'))
     end
 
     def delete(external_id)
       request(Net::HTTP::Delete, "#{CLIENTS_PATH}/#{external_id}")
-    rescue RequestError => e
+    rescue Whatsapp::RequestError => e
       raise unless e.status == NOT_FOUND
     end
 
