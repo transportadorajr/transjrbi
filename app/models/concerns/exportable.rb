@@ -4,7 +4,7 @@ module Exportable
   EXCLUDED_COLUMNS = %w[id tenant_id atua_import_id raw_data].freeze
   SENSITIVE_COLUMNS = %w[
     encrypted_password reset_password_token confirmation_token current_sign_in_ip last_sign_in_ip atua_device_token atua_device_hash
-    password device_cookie device_hash api_token webhook_token admin_token api_key
+    password device_cookie device_hash api_token webhook_token admin_token api_key instance_token
   ].freeze
   EXCLUDED_SUFFIXES = %w[_id _ids _digits].freeze
   FOREIGN_KEY_SUFFIX = '_id'.freeze

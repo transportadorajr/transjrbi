@@ -5,6 +5,6 @@ module Evolution
     attribute :events, field: %w[webhook events], type: :array, of: :string
     attribute :by_events, field: %w[webhook byEvents], type: :boolean
     attribute :base64, field: %w[webhook base64], type: :boolean
-    attribute :headers, field: %w[webhook headers]
+    attribute :authorization, field: %w[webhook headers Authorization], type: :string
   end
 end

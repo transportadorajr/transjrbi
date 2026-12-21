@@ -9,10 +9,12 @@ RSpec.describe Evolution::Account do
       expect(account.errors.full_messages).to eq(['URL da Evolution API não é válido'])
     end
 
-    it 'allows a single account per tenant' do
-      account = create(:evolution_account)
+    context 'with an account of the tenant' do
+      let!(:account) { create(:evolution_account) }
 
-      expect(build(:evolution_account, tenant: account.tenant)).not_to be_valid
+      it 'allows a single account per tenant' do
+        expect(build(:evolution_account, tenant: account.tenant)).not_to be_valid
+      end
     end
   end
 
@@ -26,8 +28,9 @@ RSpec.describe Evolution::Account do
   end
 
   describe 'encryption' do
+    let!(:account) { create(:evolution_account) }
+
     it 'encrypts the keys and the tokens' do
-      account = create(:evolution_account)
       stored = described_class.connection.select_one("SELECT api_key, instance_token, webhook_token FROM evolution_accounts WHERE id = #{account.id}")
 
       expect(stored.values).to all(be_present)

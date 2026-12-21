@@ -17,26 +17,35 @@ RSpec.describe Evolution::Client do
   end
 
   describe '.for' do
-    it 'uses the URL, the instance and the instance token of the account of the tenant' do
-      account = create(:evolution_account)
-      stub_request(:get, state_url).to_return(status: 200, body: { instance: { instanceName: 'copiloto-jr', state: 'open' } }.to_json)
+    context 'with a configured account' do
+      let!(:account) { create(:evolution_account) }
 
-      described_class.for(account.tenant).connection_state
+      it 'uses the URL, the instance and the instance token of the account' do
+        stub_request(:get, state_url).to_return(status: 200, body: { instance: { instanceName: 'copiloto-jr', state: 'open' } }.to_json)
 
-      expect(WebMock).to have_requested(:get, state_url).with(headers: { 'apikey' => 'instance-token' }).once
+        described_class.for(account.tenant).connection_state
+
+        expect(WebMock).to have_requested(:get, state_url).with(headers: { 'apikey' => 'instance-token' }).once
+      end
     end
 
-    it 'raises a configuration error when the tenant has no account' do
-      expect { described_class.for(create(:tenant)) }.to raise_error(Evolution::ConfigurationError) { |error|
-        expect(error).to be_a(Whatsapp::ConfigurationError)
-        expect(error.message).to eq('Configuração da Evolution API incompleta: falta Token da instância. Configure a integração no menu Integrações.')
-      }
+    context 'without an account' do
+      let!(:tenant) { create(:tenant) }
+
+      it 'raises a configuration error' do
+        expect { described_class.for(tenant) }.to raise_error(Evolution::ConfigurationError) { |error|
+          expect(error).to be_a(Whatsapp::ConfigurationError)
+          expect(error.message).to eq('Configuração da Evolution API incompleta: falta Token da instância. Configure a integração no menu Integrações.')
+        }
+      end
     end
 
-    it 'raises a configuration error when the instance was not created yet' do
-      account = create(:evolution_account, instance_token: nil)
+    context 'with an account whose instance was not created yet' do
+      let!(:account) { create(:evolution_account, instance_token: nil) }
 
-      expect { described_class.for(account.tenant) }.to raise_error(Evolution::ConfigurationError, /Token da instância/)
+      it 'raises a configuration error' do
+        expect { described_class.for(account.tenant) }.to raise_error(Evolution::ConfigurationError, /Token da instância/)
+      end
     end
   end
 

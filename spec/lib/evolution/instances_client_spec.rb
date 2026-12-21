@@ -23,18 +23,25 @@ RSpec.describe Evolution::InstancesClient do
   end
 
   describe '.for' do
-    it 'uses the global key, the URL and the instance of the account of the tenant' do
-      account = create(:evolution_account)
-      stub_request(:post, create_url).to_return(status: 201, body: created_payload.to_json)
+    context 'with a configured account' do
+      let!(:account) { create(:evolution_account) }
 
-      described_class.for(account.tenant).create
+      it 'uses the global key, the URL and the instance of the account' do
+        stub_request(:post, create_url).to_return(status: 201, body: created_payload.to_json)
 
-      expect(WebMock).to have_requested(:post, create_url)
-        .with(body: hash_including(instanceName: 'copiloto-jr'), headers: { 'apikey' => 'global-api-key' }).once
+        described_class.for(account.tenant).create
+
+        expect(WebMock).to have_requested(:post, create_url)
+          .with(body: hash_including(instanceName: 'copiloto-jr'), headers: { 'apikey' => 'global-api-key' }).once
+      end
     end
 
-    it 'raises a configuration error when the tenant has no account' do
-      expect { described_class.for(create(:tenant)) }.to raise_error(Evolution::ConfigurationError, /Chave global da API/)
+    context 'without an account' do
+      let!(:tenant) { create(:tenant) }
+
+      it 'raises a configuration error' do
+        expect { described_class.for(tenant) }.to raise_error(Evolution::ConfigurationError, /Chave global da API/)
+      end
     end
   end
 

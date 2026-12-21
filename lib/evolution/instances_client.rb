@@ -28,7 +28,7 @@ module Evolution
     def set_webhook(url:, events: WEBHOOK_EVENTS)
       token = webhook_token.presence || raise(Evolution.missing_credential_error(:webhook_token))
       body = Entity.serialize(
-        WebhookRequest.new(enabled: true, url:, events:, by_events: false, base64: false, headers: { 'Authorization' => "Bearer #{token}" }),
+        WebhookRequest.new(enabled: true, url:, events:, by_events: false, base64: false, authorization: "Bearer #{token}"),
       )
 
       Webhook.cast(request(Net::HTTP::Post, instance_path(WEBHOOK_PATH), body:))
