@@ -6484,6 +6484,8 @@ pt-BR:
       date_time: '%d/%m/%Y %H:%M'
       hour_minute: '%H:%M'
   menus:
+    copilot: Copiloto JR
+    copilot_connection: Conexão
     gerensat_docs: Gerensat (API)
     integration_accounts: Configurações
     hr_module: RH
@@ -6995,6 +6997,37 @@ pt-BR:
       blank_text: A mensagem do WhatsApp não pode ficar em branco.
       invalid_phone: O telefone informado não é válido para o WhatsApp.
       disconnected_device: O dispositivo do WhatsApp está desconectado.
+  copilot:
+    connections:
+      show:
+        title: Conexão do Copiloto
+        subtitle: Acompanhe e conecte o número de WhatsApp usado pelo Copiloto JR.
+      connection:
+        expired: O QR Code expirou
+        expired_text: Gere um novo código quando estiver com o celular do Copiloto em mãos.
+        renew: Gerar novo código
+      not_configured:
+        status: Não configurada
+        text: O acesso à Evolution API ainda não foi configurado para esta empresa. Fale com o administrador do sistema.
+      create:
+        failure: Não foi possível gerar o QR Code. Tente novamente em alguns minutos.
+    connection_statuses:
+      status:
+        open: Conectado
+        closed: Desconectado
+        waiting: Aguardando leitura
+        reconnecting: Reconectando
+        failed: Conexão indisponível
+      text:
+        open: O número do Copiloto está conectado ao WhatsApp.
+        closed: O número do Copiloto está desconectado. Para conectar, é preciso ler um QR Code com o celular dele.
+        waiting: Alguém com permissão para alterar a conexão precisa ler o QR Code.
+        reconnecting: A conexão caiu e está sendo refeita automaticamente. Não é preciso ler o QR Code.
+        failed: Não foi possível consultar a conexão. Tente novamente em alguns minutos.
+      since: Desde %{time}
+      refresh: Verificar novamente
+      start: Gerar QR Code
+      starting: Gerando QR Code…
   whatsapp_devices:
     show:
       title: Conectar WhatsApp

@@ -138,6 +138,11 @@ Rails.application.routes.draw do
       resource :r2_account, only: %i[edit update]
     end
 
+    namespace :copilot do
+      resource :connection, only: %i[show create]
+      resource :connection_status, only: :show
+    end
+
     resource :gerensat_docs, only: :show do
       post ':endpoint/execute', action: :execute, as: :execute
     end

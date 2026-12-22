@@ -162,20 +162,18 @@ seguintes. O QR Code dá acesso ao número: nunca o registre em log nem o compar
 
 ### Criar a instância e trocar o provedor
 
-Enquanto não houver tela para isso, os passos são feitos no console do Rails. Combine antes de rodar
-em produção: eles criam a instância de verdade e mudam por onde saem as mensagens.
+O cadastro da conta e a troca do provedor são feitos no console do Rails; a instância e o QR Code, pela
+tela. Combine antes de fazer em produção: os passos criam a instância de verdade e mudam por onde saem
+as mensagens.
 
 1. Cadastre no `Evolution::Account` do tenant a `url` (`https://whatsapp.<APP_DOMAIN>`) e a `api_key`
    (a `EVOLUTION_API_KEY` do VPS). O nome da instância é opcional: vazio, ele vira `copiloto-jr`.
-2. Crie a instância e configure o webhook. O comando pode ser repetido sem duplicar nada:
-
-   ```ruby
-   Evolution::ProvisionInstanceCommand.call(tenant)
-   ```
-
-   Ele gera e guarda os tokens da instância e do webhook na conta. Se a instância já existir e o
-   token dela não estiver na conta, ele para com um erro e não altera nada.
-3. Leia o QR Code pelo manager, com o celular do chip da instância.
+2. No host `app`, abra **Copiloto JR > Conexão** e toque em **Gerar QR Code**. O botão cria a instância,
+   configura o webhook e pode ser repetido sem duplicar nada. Os tokens da instância e do webhook são
+   gerados e guardados na conta. Se a instância já existir e o token dela não estiver na conta, a tela
+   mostra o erro e nada é alterado.
+3. Leia o QR Code da tela com o celular do chip da instância. Só quem pode alterar o recurso
+   "Conexão do Copiloto" vê o código.
 4. Troque o provedor do tenant:
 
    ```ruby

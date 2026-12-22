@@ -1,0 +1,15 @@
+<div class="card form-card" data-controller="frame-polling">
+  <div class="form-card-body">
+    <%= turbo_frame_tag CopilotConnectionsHelper::COPILOT_CONNECTION_FRAME_ID,
+                        src: copilot_connection_status_path,
+                        data: { frame_polling_target: 'frame', action: 'turbo:frame-load->frame-polling#schedule' } do %>
+      <%= render 'whatsapp_connections/connecting' %>
+    <% end %>
+
+    <div class="d-none text-center py-4" data-frame-polling-target="expired">
+      <p class="fw-medium mb-1"><%= t('.expired') %></p>
+      <p class="text-muted"><%= t('.expired_text') %></p>
+      <%= button_tag t('.renew'), type: :button, class: 'btn btn-primary btn-round px-4', data: { action: 'frame-polling#restart' } %>
+    </div>
+  </div>
+</div>

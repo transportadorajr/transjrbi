@@ -336,7 +336,7 @@ RSpec.describe Ability do
 
   describe '.logistics_resources' do
     before do
-      %w[manifests customers vehicles maintenance maintenance_orders hr employees app gerensat_docs].each { |slug| create(:resource, slug:) }
+      %w[manifests customers vehicles maintenance maintenance_orders hr employees app gerensat_docs copilot_connection].each { |slug| create(:resource, slug:) }
       create(:resource, slug: 'expenses', activated_at: nil)
     end
 

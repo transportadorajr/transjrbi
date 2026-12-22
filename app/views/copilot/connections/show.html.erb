@@ -1,0 +1,8 @@
+<% content_for :title, t('.title') %>
+<% turbo_exempts_page_from_cache %>
+
+<div class="page-shell">
+  <%= page_header_tag t('.title'), subtitle: t('.subtitle') %>
+
+  <%= render copilot_connection_partial(@account), account: @account %>
+</div>

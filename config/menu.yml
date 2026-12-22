@@ -372,6 +372,15 @@ shared:
           controllers:
             - emergency_contacts
   app:
+    - name: copilot
+      icon: robot
+      menus:
+        - name: copilot_connection
+          resource: copilot_connection
+          url: /copilot/connection
+          controllers:
+            - copilot/connections
+            - copilot/connection_statuses
     - name: integrations
       icon: plug
       menus:

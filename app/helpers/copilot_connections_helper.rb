@@ -1,0 +1,55 @@
+module CopilotConnectionsHelper
+  COPILOT_CONNECTION_FRAME_ID = 'copilot_connection'.freeze
+  COPILOT_CONNECTION_KINDS = { open: :success, closed: :danger, waiting: :warning, reconnecting: :warning, failed: :danger }.freeze
+  COPILOT_REFRESHABLE_STATES = %i[waiting reconnecting failed].freeze
+
+  def copilot_connection_partial(account)
+    account&.server_configured? ? 'connection' : 'not_configured'
+  end
+
+  def copilot_connection_status(connection)
+    return render('whatsapp_connections/qr_code', connection:) if connection&.qr_code.present?
+
+    state = copilot_connection_state(connection)
+    return render('whatsapp_connections/connecting') if state == :connecting
+
+    render('copilot/connection_statuses/state', state:, connection:)
+  end
+
+  def copilot_connection_badge(state)
+    status_badge(t(state, scope: 'copilot.connection_statuses.status'), kind: COPILOT_CONNECTION_KINDS.fetch(state))
+  end
+
+  def copilot_connection_since(connection)
+    return unless connection&.since
+
+    content_tag(:p, t('copilot.connection_statuses.since', time: l(connection.since, format: :date_time)), class: 'small text-muted mb-0')
+  end
+
+  def copilot_connection_action(state)
+    return copilot_connection_refresh_link if COPILOT_REFRESHABLE_STATES.include?(state)
+
+    copilot_connection_start_button if state == :closed && can?(:update, :copilot_connection)
+  end
+
+  private
+
+  def copilot_connection_state(connection)
+    return :failed if connection.nil?
+    return :waiting if connection.status == :connecting && cannot?(:update, :copilot_connection)
+
+    connection.status
+  end
+
+  def copilot_connection_refresh_link
+    link_to t('copilot.connection_statuses.refresh'), copilot_connection_status_path, class: 'btn btn-outline-secondary btn-round px-4'
+  end
+
+  def copilot_connection_start_button
+    button_to copilot_connection_path, class: 'btn btn-primary btn-primary-action btn-round px-4',
+                                       data: { turbo_submits_with: t('copilot.connection_statuses.starting') },
+                                       form: { data: { turbo_frame: '_top' } } do
+      safe_join([icon(:'qr-code', class: 'me-2'), t('copilot.connection_statuses.start')])
+    end
+  end
+end
