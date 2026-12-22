@@ -1,8 +1,6 @@
 module OpenAi
   class Response < Entity
     MESSAGE_TYPE = 'message'.freeze
-    TEXT_TYPE = 'output_text'.freeze
-    REFUSAL_TYPE = 'refusal'.freeze
     STATUSES = {
       completed: 'completed', incomplete: 'incomplete', failed: 'failed', in_progress: 'in_progress', queued: 'queued', cancelled: 'cancelled'
     }.freeze
@@ -12,15 +10,15 @@ module OpenAi
     attribute :status, type: :enum, of: STATUSES
     attribute :incomplete_reason, field: %w[incomplete_details reason], type: :string
     attribute :error_message, field: %w[error message], type: :string
-    attribute :output
+    attribute :output, type: :array, of: OutputItem
     attribute :usage, type: Usage
 
     def text
-      contents(TEXT_TYPE).pluck('text').join.presence
+      contents.filter_map(&:text).join.presence
     end
 
     def refusal
-      contents(REFUSAL_TYPE).pluck('refusal').join.presence
+      contents.filter_map(&:refusal).join.presence
     end
 
     def refused?
@@ -34,11 +32,11 @@ module OpenAi
     private
 
     def items(type)
-      Array(output).select { |item| item['type'] == type }
+      Array(output).select { |item| item.type == type }
     end
 
-    def contents(type)
-      items(MESSAGE_TYPE).flat_map { |item| Array(item['content']) }.select { |content| content['type'] == type }
+    def contents
+      items(MESSAGE_TYPE).flat_map { |item| Array(item.contents) }
     end
   end
 end

@@ -322,7 +322,7 @@ describe 'Integrations' do
       use_mobile_screen
 
       expect(page).to have_field('Chave da API')
-      expect(page).to have_field('Modelo')
+      expect(find_field('Modelo')['autocapitalize']).to eq('none')
       expect(page.evaluate_script("document.querySelector('#open_ai_account_default_model').getBoundingClientRect().top > " \
                                   "document.querySelector('#open_ai_account_api_key').getBoundingClientRect().bottom")).to be(true)
       expect(page.evaluate_script('document.documentElement.scrollWidth <= window.innerWidth')).to be(true)

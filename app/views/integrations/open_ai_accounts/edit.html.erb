@@ -3,6 +3,7 @@
     <%= integration_secret_input(f, :api_key) %>
   </div>
   <div class="col-12 col-lg-6">
-    <%= f.input :default_model, hint: t('integrations.accounts.edit.open_ai_default_model_hint'), input_html: { class: 'form-control', autocomplete: 'off' } %>
+    <%= f.input :default_model, hint: t('integrations.accounts.edit.open_ai_default_model_hint'),
+                                input_html: { class: 'form-control', autocomplete: 'off', autocapitalize: 'none' } %>
   </div>
 <% end %>

@@ -12,6 +12,14 @@ RSpec.describe OpenAi::Response do
     expect(response).to have_attributes(text: 'Olá, motorista!', tool_calls: [], refusal: nil, refused?: false)
   end
 
+  it 'maps the output to entities that keep the original payload' do
+    item = { 'type' => 'reasoning', 'id' => 'rs_1', 'encrypted_content' => 'encrypted-reasoning' }
+    output = described_class.new('output' => [item]).output
+
+    expect(output).to all(be_a(OpenAi::OutputItem))
+    expect(output.map { |entity| Entity.serialize(entity) }).to eq([item])
+  end
+
   it 'reads a refusal' do
     response = described_class.new('output' => [{ 'type' => 'message', 'content' => [{ 'type' => 'refusal', 'refusal' => 'Não posso ajudar.' }] }])
 

@@ -36,10 +36,7 @@ module OpenAi
     attr_reader :api_key, :model
 
     def create_response(instructions:, input:, tools:)
-      openai.responses.create(
-        model:, instructions:, input: serialize(input), tools: serialize(tools),
-        max_output_tokens: MAX_OUTPUT_TOKENS, store: false, include: [ENCRYPTED_REASONING]
-      )
+      openai.responses.create(Entity.serialize(build_request(instructions:, input:, tools:)).symbolize_keys)
     rescue OpenAI::Errors::AuthenticationError, OpenAI::Errors::PermissionDeniedError => e
       raise AuthenticationError.new(I18n.t('open_ai.errors.unauthorized', status: e.status), status: e.status)
     rescue OpenAI::Errors::RateLimitError => e
@@ -65,8 +62,10 @@ module OpenAi
       RateLimitError.new(I18n.t('open_ai.errors.rate_limited'), status: error.status)
     end
 
-    def serialize(entities)
-      Array.wrap(entities).map { |entity| Entity.serialize(entity) }
+    def build_request(instructions:, input:, tools:)
+      ResponseRequest.new(
+        model:, instructions:, input:, tools:, max_output_tokens: MAX_OUTPUT_TOKENS, store: false, include: [ENCRYPTED_REASONING],
+      )
     end
 
     def openai
