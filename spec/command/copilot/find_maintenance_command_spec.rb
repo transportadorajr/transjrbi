@@ -5,6 +5,8 @@ RSpec.describe Copilot::FindMaintenanceCommand do
   let!(:contact) { create(:copilot_contact, :driver, tenant:, default_plate: 'RHJ4E07') }
 
   context 'with pending and finished orders' do
+    let!(:administrative) { create(:copilot_contact, tenant:) }
+
     before do
       create(:maintenance_order, tenant:, number: 1, plate: 'RHJ4E07', status_type: 'finished', opened_at: 60.days.ago, finished_at: 58.days.ago,
                                  odometer_km: 440_000, next_preventive_km: 450_000)
@@ -37,27 +39,38 @@ RSpec.describe Copilot::FindMaintenanceCommand do
     end
 
     it 'does not find the plate of another driver' do
-      expect(described_class.call(contact, plate: 'EEE5E55')).to eq(status: :not_found)
+      expect(described_class.call(contact, plate: 'EEE5E55')).to eq(status: :not_found, last_synced_at: nil)
     end
 
     it 'shows an administrative contact the requested plate' do
-      administrative = create(:copilot_contact, tenant:)
-
       expect(described_class.call(administrative, plate: 'EEE-5E55')[:vehicles].sole[:pending_orders].pluck(:number)).to eq([5])
-      expect(described_class.call(administrative)).to eq(status: :missing_filter)
+      expect(described_class.call(administrative)).to eq(status: :missing_filter, last_synced_at: nil)
     end
   end
 
   it 'answers without orders, preventive or odometer' do
     expect(described_class.call(contact)).to eq(
-      status: :ok, vehicles: [{ plate: 'RHJ4E07', pending_orders: [], last_finished_order: nil, next_preventive: nil }],
+      status: :ok, last_synced_at: nil, vehicles: [{ plate: 'RHJ4E07', pending_orders: [], last_finished_order: nil, next_preventive: nil }],
     )
   end
 
-  it 'keeps the next preventive when the odometer is unknown' do
-    create(:maintenance_order, tenant:, plate: 'RHJ4E07', status_type: 'finished', odometer_km: nil, next_preventive_km: 450_000)
+  context 'with a preventive and an unknown odometer' do
+    before { create(:maintenance_order, tenant:, plate: 'RHJ4E07', status_type: 'finished', odometer_km: nil, next_preventive_km: 450_000) }
 
-    expect(described_class.call(contact)[:vehicles].sole[:next_preventive])
-      .to eq(due_km: 450_000, current_km: nil, remaining_km: nil, odometer_read_on: nil)
+    it 'keeps the next preventive' do
+      expect(described_class.call(contact)[:vehicles].sole[:next_preventive])
+        .to eq(due_km: 450_000, current_km: nil, remaining_km: nil, odometer_read_on: nil)
+    end
+  end
+
+  context 'with imports of the reports the odometer comes from' do
+    before do
+      create(:atua_import, tenant:, report_type: 'manifests', status_type: 'succeeded', finished_at: Time.zone.local(2026, 12, 21, 14))
+      create(:atua_import, tenant:, report_type: 'fleet_vehicles', status_type: 'succeeded', finished_at: Time.zone.local(2026, 12, 20, 5))
+    end
+
+    it 'tells the oldest synchronization of the two reports' do
+      expect(described_class.call(contact)[:last_synced_at]).to eq(Time.zone.local(2026, 12, 20, 5))
+    end
   end
 end

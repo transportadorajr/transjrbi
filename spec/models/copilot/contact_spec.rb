@@ -164,10 +164,11 @@ RSpec.describe Copilot::Contact do
 
   describe '#data_access?' do
     let!(:contact) { create(:copilot_contact, :driver) }
+    let!(:administrative) { create(:copilot_contact) }
 
     it 'requires an active contact and, for a driver, the driver' do
       expect(contact).to be_data_access
-      expect(create(:copilot_contact)).to be_data_access
+      expect(administrative).to be_data_access
       expect(build(:copilot_contact, activated: false)).not_to be_data_access
 
       contact.driver.destroy!
@@ -178,6 +179,7 @@ RSpec.describe Copilot::Contact do
 
   describe '#transport_documents' do
     let!(:contact) { create(:copilot_contact, :driver) }
+    let!(:administrative) { create(:copilot_contact, tenant: contact.tenant) }
     let!(:document) { create(:atua_transport_document, tenant: contact.tenant, driver_code: contact.driver.code) }
     let!(:other_document) { create(:atua_transport_document, tenant: contact.tenant, driver_code: contact.driver.code + 1) }
 
@@ -185,7 +187,7 @@ RSpec.describe Copilot::Contact do
 
     it 'lists the documents of the driver, or of the tenant for an administrative contact' do
       expect(contact.transport_documents).to eq([document])
-      expect(create(:copilot_contact, tenant: contact.tenant).transport_documents).to contain_exactly(document, other_document)
+      expect(administrative.transport_documents).to contain_exactly(document, other_document)
     end
   end
 end

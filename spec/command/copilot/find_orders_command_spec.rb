@@ -4,6 +4,7 @@ RSpec.describe Copilot::FindOrdersCommand do
   let!(:tenant) { create(:tenant) }
   let!(:contact) { create(:copilot_contact, :driver, tenant:) }
   let!(:other_contact) { create(:copilot_contact, :driver, tenant:) }
+  let!(:administrative) { create(:copilot_contact, tenant:) }
 
   def create_document(driver, manifest: nil, **attributes)
     document = create(:atua_transport_document, tenant: driver.tenant, driver_code: driver.code, issued_at: 2.days.ago, **attributes)
@@ -51,8 +52,6 @@ RSpec.describe Copilot::FindOrdersCommand do
     end
 
     it 'shows an administrative contact every document of the plate' do
-      administrative = create(:copilot_contact, tenant:)
-
       documents = described_class.call(administrative, plate: 'rhj-4e07')[:manifests].sole[:documents]
 
       expect(documents.pluck(:number)).to contain_exactly(document.number, other_document.number)
@@ -75,11 +74,15 @@ RSpec.describe Copilot::FindOrdersCommand do
       expect(described_class.call(contact, number: manifest.number)).to eq(missing)
       expect(missing[:status]).to eq(:not_found)
     end
+  end
 
-    it 'shows nothing to a driver contact whose driver was removed' do
+  context 'with a document without driver and a contact whose driver was removed' do
+    before do
       create(:atua_transport_document, tenant:, driver_code: nil, issued_at: 1.day.ago)
       contact.driver.destroy!
+    end
 
+    it 'shows nothing to the contact' do
       expect(described_class.call(contact.reload)[:status]).to eq(:not_found)
     end
   end
@@ -163,6 +166,6 @@ RSpec.describe Copilot::FindOrdersCommand do
   end
 
   it 'asks an administrative contact for a plate or a number' do
-    expect(described_class.call(create(:copilot_contact, tenant:))).to eq(status: :missing_filter, last_synced_at: nil)
+    expect(described_class.call(administrative)).to eq(status: :missing_filter, last_synced_at: nil)
   end
 end

@@ -26,9 +26,11 @@ RSpec.describe Copilot::SearchFaqsCommand do
     end
   end
 
-  it 'returns at most three questions' do
-    create_list(:copilot_faq, 4, tenant: contact.tenant)
+  context 'with more matches than the limit' do
+    before { create_list(:copilot_faq, 4, tenant: contact.tenant) }
 
-    expect(described_class.call(contact, question: 'comprovante')[:faqs].size).to eq(3)
+    it 'returns at most three questions' do
+      expect(described_class.call(contact, question: 'comprovante')[:faqs].size).to eq(3)
+    end
   end
 end

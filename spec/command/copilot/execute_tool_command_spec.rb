@@ -6,6 +6,7 @@ RSpec.describe Copilot::ExecuteToolCommand do
   context 'with an active driver' do
     let!(:contact) { create(:copilot_contact, :driver, tenant:) }
     let!(:document) { create(:atua_transport_document, tenant:, driver_code: contact.driver.code, issued_at: 1.day.ago) }
+    let!(:other_document) { create(:atua_transport_document, tenant:, driver_code: contact.driver.code + 1, issued_at: 1.day.ago) }
 
     before { create(:copilot_faq, tenant:) }
 
@@ -13,13 +14,11 @@ RSpec.describe Copilot::ExecuteToolCommand do
       orders = described_class.call(contact, 'ordens_e_infos', { 'number' => document.number })
 
       expect(orders[:documents_without_manifest].pluck(:number)).to eq([document.number])
-      expect(described_class.call(contact, 'agenda_manutencao')).to eq(status: :not_found)
+      expect(described_class.call(contact, 'agenda_manutencao')[:status]).to eq(:not_found)
       expect(described_class.call(contact, 'duvidas_frequentes', { 'question' => 'comprovante' })[:status]).to eq(:ok)
     end
 
     it 'ignores arguments the tool does not declare' do
-      other_document = create(:atua_transport_document, tenant:, driver_code: contact.driver.code + 1, issued_at: 1.day.ago)
-
       orders = described_class.call(contact, 'ordens_e_infos', { 'driver_code' => other_document.driver_code, 'tenant_id' => 0 })
 
       expect(orders[:documents_without_manifest].pluck(:number)).to eq([document.number])

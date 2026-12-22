@@ -34,10 +34,12 @@ RSpec.describe Copilot::ContactPlatesCommand do
       end
     end
 
-    it 'ignores a document older than 30 days' do
-      create_document(plate: 'AAA1A11', issued_at: 31.days.ago)
+    context 'with a document older than 30 days' do
+      before { create_document(plate: 'AAA1A11', issued_at: 31.days.ago) }
 
-      expect(described_class.call(contact)).to eq([])
+      it 'ignores it' do
+        expect(described_class.call(contact)).to eq([])
+      end
     end
   end
 

@@ -1,5 +1,7 @@
 module Copilot
   class FindMaintenanceCommand
+    REPORT_TYPES = %i[manifests fleet_vehicles].freeze
+
     class << self
       def call(contact, plate: nil)
         new(contact, plate:).call
@@ -12,14 +14,18 @@ module Copilot
     end
 
     def call
-      return { status: missing_filter? ? :missing_filter : :not_found } if plates.empty?
+      return { status: missing_filter? ? :missing_filter : :not_found, last_synced_at: } if plates.empty?
 
-      { status: :ok, vehicles: plates.map { |vehicle_plate| vehicle_attributes(vehicle_plate) } }
+      { status: :ok, last_synced_at:, vehicles: plates.map { |vehicle_plate| vehicle_attributes(vehicle_plate) } }
     end
 
     private
 
     attr_reader :contact, :plate
+
+    def last_synced_at
+      contact.tenant.last_synced_at_of(REPORT_TYPES)
+    end
 
     def missing_filter?
       contact.profile_administrative? && plate.nil?
