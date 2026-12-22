@@ -1,0 +1,164 @@
+require 'rails_helper'
+
+RSpec.describe Copilot::Contact do
+  it 'requires the tenant, the name, the phone and the profile' do
+    contact = described_class.new
+
+    expect(contact).not_to be_valid
+    expect(contact.errors.attribute_names).to contain_exactly(:tenant, :name, :phone, :profile_type)
+  end
+
+  it 'refuses an unknown profile' do
+    expect(build(:copilot_contact, profile_type: 'other')).not_to be_valid
+  end
+
+  it 'translates the profiles and the attributes' do
+    expect(described_class.enum_options_for_select(:profile_type)).to eq([%w[Motorista driver], %w[Administrativo administrative]])
+    expect(described_class.human_attribute_name(:default_plate)).to eq('Placa padrão')
+  end
+
+  context 'with a contact created without a status' do
+    let!(:contact) { create(:copilot_contact) }
+
+    it 'is active by default and can be deactivated' do
+      expect(described_class.activated).to eq([contact])
+
+      contact.update!(activated: false)
+
+      expect(described_class.not_activated).to eq([contact])
+    end
+  end
+
+  it 'normalizes the default plate' do
+    expect(build(:copilot_contact, default_plate: 'abc-1d23').default_plate).to eq('ABC1D23')
+    expect(build(:copilot_contact, default_plate: ' ').default_plate).to be_nil
+  end
+
+  describe '#phone' do
+    it 'stores every format of a mobile as the same number' do
+      ['(11) 98888-7777', '11988887777', '+55 11 98888-7777', '5511988887777', '551188887777', '1188887777'].each do |phone|
+        expect(build(:copilot_contact, phone:).phone).to eq('5511988887777')
+      end
+    end
+
+    it 'keeps a landline without the ninth digit' do
+      expect(build(:copilot_contact, phone: '(11) 3333-4444').phone).to eq('551133334444')
+    end
+
+    it 'accepts a foreign number with its country code' do
+      contact = build(:copilot_contact, phone: '+1 555 123-4567')
+
+      expect(contact).to be_valid
+      expect(contact.phone).to eq('15551234567')
+    end
+
+    it 'refuses a number without area code or too long' do
+      %w[98888-7777 55119888877771 011988887777 abc].each do |phone|
+        expect(build(:copilot_contact, phone:)).not_to be_valid
+      end
+    end
+
+    context 'with a registered contact' do
+      let!(:contact) { create(:copilot_contact, phone: '5511988887777') }
+
+      it 'is unique in the tenant, whatever the format' do
+        duplicate = build(:copilot_contact, tenant: contact.tenant, phone: '(11) 8888-7777')
+
+        expect(duplicate).not_to be_valid
+        expect(duplicate.errors).to be_of_kind(:phone, :taken)
+      end
+
+      it 'can be repeated in another tenant' do
+        expect(build(:copilot_contact, phone: contact.phone)).to be_valid
+      end
+
+      it 'finds the contact when WhatsApp omits the ninth digit' do
+        expect(described_class.by_phone('551188887777')).to eq([contact])
+        expect(described_class.by_phone('+551188887777')).to eq([contact])
+        expect(described_class.by_phone('551188886666')).to be_empty
+        expect(described_class.by_phone(nil)).to be_empty
+      end
+    end
+
+    context 'with a foreign contact' do
+      let!(:contact) { create(:copilot_contact, phone: '+1 555 123-4567') }
+
+      it 'is found only by the number with the international prefix' do
+        expect(described_class.by_phone('+15551234567')).to eq([contact])
+        expect(described_class.by_phone('15551234567')).to be_empty
+      end
+    end
+  end
+
+  describe '#effective_driver' do
+    let!(:tenant) { create(:tenant) }
+    let!(:driver) { create(:driver, tenant:) }
+    let!(:employee) { create(:employee, tenant:, driver:) }
+
+    it 'is the driver of the contact or the one of its employee' do
+      expect(build(:copilot_contact, tenant:, driver:).effective_driver).to eq(driver)
+      expect(build(:copilot_contact, tenant:, employee:).effective_driver).to eq(driver)
+      expect(build(:copilot_contact, tenant:).effective_driver).to be_nil
+    end
+
+    it 'is required by the driver profile' do
+      contact = build(:copilot_contact, tenant:, profile_type: :driver)
+
+      expect(contact).not_to be_valid
+      expect(contact.errors).to be_of_kind(:driver, :blank)
+
+      contact.employee = employee
+
+      expect(contact).to be_valid
+    end
+
+    context 'with another driver in the tenant' do
+      let!(:other_driver) { create(:driver, tenant:) }
+
+      it 'cannot be different from the driver of the employee' do
+        contact = build(:copilot_contact, tenant:, employee:, driver: other_driver)
+
+        expect(contact).not_to be_valid
+        expect(contact.errors[:driver]).to eq(['não é o motorista vinculado ao funcionário'])
+      end
+    end
+  end
+
+  context 'with a driver and an employee of another tenant' do
+    let!(:driver) { create(:driver) }
+    let!(:employee) { create(:employee) }
+
+    it 'refuses both' do
+      contact = build(:copilot_contact, driver:, employee:)
+
+      expect(contact).not_to be_valid
+      expect(contact.errors.to_hash).to eq(
+        driver: ['deve ser da mesma empresa do contato'], employee: ['deve ser da mesma empresa do contato'],
+      )
+    end
+  end
+
+  context 'with a contact linked to a driver and an employee' do
+    let!(:tenant) { create(:tenant) }
+    let!(:driver) { create(:driver, tenant:) }
+    let!(:employee) { create(:employee, tenant:) }
+    let!(:contact) { create(:copilot_contact, tenant:, driver:, employee:) }
+
+    it 'keeps the contact without the links when they are removed' do
+      driver.destroy!
+      employee.destroy!
+
+      expect(contact.reload).to have_attributes(driver_id: nil, employee_id: nil)
+    end
+  end
+
+  context 'with a contact that has a conversation' do
+    let!(:message) { create(:copilot_message) }
+
+    it 'removes its conversations and their messages' do
+      expect { message.conversation.contact.destroy! }
+        .to change(Copilot::Conversation, :count).by(-1)
+        .and change(Copilot::Message, :count).by(-1)
+    end
+  end
+end

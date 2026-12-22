@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_21_220717) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_21_225554) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -28,6 +28,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_220717) do
   create_enum "cargo_shipment_vehicle_type", ["sider", "sider_low_side", "fourth_axle_low_side", "rodotrem", "ls"]
   create_enum "commission_rule_base_type", ["freight", "freight_without_icms"]
   create_enum "commission_rule_destination_type", ["national", "foreign"]
+  create_enum "copilot_contact_profile_type", ["driver", "administrative"]
   create_enum "disciplinary_action_kind_type", ["verbal_warning", "written_warning", "suspension"]
   create_enum "emergency_contact_relationship_type", ["spouse", "partner", "fiance", "mother", "father", "child", "sibling", "godparent", "other"]
   create_enum "employee_company_type", ["transjr", "mme", "mm_espinola"]
@@ -724,6 +725,60 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_220717) do
     t.string "recipient_terms", default: [], null: false, array: true
     t.index ["customer_group_id"], name: "index_commission_rules_on_customer_group_id"
     t.index ["tenant_id"], name: "index_commission_rules_on_tenant_id"
+  end
+
+  create_table "copilot_contacts", force: :cascade do |t|
+    t.bigint "tenant_id", null: false
+    t.bigint "employee_id"
+    t.bigint "driver_id"
+    t.string "name", null: false
+    t.string "phone", null: false
+    t.enum "profile_type", null: false, enum_type: "copilot_contact_profile_type"
+    t.string "default_plate"
+    t.datetime "activated_at", default: -> { "CURRENT_TIMESTAMP" }
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["driver_id"], name: "index_copilot_contacts_on_driver_id"
+    t.index ["employee_id"], name: "index_copilot_contacts_on_employee_id"
+    t.index ["tenant_id", "phone"], name: "index_copilot_contacts_on_tenant_id_and_phone", unique: true
+  end
+
+  create_table "copilot_conversations", force: :cascade do |t|
+    t.bigint "tenant_id", null: false
+    t.bigint "contact_id", null: false
+    t.datetime "started_at", null: false
+    t.datetime "last_activity_at", null: false
+    t.text "summary"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["contact_id", "last_activity_at"], name: "index_copilot_conversations_on_contact_id_and_last_activity_at"
+    t.index ["tenant_id", "last_activity_at"], name: "index_copilot_conversations_on_tenant_id_and_last_activity_at"
+  end
+
+  create_table "copilot_faqs", force: :cascade do |t|
+    t.bigint "tenant_id", null: false
+    t.text "question", null: false
+    t.text "answer", null: false
+    t.string "category"
+    t.datetime "activated_at", default: -> { "CURRENT_TIMESTAMP" }
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["tenant_id"], name: "index_copilot_faqs_on_tenant_id"
+  end
+
+  create_table "copilot_messages", force: :cascade do |t|
+    t.bigint "tenant_id", null: false
+    t.bigint "conversation_id", null: false
+    t.bigint "whatsapp_message_id", null: false
+    t.integer "input_tokens"
+    t.integer "output_tokens"
+    t.jsonb "tools_used", default: [], null: false
+    t.text "error_message"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["conversation_id"], name: "index_copilot_messages_on_conversation_id"
+    t.index ["tenant_id"], name: "index_copilot_messages_on_tenant_id"
+    t.index ["whatsapp_message_id"], name: "index_copilot_messages_on_whatsapp_message_id", unique: true
   end
 
   create_table "customer_groups", force: :cascade do |t|
@@ -1985,6 +2040,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_220717) do
   add_foreign_key "cities", "tenants"
   add_foreign_key "commission_rules", "customer_groups"
   add_foreign_key "commission_rules", "tenants"
+  add_foreign_key "copilot_contacts", "drivers"
+  add_foreign_key "copilot_contacts", "employees"
+  add_foreign_key "copilot_contacts", "tenants"
+  add_foreign_key "copilot_conversations", "copilot_contacts", column: "contact_id"
+  add_foreign_key "copilot_conversations", "tenants"
+  add_foreign_key "copilot_faqs", "tenants"
+  add_foreign_key "copilot_messages", "copilot_conversations", column: "conversation_id"
+  add_foreign_key "copilot_messages", "tenants"
+  add_foreign_key "copilot_messages", "whatsapp_messages", on_delete: :cascade
   add_foreign_key "customer_groups", "tenants"
   add_foreign_key "disciplinary_actions", "employees"
   add_foreign_key "disciplinary_actions", "tenants"

@@ -15,6 +15,25 @@ RSpec.describe Tenant do
     end
   end
 
+  describe 'Copiloto records' do
+    let!(:tenant) { create(:tenant) }
+    let!(:contact) { create(:copilot_contact, :driver, tenant:) }
+
+    before do
+      create(:copilot_message, conversation: create(:copilot_conversation, contact:))
+      create(:copilot_faq, tenant:)
+      create(:copilot_message)
+    end
+
+    it 'removes only the records of the removed tenant' do
+      expect { tenant.destroy! }
+        .to change(Copilot::Message, :count).from(2).to(1)
+        .and change(Copilot::Conversation, :count).from(2).to(1)
+        .and change(Copilot::Contact, :count).from(2).to(1)
+        .and change(Copilot::Faq, :count).from(1).to(0)
+    end
+  end
+
   describe '#whatsapp_provider_type' do
     context 'with a tenant created without a provider' do
       let!(:tenant) { create(:tenant) }

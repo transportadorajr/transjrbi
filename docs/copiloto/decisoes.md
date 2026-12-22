@@ -42,7 +42,8 @@ Consequências no plano:
   IA, orquestrador, ferramentas, "digitando"/divisão de respostas e "falar com atendente" (etapas
   11 a 16 do plano), e as telas do painel que dependem delas.
 - Seguem normalmente as etapas que não dependem da IA: infraestrutura da Evolution, o
-  `Whatsapp::Adapter`, o cliente da Evolution, a criação da instância e o webhook (etapas 2 a 9).
+  `Whatsapp::Adapter`, o cliente da Evolution, a criação da instância, o webhook (etapas 2 a 9) e as
+  tabelas do Copiloto (etapa 10).
 - O provedor de IA, o limite mensal de gasto e a chave em nome da empresa voltam a ser discutidos
   quando o número for decidido.
 

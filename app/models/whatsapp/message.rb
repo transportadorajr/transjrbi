@@ -3,6 +3,9 @@ module Whatsapp
     belongs_to :tenant
     belongs_to :device, optional: true
 
+    has_one :copilot_message, class_name: 'Copilot::Message', foreign_key: :whatsapp_message_id, inverse_of: :whatsapp_message,
+                              dependent: :delete
+
     enum :direction_type, %i[received sent].index_with(&:to_s), validate: true
     enum :provider_type, %i[river_whatsapp evolution].index_with(&:to_s), validate: { allow_nil: true }
     enum :status_type, %i[pending sent failed unknown].index_with(&:to_s), prefix: :status, validate: { allow_nil: true }
