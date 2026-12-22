@@ -110,4 +110,22 @@ RSpec.describe Tenant do
       expect(tenant.last_synced_at).to be_nil
     end
   end
+
+  describe '#last_synced_at_of' do
+    let!(:tenant) { create(:tenant) }
+
+    before do
+      create(:atua_import, tenant:, report_type: 'manifests', status_type: 'succeeded', finished_at: Time.zone.local(2026, 11, 10, 9))
+      create(:atua_import, tenant:, report_type: 'manifests', status_type: 'succeeded', finished_at: Time.zone.local(2026, 11, 11, 9))
+      create(:atua_import, tenant:, report_type: 'transport_documents', status_type: 'succeeded', finished_at: Time.zone.local(2026, 11, 11, 14))
+    end
+
+    it 'returns the oldest among the last imports of the reports' do
+      expect(tenant.last_synced_at_of(%i[transport_documents manifests])).to eq(Time.zone.local(2026, 11, 11, 9))
+    end
+
+    it 'is nil when one of the reports was never imported' do
+      expect(tenant.last_synced_at_of(%i[manifests expenses])).to be_nil
+    end
+  end
 end

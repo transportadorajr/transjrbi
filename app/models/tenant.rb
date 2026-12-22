@@ -97,6 +97,12 @@ class Tenant < ApplicationRecord
   def last_synced_at
     atua_imports.succeeded.maximum(:finished_at)
   end
+
+  def last_synced_at_of(report_types)
+    finished_at = atua_imports.succeeded.where(report_type: report_types).group(:report_type).maximum(:finished_at)
+
+    finished_at.values.min if finished_at.size == report_types.size
+  end
 end
 
 # == Schema Information
