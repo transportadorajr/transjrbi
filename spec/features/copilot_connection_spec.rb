@@ -113,16 +113,6 @@ describe 'Copiloto connection' do
       expect(WebMock).not_to have_requested(:get, connect_url)
     end
 
-    scenario 'does not show a QR code while a lost connection is being restored' do
-      account.update!(connection_status_type: :connecting, connection_lost_at: Time.current)
-      stub_state('connecting')
-      visit copilot_connection_status_path
-
-      expect(page).to have_text('Reconectando')
-      expect(page).to have_no_css('img.whatsapp-qr-code')
-      expect(WebMock).not_to have_requested(:get, connect_url)
-    end
-
     scenario 'neither records the QR code nor lets the browser store it' do
       stub_state('connecting')
       visit copilot_connection_status_path
@@ -153,6 +143,23 @@ describe 'Copiloto connection' do
       page.driver.submit :post, copilot_connection_path, {}
 
       expect(page).to have_text('Não foi possível gerar o QR Code.')
+    end
+  end
+
+  context 'with a lost connection being restored', :app do
+    let!(:account) { create(:evolution_account, tenant:, url: api_url, connection_status_type: :connecting, connection_lost_at: Time.current) }
+
+    before do
+      stub_state('connecting')
+      login_as(owner, scope: :user)
+    end
+
+    scenario 'does not show a QR code' do
+      visit copilot_connection_status_path
+
+      expect(page).to have_text('Reconectando')
+      expect(page).to have_no_css('img.whatsapp-qr-code')
+      expect(WebMock).not_to have_requested(:get, connect_url)
     end
   end
 
