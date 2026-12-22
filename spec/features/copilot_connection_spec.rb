@@ -5,6 +5,7 @@ describe 'Copiloto connection' do
   let(:state_url) { "#{api_url}/instance/connectionState/copiloto-jr" }
   let(:connect_url) { "#{api_url}/instance/connect/copiloto-jr" }
   let(:create_url) { "#{api_url}/instance/create" }
+  let(:logout_url) { "#{api_url}/instance/logout/copiloto-jr" }
   let(:webhook_url) { "#{api_url}/webhook/set/copiloto-jr" }
   let!(:tenant) { create(:tenant) }
   let!(:owner) { create(:user, tenant:, user_type: :owner) }
@@ -104,6 +105,45 @@ describe 'Copiloto connection' do
       expect(page).to have_no_button('Gerar QR Code')
     end
 
+    scenario 'disconnects the number on a phone after the confirmation', :js do
+      stub_state('open')
+      stub_request(:delete, logout_url).to_return do
+        stub_state('close')
+        { body: { status: 'SUCCESS' }.to_json }
+      end
+      use_mobile_screen(width: 360)
+      visit copilot_connection_path
+
+      accept_confirm(/Deseja desconectar o número do Copiloto\?/) { click_on 'Desconectar' }
+
+      expect(page).to have_text('Número do Copiloto desconectado com sucesso.')
+      expect(page).to have_button('Gerar QR Code')
+      expect(page.evaluate_script('document.documentElement.scrollWidth <= window.innerWidth')).to be(true)
+      expect(account.reload).to have_attributes(connection_status_type: 'closed', instance_token: 'instance-token')
+      expect(WebMock).to have_requested(:delete, logout_url).once
+    end
+
+    scenario 'notices on the open screen that the number was disconnected on the phone', :js do
+      stub_const('CopilotConnectionsHelper::COPILOT_WATCH_INTERVAL', 200)
+      stub_state('open')
+      visit copilot_connection_path
+
+      expect(page).to have_button('Desconectar')
+      stub_state('close')
+
+      expect(page).to have_button('Gerar QR Code')
+      expect(page).to have_no_button('Desconectar')
+    end
+
+    scenario 'warns when the number cannot be disconnected' do
+      stub_state('open')
+      stub_request(:delete, logout_url).to_return(status: 503)
+      page.driver.submit :delete, copilot_connection_path, {}
+
+      expect(page).to have_text('Não foi possível desconectar o número do Copiloto.')
+      expect(account.reload).to be_connection_open
+    end
+
     scenario 'offers a new QR code when the number is disconnected, without starting the connection by itself' do
       stub_state('close')
       visit copilot_connection_status_path
@@ -197,6 +237,30 @@ describe 'Copiloto connection' do
     end
   end
 
+  context 'when an operator can only read a connected number', :app do
+    let!(:account) { create(:evolution_account, tenant:, url: api_url, connection_status_type: :open) }
+    let!(:operator) { create(:user, tenant:) }
+
+    before do
+      create(:access, user: operator, resource: app_resource)
+      create(:access, user: operator, resource: connection_resource, reads: true, creates: false)
+      login_as(operator, scope: :user)
+    end
+
+    scenario 'cannot disconnect it through the screen nor a forged request' do
+      stub_state('open')
+      visit copilot_connection_status_path
+
+      expect(page).to have_text('Conectado')
+      expect(page).to have_no_button('Desconectar')
+
+      page.driver.submit :delete, copilot_connection_path, {}
+
+      expect(page).to have_text('Você não possui acesso a esta funcionalidade.')
+      expect(WebMock).not_to have_requested(:delete, logout_url)
+    end
+  end
+
   context 'when an operator has no access', :app do
     let!(:operator) { create(:user, tenant:) }
 
@@ -225,6 +289,10 @@ describe 'Copiloto connection' do
         visit path
         expect(page.status_code).to eq(404)
       end
+
+      page.driver.submit :delete, copilot_connection_path, {}
+
+      expect(page.status_code).to eq(404)
     end
   end
 end

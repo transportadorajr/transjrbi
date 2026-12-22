@@ -7027,6 +7027,9 @@ pt-BR:
         configure: Configurar Evolution API
       create:
         failure: Não foi possível gerar o QR Code. Tente novamente em alguns minutos.
+      destroy:
+        success: Número do Copiloto desconectado com sucesso.
+        failure: Não foi possível desconectar o número do Copiloto. Tente novamente em alguns minutos.
     connection_statuses:
       status:
         open: Conectado
@@ -7044,6 +7047,9 @@ pt-BR:
       refresh: Verificar novamente
       start: Gerar QR Code
       starting: Gerando QR Code…
+      disconnect: Desconectar
+      disconnecting: Desconectando…
+      confirm_disconnect: Deseja desconectar o número do Copiloto? Ele deixa de receber e enviar mensagens até que um novo QR Code seja lido.
   whatsapp_devices:
     show:
       title: Conectar WhatsApp

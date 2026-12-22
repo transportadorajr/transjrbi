@@ -196,6 +196,23 @@ RSpec.describe Evolution::Client do
     end
   end
 
+  describe '#logout' do
+    let(:logout_url) { 'https://whatsapp.example.test/instance/logout/copiloto-jr' }
+
+    it 'closes the session with the instance token' do
+      stub_request(:delete, logout_url).to_return(status: 200, body: { status: 'SUCCESS', error: false }.to_json)
+
+      expect(client.logout).to have_attributes(status: 'SUCCESS')
+      expect(WebMock).to have_requested(:delete, logout_url).with(headers: { 'apikey' => 'instance-token' }).once
+    end
+
+    it 'raises a request error when the instance is not connected' do
+      stub_request(:delete, logout_url).to_return(status: 400, body: { response: { message: ['not connected'] } }.to_json)
+
+      expect { client.logout }.to raise_error(an_instance_of(Whatsapp::RequestError)) { |error| expect(error.status).to eq(400) }
+    end
+  end
+
   describe '#inspect' do
     it 'does not expose the key' do
       expect(client.inspect).to eq('#<Evolution::Client url=https://whatsapp.example.test instance_name=copiloto-jr api_key=[FILTERED]>')

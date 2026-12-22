@@ -184,6 +184,13 @@ as mensagens.
 A troca vale só para o número compartilhado. O número de cada usuário (`/whatsapp_device`) continua
 no river-whatsapp. Para voltar atrás, grave `:river_whatsapp` no mesmo campo.
 
+### Desconectar o número
+
+Em **Copiloto JR > Conexão**, toque em **Desconectar** e confirme. A sessão do WhatsApp é encerrada, mas a
+instância, os tokens e o webhook continuam: para voltar, basta gerar e ler um novo QR Code. A desconexão pelo
+botão não gera alerta no Discord. A desconexão feita pelo celular gera, e a tela aberta mostra a mudança em até
+um minuto.
+
 ### Validar o recebimento com o eco
 
 A Evolution entrega as mensagens recebidas e os eventos de conexão em `/webhooks/evolution`. Se ela

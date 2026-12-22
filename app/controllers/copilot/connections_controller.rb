@@ -19,5 +19,19 @@ module Copilot
 
       redirect_to copilot_connection_path, alert: t('.failure'), status: :see_other
     end
+
+    def destroy
+      authorize!(:update, :copilot_connection)
+
+      DisconnectCommand.call(current_tenant)
+
+      redirect_to copilot_connection_path, notice: t('.success'), status: :see_other
+    rescue Whatsapp::ConfigurationError => e
+      redirect_to copilot_connection_path, alert: e.message, status: :see_other
+    rescue Whatsapp::Error => e
+      Rails.error.report(e)
+
+      redirect_to copilot_connection_path, alert: t('.failure'), status: :see_other
+    end
   end
 end

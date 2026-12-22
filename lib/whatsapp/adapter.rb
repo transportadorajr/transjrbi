@@ -4,7 +4,7 @@ module Whatsapp
     EVOLUTION = :evolution
     SENT_CONTENT_TYPE = 'conversation'.freeze
 
-    delegate :connection, :qr_code, to: :messaging_client
+    delegate :connection, :qr_code, :disconnect, to: :messaging_client
 
     class << self
       def for(tenant, device: nil, provider: nil)

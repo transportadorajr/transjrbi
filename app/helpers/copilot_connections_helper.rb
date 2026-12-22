@@ -1,6 +1,8 @@
 module CopilotConnectionsHelper
   COPILOT_CONNECTION_FRAME_ID = 'copilot_connection'.freeze
   COPILOT_CONNECTION_KINDS = { open: :success, closed: :danger, waiting: :warning, reconnecting: :warning, failed: :danger }.freeze
+  COPILOT_WATCH_INTERVAL = 60_000
+  COPILOT_WATCHED_STATES = %i[open reconnecting].freeze
   COPILOT_REFRESHABLE_STATES = %i[waiting reconnecting failed].freeze
 
   def copilot_connection_partial(account)
@@ -28,8 +30,16 @@ module CopilotConnectionsHelper
 
   def copilot_connection_action(state)
     return copilot_connection_refresh_link if COPILOT_REFRESHABLE_STATES.include?(state)
+    return unless can?(:update, :copilot_connection)
 
-    copilot_connection_start_button if state == :closed && can?(:update, :copilot_connection)
+    case state
+    when :closed then copilot_connection_start_button
+    when :open then copilot_connection_disconnect_button
+    end
+  end
+
+  def copilot_connection_polling_data(state)
+    COPILOT_WATCHED_STATES.include?(state) ? { frame_polling_target: 'watched' } : {}
   end
 
   def copilot_connection_configure_link
@@ -56,6 +66,14 @@ module CopilotConnectionsHelper
                                        data: { turbo_submits_with: t('copilot.connection_statuses.starting') },
                                        form: { data: { turbo_frame: '_top' } } do
       safe_join([icon(:'qr-code', class: 'me-2'), t('copilot.connection_statuses.start')])
+    end
+  end
+
+  def copilot_connection_disconnect_button
+    button_to copilot_connection_path, method: :delete, class: 'btn btn-outline-danger btn-round px-4',
+                                       data: { turbo_submits_with: t('copilot.connection_statuses.disconnecting') },
+                                       form: { data: { turbo_frame: '_top', turbo_confirm: t('copilot.connection_statuses.confirm_disconnect') } } do
+      safe_join([icon(:'x-circle', class: 'me-2'), t('copilot.connection_statuses.disconnect')])
     end
   end
 end
