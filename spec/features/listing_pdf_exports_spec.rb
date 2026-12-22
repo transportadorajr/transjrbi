@@ -126,14 +126,14 @@ describe 'Listing PDF exports' do
   end
 
   context 'when there are expenses' do
-    let!(:expense) { create(:atua_expense, tenant:, code: 590_001, plate: 'EXU0F72') }
+    let!(:expense) { create(:atua_expense, tenant:, code: 590_001, plate: 'EXU0F72', odometer_km: 407_012) }
 
     scenario 'exports the expenses on a landscape page' do
       visit expenses_path(format: :pdf)
 
       expect_pdf_response(:landscape)
       expect(Atua::Expense.count).to eq(1)
-      expect(pdf_text).to include('Relatório de Despesas', 'COMBUSTIVEL - DIESEL', '590001', '01/10/2026', 'EXU0F72', 'R$ 7.250,00', '1 registro listado.')
+      expect(pdf_text).to include('Relatório de Despesas', 'COMBUSTIVEL - DIESEL', '590001', '01/10/2026', 'EXU0F72', 'KM', '407.012', "R$\u00A07.250,00", '1 registro listado.')
     end
   end
 
