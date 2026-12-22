@@ -213,6 +213,50 @@ RSpec.describe OpenAi::Client do
     end
   end
 
+  it 'sends a photo without recording it, even when it is bigger than the recorded body' do
+    data_url = "data:image/jpeg;base64,#{['a' * 2.megabytes].pack('m0')}"
+    stub_request(:post, url).to_return(json_response(payload(text_output)))
+
+    respond(input: [OpenAi::ImageMessage.build(text: 'Que carga é essa?', image_url: data_url)])
+
+    expect(WebMock).to(have_requested(:post, url).with do |request|
+      JSON.parse(request.body)['input'].sole['content'].last == { 'type' => 'input_image', 'image_url' => data_url, 'detail' => 'high' }
+    end.once)
+    expect(Admin::HttpRequest.last.request_body).to include('Que carga é essa?', '[FILTERED]').and not_include('base64')
+  end
+
+  describe '#transcribe' do
+    let(:transcriptions_url) { 'https://api.openai.com/v1/audio/transcriptions' }
+    let(:audio) { "OggS\x00\xFFaudio".b }
+
+    def transcribe
+      client.transcribe(audio:, filename: 'audio.ogg', content_type: 'audio/ogg', keywords: %w[CT-e])
+    end
+
+    it 'sends the whole audio again on each attempt and returns the text' do
+      stub_request(:post, transcriptions_url).to_return(error_response(503), json_response({ text: 'Cadê minha carga?' }))
+
+      expect(transcribe.text).to eq('Cadê minha carga?')
+      expect(WebMock).to(have_requested(:post, transcriptions_url).with do |request|
+        body = request.body.b
+        [audio, 'gpt-transcribe', 'filename="audio.ogg"', 'audio/ogg', 'CT-e', 'pt'].all? { |part| body.include?(part.b) }
+      end.twice)
+    end
+
+    it 'never records the audio' do
+      stub_request(:post, transcriptions_url).to_return(json_response({ text: 'Oi' }))
+      transcribe
+
+      expect(Admin::HttpRequest.last).to have_attributes(request_body: nil, status_code: 200, response_body: include('Oi'))
+    end
+
+    it 'raises a request error when the audio is refused' do
+      stub_request(:post, transcriptions_url).to_return(error_response(400, message: 'Invalid file format'))
+
+      expect { transcribe }.to raise_error(an_instance_of(OpenAi::RequestError), /Invalid file format/)
+    end
+  end
+
   describe '#inspect' do
     it 'never shows the key' do
       expect(client.inspect).to eq('#<OpenAi::Client model=gpt-6-luna api_key=[FILTERED]>')

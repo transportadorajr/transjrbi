@@ -8,7 +8,7 @@ module Evolution
     attribute :alternative_sender, field: %w[data key remoteJidAlt], type: :string
     attribute :from_me, field: %w[data key fromMe], type: :boolean
     attribute :sender_name, field: %w[data pushName], type: :string
-    attribute :content_type, field: %w[data messageType], type: :string
+    attribute :message_type, field: %w[data messageType], type: :string
     attribute :timestamp, field: %w[data messageTimestamp], type: :integer
     attribute :content, field: %w[data message], type: MessageContent
 
@@ -18,6 +18,10 @@ module Evolution
 
     def phone
       [sender, alternative_sender].find { |jid| jid.to_s.end_with?(PHONE_DOMAIN) }&.slice(/\A\d+/)
+    end
+
+    def content_type
+      content&.ephemeral_type || message_type
     end
 
     def body

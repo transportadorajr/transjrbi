@@ -5,11 +5,31 @@ module Copilot
     belongs_to :tenant
     belongs_to :conversation
     belongs_to :whatsapp_message, class_name: 'Whatsapp::Message', inverse_of: :copilot_message
+    belongs_to :reply, class_name: 'Whatsapp::Message', primary_key: :delivery_id, foreign_key: :reply_delivery_id, optional: true, inverse_of: false
 
     validates :whatsapp_message_id, uniqueness: true
     validates :input_tokens, :output_tokens, numericality: { only_integer: true, greater_than_or_equal_to: 0 }, allow_nil: true
-    validates_same_tenant :conversation, :whatsapp_message
+    validates_same_tenant :conversation, :whatsapp_message, :reply
     validate :tools_used_must_be_a_list
+
+    def answered?
+      reply_delivery_id.present?
+    end
+
+    def question
+      case whatsapp_message.content_kind
+      when :image then [I18n.t('copilot.history.image'), whatsapp_message.body].compact_blank.join(' ')
+      when :audio then transcription.presence || I18n.t('copilot.history.audio')
+      when :text then whatsapp_message.body
+      else I18n.t('copilot.history.unsupported')
+      end
+    end
+
+    def register_usage(usage)
+      return if usage.nil?
+
+      update!(input_tokens: input_tokens.to_i + usage.input_tokens.to_i, output_tokens: output_tokens.to_i + usage.output_tokens.to_i)
+    end
 
     private
 
@@ -28,9 +48,11 @@ end
 #  input_tokens        :integer
 #  output_tokens       :integer
 #  tools_used          :jsonb            not null
+#  transcription       :text
 #  created_at          :datetime         not null
 #  updated_at          :datetime         not null
 #  conversation_id     :bigint           not null
+#  reply_delivery_id   :string
 #  tenant_id           :bigint           not null
 #  whatsapp_message_id :bigint           not null
 #

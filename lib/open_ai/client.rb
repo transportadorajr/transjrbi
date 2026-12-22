@@ -6,6 +6,9 @@ module OpenAi
     TIMEOUT = 60
     MAX_RETRIES = 2
     MAX_OUTPUT_TOKENS = 4_096
+    TRANSCRIPTION_MODEL = 'gpt-transcribe'.freeze
+    TRANSCRIPTION_FORMAT = 'json'.freeze
+    TRANSCRIPTION_LANGUAGES = %w[pt].freeze
     ENCRYPTED_REASONING = 'reasoning.encrypted_content'.freeze
     QUOTA_EXCEEDED = 'insufficient_quota'.freeze
 
@@ -27,6 +30,10 @@ module OpenAi
       response
     end
 
+    def transcribe(audio:, filename:, content_type:, keywords: [])
+      Transcription.cast(JSON.parse(create_transcription(audio:, filename:, content_type:, keywords:).to_json))
+    end
+
     def inspect
       "#<#{self.class.name} model=#{model} api_key=[FILTERED]>"
     end
@@ -36,7 +43,20 @@ module OpenAi
     attr_reader :api_key, :model
 
     def create_response(instructions:, input:, tools:)
-      openai.responses.create(Entity.serialize(build_request(instructions:, input:, tools:)).symbolize_keys)
+      with_errors { openai.responses.create(Entity.serialize(build_request(instructions:, input:, tools:)).symbolize_keys) }
+    end
+
+    def create_transcription(audio:, filename:, content_type:, keywords:)
+      request = TranscriptionRequest.new(
+        file: OpenAI::FilePart.new(audio, filename:, content_type:), model: TRANSCRIPTION_MODEL, languages: TRANSCRIPTION_LANGUAGES, keywords:,
+        response_format: TRANSCRIPTION_FORMAT
+      )
+
+      with_errors { openai.audio.transcriptions.create(Entity.serialize(request).symbolize_keys) }
+    end
+
+    def with_errors
+      yield
     rescue OpenAI::Errors::AuthenticationError, OpenAI::Errors::PermissionDeniedError => e
       raise AuthenticationError.new(I18n.t('open_ai.errors.unauthorized', status: e.status), status: e.status)
     rescue OpenAI::Errors::RateLimitError => e

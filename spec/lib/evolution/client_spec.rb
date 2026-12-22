@@ -196,6 +196,24 @@ RSpec.describe Evolution::Client do
     end
   end
 
+  describe '#media' do
+    let(:media_url) { 'https://whatsapp.example.test/chat/getBase64FromMediaMessage/copiloto-jr' }
+
+    it 'downloads the media of a message without recording its content' do
+      base64 = ['a' * 2.megabytes].pack('m0')
+      stub_request(:post, media_url).to_return(
+        status: 201, body: { mimetype: 'image/jpeg', base64:, buffer: nil }.to_json, headers: { 'Content-Type' => 'application/json' },
+      )
+
+      media = client.media('3EB0')
+
+      expect(media).to have_attributes(content_type: 'image/jpeg', base64:)
+      expect(media.inspect).not_to include(base64)
+      expect(WebMock).to have_requested(:post, media_url).with(body: { message: { key: { id: '3EB0' } }, convertToMp4: false }).once
+      expect(Admin::HttpRequest.last.response_body).to eq('{"mimetype":"image/jpeg","base64":"[FILTERED]","buffer":null}')
+    end
+  end
+
   describe '#logout' do
     let(:logout_url) { 'https://whatsapp.example.test/instance/logout/copiloto-jr' }
 

@@ -114,6 +114,18 @@ RSpec.describe Admin::HttpRequests::RecordCommand do
     end
   end
 
+  context 'with a secret that crosses the first megabyte of the response' do
+    let(:secret) { 's' * 2.megabytes }
+
+    before { stub_request(:get, uri.to_s).to_return(status: 200, body: "start #{secret} end", headers: { 'Content-Type' => 'text/html' }) }
+
+    it 'filters it before cutting the body' do
+      perform(Net::HTTP::Get.new(uri), secrets: [secret])
+
+      expect(Admin::HttpRequest.last).to have_attributes(response_body: 'start [FILTERED] end', response_truncated: false)
+    end
+  end
+
   context 'with a page encoded in ISO-8859-1' do
     before { stub_request(:get, uri.to_s).to_return(status: 200, body: 'Relatório'.encode(Encoding::ISO_8859_1), headers: { 'Content-Type' => 'text/html' }) }
 

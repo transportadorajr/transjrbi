@@ -17,11 +17,11 @@ describe 'Evolution webhook', :inline_jobs do
     let!(:account) { create(:evolution_account, tenant:) }
     let!(:send_request) do
       stub_request(:post, 'https://whatsapp.example.test/message/sendText/copiloto-jr')
-        .to_return(status: 201, body: { key: { id: 'ECHO1' } }.to_json, headers: { 'Content-Type' => 'application/json' })
+        .to_return(status: 201, body: { key: { id: 'REPLY1' } }.to_json, headers: { 'Content-Type' => 'application/json' })
     end
 
     context 'when on the app host', :app do
-      scenario 'stores the message once, even when it is delivered twice, without answering it' do
+      scenario 'stores the message once, even when it is delivered twice, without answering it while the AI is not configured' do
         expect { 2.times { deliver('messages.upsert', data) } }.to change(Whatsapp::Message, :count).by(1)
 
         expect(page.status_code).to eq(200)
@@ -30,13 +30,6 @@ describe 'Evolution webhook', :inline_jobs do
           phone: '5511999999999', sender_name: 'Maria', body: 'Olá!', sent_at: Time.zone.at(1_765_459_200)
         )
         expect(send_request).not_to have_been_requested
-      end
-
-      scenario 'echoes the message a single time when the echo is on', flipper: :evolution_echo do
-        expect { 2.times { deliver('messages.upsert', data) } }.to change(Whatsapp::Message, :count).by(2)
-
-        expect(send_request.with(body: { number: '5511999999999', text: 'recebi: Olá!' })).to have_been_requested.once
-        expect(Whatsapp::Message.sent.last).to have_attributes(status_type: 'sent', external_id: 'ECHO1', provider_type: 'evolution')
       end
 
       scenario 'ignores own messages, groups, status and channels' do

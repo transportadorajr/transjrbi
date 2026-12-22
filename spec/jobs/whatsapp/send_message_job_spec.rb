@@ -8,7 +8,7 @@ RSpec.describe Whatsapp::SendMessageJob do
 
     described_class.perform_now(**arguments)
 
-    expect(Whatsapp::SendMessageCommand).to have_received(:call).with(**arguments, device: nil, tenant: nil, delivery_id: an_instance_of(String))
+    expect(Whatsapp::SendMessageCommand).to have_received(:call).with(**arguments, device: nil, tenant: nil, provider: nil, delivery_id: an_instance_of(String))
   end
 
   context 'with a device' do
@@ -19,7 +19,7 @@ RSpec.describe Whatsapp::SendMessageJob do
 
       described_class.perform_now(**arguments, device:)
 
-      expect(Whatsapp::SendMessageCommand).to have_received(:call).with(**arguments, device:, tenant: nil, delivery_id: an_instance_of(String))
+      expect(Whatsapp::SendMessageCommand).to have_received(:call).with(**arguments, device:, tenant: nil, provider: nil, delivery_id: an_instance_of(String))
     end
   end
 
@@ -31,8 +31,16 @@ RSpec.describe Whatsapp::SendMessageJob do
 
       described_class.perform_now(**arguments, tenant_id: tenant.id)
 
-      expect(Whatsapp::SendMessageCommand).to have_received(:call).with(**arguments, device: nil, tenant:, delivery_id: an_instance_of(String))
+      expect(Whatsapp::SendMessageCommand).to have_received(:call).with(**arguments, device: nil, tenant:, provider: nil, delivery_id: an_instance_of(String))
     end
+  end
+
+  it 'sends the message through the given provider' do
+    allow(Whatsapp::SendMessageCommand).to receive(:call)
+
+    described_class.perform_now(**arguments, provider: 'evolution')
+
+    expect(Whatsapp::SendMessageCommand).to have_received(:call).with(hash_including(provider: 'evolution'))
   end
 
   it 'reports the error only after the last attempt' do

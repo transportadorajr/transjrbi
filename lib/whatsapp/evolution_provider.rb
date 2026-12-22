@@ -21,6 +21,12 @@ module Whatsapp
       Result.new(success: true, external_id: client.send_text(phone:, text:).external_id)
     end
 
+    def media(external_id)
+      media = client.media(external_id)
+
+      Media.new(content_type: media.content_type, base64: media.base64)
+    end
+
     def connection
       Connection.new(status: client.connection_state.state || :closed)
     end

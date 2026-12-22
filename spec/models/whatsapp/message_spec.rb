@@ -37,6 +37,16 @@ RSpec.describe Whatsapp::Message do
     expect(message.errors.attribute_names).to contain_exactly(:provider_type, :status_type)
   end
 
+  it 'classifies what the Copilot can do with the content' do
+    kinds = {
+      'conversation' => :text, 'extendedTextMessage' => :text, 'audioMessage' => :audio, 'imageMessage' => :image,
+      'documentMessage' => :unsupported, 'videoMessage' => :unsupported, 'stickerMessage' => :ignored, 'reactionMessage' => :ignored
+    }
+
+    expect(kinds.keys.index_with { |content_type| build(:whatsapp_message, content_type:).content_kind }).to eq(kinds)
+    expect(build(:whatsapp_message, body: nil).content_kind).to eq(:ignored)
+  end
+
   it 'translates the providers and the statuses' do
     expect(described_class.provider_types.keys.map { |key| I18n.t("enums.whatsapp/message.provider_type.#{key}") })
       .to eq(['River WhatsApp', 'Evolution API'])

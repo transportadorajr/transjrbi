@@ -21,6 +21,16 @@ RSpec.describe Evolution::ReceivedMessage do
     end
   end
 
+  describe '#content_type' do
+    it 'is the type of the content inside a temporary message' do
+      message = { 'ephemeralMessage' => { 'message' => { 'messageContextInfo' => {}, 'audioMessage' => { 'seconds' => 3 } } } }
+      payload = { 'messageType' => 'ephemeralMessage', 'message' => message }
+
+      expect(described_class.cast('data' => payload).content_type).to eq('audioMessage')
+      expect(described_class.cast('data' => { 'messageType' => 'imageMessage', 'message' => { 'imageMessage' => {} } }).content_type).to eq('imageMessage')
+    end
+  end
+
   describe '#phone' do
     it 'comes from the address that holds the phone' do
       expect(received.phone).to eq('5511999999999')

@@ -1,5 +1,11 @@
 module Whatsapp
   class Message < ApplicationRecord
+    CONTENT_KINDS = {
+      'conversation' => :text, 'extendedTextMessage' => :text, 'audioMessage' => :audio, 'imageMessage' => :image,
+      'videoMessage' => :unsupported, 'ptvMessage' => :unsupported, 'documentMessage' => :unsupported, 'documentWithCaptionMessage' => :unsupported,
+      'locationMessage' => :unsupported, 'liveLocationMessage' => :unsupported, 'contactMessage' => :unsupported, 'contactsArrayMessage' => :unsupported
+    }.freeze
+
     belongs_to :tenant
     belongs_to :device, optional: true
 
@@ -13,6 +19,12 @@ module Whatsapp
     validates :content_type, :sent_at, presence: true
     validates :external_id, :sender, presence: true, if: :received?
     validates :phone, :body, :status_type, presence: true, if: :sent?
+
+    def content_kind
+      kind = CONTENT_KINDS.fetch(content_type, :ignored)
+
+      kind == :text && body.blank? ? :ignored : kind
+    end
   end
 end
 
