@@ -1,0 +1,9 @@
+<%= render layout: 'integrations/account_form', locals: { account_form: @account_form, url: integrations_open_ai_account_path, key: :open_ai } do |f| %>
+  <div class="col-12 col-lg-6">
+    <%= integration_secret_input(f, :api_key) %>
+  </div>
+  <div class="col-12 col-lg-6">
+    <%= f.input :default_model, hint: t('integrations.accounts.edit.open_ai_default_model_hint'),
+                                input_html: { class: 'form-control', autocomplete: 'off', autocapitalize: 'none' } %>
+  </div>
+<% end %>

@@ -12,6 +12,8 @@ aparece para quem tem permissão de Integrações.
   enviar mensagens.
 - **TomTom:** chave usada para calcular as distâncias das rotas e os trechos vazios das viagens.
 - **Cloudflare R2:** conta e bucket onde as imagens da sua empresa são guardadas.
+- **OpenAI:** chave e modelo de inteligência artificial que o Copiloto JR vai usar para responder
+  às mensagens.
 
 O acesso ao servidor de WhatsApp do Copiloto JR fica em uma tela própria, no menu
 **Integrações > Evolution API**.
@@ -29,6 +31,10 @@ No **Cloudflare R2** você informa o ID da conta Cloudflare (os 32 caracteres qu
 painel do R2) e o nome do bucket. As chaves de acesso são configuradas pelo time da River, e o
 quadro só aparece como **Configurada** quando elas também estiverem prontas.
 
+Na **OpenAI** você informa a chave da API, criada no painel da OpenAI, e o modelo. O campo
+**Modelo** já vem preenchido com o mais barato, o `gpt-6-luna`. Troque-o só se precisar de respostas
+mais elaboradas, porque os modelos maiores custam mais por mensagem.
+
 Em **Integrações > Evolution API** você informa o endereço do servidor e a chave global. O nome
 da instância é opcional. O token da instância é gerado pelo sistema: preencha só se a instância já
 existir no servidor. Se você trocar o nome da instância, será preciso conectar o número de novo.
@@ -44,4 +50,5 @@ trocá-lo.
 - **TomTom:** as distâncias novas e os trechos vazios deixam de ser calculados. As rotas já
   calculadas continuam aparecendo.
 - **Cloudflare R2:** não é possível guardar novas imagens nem abrir as que já foram enviadas.
+- **OpenAI:** o Copiloto JR não consegue gerar respostas com inteligência artificial.
 - **Evolution API:** não é possível conectar o número do Copiloto JR.

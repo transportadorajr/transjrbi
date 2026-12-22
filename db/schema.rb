@@ -10,14 +10,14 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_22_171026) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_22_183600) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
 
   # Custom types defined in this database.
   # Note that some types may not work with other database engines. Be careful if changing database.
-  create_enum "admin_http_request_integration_type", ["atua", "tomtom", "gerensat", "whatsapp", "evolution"]
+  create_enum "admin_http_request_integration_type", ["atua", "tomtom", "gerensat", "whatsapp", "evolution", "open_ai"]
   create_enum "atua_customer_country_type", ["argentina", "paraguay", "uruguay", "chile", "bolivia", "other", "united_states", "italy"]
   create_enum "atua_device_registration_status_type", ["code_sent", "confirmed", "failed"]
   create_enum "atua_import_error_type", ["configuration", "authentication", "device_verification", "session", "download", "spreadsheet", "layout", "conversion", "unexpected"]
@@ -1516,6 +1516,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_171026) do
     t.index ["tenant_id"], name: "index_maintenance_services_on_tenant_id"
   end
 
+  create_table "open_ai_accounts", force: :cascade do |t|
+    t.bigint "tenant_id", null: false
+    t.text "api_key"
+    t.string "default_model", default: "gpt-6-luna", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["tenant_id"], name: "index_open_ai_accounts_on_tenant_id", unique: true
+  end
+
   create_table "own_fleets", force: :cascade do |t|
     t.bigint "tenant_id", null: false
     t.string "plates", default: [], null: false, array: true
@@ -2130,6 +2139,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_171026) do
   add_foreign_key "maintenance_part_movements", "users", column: "created_by_id"
   add_foreign_key "maintenance_parts", "tenants"
   add_foreign_key "maintenance_services", "tenants"
+  add_foreign_key "open_ai_accounts", "tenants"
   add_foreign_key "own_fleets", "tenants"
   add_foreign_key "product_groups", "product_groups", column: "parent_id"
   add_foreign_key "product_groups", "tenants"

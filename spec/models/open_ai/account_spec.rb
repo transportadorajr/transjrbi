@@ -1,0 +1,28 @@
+require 'rails_helper'
+
+RSpec.describe OpenAi::Account do
+  it 'is configured only with the api key' do
+    expect(build(:open_ai_account)).to be_configured
+    expect(build(:open_ai_account, api_key: nil)).not_to be_configured
+  end
+
+  it 'uses the cheapest model by default' do
+    expect(create(:open_ai_account).reload.default_model).to eq('gpt-6-luna')
+  end
+
+  it 'requires a model' do
+    expect(build(:open_ai_account, default_model: nil)).not_to be_valid
+  end
+
+  it 'allows a single account per tenant' do
+    account = create(:open_ai_account)
+
+    expect(build(:open_ai_account, tenant: account.tenant)).not_to be_valid
+  end
+
+  it 'stores the api key encrypted' do
+    account = create(:open_ai_account, api_key: 'tenant-key')
+
+    expect(described_class.connection.select_value("SELECT api_key FROM open_ai_accounts WHERE id = #{account.id}")).not_to include('tenant-key')
+  end
+end

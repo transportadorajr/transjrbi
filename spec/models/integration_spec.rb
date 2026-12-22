@@ -11,7 +11,7 @@ RSpec.describe Integration do
       integrations = described_class.all_for(tenant)
 
       expect(integrations.map { |integration| [integration.key, integration.account, integration.configured?] })
-        .to eq([[:atua, nil, false], [:whatsapp, nil, false], [:tomtom, account, true], [:r2, nil, false]])
+        .to eq([[:atua, nil, false], [:whatsapp, nil, false], [:tomtom, account, true], [:r2, nil, false], [:open_ai, nil, false]])
       expect(integrations.third.updated_at).to eq(account.updated_at)
       expect(integrations.first.updated_at).to be_nil
     end
