@@ -5,9 +5,9 @@ RSpec.describe Copilot::DisconnectCommand do
 
   before { allow(Evolution::NotifyDisconnectionCommand).to receive(:call) }
 
-  def receive_close(second = 2)
+  def receive_close
     Evolution::UpdateConnectionCommand.call(
-      Evolution::Account.find(account.id), 'date_time' => "2026-12-21T10:00:0#{second}.000Z", 'data' => { 'state' => 'close', 'statusReason' => 401 }
+      Evolution::Account.find(account.id), 'date_time' => '2026-12-21T10:00:02.000Z', 'data' => { 'state' => 'close', 'statusReason' => 401 }
     )
   end
 
@@ -40,6 +40,16 @@ RSpec.describe Copilot::DisconnectCommand do
 
       expect(account.reload).to be_connection_closed
       expect(Evolution::NotifyDisconnectionCommand).not_to have_received(:call)
+    end
+
+    it 'can run again without changing since when the number is disconnected' do
+      stub_request(:delete, logout_url).to_return({ body: { status: 'SUCCESS' }.to_json }, { status: 400, body: { error: 'Bad Request' }.to_json })
+
+      described_class.call(account.tenant)
+      changed_at = account.reload.connection_changed_at
+
+      expect { travel(1.minute) { described_class.call(account.tenant) } }.not_to raise_error
+      expect(account.reload).to have_attributes(connection_status_type: 'closed', connection_changed_at: changed_at)
     end
 
     [400, 404].each do |status|

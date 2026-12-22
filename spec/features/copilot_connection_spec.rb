@@ -289,6 +289,10 @@ describe 'Copiloto connection' do
         visit path
         expect(page.status_code).to eq(404)
       end
+
+      page.driver.submit :delete, copilot_connection_path, {}
+
+      expect(page.status_code).to eq(404)
     end
   end
 end

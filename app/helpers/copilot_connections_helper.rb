@@ -30,7 +30,6 @@ module CopilotConnectionsHelper
 
   def copilot_connection_action(state)
     return copilot_connection_refresh_link if COPILOT_REFRESHABLE_STATES.include?(state)
-
     return unless can?(:update, :copilot_connection)
 
     case state
