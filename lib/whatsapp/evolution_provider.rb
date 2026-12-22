@@ -29,6 +29,11 @@ module Whatsapp
       QrCode.new(code: client.qr_code.code)
     end
 
+    def disconnect
+      client.logout
+      Connection.new(status: :closed)
+    end
+
     private
 
     attr_reader :client

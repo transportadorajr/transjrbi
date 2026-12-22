@@ -38,6 +38,15 @@ RSpec.describe Whatsapp::EvolutionProvider do
     end
   end
 
+  describe '#disconnect' do
+    it 'closes the session and returns the common connection' do
+      allow(client).to receive(:logout).and_return(Evolution::LogoutResult.new(status: 'SUCCESS'))
+
+      expect(provider.disconnect).to be_a(Whatsapp::Connection).and have_attributes(status: :closed)
+      expect(client).to have_received(:logout)
+    end
+  end
+
   describe '.incoming_message' do
     it 'converts the message of the webhook to the common entity' do
       message = Evolution::ReceivedMessage.cast(

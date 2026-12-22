@@ -1,4 +1,5 @@
-<div class="card form-card" data-controller="frame-polling">
+<%= content_tag :div, class: 'card form-card',
+                      data: { controller: 'frame-polling', frame_polling_watch_interval_value: CopilotConnectionsHelper::COPILOT_WATCH_INTERVAL } do %>
   <div class="form-card-body">
     <%= turbo_frame_tag CopilotConnectionsHelper::COPILOT_CONNECTION_FRAME_ID,
                         src: copilot_connection_status_path,
@@ -12,4 +13,4 @@
       <%= button_tag t('.renew'), type: :button, class: 'btn btn-primary btn-round px-4', data: { action: 'frame-polling#restart' } %>
     </div>
   </div>
-</div>
+<% end %>

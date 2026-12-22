@@ -1,6 +1,6 @@
-<div class="d-flex flex-column align-items-center gap-3 text-center py-4">
+<%= content_tag :div, class: 'd-flex flex-column align-items-center gap-3 text-center py-4', data: copilot_connection_polling_data(state) do %>
   <%= copilot_connection_badge(state) %>
   <p class="text-muted mb-0"><%= t(state, scope: 'copilot.connection_statuses.text') %></p>
   <%= copilot_connection_since(connection) %>
   <%= copilot_connection_action(state) %>
-</div>
+<% end %>

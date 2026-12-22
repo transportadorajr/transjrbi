@@ -140,7 +140,7 @@ Rails.application.routes.draw do
     end
 
     namespace :copilot do
-      resource :connection, only: %i[show create]
+      resource :connection, only: %i[show create destroy]
       resource :connection_status, only: :show
     end
 

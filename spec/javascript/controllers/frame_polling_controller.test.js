@@ -5,7 +5,8 @@ import FramePollingController from '../../../app/javascript/controllers/frame_po
 const tick = (ms = 0) => new Promise(resolve => setTimeout(resolve, ms));
 
 const html = `
-  <div data-controller="frame-polling" data-frame-polling-interval-value="10" data-frame-polling-limit-value="2">
+  <div data-controller="frame-polling" data-frame-polling-interval-value="10" data-frame-polling-limit-value="2"
+       data-frame-polling-watch-interval-value="10">
     <div id="frame" data-frame-polling-target="frame" data-action="turbo:frame-load->frame-polling#schedule">
       <p data-frame-polling-target="pending"></p>
     </div>
@@ -62,6 +63,38 @@ describe('FramePollingController', () => {
     await tick(40);
 
     expect(reloads).toBe(0);
+  });
+
+  it('keeps watching past the limit and stops when the state is no longer watched', async () => {
+    frame().innerHTML = '<p data-frame-polling-target="watched"></p>';
+    load();
+    await tick(80);
+
+    expect(reloads).toBeGreaterThan(2);
+    expect(expired().classList.contains('d-none')).toBe(true);
+
+    frame().innerHTML = '';
+    await tick(20);
+    const total = reloads;
+    await tick(40);
+
+    expect(reloads).toBe(total);
+  });
+
+  it('does not reload a watched frame while the page is hidden', async () => {
+    let hidden = true;
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => hidden });
+    frame().innerHTML = '<p data-frame-polling-target="watched"></p>';
+    load();
+    await tick(40);
+
+    expect(reloads).toBe(0);
+
+    hidden = false;
+    await tick(40);
+    delete document.hidden;
+
+    expect(reloads).toBeGreaterThan(0);
   });
 
   it('stops reloading once the page is left', async () => {

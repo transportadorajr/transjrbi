@@ -3,6 +3,7 @@ module Evolution
     SEND_TEXT_PATH = 'message/sendText'.freeze
     CONNECTION_STATE_PATH = 'instance/connectionState'.freeze
     CONNECT_PATH = 'instance/connect'.freeze
+    LOGOUT_PATH = 'instance/logout'.freeze
     QR_CODE_SECRETS = %w[code base64 pairingCode].freeze
 
     class << self
@@ -27,6 +28,10 @@ module Evolution
       raise Whatsapp::RequestError, I18n.t('evolution.errors.rejected', path:, status: 200, message: payload['message']) if payload['error']
 
       QrCode.cast(payload)
+    end
+
+    def logout
+      LogoutResult.cast(request(Net::HTTP::Delete, instance_path(LOGOUT_PATH)))
     end
   end
 end
