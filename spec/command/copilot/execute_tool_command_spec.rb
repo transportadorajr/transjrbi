@@ -1,0 +1,47 @@
+require 'rails_helper'
+
+RSpec.describe Copilot::ExecuteToolCommand do
+  let!(:tenant) { create(:tenant) }
+
+  context 'with an active driver' do
+    let!(:contact) { create(:copilot_contact, :driver, tenant:) }
+    let!(:document) { create(:atua_transport_document, tenant:, driver_code: contact.driver.code, issued_at: 1.day.ago) }
+    let!(:other_document) { create(:atua_transport_document, tenant:, driver_code: contact.driver.code + 1, issued_at: 1.day.ago) }
+
+    before { create(:copilot_faq, tenant:) }
+
+    it 'runs the requested tool' do
+      orders = described_class.call(contact, 'ordens_e_infos', { 'number' => document.number })
+
+      expect(orders[:documents_without_manifest].pluck(:number)).to eq([document.number])
+      expect(described_class.call(contact, 'agenda_manutencao')[:status]).to eq(:not_found)
+      expect(described_class.call(contact, 'duvidas_frequentes', { 'question' => 'comprovante' })[:status]).to eq(:ok)
+    end
+
+    it 'ignores arguments the tool does not declare' do
+      orders = described_class.call(contact, 'ordens_e_infos', { 'driver_code' => other_document.driver_code, 'tenant_id' => 0 })
+
+      expect(orders[:documents_without_manifest].pluck(:number)).to eq([document.number])
+    end
+
+    it 'refuses an unknown tool' do
+      expect(described_class.call(contact, 'destroy_all')).to eq(status: :unknown_tool)
+    end
+
+    it 'answers nothing to a deactivated contact' do
+      contact.update!(activated: false)
+
+      expect(described_class::TOOLS.keys.map { |name| described_class.call(contact, name) }).to all(eq(status: :no_access))
+    end
+
+    it 'answers nothing when the driver was removed' do
+      contact.driver.destroy!
+
+      expect(described_class.call(contact.reload, 'ordens_e_infos')).to eq(status: :no_access)
+    end
+  end
+
+  it 'answers nothing without a contact' do
+    expect(described_class.call(nil, 'duvidas_frequentes')).to eq(status: :no_access)
+  end
+end

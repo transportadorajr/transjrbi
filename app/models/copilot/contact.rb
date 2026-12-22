@@ -51,6 +51,17 @@ module Copilot
       driver || employee&.driver
     end
 
+    def data_access?
+      activated? && (profile_administrative? || effective_driver.present?)
+    end
+
+    def transport_documents
+      documents = tenant.atua_transport_documents.active.not_canceled.freights.without_value_complements
+      return documents if profile_administrative?
+
+      effective_driver ? documents.by_driver(effective_driver.code) : documents.none
+    end
+
     private
 
     def driver_profile_must_have_driver

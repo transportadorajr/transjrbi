@@ -2,9 +2,50 @@ module Copilot
   class Faq < ApplicationRecord
     include Activatable
 
+    SEARCH_LANGUAGE = 'portuguese'.freeze
+    SEARCH_WEIGHTS = { question: 'A', category: 'B', answer: 'C' }.freeze
+    PLURAL_ENDING = ['oes\\M', 'ao', 'g'].freeze
+
     belongs_to :tenant
 
     validates :question, :answer, presence: true
+
+    scope :search, ->(text) {
+      query = search_query(text)
+
+      where(Arel::Nodes::InfixOperation.new('@@', Arel::Nodes::Grouping.new(search_document), query))
+        .order(sql_function('ts_rank', search_document, query).desc, :id)
+    }
+
+    class << self
+      def search_document
+        SEARCH_WEIGHTS
+          .map { |column, weight| sql_function('setweight', search_vector(column), weight) }
+          .reduce { |document, vector| Arel::Nodes::InfixOperation.new('||', document, vector) }
+      end
+
+      def search_vector(column)
+        sql_function('to_tsvector', SEARCH_LANGUAGE, normalized(sql_function('COALESCE', arel_table[column], '')))
+      end
+
+      def search_query(text)
+        terms = sql_cast(sql_function('plainto_tsquery', SEARCH_LANGUAGE, normalized(text)), 'text')
+
+        sql_cast(sql_function('replace', terms, '&', '|'), 'tsquery')
+      end
+
+      def normalized(text)
+        sql_function('regexp_replace', sql_function('lower', sql_function('unaccent', text)), *PLURAL_ENDING)
+      end
+
+      def sql_cast(node, type)
+        sql_function('CAST', node.as(type))
+      end
+
+      def sql_function(name, *arguments)
+        Arel::Nodes::NamedFunction.new(name, arguments.map { |argument| argument.is_a?(String) ? Arel::Nodes.build_quoted(argument) : argument })
+      end
+    end
   end
 end
 

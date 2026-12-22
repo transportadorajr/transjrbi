@@ -346,6 +346,17 @@ RSpec.describe Atua::TransportDocument do
     end
   end
 
+  describe '.without_value_complements' do
+    let!(:document) { create(:atua_transport_document) }
+    let!(:without_issue_kind) { create(:atua_transport_document, issue_kind: nil) }
+
+    before { create(:atua_transport_document, issue_kind: described_class::VALUE_COMPLEMENT) }
+
+    it 'keeps the documents that do not complement the value of another one' do
+      expect(described_class.without_value_complements).to contain_exactly(document, without_issue_kind)
+    end
+  end
+
   describe '.commissionable' do
     context 'with normal, complement, CE, canceled and removed documents' do
       let!(:normal) { create(:atua_transport_document, tenant:) }

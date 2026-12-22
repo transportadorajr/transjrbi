@@ -39,11 +39,13 @@ construir o orquestrador.
 Consequências no plano:
 
 - Ficam bloqueadas as etapas do núcleo do Copiloto que dependem do modelo: cliente do provedor de
-  IA, orquestrador, ferramentas, "digitando"/divisão de respostas e "falar com atendente" (etapas
-  11 a 16 do plano), e as telas do painel que dependem delas.
+  IA, orquestrador, "digitando"/divisão de respostas e "falar com atendente" (etapas 11 e 14 a 16 do
+  plano), e as telas do painel que dependem delas. A ferramenta de próxima carga (etapa 13) espera a
+  decisão 2.7.
 - Seguem normalmente as etapas que não dependem da IA: infraestrutura da Evolution, o
-  `Whatsapp::Adapter`, o cliente da Evolution, a criação da instância, o webhook (etapas 2 a 9) e as
-  tabelas do Copiloto (etapa 10).
+  `Whatsapp::Adapter`, o cliente da Evolution, a criação da instância, o webhook (etapas 2 a 9), as
+  tabelas do Copiloto (etapa 10) e as ferramentas de ordens, manutenção e dúvidas frequentes (etapa
+  12), que são só consultas ao banco do JR BI e ainda não são chamadas por ninguém.
 - O provedor de IA, o limite mensal de gasto e a chave em nome da empresa voltam a ser discutidos
   quando o número for decidido.
 
