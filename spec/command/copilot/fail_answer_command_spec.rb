@@ -5,21 +5,26 @@ RSpec.describe Copilot::FailAnswerCommand do
 
   before { allow(Rails.error).to receive(:report) }
 
-  it 'keeps the error and apologizes' do
-    message = create(:copilot_message)
+  context 'with a message waiting for the answer' do
+    let!(:message) { create(:copilot_message) }
 
-    described_class.call(message.whatsapp_message, error)
+    it 'keeps the error and apologizes' do
+      described_class.call(message.whatsapp_message, error)
 
-    expect(message.reload).to have_attributes(error_message: 'Fora do ar', answered?: true)
-    expect(Whatsapp::SendMessageJob).to have_been_enqueued.with(hash_including(text: I18n.t('copilot.replies.failure'))).once
+      expect(message.reload).to have_attributes(error_message: 'Fora do ar', answered?: true)
+      expect(Whatsapp::SendMessageJob).to have_been_enqueued.with(hash_including(text: I18n.t('copilot.replies.failure'))).once
+    end
   end
 
-  it 'only reports when the message was answered, has no conversation or was removed' do
-    answered = create(:copilot_message, reply_delivery_id: 'job-1')
+  context 'with an answered message and one without conversation' do
+    let!(:answered) { create(:copilot_message, reply_delivery_id: 'job-1') }
+    let!(:whatsapp_message) { create(:whatsapp_message) }
 
-    [answered.whatsapp_message, create(:whatsapp_message), nil].each { |item| described_class.call(item, error) }
+    it 'only reports the error, as for a removed message' do
+      [answered.whatsapp_message, whatsapp_message, nil].each { |item| described_class.call(item, error) }
 
-    expect(Whatsapp::SendMessageJob).not_to have_been_enqueued
-    expect(Rails.error).to have_received(:report).with(error, severity: :error).exactly(3).times
+      expect(Whatsapp::SendMessageJob).not_to have_been_enqueued
+      expect(Rails.error).to have_received(:report).with(error, severity: :error).exactly(3).times
+    end
   end
 end

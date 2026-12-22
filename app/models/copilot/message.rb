@@ -9,7 +9,7 @@ module Copilot
 
     validates :whatsapp_message_id, uniqueness: true
     validates :input_tokens, :output_tokens, numericality: { only_integer: true, greater_than_or_equal_to: 0 }, allow_nil: true
-    validates_same_tenant :conversation, :whatsapp_message
+    validates_same_tenant :conversation, :whatsapp_message, :reply
     validate :tools_used_must_be_a_list
 
     def answered?

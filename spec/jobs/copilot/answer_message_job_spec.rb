@@ -18,11 +18,14 @@ RSpec.describe Copilot::AnswerMessageJob do
     expect(Copilot::AnswerMessageCommand).to have_received(:call).with(whatsapp_message)
   end
 
-  it 'handles the messages of a phone one at a time' do
-    other_message = create(:whatsapp_message, tenant:, phone: '5511988888888')
-    keys = [whatsapp_message, other_message].map { |message| described_class.new(message.id).good_job_concurrency_key }
+  context 'with a message of another phone' do
+    let!(:other_message) { create(:whatsapp_message, tenant:, phone: '5511988888888') }
 
-    expect(keys).to eq(["copilot-answer:#{tenant.id}:5511999999999", "copilot-answer:#{tenant.id}:5511988888888"])
+    it 'handles the messages of each phone one at a time' do
+      keys = [whatsapp_message, other_message].map { |message| described_class.new(message.id).good_job_concurrency_key }
+
+      expect(keys).to eq(["copilot-answer:#{tenant.id}:5511999999999", "copilot-answer:#{tenant.id}:5511988888888"])
+    end
   end
 
   it 'tries again when the AI is unavailable, without apologizing yet' do

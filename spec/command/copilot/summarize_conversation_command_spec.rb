@@ -13,33 +13,37 @@ RSpec.describe Copilot::SummarizeConversationCommand do
     end
   end
 
-  it 'waits until there are enough messages' do
-    messages = add_messages(14)
+  context 'with few messages' do
+    let!(:messages) { add_messages(14) }
 
-    expect { described_class.call(conversation, message: messages.last) }.not_to(change { conversation.reload.attributes })
-    expect(open_ai_requests).to be_empty
+    it 'waits until there are enough messages' do
+      expect { described_class.call(conversation, message: messages.last) }.not_to(change { conversation.reload.attributes })
+      expect(open_ai_requests).to be_empty
+    end
   end
 
-  it 'condenses the older messages, keeps the last ten and charges the message' do
-    messages = add_messages(15)
-    stub_open_ai(open_ai_text('Resumo novo'))
+  context 'with enough messages' do
+    let!(:messages) { add_messages(15) }
 
-    described_class.call(conversation, message: messages.last)
+    it 'condenses the older messages, keeps the last ten and charges the message' do
+      stub_open_ai(open_ai_text('Resumo novo'))
 
-    expect(conversation.reload.summary).to eq('Resumo novo')
-    expect(conversation.unsummarized_messages).to eq(messages.last(10))
-    expect(open_ai_requests.sole['input'].sole['content']).to include('Antes', 'Pergunta 4.').and not_include('Pergunta 5.')
-    expect(messages.last.reload.input_tokens).to eq(100)
-  end
+      described_class.call(conversation, message: messages.last)
 
-  it 'keeps the conversation as it was when the AI fails' do
-    messages = add_messages(15)
-    stub_open_ai(open_ai_error(400))
-    allow(Rails.error).to receive(:report)
+      expect(conversation.reload.summary).to eq('Resumo novo')
+      expect(conversation.unsummarized_messages).to eq(messages.last(10))
+      expect(open_ai_requests.sole['input'].sole['content']).to include('Antes', 'Pergunta 4.').and not_include('Pergunta 5.')
+      expect(messages.last.reload.input_tokens).to eq(100)
+    end
 
-    described_class.call(conversation, message: messages.last)
+    it 'keeps the conversation as it was when the AI fails' do
+      stub_open_ai(open_ai_error(400))
+      allow(Rails.error).to receive(:report)
 
-    expect(conversation.reload).to have_attributes(summary: 'Antes', summarized_at: nil)
-    expect(Rails.error).to have_received(:report).with(an_instance_of(OpenAi::RequestError), severity: :error).once
+      described_class.call(conversation, message: messages.last)
+
+      expect(conversation.reload).to have_attributes(summary: 'Antes', summarized_at: nil)
+      expect(Rails.error).to have_received(:report).with(an_instance_of(OpenAi::RequestError), severity: :error).once
+    end
   end
 end

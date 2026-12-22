@@ -11,9 +11,13 @@ RSpec.describe Copilot::ReplyCommand do
     expect(message.conversation.reload.last_activity_at).to be_within(1.minute).of(Time.current)
   end
 
-  it 'sends without a link when the message has no conversation' do
-    described_class.call(create(:whatsapp_message), 'Oi!')
+  context 'with a message without conversation' do
+    let!(:whatsapp_message) { create(:whatsapp_message) }
 
-    expect(Whatsapp::SendMessageJob).to have_been_enqueued.with(hash_including(phone: '+5511999999999', text: 'Oi!')).once
+    it 'sends without a link' do
+      described_class.call(whatsapp_message, 'Oi!')
+
+      expect(Whatsapp::SendMessageJob).to have_been_enqueued.with(hash_including(phone: '+5511999999999', text: 'Oi!')).once
+    end
   end
 end

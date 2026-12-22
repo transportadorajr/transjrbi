@@ -52,7 +52,9 @@ RSpec.describe Copilot::OpenConversationCommand do
   end
 
   context 'with a conversation of another contact' do
-    before { create(:copilot_conversation, contact: create(:copilot_contact, tenant: contact.tenant), summary: 'De outra pessoa') }
+    let!(:other_contact) { create(:copilot_contact, tenant: contact.tenant) }
+
+    before { create(:copilot_conversation, contact: other_contact, summary: 'De outra pessoa') }
 
     it 'never uses it' do
       expect(call.conversation).to have_attributes(contact:, summary: nil)

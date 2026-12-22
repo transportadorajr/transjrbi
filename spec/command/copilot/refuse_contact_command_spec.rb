@@ -13,11 +13,14 @@ RSpec.describe Copilot::RefuseContactCommand do
     expect(Whatsapp::SendMessageJob).to have_been_enqueued.twice
   end
 
-  it 'answers each number and tenant on its own' do
-    messages = [message, create(:whatsapp_message, tenant: message.tenant, phone: '5511988888888'), create(:whatsapp_message)]
+  context 'with messages of another number and of another tenant' do
+    let!(:other_number) { create(:whatsapp_message, tenant: message.tenant, phone: '5511988888888') }
+    let!(:other_tenant) { create(:whatsapp_message) }
 
-    messages.each { |item| described_class.call(item) }
+    it 'answers each one on its own' do
+      [message, other_number, other_tenant].each { |item| described_class.call(item) }
 
-    expect(Whatsapp::SendMessageJob).to have_been_enqueued.exactly(3).times
+      expect(Whatsapp::SendMessageJob).to have_been_enqueued.exactly(3).times
+    end
   end
 end

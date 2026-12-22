@@ -7,6 +7,7 @@ module OpenAi
     MAX_RETRIES = 2
     MAX_OUTPUT_TOKENS = 4_096
     TRANSCRIPTION_MODEL = 'gpt-transcribe'.freeze
+    TRANSCRIPTION_FORMAT = 'json'.freeze
     TRANSCRIPTION_LANGUAGES = %w[pt].freeze
     ENCRYPTED_REASONING = 'reasoning.encrypted_content'.freeze
     QUOTA_EXCEEDED = 'insufficient_quota'.freeze
@@ -46,11 +47,12 @@ module OpenAi
     end
 
     def create_transcription(audio:, filename:, content_type:, keywords:)
-      file = OpenAI::FilePart.new(audio, filename:, content_type:)
+      request = TranscriptionRequest.new(
+        file: OpenAI::FilePart.new(audio, filename:, content_type:), model: TRANSCRIPTION_MODEL, languages: TRANSCRIPTION_LANGUAGES, keywords:,
+        response_format: TRANSCRIPTION_FORMAT
+      )
 
-      with_errors do
-        openai.audio.transcriptions.create(file:, keywords:, model: TRANSCRIPTION_MODEL, languages: TRANSCRIPTION_LANGUAGES, response_format: :json)
-      end
+      with_errors { openai.audio.transcriptions.create(Entity.serialize(request).symbolize_keys) }
     end
 
     def with_errors

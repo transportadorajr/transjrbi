@@ -24,6 +24,19 @@ RSpec.describe Copilot::Conversation do
     end
   end
 
+  context 'with messages before and after the summary' do
+    let!(:conversation) { create(:copilot_conversation) }
+    let!(:newer) { create(:copilot_message, conversation:, created_at: 1.minute.ago) }
+    let!(:older) { create(:copilot_message, conversation:, created_at: 1.hour.ago) }
+
+    it 'returns in order the ones the summary does not cover' do
+      expect(conversation.unsummarized_messages).to eq([older, newer])
+
+      conversation.update!(summarized_at: older.reload.created_at)
+      expect(conversation.unsummarized_messages).to eq([newer])
+    end
+  end
+
   context 'with a message' do
     let!(:message) { create(:copilot_message) }
 

@@ -1010,6 +1010,7 @@ pt-BR:
         error_message: Erro da IA
         transcription: Transcrição do áudio
         reply_delivery_id: Envio da resposta
+        reply: Resposta
       copilot/faq:
         tenant: Empresa
         question: Pergunta
@@ -1134,6 +1135,8 @@ pt-BR:
             conversation:
               other_tenant: deve ser da mesma empresa da mensagem
             whatsapp_message:
+              other_tenant: deve ser da mesma empresa da mensagem
+            reply:
               other_tenant: deve ser da mesma empresa da mensagem
         time_card:
           attributes:

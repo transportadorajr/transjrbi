@@ -3,6 +3,13 @@ require 'rails_helper'
 RSpec.describe Copilot::ReadMediaCommand do
   let!(:tenant) { create(:tenant) }
   let!(:conversation) { create(:copilot_conversation, contact: create(:copilot_contact, tenant:)) }
+  let!(:text) { create(:copilot_message, conversation:, whatsapp_message: create(:whatsapp_message, tenant:, provider_type: :evolution)) }
+  let!(:audio) do
+    create(:copilot_message, conversation:, whatsapp_message: create(:whatsapp_message, tenant:, content_type: 'audioMessage', provider_type: :evolution))
+  end
+  let!(:image) do
+    create(:copilot_message, conversation:, whatsapp_message: create(:whatsapp_message, tenant:, content_type: 'imageMessage', provider_type: :evolution))
+  end
   let(:adapter) { instance_double(Whatsapp::Adapter) }
 
   before do
@@ -11,22 +18,17 @@ RSpec.describe Copilot::ReadMediaCommand do
     allow(Rails.error).to receive(:report)
   end
 
-  def message(content_type)
-    create(:copilot_message, conversation:, whatsapp_message: create(:whatsapp_message, tenant:, content_type:, provider_type: :evolution))
-  end
-
   def stub_media(content, content_type)
     allow(adapter).to receive(:media).and_return(Whatsapp::Media.new(content_type:, base64: [content].pack('m0')))
   end
 
   it 'reads nothing from a text' do
-    expect(described_class.call(message('conversation'))).to have_attributes(image_url: nil, failure: nil)
+    expect(described_class.call(text)).to have_attributes(image_url: nil, failure: nil)
   end
 
   it 'transcribes an audio once' do
     stub_media('audio', 'audio/ogg; codecs=opus')
     request = stub_transcription(' Cadê minha carga? ')
-    audio = message('audioMessage')
 
     2.times { expect(described_class.call(audio).failure).to be_nil }
 
@@ -37,21 +39,21 @@ RSpec.describe Copilot::ReadMediaCommand do
   it 'returns the photo as a data URL' do
     stub_media('photo', 'image/jpeg')
 
-    expect(described_class.call(message('imageMessage')).image_url).to eq("data:image/jpeg;base64,#{['photo'].pack('m0')}")
+    expect(described_class.call(image).image_url).to eq("data:image/jpeg;base64,#{['photo'].pack('m0')}")
   end
 
   it 'refuses a file bigger than the limit' do
     stub_media('a' * (described_class::MAX_SIZE + 1.kilobyte), 'image/jpeg')
 
-    expect(described_class.call(message('imageMessage')).failure).to eq(:too_large)
+    expect(described_class.call(image).failure).to eq(:too_large)
   end
 
   it 'refuses formats the AI does not read and empty files' do
-    [['audioMessage', 'a', 'audio/amr', :unreadable_audio], ['imageMessage', 'a', 'image/heic', :unreadable_image],
-     ['audioMessage', '', 'audio/ogg', :unreadable_audio], ['imageMessage', '', 'image/jpeg', :unreadable_image]].each do |type, content, mime, failure|
+    [[audio, 'a', 'audio/amr', :unreadable_audio], [image, 'a', 'image/heic', :unreadable_image],
+     [audio, '', 'audio/ogg', :unreadable_audio], [image, '', 'image/jpeg', :unreadable_image]].each do |message, content, mime, failure|
       stub_media(content, mime)
 
-      expect(described_class.call(message(type)).failure).to eq(failure)
+      expect(described_class.call(message).failure).to eq(failure)
     end
   end
 
@@ -59,13 +61,12 @@ RSpec.describe Copilot::ReadMediaCommand do
     stub_media('audio', 'audio/ogg')
     stub_transcription(' ')
 
-    expect(described_class.call(message('audioMessage')).failure).to eq(:unreadable_audio)
+    expect(described_class.call(audio).failure).to eq(:unreadable_audio)
   end
 
   it 'reports a refused audio and keeps the error' do
     stub_media('audio', 'audio/ogg')
     stub_request(:post, OpenAiResponses::TRANSCRIPTIONS_URL).to_return(open_ai_error(400, message: 'Invalid file'))
-    audio = message('audioMessage')
 
     expect(described_class.call(audio).failure).to eq(:unreadable_audio)
     expect(audio.reload.error_message).to include('Invalid file')
@@ -76,7 +77,7 @@ RSpec.describe Copilot::ReadMediaCommand do
     [Whatsapp::UnavailableError, Whatsapp::UnknownDeliveryError, Whatsapp::AuthenticationError].each do |error|
       allow(adapter).to receive(:media).and_raise(error)
 
-      expect { described_class.call(message('imageMessage')) }.to raise_error(error)
+      expect { described_class.call(image) }.to raise_error(error)
     end
   end
 end
