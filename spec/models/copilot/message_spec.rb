@@ -19,6 +19,22 @@ RSpec.describe Copilot::Message do
     expect(message.reload).to have_attributes(input_tokens: 120, output_tokens: 0, tools_used:, error_message: 'Timeout')
   end
 
+  it 'adds the tokens of each call to the AI' do
+    message = create(:copilot_message)
+
+    2.times { message.register_usage(OpenAi::Usage.new(input_tokens: 10, output_tokens: 2)) }
+    message.register_usage(nil)
+
+    expect(message.reload).to have_attributes(input_tokens: 20, output_tokens: 4)
+  end
+
+  it 'finds the reply by the job that sent it' do
+    message = create(:copilot_message, reply_delivery_id: 'job-1')
+    reply = create(:whatsapp_message, :sent, tenant: message.tenant, delivery_id: 'job-1')
+
+    expect(message).to have_attributes(reply:, answered?: true)
+  end
+
   it 'refuses negative tokens and a missing list of tools' do
     message = build(:copilot_message, input_tokens: -1, output_tokens: 1.5, tools_used: nil)
 

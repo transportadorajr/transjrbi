@@ -4,6 +4,8 @@ module Evolution
     CONNECTION_STATE_PATH = 'instance/connectionState'.freeze
     CONNECT_PATH = 'instance/connect'.freeze
     LOGOUT_PATH = 'instance/logout'.freeze
+    MEDIA_PATH = 'chat/getBase64FromMediaMessage'.freeze
+    MEDIA_SECRETS = %w[base64 buffer].freeze
     QR_CODE_SECRETS = %w[code base64 pairingCode].freeze
 
     class << self
@@ -16,6 +18,12 @@ module Evolution
       body = Entity.serialize(OutgoingText.new(phone:, text:))
 
       SentMessage.cast(request(Net::HTTP::Post, instance_path(SEND_TEXT_PATH), body:))
+    end
+
+    def media(external_id)
+      body = Entity.serialize(MediaRequest.new(external_id:, convert_to_mp4: false))
+
+      Media.cast(request(Net::HTTP::Post, instance_path(MEDIA_PATH), body:, response_secrets: MEDIA_SECRETS))
     end
 
     def connection_state

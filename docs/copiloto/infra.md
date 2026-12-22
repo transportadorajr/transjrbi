@@ -191,24 +191,29 @@ instância, os tokens e o webhook continuam: para voltar, basta gerar e ler um n
 botão não gera alerta no Discord. A desconexão feita pelo celular gera, e a tela aberta mostra a mudança em até
 um minuto.
 
-### Validar o recebimento com o eco
+### Validar o recebimento e a resposta
 
 A Evolution entrega as mensagens recebidas e os eventos de conexão em `/webhooks/evolution`. Se ela
 receber um erro 4xx, não tenta de novo, então rode os passos acima só depois do deploy que traz a rota.
 
-1. Ligue a flag `evolution_echo` só para o tenant do teste, no painel do Flipper ou no console:
+O Copiloto responde assim que o tenant tem a chave da OpenAI na tela de Integrações. Sem a chave, as
+mensagens são só gravadas. Com ela, qualquer pessoa que escrever para o número recebe ao menos a
+resposta padrão de número não liberado.
+
+1. Cadastre o contato do teste no console, enquanto não há tela:
 
    ```ruby
-   Flipper.enable_actor(:evolution_echo, tenant)
+   tenant.copilot_contacts.create!(name: 'Nome', phone: '(11) 99999-9999', profile_type: :administrative)
    ```
 
-2. De outro celular, mande uma mensagem de texto para o número da instância. A resposta
-   "recebi: <texto>" chega uma única vez, e as duas mensagens ficam em `whatsapp_messages`.
-3. Desligue a flag. Com ela ligada, qualquer pessoa que escrever para o número recebe o eco:
+2. Do celular desse contato, mande um texto, um áudio e uma foto de um CT-e. Repita o áudio com um
+   **iPhone**: há um relato de erro 400 da Evolution ao baixar áudios dele
+   (https://github.com/evolution-foundation/evolution-api/issues/2550). Se acontecer, o Copiloto pede para
+   gravar de novo ou escrever, e o erro aparece nas requisições HTTP do admin.
+3. De um número sem cadastro, mande uma mensagem. A resposta padrão chega uma vez a cada 24 horas.
 
-   ```ruby
-   Flipper.disable_actor(:evolution_echo, tenant)
-   ```
+Áudios e fotos não ficam guardados no JR BI: só a transcrição do áudio. Eles continuam no banco e nos
+servidores do WhatsApp usados pela Evolution, que é de onde o JR BI os lê.
 
 ### Alerta de conexão
 

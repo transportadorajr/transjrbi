@@ -10,6 +10,20 @@ module Copilot
       def call(contact, name, arguments = {})
         new(contact, name, arguments).call
       end
+
+      def definitions
+        TOOLS.map do |name, tool|
+          OpenAi::Tool.build(name:, description: I18n.t("copilot.tools.#{name}.description"), parameters: parameters(name, tool.fetch(:arguments)))
+        end
+      end
+
+      private
+
+      def parameters(name, arguments)
+        properties = arguments.index_with { |argument| { type: %w[string null], description: I18n.t("copilot.tools.#{name}.#{argument}") } }
+
+        { type: 'object', properties:, required: arguments.map(&:to_s), additionalProperties: false }
+      end
     end
 
     def initialize(contact, name, arguments)

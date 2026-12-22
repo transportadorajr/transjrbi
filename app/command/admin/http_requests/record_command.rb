@@ -3,6 +3,7 @@ module Admin
     class RecordCommand
       FILTERED = '[FILTERED]'.freeze
       COOKIE_HEADERS = %w[cookie set-cookie].freeze
+      MULTIPART_CONTENT_TYPE = %r{\Amultipart/}
       TEXT_CONTENT_TYPE = %r{\Atext/|json|xml|javascript|x-www-form-urlencoded}
 
       class << self
@@ -54,7 +55,7 @@ module Admin
         {
           integration_type:, trace_id:, attempt:, atua_import:, tenant_id: atua_import&.tenant_id,
           http_method: http_request.method, url: filter(http_request.uri.to_s),
-          request_headers: headers(http_request.to_hash), request_body: text(http_request.body)
+          request_headers: headers(http_request.to_hash), request_body: multipart? ? nil : truncate(text(http_request.body))
         }
       end
 
@@ -63,12 +64,13 @@ module Admin
 
         body = response.body.to_s.b
         binary = binary?(body, response['content-type'])
+        content = binary ? nil : text(body)
 
         {
           status_code: response.code.to_i, status_message: response.message.to_s.strip.presence,
           response_headers: headers(response.to_hash), response_content_type: response['content-type'],
-          response_size: body.bytesize, response_binary: binary, response_truncated: !binary && body.bytesize > Admin::HttpRequest::MAX_BODY_SIZE,
-          response_body: binary ? nil : text(body)
+          response_size: body.bytesize, response_binary: binary, response_truncated: content.to_s.bytesize > Admin::HttpRequest::MAX_BODY_SIZE,
+          response_body: truncate(content)
         }
       end
 
@@ -103,6 +105,14 @@ module Admin
         body.include?("\x00".b) || (content_type.present? && !content_type.match?(TEXT_CONTENT_TYPE))
       end
 
+      def multipart?
+        http_request['content-type'].to_s.match?(MULTIPART_CONTENT_TYPE)
+      end
+
+      def truncate(content)
+        content&.byteslice(0, Admin::HttpRequest::MAX_BODY_SIZE)&.scrub('')
+      end
+
       def text(body)
         return if body.blank?
 
@@ -110,7 +120,7 @@ module Admin
         decoded = content.dup.force_encoding(Encoding::UTF_8)
         decoded = content.dup.force_encoding(Encoding::ISO_8859_1).encode(Encoding::UTF_8) unless decoded.valid_encoding?
 
-        filter(decoded.byteslice(0, Admin::HttpRequest::MAX_BODY_SIZE).scrub('').delete("\u0000"))
+        filter(decoded.delete("\u0000"))
       end
 
       def filter(value)

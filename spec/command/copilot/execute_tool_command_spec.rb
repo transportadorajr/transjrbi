@@ -41,6 +41,15 @@ RSpec.describe Copilot::ExecuteToolCommand do
     end
   end
 
+  it 'describes every tool to the AI with strict parameters' do
+    definitions = described_class.definitions
+
+    expect(definitions.map(&:name)).to eq(described_class::TOOLS.keys)
+    expect(definitions.map { |tool| tool.parameters[:required] }).to eq([%w[plate number], %w[plate], %w[question]])
+    expect(definitions).to all(have_attributes(strict: true))
+    expect(definitions.map(&:to_json).join).not_to include('Translation missing')
+  end
+
   it 'answers nothing without a contact' do
     expect(described_class.call(nil, 'duvidas_frequentes')).to eq(status: :no_access)
   end

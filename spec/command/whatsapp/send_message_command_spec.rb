@@ -35,14 +35,20 @@ RSpec.describe Whatsapp::SendMessageCommand do
     it 'sends through the adapter of the device' do
       described_class.call(phone: '11999999999', text: 'Olá!', device:)
 
-      expect(Whatsapp::Adapter).to have_received(:for).with(tenant, device:)
+      expect(Whatsapp::Adapter).to have_received(:for).with(tenant, device:, provider: nil)
     end
   end
 
   it 'sends the message through the adapter of the tenant without a device' do
     described_class.call(phone: '11999999999', text: 'Olá!', tenant:)
 
-    expect(Whatsapp::Adapter).to have_received(:for).with(tenant, device: nil)
+    expect(Whatsapp::Adapter).to have_received(:for).with(tenant, device: nil, provider: nil)
+  end
+
+  it 'sends through the given provider, whatever the one of the tenant' do
+    described_class.call(phone: '11999999999', text: 'Olá!', tenant:, provider: 'evolution')
+
+    expect(Whatsapp::Adapter).to have_received(:for).with(tenant, device: nil, provider: :evolution)
   end
 
   it 'passes the delivery to the adapter, so the attempts of a job share one message' do

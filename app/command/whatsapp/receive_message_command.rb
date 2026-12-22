@@ -13,7 +13,7 @@ module Whatsapp
     def call
       Message.transaction do
         message = adapter.receive_message(incoming_message)
-        EchoMessageCommand.call(message) if message.previously_new_record?
+        Copilot::AnswerMessageJob.perform_later(message.id) if message.previously_new_record? && answerable?(message)
 
         message
       end
@@ -22,6 +22,10 @@ module Whatsapp
     private
 
     attr_reader :incoming_message
+
+    def answerable?(message)
+      message.evolution? && message.phone.present? && OpenAi.configured?(message.tenant)
+    end
 
     def adapter
       Adapter.for(tenant, device:, provider: incoming_message.provider || Adapter::RIVER_WHATSAPP)

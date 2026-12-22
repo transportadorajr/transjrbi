@@ -9,6 +9,12 @@ module Copilot
 
     validates :started_at, :last_activity_at, presence: true
     validates_same_tenant :contact
+
+    def unsummarized_messages
+      pending = summarized_at ? messages.where(Message.arel_table[:created_at].gt(summarized_at)) : messages
+
+      pending.order(:created_at, :id)
+    end
   end
 end
 
@@ -19,6 +25,7 @@ end
 #  id               :bigint           not null, primary key
 #  last_activity_at :datetime         not null
 #  started_at       :datetime         not null
+#  summarized_at    :datetime
 #  summary          :text
 #  created_at       :datetime         not null
 #  updated_at       :datetime         not null

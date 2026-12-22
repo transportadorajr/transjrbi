@@ -38,6 +38,16 @@ RSpec.describe Whatsapp::EvolutionProvider do
     end
   end
 
+  describe '#media' do
+    it 'returns the common media' do
+      allow(client).to receive(:media).with('3EB0').and_return(Evolution::Media.new(content_type: 'audio/ogg; codecs=opus', base64: 'YXVkaW8='))
+
+      expect(provider.media('3EB0')).to be_a(Whatsapp::Media).and have_attributes(
+        mime_type: 'audio/ogg', content: 'audio', size: 5, data_url: 'data:audio/ogg;base64,YXVkaW8=',
+      )
+    end
+  end
+
   describe '#disconnect' do
     it 'closes the session and returns the common connection' do
       allow(client).to receive(:logout).and_return(Evolution::LogoutResult.new(status: 'SUCCESS'))

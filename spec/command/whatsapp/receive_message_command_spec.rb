@@ -60,20 +60,31 @@ RSpec.describe Whatsapp::ReceiveMessageCommand do
     let!(:tenant) { create(:tenant, whatsapp_provider_type: :evolution) }
     let(:evolution_payload) { payload.merge('provider' => 'evolution') }
 
-    it 'stores the message with its provider, without answering it' do
+    it 'stores the message with its provider, without answering it while the AI is not configured' do
       expect(described_class.call(evolution_payload)).to have_attributes(tenant:, provider_type: 'evolution', device: nil)
-      expect(Whatsapp::SendMessageJob).not_to have_been_enqueued
+      expect(Copilot::AnswerMessageJob).not_to have_been_enqueued
     end
 
-    it 'echoes only the first delivery of the message when the echo is on', flipper: :evolution_echo do
-      expect { 2.times { described_class.call(evolution_payload) } }.to change(Whatsapp::Message, :count).by(1)
-      expect(Whatsapp::SendMessageJob).to have_been_enqueued.once
-    end
+    context 'with the AI configured' do
+      let!(:open_ai_account) { create(:open_ai_account, tenant:) }
 
-    it 'does not keep the message when the echo cannot be enqueued, so the job can store it again', flipper: :evolution_echo do
-      allow(Whatsapp::SendMessageJob).to receive(:perform_later).and_raise(ActiveJob::EnqueueError)
+      it 'answers only the first delivery of the message' do
+        expect { 2.times { described_class.call(evolution_payload) } }.to change(Whatsapp::Message, :count).by(1)
+        expect(Copilot::AnswerMessageJob).to have_been_enqueued.with(Whatsapp::Message.last.id).once
+      end
 
-      expect { described_class.call(evolution_payload) }.to raise_error(ActiveJob::EnqueueError).and not_change(Whatsapp::Message, :count)
+      it 'does not answer a hidden phone nor a message of river-whatsapp' do
+        described_class.call(evolution_payload.merge('from' => '123@lid', 'phone' => nil))
+        described_class.call(payload)
+
+        expect(Copilot::AnswerMessageJob).not_to have_been_enqueued
+      end
+
+      it 'does not keep the message when the answer cannot be enqueued, so the job can store it again' do
+        allow(Copilot::AnswerMessageJob).to receive(:perform_later).and_raise(ActiveJob::EnqueueError)
+
+        expect { described_class.call(evolution_payload) }.to raise_error(ActiveJob::EnqueueError).and not_change(Whatsapp::Message, :count)
+      end
     end
   end
 
