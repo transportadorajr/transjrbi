@@ -16,8 +16,8 @@ primeira entrega, de propósito).
 
 | Decisão | Situação | Quem decide |
 | --- | --- | --- |
-| Integração com IA | Adiado | Diretoria |
-| Número que envia as mensagens geradas pela IA | Pendente | Diretoria |
+| Integração com IA | Decidido em 2026-12-22: OpenAI, modelo `gpt-6-luna` | Diretoria |
+| Número que envia as mensagens geradas pela IA | Decidido em 2026-12-22: o conectado por QR Code na Evolution | Diretoria |
 | Versão da Evolution | Decidido em 2026-12-18: `v2.3.8` | Desenvolvimento, com aval da diretoria |
 | Chips de produção e de homologação | Pendente | Administrativo |
 | Perfis e usuários iniciais | Pendente | Operação |
@@ -30,29 +30,28 @@ primeira entrega, de propósito).
 
 ## 2. Decisões
 
-### 2.1 Integração com IA: adiada
+### 2.1 Integração com IA: decidido em 2026-12-22, OpenAI
 
-A primeira entrega **não terá nenhuma integração com IA**. A empresa ainda não decidiu qual número
-vai enviar as mensagens geradas pela IA, e sem isso não faz sentido contratar o provedor nem
-construir o orquestrador.
+O provedor é a **OpenAI**, pela gem oficial `openai` (Responses API). A decisão anterior, de
+2026-12-18, adiava a IA até a escolha do número (2.2), que também foi resolvida.
 
-Consequências no plano:
+- **Modelo:** `gpt-6-luna`, o mais barato da linha. Ele é um campo da integração, então dá para trocar
+  por um modelo maior sem deploy se a homologação mostrar que as respostas não bastam.
+- **Chave:** fica no `OpenAi::Account` de cada tenant, criptografada e editada na tela de
+  Integrações, pela mesma regra da Evolution (2.9). Não vai para as credentials nem para o `.env`.
+- **Privacidade:** as chamadas usam `store: false`, então pedimos à OpenAI que não guarde as
+  conversas. O histórico fica no JR BI e é reenviado a cada chamada. O texto das conversas aparece nas
+  requisições HTTP do admin por 30 dias.
+- **Falta fazer:** definir o limite mensal de gasto no painel da OpenAI e avisar os usuários de que o
+  texto é enviado ao provedor (2.6).
 
-- Ficam bloqueadas as etapas do núcleo do Copiloto que dependem do modelo: cliente do provedor de
-  IA, orquestrador, "digitando"/divisão de respostas e "falar com atendente" (etapas 11 e 14 a 16 do
-  plano), e as telas do painel que dependem delas. A ferramenta de próxima carga (etapa 13) espera a
-  decisão 2.7.
-- Seguem normalmente as etapas que não dependem da IA: infraestrutura da Evolution, o
-  `Whatsapp::Adapter`, o cliente da Evolution, a criação da instância, o webhook (etapas 2 a 9), as
-  tabelas do Copiloto (etapa 10) e as ferramentas de ordens, manutenção e dúvidas frequentes (etapa
-  12), que são só consultas ao banco do JR BI e ainda não são chamadas por ninguém.
-- O provedor de IA, o limite mensal de gasto e a chave em nome da empresa voltam a ser discutidos
-  quando o número for decidido.
+O cliente (etapa 11) ainda não é chamado por ninguém: quem vai usá-lo é o orquestrador (etapa 14). A
+ferramenta de próxima carga (etapa 13) continua esperando a decisão 2.7.
 
-### 2.2 Número que envia as mensagens da IA: pendente
+### 2.2 Número que envia as mensagens da IA: decidido em 2026-12-22
 
-A empresa precisa decidir de qual número saem as respostas do Copiloto (um chip novo e dedicado,
-como o plano recomenda, ou outro). Esta decisão destrava a 2.1.
+As respostas da IA saem do número conectado por QR Code na instância da Evolution, na tela de conexão
+do Copiloto JR. Qual chip será usado em produção continua na decisão 2.4.
 
 ### 2.3 Versão da Evolution: decidido em 2026-12-18, `v2.3.8`
 

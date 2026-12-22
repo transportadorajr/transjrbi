@@ -393,6 +393,7 @@ shared:
             - integrations/whatsapp_accounts
             - integrations/tomtom_accounts
             - integrations/r2_accounts
+            - integrations/open_ai_accounts
         - name: evolution_account
           resource: integrations
           action: update

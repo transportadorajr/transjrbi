@@ -16,6 +16,7 @@ gem 'dotenv-rails'
 gem 'cssbundling-rails'
 # gem "image_processing", "~> 1.2"
 gem 'aws-sdk-s3', require: false
+gem 'openai', '~> 1.18', require: false
 
 gem 'json'
 gem 'faker'

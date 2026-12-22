@@ -1023,6 +1023,9 @@ pt-BR:
       r2/account:
         account_id: ID da conta Cloudflare
         bucket: Bucket
+      open_ai/account:
+        api_key: Chave da API
+        default_model: Modelo
       atua/device_registration:
         tenant: Empresa
         status_type: Situação
@@ -1314,6 +1317,9 @@ pt-BR:
       r2/account_form:
         account_id: ID da conta Cloudflare
         bucket: Bucket
+      open_ai/account_form:
+        api_key: Chave da API
+        default_model: Modelo
       user_confirmation_form:
         password: Senha
         password_confirmation: Confirme a senha
@@ -2336,6 +2342,7 @@ pt-BR:
         gerensat: Gerensat
         whatsapp: WhatsApp
         evolution: Evolution API
+        open_ai: OpenAI
     atua/customer:
       country_type:
         argentina: Argentina
@@ -2791,12 +2798,14 @@ pt-BR:
       whatsapp: WhatsApp
       tomtom: TomTom
       r2: Cloudflare R2
+      open_ai: OpenAI
       evolution: Evolution API
     descriptions:
       atua: Endereço, usuário e dispositivo autorizado usados para baixar os relatórios da Atua desta empresa.
       whatsapp: Tokens da API de WhatsApp da River usados para conectar os números dos usuários e enviar mensagens.
       tomtom: Chave da API usada para calcular as distâncias e os trechos vazios das viagens.
       r2: Conta e bucket do Cloudflare R2 onde as imagens desta empresa são armazenadas.
+      open_ai: Chave e modelo de inteligência artificial usados pelo Copiloto JR para responder às mensagens.
       evolution: Acesso ao servidor de WhatsApp usado pelo número do Copiloto JR.
     status:
       configured: Configurada
@@ -2815,6 +2824,7 @@ pt-BR:
         whatsapp_url_hint: Deixe em branco para usar %{url}.
         r2_account_id_hint: Os 32 caracteres exibidos no painel do R2, em Account Details.
         r2_bucket_hint: 'Nome do bucket criado no R2. Ex.: river-imagens'
+        open_ai_default_model_hint: 'Modelo da OpenAI que gera as respostas. Ex.: gpt-6-luna'
         secret_stored_hint: Por segurança o valor atual não é exibido. Deixe em branco para mantê-lo.
         secret_missing_hint: Ainda não configurado.
     atua_accounts:
@@ -2827,6 +2837,9 @@ pt-BR:
       update:
         success: Integração com %{integration} salva com sucesso.
     r2_accounts:
+      update:
+        success: Integração com %{integration} salva com sucesso.
+    open_ai_accounts:
       update:
         success: Integração com %{integration} salva com sucesso.
     evolution_accounts:
@@ -6995,6 +7008,17 @@ pt-BR:
       rate_limited: O TomTom recusou a requisição por excesso de consultas (HTTP 429).
       unexpected_status: O TomTom respondeu HTTP %{status}.
       request_failed: 'A requisição para o TomTom em %{path} falhou: %{reason}.'
+  open_ai:
+    errors:
+      missing_api_key: 'Configuração da OpenAI incompleta: falta a chave da API. Configure a integração no menu Integrações.'
+      unauthorized: A OpenAI recusou a chave da API (HTTP %{status}).
+      rate_limited: A OpenAI recusou a requisição por excesso de chamadas (HTTP 429).
+      quota_exceeded: O saldo ou o limite de gasto da conta da OpenAI acabou.
+      unavailable: A OpenAI está indisponível (HTTP %{status}).
+      rejected: 'A OpenAI recusou a requisição (HTTP %{status}): %{message}'
+      request_failed: 'A requisição para a OpenAI falhou: %{reason}.'
+      failed: 'A OpenAI não conseguiu gerar a resposta: %{message}'
+      invalid_arguments: 'A OpenAI chamou a ferramenta %{name} com argumentos inválidos.'
   r2:
     errors:
       missing_account: 'Configuração do Cloudflare R2 incompleta: falta a conta ou o bucket. Configure a integração na aba Integrações.'

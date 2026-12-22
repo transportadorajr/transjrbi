@@ -7,11 +7,13 @@ RSpec.describe Tenant do
       create(:atua_account, tenant:)
       create(:whatsapp_account, tenant:)
       create(:tomtom_account, tenant:)
+      create(:open_ai_account, tenant:)
 
       expect { tenant.destroy! }
         .to change(Atua::Account, :count).by(-1)
         .and change(Whatsapp::Account, :count).by(-1)
         .and change(Tomtom::Account, :count).by(-1)
+        .and change(OpenAi::Account, :count).by(-1)
     end
   end
 

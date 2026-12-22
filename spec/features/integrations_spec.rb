@@ -45,6 +45,8 @@ describe 'Integrations' do
         expect(card_text(:tomtom)).to include('Alterada em 10/12/2026 09:30')
         expect(card_text(:r2)).to eq('Cloudflare R2 Não configurada Conta e bucket do Cloudflare R2 onde as imagens desta empresa são armazenadas. ' \
                                      'Configurar')
+        expect(card_text(:open_ai)).to eq('OpenAI Não configurada Chave e modelo de inteligência artificial usados pelo Copiloto JR para responder às ' \
+                                          'mensagens. Configurar')
         expect(page).to have_no_text('tenant-tomtom-key')
         expect(Tomtom::Account.where(tenant:).count).to eq(1)
         expect(Atua::Account.where(tenant:).count).to eq(0)
@@ -132,6 +134,54 @@ describe 'Integrations' do
 
         expect(page).to have_text('Integração com TomTom salva com sucesso.')
         expect(tenant.reload.tomtom_account.api_key).to eq('tomtom-key')
+      end
+    end
+
+    context 'without an OpenAI account' do
+      scenario 'configures the OpenAI key with the cheapest model filled in' do
+        visit integrations_path
+        within('#integration_open_ai') { click_on 'Configurar' }
+
+        expect(page).to have_current_path(edit_integrations_open_ai_account_path)
+        expect(page).to have_field('Modelo', with: 'gpt-6-luna')
+
+        fill_in 'Chave da API', with: 'open-ai-key'
+
+        expect { click_on 'Salvar Integração' }.to change(OpenAi::Account, :count).by(1)
+
+        expect(page).to have_current_path(integrations_path)
+        expect(page).to have_text('Integração com OpenAI salva com sucesso.')
+        expect(card_text(:open_ai)).to start_with('OpenAI Configurada')
+        expect(tenant.reload.open_ai_account).to have_attributes(api_key: 'open-ai-key', default_model: 'gpt-6-luna')
+        expect(other_tenant.reload.open_ai_account).to be_nil
+      end
+
+      scenario 'shows the errors of an incomplete access' do
+        visit edit_integrations_open_ai_account_path
+        fill_in 'Modelo', with: ''
+
+        expect { click_on 'Salvar Integração' }.not_to change(OpenAi::Account, :count)
+
+        expect(page).to have_text('Chave da API não pode ficar em branco')
+        expect(page).to have_text('Modelo não pode ficar em branco')
+      end
+    end
+
+    context 'with an OpenAI account' do
+      let!(:account) { create(:open_ai_account, tenant:, api_key: 'old-key') }
+
+      scenario 'changes the model and keeps the key, which is never shown' do
+        visit edit_integrations_open_ai_account_path
+
+        expect(find_field('Chave da API').value).to be_blank
+        expect(page.html).not_to include('old-key')
+
+        fill_in 'Modelo', with: 'gpt-6.1-terra'
+
+        expect { click_on 'Salvar Integração' }.not_to change(OpenAi::Account, :count)
+
+        expect(page).to have_text('Integração com OpenAI salva com sucesso.')
+        expect(account.reload).to have_attributes(api_key: 'old-key', default_model: 'gpt-6.1-terra')
       end
     end
 
@@ -264,6 +314,17 @@ describe 'Integrations' do
       within('#integration_atua') { click_on 'Configurar' }
 
       expect(page).to have_button('Salvar Integração')
+      expect(page.evaluate_script('document.documentElement.scrollWidth <= window.innerWidth')).to be(true)
+    end
+
+    scenario 'stacks the OpenAI fields without scrolling horizontally' do
+      visit edit_integrations_open_ai_account_path
+      use_mobile_screen
+
+      expect(page).to have_field('Chave da API')
+      expect(page).to have_field('Modelo')
+      expect(page.evaluate_script("document.querySelector('#open_ai_account_default_model').getBoundingClientRect().top > " \
+                                  "document.querySelector('#open_ai_account_api_key').getBoundingClientRect().bottom")).to be(true)
       expect(page.evaluate_script('document.documentElement.scrollWidth <= window.innerWidth')).to be(true)
     end
 
