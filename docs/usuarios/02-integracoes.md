@@ -13,6 +13,9 @@ aparece para quem tem permissão de Integrações.
 - **TomTom:** chave usada para calcular as distâncias das rotas e os trechos vazios das viagens.
 - **Cloudflare R2:** conta e bucket onde as imagens da sua empresa são guardadas.
 
+O acesso ao servidor de WhatsApp do Copiloto JR fica em uma tela própria, no menu
+**Integrações > Evolution API**.
+
 Cada integração aparece em um quadro, que diz se ela está **Configurada** ou **Não
 configurada** e quando foi alterada pela última vez.
 
@@ -26,6 +29,10 @@ No **Cloudflare R2** você informa o ID da conta Cloudflare (os 32 caracteres qu
 painel do R2) e o nome do bucket. As chaves de acesso são configuradas pelo time da River, e o
 quadro só aparece como **Configurada** quando elas também estiverem prontas.
 
+Em **Integrações > Evolution API** você informa o endereço do servidor e a chave global. O nome
+da instância é opcional. O token da instância é gerado pelo sistema: preencha só se a instância já
+existir no servidor. Se você trocar o nome da instância, será preciso conectar o número de novo.
+
 Por segurança, senhas, tokens e chaves nunca são exibidos depois de salvos. Ao editar uma
 integração, deixe esses campos em branco para manter o valor atual, ou preencha para
 trocá-lo.
@@ -37,3 +44,4 @@ trocá-lo.
 - **TomTom:** as distâncias novas e os trechos vazios deixam de ser calculados. As rotas já
   calculadas continuam aparecendo.
 - **Cloudflare R2:** não é possível guardar novas imagens nem abrir as que já foram enviadas.
+- **Evolution API:** não é possível conectar o número do Copiloto JR.
