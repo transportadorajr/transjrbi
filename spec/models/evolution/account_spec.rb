@@ -27,6 +27,14 @@ RSpec.describe Evolution::Account do
     end
   end
 
+  describe '#server_configured?' do
+    it 'needs only the url and the global key' do
+      expect(build(:evolution_account, instance_name: nil)).to be_server_configured
+      expect(build(:evolution_account, url: nil)).not_to be_server_configured
+      expect(build(:evolution_account, api_key: '')).not_to be_server_configured
+    end
+  end
+
   describe '.for_webhook' do
     let!(:account) { create(:evolution_account) }
     let!(:other_account) { create(:evolution_account, webhook_token: 'other-token') }

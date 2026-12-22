@@ -124,6 +124,16 @@ RSpec.describe Menu do
         .to eq([['Configurações', '/integrations', 'integrations'], ['Gerensat (API)', '/gerensat_docs', 'gerensat_docs']])
     end
 
+    it 'adds the Copiloto group to the app menu only' do
+      copilot = described_class.sidebar(:app)[-2]
+
+      expect(copilot.name).to eq('Copiloto JR')
+      expect(copilot.menus.map { |menu| [menu.name, menu.url, menu.resource] }).to eq([['Conexão', '/copilot/connection', 'copilot_connection']])
+      %i[logistics maintenance hr].each do |namespace|
+        expect(described_class.sidebar(namespace).map(&:name)).not_to include('Copiloto JR')
+      end
+    end
+
     it 'leaves the integrations group out of the other hosts' do
       %i[logistics maintenance hr].each do |namespace|
         expect(described_class.sidebar(namespace).map(&:name)).not_to include('Integrações')
@@ -131,7 +141,7 @@ RSpec.describe Menu do
     end
 
     it 'flattens the HR groups and leaves out the items the logistics menu already has' do
-      maintenance, hr = described_class.sidebar(:app).last(3).first(2)
+      maintenance, hr = described_class.sidebar(:app).last(4).first(2)
 
       expect(maintenance.menus.pluck(:url)).to eq(%w[/maintenance_orders /workshop_employees /suppliers /maintenance_parts /maintenance_services
                                                      /component_change_alerts/oil /component_change_alerts/battery

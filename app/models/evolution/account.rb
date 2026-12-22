@@ -24,7 +24,11 @@ module Evolution
     end
 
     def configured?
-      url.present? && api_key.present? && instance_name.present?
+      server_configured? && instance_name.present?
+    end
+
+    def server_configured?
+      url.present? && api_key.present?
     end
   end
 end

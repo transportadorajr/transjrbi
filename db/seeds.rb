@@ -77,6 +77,7 @@ end
   'disciplinary_actions' => { name: 'Advertências e suspensões', writable: true },
   'gerensat_docs' => { name: 'Documentação Gerensat', writable: false },
   'integrations' => { name: 'Integrações', writable: true },
+  'copilot_connection' => { name: 'Conexão do Copiloto', writable: true },
 }.each do |slug, attributes|
   Resource.find_or_create_by!(slug:) do |resource|
     resource.assign_attributes(attributes)
