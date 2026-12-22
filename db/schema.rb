@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_22_011005) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_22_171026) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -321,6 +321,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_011005) do
     t.bigint "cost_object_id"
     t.text "observation"
     t.bigint "transport_document_codes", default: [], null: false, array: true
+    t.integer "odometer_km"
     t.index ["atua_import_id"], name: "index_atua_expenses_on_atua_import_id"
     t.index ["cost_object_type", "cost_object_id"], name: "index_atua_expenses_on_cost_object"
     t.index ["tenant_id", "code"], name: "index_atua_expenses_on_tenant_id_and_code", unique: true

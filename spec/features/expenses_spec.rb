@@ -41,7 +41,7 @@ describe 'Expenses' do
       let!(:fuel) do
         create(:atua_expense, tenant:, code: 590_101, posted_at: Time.zone.local(2026, 10, 1, 9, 18), posted_on: Date.new(2026, 10, 1),
                               history_code: 434, history_name: 'COMBUSTIVEL - DIESEL', payee_name: 'POSTO TREVO LTDA',
-                              plate: 'EXU0F72', total_cents: 725_000, cost_object: truck)
+                              plate: 'EXU0F72', odometer_km: 407_012, total_cents: 725_000, cost_object: truck)
       end
       let!(:unload) do
         create(:atua_expense, tenant:, code: 590_102, posted_at: Time.zone.local(2026, 10, 13, 15, 0), posted_on: Date.new(2026, 10, 13),
@@ -65,9 +65,9 @@ describe 'Expenses' do
         expect(Atua::Expense.count).to eq(4)
         expect(html_table_to_rows).to eq(
           [
-            ['Histórico', 'Lançado em', 'Favorecido', 'Placa', 'Alocação', 'Valor total', 'Ações'],
-            ['DESCARGA - CHAPA Lançamento 590102', '13/10/2026', '-', '-', 'Despesa geral', 'R$ 350,00', ''],
-            ['COMBUSTIVEL - DIESEL Lançamento 590101', '01/10/2026', 'POSTO TREVO LTDA', 'EXU0F72', 'Veículo', 'R$ 7.250,00', ''],
+            ['Histórico', 'Lançado em', 'Favorecido', 'Placa', 'KM', 'Alocação', 'Valor total', 'Ações'],
+            ['DESCARGA - CHAPA Lançamento 590102', '13/10/2026', '-', '-', '-', 'Despesa geral', 'R$ 350,00', ''],
+            ['COMBUSTIVEL - DIESEL Lançamento 590101', '01/10/2026', 'POSTO TREVO LTDA', 'EXU0F72', '407.012', 'Veículo', 'R$ 7.250,00', ''],
           ],
         )
         expect(page).to have_text('2 registros')
@@ -89,8 +89,8 @@ describe 'Expenses' do
 
         expect(html_table_to_rows).to eq(
           [
-            ['Histórico', 'Lançado em', 'Favorecido', 'Placa', 'Alocação', 'Valor total', 'Ações'],
-            ['DESCARGA - CHAPA Lançamento 590102', '13/10/2026', '-', '-', 'Despesa geral', 'R$ 350,00', ''],
+            ['Histórico', 'Lançado em', 'Favorecido', 'Placa', 'KM', 'Alocação', 'Valor total', 'Ações'],
+            ['DESCARGA - CHAPA Lançamento 590102', '13/10/2026', '-', '-', '-', 'Despesa geral', 'R$ 350,00', ''],
           ],
         )
       end
@@ -103,8 +103,8 @@ describe 'Expenses' do
 
         expect(html_table_to_rows).to eq(
           [
-            ['Histórico', 'Lançado em', 'Favorecido', 'Placa', 'Alocação', 'Valor total', 'Ações'],
-            ['COMBUSTIVEL - DIESEL Lançamento 590101', '01/10/2026', 'POSTO TREVO LTDA', 'EXU0F72', 'Veículo', 'R$ 7.250,00', ''],
+            ['Histórico', 'Lançado em', 'Favorecido', 'Placa', 'KM', 'Alocação', 'Valor total', 'Ações'],
+            ['COMBUSTIVEL - DIESEL Lançamento 590101', '01/10/2026', 'POSTO TREVO LTDA', 'EXU0F72', '407.012', 'Veículo', 'R$ 7.250,00', ''],
           ],
         )
       end
@@ -116,8 +116,8 @@ describe 'Expenses' do
 
         expect(html_table_to_rows).to eq(
           [
-            ['Histórico', 'Lançado em', 'Favorecido', 'Placa', 'Alocação', 'Valor total', 'Ações'],
-            ['DESCARGA - CHAPA Lançamento 590102', '13/10/2026', '-', '-', 'Despesa geral', 'R$ 350,00', ''],
+            ['Histórico', 'Lançado em', 'Favorecido', 'Placa', 'KM', 'Alocação', 'Valor total', 'Ações'],
+            ['DESCARGA - CHAPA Lançamento 590102', '13/10/2026', '-', '-', '-', 'Despesa geral', 'R$ 350,00', ''],
           ],
         )
       end
@@ -130,8 +130,8 @@ describe 'Expenses' do
 
         expect(html_table_to_rows).to eq(
           [
-            ['Histórico', 'Lançado em', 'Favorecido', 'Placa', 'Alocação', 'Valor total', 'Ações'],
-            ['DESCARGA - CHAPA Lançamento 590102', '13/10/2026', '-', '-', 'Despesa geral', 'R$ 350,00', ''],
+            ['Histórico', 'Lançado em', 'Favorecido', 'Placa', 'KM', 'Alocação', 'Valor total', 'Ações'],
+            ['DESCARGA - CHAPA Lançamento 590102', '13/10/2026', '-', '-', '-', 'Despesa geral', 'R$ 350,00', ''],
           ],
         )
       end
@@ -180,8 +180,8 @@ describe 'Expenses' do
         expect(Atua::Expense.count).to eq(2)
         expect(html_table_to_rows).to eq(
           [
-            ['Histórico', 'Lançado em', 'Favorecido', 'Placa', 'Alocação', 'Valor total', 'Ações'],
-            ['PEDAGIO Lançamento 590201', '02/10/2026', '-', 'EXU0F72', 'Frete', 'R$ 150,00', ''],
+            ['Histórico', 'Lançado em', 'Favorecido', 'Placa', 'KM', 'Alocação', 'Valor total', 'Ações'],
+            ['PEDAGIO Lançamento 590201', '02/10/2026', '-', 'EXU0F72', '-', 'Frete', 'R$ 150,00', ''],
           ],
         )
       end
@@ -209,6 +209,7 @@ describe 'Expenses' do
         expect(dl_to_hash('#trip_data')).to eq(
           'Placa' => '-',
           'Modelo do veículo' => '-',
+          'KM' => '-',
           'Viagem' => '-',
           'Motorista da viagem' => '-',
           'Saída da viagem' => '-',
@@ -240,7 +241,7 @@ describe 'Expenses' do
                               payee_name: 'POSTO TREVO LTDA', payee_document: '12.345.678/0001-90', document_model: 'NFC-e',
                               document_number: '88123', document_series: '1', document_key: '31261012345678000190650010000881231000881230',
                               document_on: Date.new(2026, 9, 30), installment_count: 1, apportionment_count: 2,
-                              attachment_at: Time.zone.local(2026, 10, 1, 10, 0), plate: 'EXU0F72', vehicle_model: 'VOLVO FH 540',
+                              attachment_at: Time.zone.local(2026, 10, 1, 10, 0), plate: 'EXU0F72', vehicle_model: 'VOLVO FH 540', odometer_km: 407_012,
                               trip_number: '2500653', trip_driver_code: 760, trip_driver_name: 'JOSE DA SILVA',
                               trip_departure_on: Date.new(2026, 9, 29), trip_arrival_on: Date.new(2026, 10, 3),
                               trip_expense_kind: 'Combustível', transport_document_code: 80_512, transport_document_number: '74512',
@@ -284,6 +285,7 @@ describe 'Expenses' do
         expect(dl_to_hash('#trip_data')).to eq(
           'Placa' => 'EXU0F72',
           'Modelo do veículo' => 'VOLVO FH 540',
+          'KM' => '407.012',
           'Viagem' => '2500653',
           'Motorista da viagem' => 'JOSE DA SILVA',
           'Saída da viagem' => '29/09/2026',

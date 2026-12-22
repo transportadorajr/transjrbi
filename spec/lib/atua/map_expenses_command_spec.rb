@@ -28,7 +28,7 @@ RSpec.describe Atua::MapExpensesCommand do
         description: 'TEXTO ANONIMIZADO', observation: nil, accounting_account: nil, accounting_classification: nil,
         amount_cents: 781_540, discount_cents: 0, total_cents: 781_540, net_amount_cents: 781_540,
         pis_credit_cents: 0, cofins_credit_cents: 0, withholdings_cents: 0, paid_cents: nil, icms_cents: nil,
-        plate: nil, vehicle_model: nil, trip_number: nil, trip_departure_on: nil, trip_arrival_on: nil,
+        plate: nil, vehicle_model: nil, odometer_km: nil, trip_number: nil, trip_departure_on: nil, trip_arrival_on: nil,
         trip_driver_code: nil, trip_driver_name: nil,
         transport_document_code: nil, transport_document_codes: [], transport_document_number: nil, transport_document_series: nil,
         apportionment_count: 1, installment_count: nil,
@@ -50,6 +50,20 @@ RSpec.describe Atua::MapExpensesCommand do
 
     it 'reads the observation of the expense' do
       expect(expense(600_346)).to include(observation: 'TEXTO ANONIMIZADO')
+    end
+
+    context 'when the description carries the odometer of the vehicle' do
+      let(:spreadsheet) do
+        fixture = read_atua_fixture(:expenses)
+        descriptions = ['PLACA: AJR4391 KM: 407012 KM ANT: 405569 MEDIA KM/L: 5,5', 'PLACA: AJR4391 KM: 1.112.548', 'PLACA: AJR4391 KM: 1',
+                        'RODOVIA BR 369, KM 521 S/N', 'PLACA: SEP0J56 KM: 46336643', 'PLACA: SEP0J56 MOTORISTA: CLEITON']
+        rows = descriptions.map.with_index(1) { |description, code| fixture.rows.first.merge('cd_caixa' => code, 'ds_complemento' => description) }
+        atua_spreadsheet(headers: fixture.headers, rows:)
+      end
+
+      it 'maps the current odometer and leaves an implausible one blank' do
+        expect(expenses.pluck(:odometer_km)).to eq([407_012, 1_112_548, nil, nil, nil, nil])
+      end
     end
 
     it 'reads the posting time with fraction' do

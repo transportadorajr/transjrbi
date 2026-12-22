@@ -1,4 +1,8 @@
 module ExpensesHelper
+  PDF_COLUMN_WIDTHS = {
+    history_name: '2.2fr', code: '0.65fr', posted_on: '0.9fr', payee_name: '2.85fr', plate: '0.75fr', odometer_km: '0.7fr', allocation: '1fr', total: '1.15fr'
+  }.freeze
+
   def expenses_menu(expense)
     menus = []
 
@@ -21,6 +25,10 @@ module ExpensesHelper
     return tax_value(expense.plate) unless expense.vehicle&.active? && can?(:read, :vehicles)
 
     link_to expense.plate, vehicle_return_path(expense.vehicle), class: 'fw-semibold text-decoration-none'
+  end
+
+  def expense_odometer(expense)
+    tax_value(number_with_delimiter(expense.odometer_km))
   end
 
   def expense_driver(expense)
@@ -75,20 +83,21 @@ module ExpensesHelper
   end
 
   def expenses_pdf_report(expenses)
-    PdfReport.new(
-      title: t('expenses.index.pdf.header'),
-      columns: [pdf_column(Atua::Expense.human_attribute_name(:history_name), '2fr'), pdf_column(Atua::Expense.human_attribute_name(:code)),
-                pdf_column(Atua::Expense.human_attribute_name(:posted_on)), pdf_column(Atua::Expense.human_attribute_name(:payee_name), '2fr'),
-                pdf_column(Atua::Expense.human_attribute_name(:plate)), pdf_column(Atua::Expense.human_attribute_name(:allocation)),
-                pdf_column(Atua::Expense.human_attribute_name(:total), align: :right)],
-      rows: expenses.map do |expense|
-        [tax_value(expense.history_name), expense.code, tax_date(expense.posted_on), tax_value(expense.payee_name), tax_value(expense.plate),
-         expense.allocation_name, tax_money(expense.total)]
-      end,
-    )
+    PdfReport.new(title: t('expenses.index.pdf.header'), columns: expenses_pdf_columns, rows: expenses.map { |expense| expense_pdf_row(expense) })
   end
 
   private
+
+  def expenses_pdf_columns
+    PDF_COLUMN_WIDTHS.map do |attribute, width|
+      pdf_column(Atua::Expense.human_attribute_name(attribute), width, align: attribute == :total ? :right : :left)
+    end
+  end
+
+  def expense_pdf_row(expense)
+    [tax_value(expense.history_name), expense.code, tax_date(expense.posted_on), tax_value(expense.payee_name), tax_value(expense.plate),
+     expense_odometer(expense), expense.allocation_name, tax_money(expense.total).tr(' ', TypstHelper::NO_BREAK_SPACE)]
+  end
 
   def expense_show_menu(expense)
     Menu.new(name: :show, record: expense, url: expense_path(expense), icon: :eye)
