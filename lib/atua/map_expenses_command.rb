@@ -55,6 +55,7 @@ module Atua
       pr_aliquota vl_isento vl_outras vl_base_ibs_cbs vl_cbs vl_ibs_estadual vl_ibs_municipal vl_ibs COFINS CSLL IRPJ
       ISSQN
     ].freeze
+    PLAUSIBLE_ODOMETER_KM = 1_000..2_000_000
     REQUIRED_COLUMNS = %w[cd_caixa dt_lancamento cd_historico nm_historico vl_lancamento vl_total vl_credito_icms].freeze
 
     private
@@ -77,11 +78,18 @@ module Atua
         transport_document_series:,
         trip_driver_code:,
         trip_driver_name:,
+        odometer_km: odometer_km(attributes[:description]),
         icms_credit_cents: credits.filter_map(&:first).presence&.sum,
         icms_credit_percentage: credits.max_by { |cents, _percentage| cents.to_i }.last,
         attachment_at: yes_no(row, 'arquivo_anexo', key: code, attribute: :attachment_at),
         raw_data: rows,
       )
+    end
+
+    def odometer_km(description)
+      reading = ExtractOdometerCommand.call(description)
+
+      reading if PLAUSIBLE_ODOMETER_KM.cover?(reading)
     end
 
     def map_transport_document_codes(row)

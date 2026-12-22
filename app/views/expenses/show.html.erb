@@ -114,6 +114,9 @@
             <dt class="col-12 col-md-5"><%= Atua::Expense.human_attribute_name(:vehicle_model) %></dt>
             <dd class="col-12 col-md-7 text-break"><%= tax_value(@expense.vehicle_model) %></dd>
 
+            <dt class="col-12 col-md-5"><%= Atua::Expense.human_attribute_name(:odometer_km) %></dt>
+            <dd class="col-12 col-md-7"><%= expense_odometer(@expense) %></dd>
+
             <dt class="col-12 col-md-5"><%= Atua::Expense.human_attribute_name(:trip_number) %></dt>
             <dd class="col-12 col-md-7"><%= tax_value(@expense.trip_number) %></dd>
 

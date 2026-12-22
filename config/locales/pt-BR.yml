@@ -936,6 +936,7 @@ pt-BR:
         apportionment_count: Rateios
         attachment_at: Anexo
         plate: Placa
+        odometer_km: KM
         vehicle_model: Modelo do veículo
         trip_number: Viagem
         trip_driver_name: Motorista da viagem

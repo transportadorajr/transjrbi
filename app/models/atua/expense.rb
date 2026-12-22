@@ -141,6 +141,7 @@ end
 #  movement_on               :date
 #  net_amount_cents          :bigint
 #  observation               :text
+#  odometer_km               :integer
 #  paid_cents                :bigint
 #  payee_code                :bigint
 #  payee_document            :string

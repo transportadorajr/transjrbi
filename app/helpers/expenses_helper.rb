@@ -23,6 +23,10 @@ module ExpensesHelper
     link_to expense.plate, vehicle_return_path(expense.vehicle), class: 'fw-semibold text-decoration-none'
   end
 
+  def expense_odometer(expense)
+    tax_value(number_with_delimiter(expense.odometer_km))
+  end
+
   def expense_driver(expense)
     return tax_value(expense.trip_driver_name) unless expense.trip_driver_code && can?(:read, :drivers)
 
@@ -79,11 +83,11 @@ module ExpensesHelper
       title: t('expenses.index.pdf.header'),
       columns: [pdf_column(Atua::Expense.human_attribute_name(:history_name), '2fr'), pdf_column(Atua::Expense.human_attribute_name(:code)),
                 pdf_column(Atua::Expense.human_attribute_name(:posted_on)), pdf_column(Atua::Expense.human_attribute_name(:payee_name), '2fr'),
-                pdf_column(Atua::Expense.human_attribute_name(:plate)), pdf_column(Atua::Expense.human_attribute_name(:allocation)),
-                pdf_column(Atua::Expense.human_attribute_name(:total), align: :right)],
+                pdf_column(Atua::Expense.human_attribute_name(:plate)), pdf_column(Atua::Expense.human_attribute_name(:odometer_km)),
+                pdf_column(Atua::Expense.human_attribute_name(:allocation)), pdf_column(Atua::Expense.human_attribute_name(:total), align: :right)],
       rows: expenses.map do |expense|
         [tax_value(expense.history_name), expense.code, tax_date(expense.posted_on), tax_value(expense.payee_name), tax_value(expense.plate),
-         expense.allocation_name, tax_money(expense.total)]
+         expense_odometer(expense), expense.allocation_name, tax_money(expense.total)]
       end,
     )
   end
