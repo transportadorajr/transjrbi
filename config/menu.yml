@@ -393,6 +393,12 @@ shared:
             - integrations/whatsapp_accounts
             - integrations/tomtom_accounts
             - integrations/r2_accounts
+        - name: evolution_account
+          resource: integrations
+          action: update
+          url: /integrations/evolution_account/edit
+          controllers:
+            - integrations/evolution_accounts
         - name: gerensat_docs
           resource: gerensat_docs
           url: /gerensat_docs

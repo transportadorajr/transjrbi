@@ -1,0 +1,32 @@
+<% content_for :title, t('integrations.accounts.edit.title', integration: t('integrations.names.evolution')) %>
+
+<div class="page-shell">
+  <%= page_header_tag t('integrations.accounts.edit.title', integration: t('integrations.names.evolution')),
+                      subtitle: t('integrations.descriptions.evolution') %>
+
+  <%= simple_form_for(@account_form, url: integrations_evolution_account_path, method: :patch) do |f| %>
+    <div class="card form-card">
+      <div class="form-card-body">
+        <div class="row g-3">
+          <div class="col-12 col-lg-6">
+            <%= f.input :url, as: :url, required: true, hint: t('.url_hint'), input_html: { class: 'form-control', autocomplete: 'off' } %>
+          </div>
+          <div class="col-12 col-lg-6">
+            <%= integration_secret_input(f, :api_key) %>
+          </div>
+          <div class="col-12 col-lg-6">
+            <%= f.input :instance_name, required: false,
+                                        hint: t('.instance_name_hint', name: Evolution::ProvisionInstanceCommand::DEFAULT_INSTANCE_NAME),
+                                        input_html: { class: 'form-control', autocomplete: 'off' } %>
+          </div>
+          <div class="col-12 col-lg-6">
+            <%= integration_secret_input(f, :instance_token, required: false, missing_hint: t('.instance_token_hint')) %>
+          </div>
+        </div>
+      </div>
+      <div class="form-card-footer">
+        <%= f.button :submit, t('integrations.accounts.edit.submit'), class: 'btn btn-primary btn-primary-action px-4 btn-round' %>
+      </div>
+    </div>
+  <% end %>
+</div>

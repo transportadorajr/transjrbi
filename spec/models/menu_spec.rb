@@ -121,7 +121,9 @@ RSpec.describe Menu do
 
       expect(integrations.name).to eq('Integrações')
       expect(integrations.menus.map { |menu| [menu.name, menu.url, menu.resource] })
-        .to eq([['Configurações', '/integrations', 'integrations'], ['Gerensat (API)', '/gerensat_docs', 'gerensat_docs']])
+        .to eq([['Configurações', '/integrations', 'integrations'],
+                ['Evolution API', '/integrations/evolution_account/edit', 'integrations'],
+                ['Gerensat (API)', '/gerensat_docs', 'gerensat_docs']])
     end
 
     it 'adds the Copiloto group to the app menu only' do

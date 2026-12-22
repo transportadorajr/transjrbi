@@ -32,6 +32,12 @@ module CopilotConnectionsHelper
     copilot_connection_start_button if state == :closed && can?(:update, :copilot_connection)
   end
 
+  def copilot_connection_configure_link
+    return unless can?(:update, :integrations)
+
+    link_to t('copilot.connections.not_configured.configure'), edit_integrations_evolution_account_path, class: 'btn btn-outline-secondary btn-round px-4'
+  end
+
   private
 
   def copilot_connection_state(connection)

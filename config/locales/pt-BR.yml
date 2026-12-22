@@ -1305,6 +1305,11 @@ pt-BR:
         admin_token: Token de administração
       tomtom/account_form:
         api_key: Chave da API
+      evolution/account_form:
+        url: URL da Evolution API
+        api_key: Chave global da API
+        instance_name: Nome da instância
+        instance_token: Token da instância
       r2/account_form:
         account_id: ID da conta Cloudflare
         bucket: Bucket
@@ -2785,11 +2790,13 @@ pt-BR:
       whatsapp: WhatsApp
       tomtom: TomTom
       r2: Cloudflare R2
+      evolution: Evolution API
     descriptions:
       atua: Endereço, usuário e dispositivo autorizado usados para baixar os relatórios da Atua desta empresa.
       whatsapp: Tokens da API de WhatsApp da River usados para conectar os números dos usuários e enviar mensagens.
       tomtom: Chave da API usada para calcular as distâncias e os trechos vazios das viagens.
       r2: Conta e bucket do Cloudflare R2 onde as imagens desta empresa são armazenadas.
+      evolution: Acesso ao servidor de WhatsApp usado pelo número do Copiloto JR.
     status:
       configured: Configurada
       not_configured: Não configurada
@@ -2819,6 +2826,13 @@ pt-BR:
       update:
         success: Integração com %{integration} salva com sucesso.
     r2_accounts:
+      update:
+        success: Integração com %{integration} salva com sucesso.
+    evolution_accounts:
+      edit:
+        url_hint: 'Ex.: https://whatsapp.suaempresa.com.br'
+        instance_name_hint: Deixe em branco para usar %{name}. Ao trocar o nome, será preciso ler um novo QR Code.
+        instance_token_hint: Gerado ao conectar o Copiloto. Informe só se a instância já existir na Evolution API.
       update:
         success: Integração com %{integration} salva com sucesso.
   users:
@@ -6484,6 +6498,7 @@ pt-BR:
       date_time: '%d/%m/%Y %H:%M'
       hour_minute: '%H:%M'
   menus:
+    evolution_account: Evolution API
     copilot: Copiloto JR
     copilot_connection: Conexão
     gerensat_docs: Gerensat (API)
@@ -7009,6 +7024,7 @@ pt-BR:
       not_configured:
         status: Não configurada
         text: O acesso à Evolution API ainda não foi configurado para esta empresa. Fale com o administrador do sistema.
+        configure: Configurar Evolution API
       create:
         failure: Não foi possível gerar o QR Code. Tente novamente em alguns minutos.
     connection_statuses:
