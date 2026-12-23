@@ -7072,6 +7072,7 @@ pt-BR:
       request_failed: 'A requisição para a Evolution API em %{path} falhou: %{reason}.'
       connection_closed: 'O WhatsApp da instância %{instance} da %{tenant} foi desconectado (motivo %{reason}) e não volta sozinho: leia o QR Code de novo.'
       still_reconnecting: 'O WhatsApp da instância %{instance} da %{tenant} caiu em %{since} e ainda não conseguiu reconectar.'
+      unhealthy: 'A Evolution API da instância %{instance} da %{tenant} não responde como esperado desde %{since}. %{reason}'
   tomtom:
     errors:
       missing_api_key: 'Configuração do TomTom incompleta: falta a chave da API. Configure a integração no menu Integrações.'

@@ -43,6 +43,8 @@ end
 #  connection_lost_at     :datetime
 #  connection_reported_at :datetime
 #  connection_status_type :enum
+#  health_failed_at       :datetime
+#  health_notified_at     :datetime
 #  instance_name          :string
 #  instance_token         :text
 #  url                    :string

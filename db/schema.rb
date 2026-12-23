@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_23_190052) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_23_194433) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -943,6 +943,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_190052) do
     t.datetime "connection_changed_at"
     t.datetime "connection_lost_at"
     t.datetime "connection_reported_at"
+    t.datetime "health_failed_at"
+    t.datetime "health_notified_at"
     t.index ["tenant_id"], name: "index_evolution_accounts_on_tenant_id", unique: true
   end
 

@@ -51,7 +51,8 @@ RSpec.describe Exportable do
 
     it 'never exports the keys and the tokens of an integration account' do
       expect(exportable_evolution_accounts.export_columns.map(&:name)).to eq(
-        %w[url instance_name created_at updated_at connection_status_type connection_changed_at connection_lost_at connection_reported_at],
+        %w[url instance_name created_at updated_at connection_status_type connection_changed_at connection_lost_at connection_reported_at
+           health_failed_at health_notified_at],
       )
     end
 

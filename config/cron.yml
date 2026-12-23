@@ -10,6 +10,14 @@ shared:
     cron: '50 3 * * * America/Sao_Paulo'
     class: 'Admin::PurgeIpBlocksJob'
     description: 'Deletes the IP range blocks that ended more than 30 days ago'
+  copilot_expired_conversations:
+    cron: '55 3 * * * America/Sao_Paulo'
+    class: 'Copilot::PurgeExpiredConversationsJob'
+    description: 'Deletes the messages of the Evolution API older than 180 days and the conversations of the Copiloto left without messages'
+  evolution_health:
+    cron: '*/5 * * * * America/Sao_Paulo'
+    class: 'Evolution::CheckHealthJob'
+    description: 'Checks the Evolution API of every tenant with an instance every 5 minutes, alerts when it stops answering and fixes the connection state when an event was lost'
   holidays_national:
     cron: '0 5 1 12 * America/Sao_Paulo'
     class: 'Holidays::SeedNationalJob'

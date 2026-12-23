@@ -47,6 +47,19 @@ RSpec.describe Whatsapp::Message do
     expect(build(:whatsapp_message, body: nil).content_kind).to eq(:ignored)
   end
 
+  context 'with messages on both sides of the retention period' do
+    let!(:expired) { create(:whatsapp_message, provider_type: :evolution, sent_at: 181.days.ago) }
+
+    before do
+      create(:whatsapp_message, provider_type: :evolution, sent_at: 179.days.ago)
+      create(:whatsapp_message, provider_type: :river_whatsapp, sent_at: 181.days.ago)
+    end
+
+    it 'expires only the ones of the Evolution API' do
+      expect(described_class.expired).to eq([expired])
+    end
+  end
+
   it 'translates the providers and the statuses' do
     expect(described_class.provider_types.keys.map { |key| I18n.t("enums.whatsapp/message.provider_type.#{key}") })
       .to eq(['River WhatsApp', 'Evolution API'])

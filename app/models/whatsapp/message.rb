@@ -1,5 +1,6 @@
 module Whatsapp
   class Message < ApplicationRecord
+    RETENTION = 180.days
     CONTENT_KINDS = {
       'conversation' => :text, 'extendedTextMessage' => :text, 'audioMessage' => :audio, 'imageMessage' => :image,
       'videoMessage' => :unsupported, 'ptvMessage' => :unsupported, 'documentMessage' => :unsupported, 'documentWithCaptionMessage' => :unsupported,
@@ -19,6 +20,8 @@ module Whatsapp
     validates :content_type, :sent_at, presence: true
     validates :external_id, :sender, presence: true, if: :received?
     validates :phone, :body, :status_type, presence: true, if: :sent?
+
+    scope :expired, -> { evolution.where(sent_at: ...RETENTION.ago) }
 
     def content_kind
       kind = CONTENT_KINDS.fetch(content_type, :ignored)

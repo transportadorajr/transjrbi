@@ -10,6 +10,8 @@ module Copilot
     validates :started_at, :last_activity_at, presence: true
     validates_same_tenant :contact
 
+    scope :expired, -> { where(last_activity_at: ...Whatsapp::Message::RETENTION.ago) }
+
     def unsummarized_messages
       pending = summarized_at ? messages.where(Message.arel_table[:created_at].gt(summarized_at)) : messages
 

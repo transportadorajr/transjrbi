@@ -22,7 +22,7 @@ primeira entrega, de propósito).
 | Versão da Evolution | Decidido em 2026-12-18: `v2.3.8` | Desenvolvimento, com aval da diretoria |
 | Chips de produção e de homologação | Pendente | Administrativo |
 | Perfis e usuários iniciais | Pendente | Operação |
-| Prazo de retenção (LGPD) | Pendente (recomendação: 180 dias) | Jurídico / RH |
+| Prazo de retenção (LGPD) | Pendente de confirmação (limpeza já ativa com 180 dias) | Jurídico / RH |
 | Fonte da próxima carga | Pendente | Operação |
 | Subdomínio do manager da Evolution | Decidido em 2026-12-18: `whatsapp.<APP_DOMAIN>` | Desenvolvimento |
 | Onde ficam as chaves da Evolution | Decidido em 2026-12-18 | Desenvolvimento |
@@ -91,10 +91,23 @@ Recomendação do plano: dois perfis, **motorista** (vê só os próprios dados)
 Falta a operação dizer quem usa no início (só motoristas, só administrativo ou ambos) e a lista de
 pessoas do piloto (3 a 5). Os nomes e telefones são cadastrados no sistema, não neste documento.
 
-### 2.6 Prazo de retenção (LGPD): pendente
+### 2.6 Prazo de retenção (LGPD): 180 dias, pendente de confirmação
 
-Recomendação: guardar as conversas por 180 dias e apagá-las depois por um job de limpeza. Antes de
-liberar, os usuários recebem o aviso de que as conversas são registradas e, quando houver IA, de
+As conversas são guardadas por 180 dias e apagadas depois por uma limpeza diária, às 3h55. O Jurídico / RH
+ainda precisa confirmar o prazo; como as mensagens mais antigas são de dezembro de 2026, nada é apagado
+antes de junho de 2027, e até lá dá para trocá-lo sem perda.
+
+- **O que é apagado:** as mensagens recebidas e enviadas pela Evolution, inclusive as de números sem cadastro,
+  com a transcrição e o consumo da IA, e as conversas que ficam sem mensagens. A exclusão não pode ser desfeita.
+- **O que fica:** os contatos, as perguntas frequentes e as mensagens do número de cada usuário
+  (river-whatsapp).
+- **Métricas:** passam a cobrir só os últimos 180 dias.
+- **Resumo:** o de um contato que continua conversando passa de uma conversa para a outra e pode citar um
+  assunto mais antigo.
+- **Falta fazer:** o banco da Evolution guarda a própria cópia das mensagens, que esta limpeza não alcança. Os
+  backups feitos à mão também guardam conversas e precisam ser descartados no mesmo prazo.
+
+Antes de liberar, os usuários recebem o aviso de que as conversas são registradas e, quando houver IA, de
 que o texto, os áudios e as fotos são enviados ao provedor.
 
 ### 2.7 Fonte da próxima carga: pendente

@@ -4,6 +4,7 @@ module Evolution
 
   class ConfigurationError < Whatsapp::ConfigurationError; end
   class DisconnectedError < Whatsapp::Error; end
+  class UnhealthyError < Whatsapp::Error; end
 
   class << self
     def configured?(tenant)
