@@ -1,0 +1,27 @@
+<%= render layout: 'components/new_modal',
+           locals: { id: 'filtersModal', title: t('shared.filters'), title_icon: :filter,
+                     dialog_class: 'modal-fullscreen-sm-down', show_footer: false } do %>
+  <%= form_with url: copilot_faqs_path, method: :get do |f| %>
+    <%= sort_fields %>
+    <div class="row g-3">
+      <div class="col-12">
+        <%= f.label :text, t('copilot.faqs.filters.text'), class: 'form-label fw-medium' %>
+        <%= f.text_field :text, value: params[:text], class: 'form-control bg-light', autocomplete: :off,
+                                placeholder: t('copilot.faqs.filters.text') %>
+      </div>
+      <div class="col-12">
+        <%= f.label :category, Copilot::Faq.human_attribute_name(:category), class: 'form-label fw-medium' %>
+        <%= f.select :category, copilot_faq_category_options(categories), { include_blank: t('shared.all') }, class: 'form-select bg-light' %>
+      </div>
+      <div class="col-12">
+        <%= f.label :status, Copilot::Faq.human_attribute_name(:status), class: 'form-label fw-medium' %>
+        <%= f.select :status, copilot_faq_status_options, { include_blank: t('shared.all') }, class: 'form-select bg-light' %>
+      </div>
+    </div>
+
+    <div class="d-flex flex-column gap-2 mt-4">
+      <%= f.button t('shared.apply_filters'), class: 'btn btn-primary w-100 btn-round' %>
+      <%= link_to t('shared.clear_filters'), copilot_faqs_path, class: 'btn btn-light w-100 btn-round' %>
+    </div>
+  <% end %>
+<% end %>

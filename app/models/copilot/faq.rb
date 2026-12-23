@@ -1,15 +1,25 @@
 module Copilot
   class Faq < ApplicationRecord
     include Activatable
+    include Sortable
 
     SEARCH_LANGUAGE = 'portuguese'.freeze
     SEARCH_WEIGHTS = { question: 'A', category: 'B', answer: 'C' }.freeze
     PLURAL_ENDING = ['oes\\M', 'ao', 'g'].freeze
 
+    sortable :question
+    sortable :category
+
     belongs_to :tenant
 
     validates :question, :answer, presence: true
 
+    scope :by_text, ->(text) {
+      pattern = sql_function('unaccent', "%#{sanitize_sql_like(text)}%")
+
+      where(%i[question answer].map { |column| sql_function('unaccent', arel_table[column]).matches(pattern) }.reduce(:or))
+    }
+    scope :by_category, ->(category) { where(category:) }
     scope :search, ->(text) {
       query = search_query(text)
 
@@ -18,6 +28,17 @@ module Copilot
     }
 
     class << self
+      def statuses
+        {
+          I18n.t('copilot.faqs.status.active') => :active,
+          I18n.t('copilot.faqs.status.inactive') => :deactivated,
+        }
+      end
+
+      def categories
+        where.not(category: [nil, '']).distinct.order(:category).pluck(:category)
+      end
+
       def search_document
         SEARCH_WEIGHTS
           .map { |column, weight| sql_function('setweight', search_vector(column), weight) }

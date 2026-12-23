@@ -1,0 +1,34 @@
+<div class="card form-card">
+  <div class="form-card-header">
+    <p class="form-card-title"><%= t('copilot.faqs.form.faq_data') %></p>
+    <p class="form-card-subtitle"><%= t('copilot.faqs.form.faq_data_text') %></p>
+  </div>
+  <%= simple_form_for(faq_form, url: copilot_faq_form_url(faq_form)) do |f| %>
+    <div class="form-card-body">
+      <div class="row g-3">
+        <div class="col-12">
+          <%= f.input :question, required: true, hint: t('copilot.faqs.form.question_hint'),
+                                 input_html: { class: 'form-control', autocomplete: :off } %>
+        </div>
+        <div class="col-12">
+          <%= f.input :answer, as: :text, required: true, hint: t('copilot.faqs.form.answer_hint'),
+                               input_html: { class: 'form-control', rows: 6 } %>
+        </div>
+        <div class="col-12 col-lg-6">
+          <%= f.input :category, hint: t('copilot.faqs.form.category_hint'),
+                                 input_html: { class: 'form-control', autocomplete: :off, list: 'copilot_faq_categories' } %>
+          <%= copilot_faq_category_suggestions(faq_form, id: 'copilot_faq_categories') %>
+        </div>
+        <div class="col-12">
+          <%= f.input :active, as: :boolean, hint: t('copilot.faqs.form.active_hint'),
+                               input_html: { class: 'form-check-input me-2' } %>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-card-footer">
+      <%= f.button :submit, copilot_faq_form_submit_label(faq_form), class: 'btn btn-primary btn-primary-action px-4 btn-round' %>
+      <%= link_to t('helpers.links.cancel'), copilot_faqs_path, class: 'btn btn-outline-secondary px-4 btn-round' %>
+    </div>
+  <% end %>
+</div>

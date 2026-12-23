@@ -135,7 +135,8 @@ RSpec.describe Menu do
 
       expect(copilot.name).to eq('Copiloto JR')
       expect(copilot.menus.map { |menu| [menu.name, menu.url, menu.resource] }).to eq(
-        [['Conexão', '/copilot/connection', 'copilot_connection'], ['Contatos', '/copilot/contacts', 'copilot_contacts']],
+        [['Conexão', '/copilot/connection', 'copilot_connection'], ['Contatos', '/copilot/contacts', 'copilot_contacts'],
+         ['Perguntas frequentes', '/copilot/faqs', 'copilot_faqs']],
       )
       %i[logistics maintenance hr].each do |namespace|
         expect(described_class.sidebar(namespace).map(&:name)).not_to include('Copiloto JR')

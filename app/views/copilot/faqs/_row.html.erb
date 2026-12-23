@@ -1,0 +1,12 @@
+<tr id="<%= dom_id(item) %>">
+  <td class="text-break">
+    <span class="fw-semibold"><%= item.question %></span>
+    <span class="d-block d-md-none small text-muted"><%= item.category %></span>
+  </td>
+  <td class="d-none d-lg-table-cell text-break"><%= copilot_faq_answer_excerpt(item) %></td>
+  <td class="d-none d-md-table-cell text-break"><%= copilot_faq_category(item) %></td>
+  <td><%= copilot_faq_status_badge(item) %></td>
+  <td class="text-end text-nowrap">
+    <%= responsive_actions_menu(copilot_faqs_menu(item)) %>
+  </td>
+</tr>

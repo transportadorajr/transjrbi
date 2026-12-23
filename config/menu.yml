@@ -386,6 +386,11 @@ shared:
           url: /copilot/contacts
           controllers:
             - copilot/contacts
+        - name: copilot_faqs
+          resource: copilot_faqs
+          url: /copilot/faqs
+          controllers:
+            - copilot/faqs
     - name: integrations
       icon: plug
       menus:

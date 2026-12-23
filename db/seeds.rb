@@ -79,6 +79,7 @@ end
   'integrations' => { name: 'Integrações', writable: true },
   'copilot_connection' => { name: 'Conexão do Copiloto', writable: true },
   'copilot_contacts' => { name: 'Contatos do Copiloto', writable: true },
+  'copilot_faqs' => { name: 'Perguntas do Copiloto', writable: true },
 }.each do |slug, attributes|
   Resource.find_or_create_by!(slug:) do |resource|
     resource.assign_attributes(attributes)
