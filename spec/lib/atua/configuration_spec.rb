@@ -29,7 +29,7 @@ RSpec.describe Atua::Configuration do
 
       it 'raises a configuration error naming the field without its values' do
         expect { described_class.for(tenant) }.to raise_error(Atua::ConfigurationError) { |error|
-          expect(error.message).to eq('Configuração da Atua incompleta: falta password. Configure a integração na aba Integrações.')
+          expect(error.message).to eq('Configuração da Atua incompleta: falta password. Configure a integração no menu Integrações.')
           expect(error.message).not_to include('transjr')
         }
       end
@@ -40,7 +40,7 @@ RSpec.describe Atua::Configuration do
 
       it 'names every field' do
         expect { described_class.for(tenant) }
-          .to raise_error(Atua::ConfigurationError, 'Configuração da Atua incompleta: falta base_url, username, password. Configure a integração na aba Integrações.')
+          .to raise_error(Atua::ConfigurationError, 'Configuração da Atua incompleta: falta base_url, username, password. Configure a integração no menu Integrações.')
       end
     end
 

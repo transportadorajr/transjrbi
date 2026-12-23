@@ -38,7 +38,7 @@ O provedor é a **OpenAI**, pela gem oficial `openai` (Responses API). A decisã
 
 - **Modelo:** `gpt-6-luna`, o mais barato da linha. Ele é um campo da integração, então dá para trocar
   por um modelo maior sem deploy se a homologação mostrar que as respostas não bastam.
-- **Chave:** fica no `OpenAi::Account` de cada tenant, criptografada e editada na tela de
+- **Chave:** fica no `OpenAi::Account` de cada tenant, criptografada e editada no menu
   Integrações, pela mesma regra da Evolution (2.9). Não vai para as credentials nem para o `.env`.
 - **Privacidade:** as chamadas usam `store: false`, então pedimos à OpenAI que não guarde as
   conversas. O histórico fica no JR BI e é reenviado a cada chamada. O texto das conversas aparece nas
@@ -112,8 +112,7 @@ fala com ela pela rede interna do Docker. Precisa de um registro DNS novo aponta
 ### 2.9 Onde ficam as chaves da Evolution: decidido em 2026-12-18
 
 As chaves que o JR BI usa para falar com a Evolution ficam numa **integração nova**, o
-`Evolution::Account` de cada tenant, editado num **submenu próprio do menu Integrações** (não é um
-card da tela de Integrações). Os segredos são criptografados e nunca aparecem de volta na tela. A
+`Evolution::Account` de cada tenant, editado num **submenu próprio do menu Integrações**. Os segredos são criptografados e nunca aparecem de volta na tela. A
 regra está no `AGENTS.md`.
 
 Isso corrige o plano, que previa as chaves em `Rails.application.credentials.evolution` e o

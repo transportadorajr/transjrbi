@@ -196,7 +196,7 @@ um minuto.
 A Evolution entrega as mensagens recebidas e os eventos de conexão em `/webhooks/evolution`. Se ela
 receber um erro 4xx, não tenta de novo, então rode os passos acima só depois do deploy que traz a rota.
 
-O Copiloto responde assim que o tenant tem a chave da OpenAI na tela de Integrações. Sem a chave, as
+O Copiloto responde assim que o tenant tem a chave da OpenAI no menu Integrações. Sem a chave, as
 mensagens são só gravadas. Com ela, qualquer pessoa que escrever para o número recebe ao menos a
 resposta padrão de número não liberado.
 

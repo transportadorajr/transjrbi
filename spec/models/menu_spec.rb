@@ -121,7 +121,11 @@ RSpec.describe Menu do
 
       expect(integrations.name).to eq('Integrações')
       expect(integrations.menus.map { |menu| [menu.name, menu.url, menu.resource] })
-        .to eq([['Configurações', '/integrations', 'integrations'],
+        .to eq([['Atua', '/integrations/atua_account/edit', 'integrations'],
+                ['WhatsApp', '/integrations/whatsapp_account/edit', 'integrations'],
+                ['TomTom', '/integrations/tomtom_account/edit', 'integrations'],
+                ['Cloudflare R2', '/integrations/r2_account/edit', 'integrations'],
+                ['OpenAI', '/integrations/open_ai_account/edit', 'integrations'],
                 ['Evolution API', '/integrations/evolution_account/edit', 'integrations'],
                 ['Gerensat (API)', '/gerensat_docs', 'gerensat_docs']])
     end

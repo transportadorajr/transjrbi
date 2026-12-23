@@ -2839,15 +2839,10 @@ pt-BR:
     status:
       configured: Configurada
       not_configured: Não configurada
-    index:
-      title: Integrações
-      subtitle: Configure o acesso aos sistemas externos usados por esta empresa.
-      updated_at: Alterada em %{time}
-      edit: Configurar
     accounts:
       edit:
         title: Integração com %{integration}
-        back: Voltar para as integrações
+        updated_at: Alterada em %{time}
         submit: Salvar Integração
         atua_url_hint: 'Ex.: https://suaempresa.atua.com.br/adm'
         atua_mailbox_title: Código de verificação por e-mail
@@ -5127,7 +5122,7 @@ pt-BR:
     empty: Nenhum arquivo anexado a esta OS.
     files: Arquivos
     hint: Fotos (JPG, PNG, WEBP, HEIC) ou PDF, até %{count} arquivos de %{size} MB por envio.
-    storage_not_configured: O armazenamento de arquivos (Cloudflare R2) não está configurado. Peça ao administrador para configurá-lo na tela de Integrações.
+    storage_not_configured: O armazenamento de arquivos (Cloudflare R2) não está configurado. Peça ao administrador para configurá-lo no menu Integrações.
     confirm_destroy: Tem certeza que deseja excluir o arquivo %{filename}?
     carousel:
       label: Visualizar anexos
@@ -6546,12 +6541,16 @@ pt-BR:
       date_time: '%d/%m/%Y %H:%M'
       hour_minute: '%H:%M'
   menus:
+    atua_account: Atua
+    whatsapp_account: WhatsApp
+    tomtom_account: TomTom
+    r2_account: Cloudflare R2
+    open_ai_account: OpenAI
     evolution_account: Evolution API
     copilot: Copiloto JR
     copilot_connection: Conexão
     copilot_contacts: Contatos
     gerensat_docs: Gerensat (API)
-    integration_accounts: Configurações
     hr_module: RH
     integrations: Integrações
     maintenance_module: Manutenção
@@ -6871,7 +6870,7 @@ pt-BR:
         automatic_retries: Erros de login e de configuração não são tentados de novo automaticamente. Confira a causa antes de disparar a importação outra vez.
         action: Abrir as importações
     errors:
-      missing_configuration: 'Configuração da Atua incompleta: falta %{keys}. Configure a integração na aba Integrações.'
+      missing_configuration: 'Configuração da Atua incompleta: falta %{keys}. Configure a integração no menu Integrações.'
       invalid_base_url: A URL base da Atua não é uma URL http/https válida.
       remote_host_blocked: Fora de produção a integração com a Atua só acessa o mock local (host recebido %{host}). Defina ATUA_BASE_URL apontando para o mock, ou ligue a flag atua_production_access no painel administrativo para importar da Atua de produção.
       unknown_report: Relatório da Atua desconhecido %{type}.
@@ -7042,7 +7041,7 @@ pt-BR:
       still_reconnecting: 'O WhatsApp da instância %{instance} da %{tenant} caiu em %{since} e ainda não conseguiu reconectar.'
   tomtom:
     errors:
-      missing_api_key: 'Configuração do TomTom incompleta: falta a chave da API. Configure a integração na aba Integrações.'
+      missing_api_key: 'Configuração do TomTom incompleta: falta a chave da API. Configure a integração no menu Integrações.'
       no_route: O TomTom não encontrou rota entre os dois pontos.
       rate_limited: O TomTom recusou a requisição por excesso de consultas (HTTP 429).
       unexpected_status: O TomTom respondeu HTTP %{status}.
@@ -7060,14 +7059,14 @@ pt-BR:
       invalid_arguments: 'A OpenAI chamou a ferramenta %{name} com argumentos inválidos.'
   r2:
     errors:
-      missing_account: 'Configuração do Cloudflare R2 incompleta: falta a conta ou o bucket. Configure a integração na aba Integrações.'
+      missing_account: 'Configuração do Cloudflare R2 incompleta: falta a conta ou o bucket. Configure a integração no menu Integrações.'
       missing_credential: 'Configuração do Cloudflare R2 incompleta: falta %{key} nas credentials.'
       request_failed: 'A requisição para o Cloudflare R2 do arquivo %{key} falhou: %{reason}.'
       invalid_key: 'O nome do arquivo %{key} não é válido para o Cloudflare R2.'
       file_not_found: Arquivo não encontrado.
   whatsapp:
     errors:
-      missing_credential: 'Configuração do WhatsApp incompleta: falta %{key}. Configure a integração na aba Integrações.'
+      missing_credential: 'Configuração do WhatsApp incompleta: falta %{key}. Configure a integração no menu Integrações.'
       unauthorized: A API do WhatsApp recusou o token de acesso (HTTP 401).
       rejected: 'A API do WhatsApp recusou a requisição em %{path} (HTTP %{status}): %{message}'
       request_failed: 'A requisição para a API do WhatsApp em %{path} falhou: %{reason}.'

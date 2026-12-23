@@ -1,9 +1,0 @@
-<% content_for :title, t('.title') %>
-
-<div class="page-shell">
-  <%= page_header_tag t('.title'), subtitle: t('.subtitle') %>
-
-  <div class="row g-3">
-    <%= render partial: 'integration', collection: @integrations %>
-  </div>
-</div>

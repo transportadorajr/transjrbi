@@ -9,9 +9,5 @@ module Integrations
     def integration_key
       :evolution
     end
-
-    def saved_path
-      edit_integrations_evolution_account_path
-    end
   end
 end

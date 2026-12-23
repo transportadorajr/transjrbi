@@ -10,13 +10,18 @@ describe 'Integrations' do
     within('#sidebar') { all('.nav-link').map { |link| link.text.squish } }
   end
 
-  def card_text(key)
-    find("#integration_#{key}").text.squish
+  def account_status
+    find('.form-card-header').text.squish
+  end
+
+  def open_submenu(name)
+    visit root_path
+    within('#sidebar') { click_on name }
   end
 
   context 'without a signed in user', :app do
     scenario 'redirects to the login screen' do
-      visit integrations_path
+      visit edit_integrations_atua_account_path
 
       expect(page).to have_current_path(new_user_session_path)
     end
@@ -32,31 +37,37 @@ describe 'Integrations' do
 
       before { create(:atua_account, tenant: other_tenant) }
 
-      scenario 'lists every integration from the menu with its status and without its secrets' do
-        visit root_path
-        within('#sidebar') { click_on 'Configurações' }
+      scenario 'opens every integration from its own submenu with its status and without its secrets' do
+        { 'Atua' => edit_integrations_atua_account_path, 'WhatsApp' => edit_integrations_whatsapp_account_path,
+          'Cloudflare R2' => edit_integrations_r2_account_path, 'OpenAI' => edit_integrations_open_ai_account_path }.each do |name, path|
+          open_submenu(name)
 
-        expect(page).to have_current_path(integrations_path)
-        expect(page).to have_css('h1.page-title', text: 'Integrações')
-        expect(card_text(:atua)).to eq('Atua Não configurada Endereço, usuário e dispositivo autorizado usados para baixar os relatórios da Atua ' \
-                                       'desta empresa. Configurar')
-        expect(card_text(:whatsapp)).to start_with('WhatsApp Não configurada')
-        expect(card_text(:tomtom)).to start_with('TomTom Configurada')
-        expect(card_text(:tomtom)).to include('Alterada em 10/12/2026 09:30')
-        expect(card_text(:r2)).to eq('Cloudflare R2 Não configurada Conta e bucket do Cloudflare R2 onde as imagens desta empresa são armazenadas. ' \
-                                     'Configurar')
-        expect(card_text(:open_ai)).to eq('OpenAI Não configurada Chave e modelo de inteligência artificial usados pelo Copiloto JR para responder às ' \
-                                          'mensagens. Configurar')
-        expect(page).to have_no_text('tenant-tomtom-key')
+          expect(page).to have_current_path(path)
+          expect(page).to have_css('h1.page-title', text: "Integração com #{name}")
+          expect(page).to have_css('#sidebar .active', text: name)
+          expect(account_status).to eq('Não configurada')
+        end
+
+        open_submenu('TomTom')
+
+        expect(page).to have_current_path(edit_integrations_tomtom_account_path)
+        expect(account_status).to eq('Configurada Alterada em 10/12/2026 09:30')
+        expect(page.html).not_to include('tenant-tomtom-key')
+        expect(sidebar_items).not_to include('Configurações')
         expect(Tomtom::Account.where(tenant:).count).to eq(1)
         expect(Atua::Account.where(tenant:).count).to eq(0)
+      end
+
+      scenario 'redirects the address of the old screen to the first integration' do
+        visit '/integrations'
+
+        expect(page).to have_current_path(edit_integrations_atua_account_path)
       end
     end
 
     context 'without an Atua account' do
       scenario 'configures the Atua access' do
-        visit integrations_path
-        within('#integration_atua') { click_on 'Configurar' }
+        open_submenu('Atua')
 
         expect(page).to have_current_path(edit_integrations_atua_account_path)
 
@@ -67,9 +78,9 @@ describe 'Integrations' do
 
         expect { click_on 'Salvar Integração' }.to change(Atua::Account, :count).by(1)
 
-        expect(page).to have_current_path(integrations_path)
+        expect(page).to have_current_path(edit_integrations_atua_account_path)
         expect(page).to have_text('Integração com Atua salva com sucesso.')
-        expect(card_text(:atua)).to start_with('Atua Configurada')
+        expect(account_status).to start_with('Configurada')
 
         account = tenant.reload.atua_account
         expect(account).to have_attributes(url: 'https://transjr.atua.com.br/adm', username: 'transjr', password: 'secret-password',
@@ -156,8 +167,7 @@ describe 'Integrations' do
 
     context 'without an OpenAI account' do
       scenario 'configures the OpenAI key with the cheapest model filled in' do
-        visit integrations_path
-        within('#integration_open_ai') { click_on 'Configurar' }
+        open_submenu('OpenAI')
 
         expect(page).to have_current_path(edit_integrations_open_ai_account_path)
         expect(page).to have_field('Modelo', with: 'gpt-6-luna')
@@ -166,9 +176,9 @@ describe 'Integrations' do
 
         expect { click_on 'Salvar Integração' }.to change(OpenAi::Account, :count).by(1)
 
-        expect(page).to have_current_path(integrations_path)
+        expect(page).to have_current_path(edit_integrations_open_ai_account_path)
         expect(page).to have_text('Integração com OpenAI salva com sucesso.')
-        expect(card_text(:open_ai)).to start_with('OpenAI Configurada')
+        expect(account_status).to start_with('Configurada')
         expect(tenant.reload.open_ai_account).to have_attributes(api_key: 'open-ai-key', default_model: 'gpt-6-luna')
         expect(other_tenant.reload.open_ai_account).to be_nil
       end
@@ -206,8 +216,7 @@ describe 'Integrations' do
       before { stub_r2_credentials }
 
       scenario 'configures the R2 account and bucket' do
-        visit integrations_path
-        within('#integration_r2') { click_on 'Configurar' }
+        open_submenu('Cloudflare R2')
 
         expect(page).to have_current_path(edit_integrations_r2_account_path)
 
@@ -216,9 +225,9 @@ describe 'Integrations' do
 
         expect { click_on 'Salvar Integração' }.to change(R2::Account, :count).by(1)
 
-        expect(page).to have_current_path(integrations_path)
+        expect(page).to have_current_path(edit_integrations_r2_account_path)
         expect(page).to have_text('Integração com Cloudflare R2 salva com sucesso.')
-        expect(card_text(:r2)).to start_with('Cloudflare R2 Configurada')
+        expect(account_status).to start_with('Configurada')
         expect(tenant.reload.r2_account).to have_attributes(account_id: '0123456789abcdef0123456789abcdef', bucket: 'river-images')
         expect(other_tenant.reload.r2_account).to be_nil
       end
@@ -240,12 +249,9 @@ describe 'Integrations' do
       before { stub_r2_credentials(access_key_id: nil, secret_access_key: nil) }
 
       scenario 'shows the integration as not configured until the keys are in the credentials' do
-        visit integrations_path
+        visit edit_integrations_r2_account_path
 
-        expect(card_text(:r2)).to start_with('Cloudflare R2 Não configurada')
-
-        within('#integration_r2') { click_on 'Configurar' }
-
+        expect(account_status).to start_with('Não configurada')
         expect(page).to have_field('ID da conta Cloudflare', with: account.account_id)
         expect(page).to have_field('Bucket', with: 'old-bucket')
 
@@ -268,11 +274,14 @@ describe 'Integrations' do
       login_as(operator, scope: :user)
     end
 
-    scenario 'sees the integrations without the configure button' do
-      visit integrations_path
+    scenario 'does not see the submenus nor open an integration' do
+      visit root_path
 
-      expect(card_text(:tomtom)).to start_with('TomTom Não configurada')
-      expect(page).to have_no_link('Configurar')
+      expect(sidebar_items).not_to include('Atua', 'TomTom', 'Cloudflare R2', 'OpenAI')
+
+      visit edit_integrations_tomtom_account_path
+
+      expect(page).to have_text('Você não possui acesso a esta funcionalidade.')
     end
 
     scenario 'cannot change an integration through a forged request' do
@@ -294,9 +303,9 @@ describe 'Integrations' do
     scenario 'does not see the menu item nor open the screen' do
       visit root_path
 
-      expect(sidebar_items).not_to include('Configurações')
+      expect(sidebar_items).not_to include('Integrações', 'Atua')
 
-      visit integrations_path
+      visit edit_integrations_atua_account_path
 
       expect(page).to have_text('Você não possui acesso a esta funcionalidade.')
     end
@@ -308,7 +317,7 @@ describe 'Integrations' do
     before { login_as(owner, scope: :user) }
 
     scenario 'answers not found' do
-      visit integrations_path
+      visit '/integrations'
       expect(page.status_code).to eq(404)
 
       visit edit_integrations_atua_account_path
@@ -321,14 +330,9 @@ describe 'Integrations' do
 
     before { login_as(owner, scope: :user) }
 
-    scenario 'stacks the cards and the fields without scrolling horizontally' do
-      visit integrations_path
+    scenario 'stacks the Atua fields without scrolling horizontally' do
+      visit edit_integrations_atua_account_path
       use_mobile_screen
-
-      expect(page).to have_css('#integration_atua')
-      expect(page.evaluate_script('document.documentElement.scrollWidth <= window.innerWidth')).to be(true)
-
-      within('#integration_atua') { click_on 'Configurar' }
 
       expect(page).to have_button('Salvar Integração')
       expect(page.evaluate_script('document.documentElement.scrollWidth <= window.innerWidth')).to be(true)
