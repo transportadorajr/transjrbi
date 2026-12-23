@@ -391,6 +391,11 @@ shared:
           url: /copilot/faqs
           controllers:
             - copilot/faqs
+        - name: copilot_metrics
+          resource: copilot_metrics
+          url: /copilot/metrics
+          controllers:
+            - copilot/metrics
     - name: integrations
       icon: plug
       menus:

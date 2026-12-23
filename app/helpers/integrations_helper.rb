@@ -1,4 +1,6 @@
 module IntegrationsHelper
+  EVOLUTION_LICENSE_URL = 'https://github.com/EvolutionAPI/evolution-api/blob/2.3.8/LICENSE'.freeze
+
   def integration_status_badge(account)
     return status_badge(t('integrations.status.configured'), kind: :success) if account.configured?
 

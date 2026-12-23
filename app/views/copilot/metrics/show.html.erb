@@ -1,0 +1,54 @@
+<% content_for :title, t('.title') %>
+
+<div class="page-shell">
+  <%= page_header_tag t('.title'), subtitle: copilot_metrics_period_label(@filter_form) do %>
+    <%= link_to_filters('#filtersModal', applied: @filter_form.filtered?, class: 'btn btn-outline-secondary btn-round') %>
+  <% end %>
+
+  <%= render 'filters' %>
+
+  <div class="dashboard-filter-bar mb-4">
+    <span class="dashboard-filter-label"><%= t('.period_label') %></span>
+
+    <%= tag.div class: 'dashboard-segmented', role: 'group', aria: { label: t('.period_label') } do %>
+      <% copilot_metrics_period_presets.each do |preset| %>
+        <%= copilot_metrics_period_preset_link(preset, @filter_form) %>
+      <% end %>
+    <% end %>
+  </div>
+
+  <p class="small text-body-secondary mb-3"><%= t('.description') %></p>
+
+  <div class="row g-2 g-md-3 mb-3 counter-grid-compact">
+    <%= copilot_metrics_cards(@dashboard) %>
+  </div>
+
+  <%= copilot_metrics_cost_note(@dashboard) %>
+
+  <div class="row g-3 mb-4">
+    <div class="col-12 col-xl-7" id="copilot_metrics_daily">
+      <%= render 'freight_billings/chart_card', title: t('.daily_title'), subtitle: t('.daily_subtitle'),
+                                                chart: copilot_metrics_daily_chart(@dashboard) %>
+    </div>
+    <div class="col-12 col-xl-5" id="copilot_metrics_subjects">
+      <%= render 'freight_billings/chart_card', title: t('.subjects_title'), subtitle: t('.subjects_subtitle'),
+                                                chart: copilot_metrics_subjects_chart(@dashboard) %>
+    </div>
+  </div>
+
+  <div class="card table-card" id="copilot_metrics_questions">
+    <div class="table-card-header">
+      <div class="table-card-heading">
+        <p class="table-card-title"><%= t('.questions_title') %></p>
+        <p class="table-card-subtitle"><%= t('.questions_subtitle') %></p>
+      </div>
+    </div>
+    <div class="table-card-body">
+      <% if @questions.any? %>
+        <%= render 'questions_table', questions: @questions %>
+      <% else %>
+        <%= render 'shared/no_content', message: t('shared.no_content.analytics_message') %>
+      <% end %>
+    </div>
+  </div>
+</div>

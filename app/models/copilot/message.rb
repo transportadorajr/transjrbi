@@ -15,6 +15,8 @@ module Copilot
     validates_same_tenant :conversation, :whatsapp_message, :reply
     validate :tools_used_must_be_a_list
 
+    scope :by_period, ->(period) { where(created_at: period.first.beginning_of_day..period.last.end_of_day) }
+
     def answered?
       reply_delivery_id.present?
     end

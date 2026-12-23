@@ -29,4 +29,10 @@
       </div>
     </div>
   <% end %>
+
+  <div class="alert alert-info small mt-4 mb-0" id="evolution_usage_notice">
+    <p class="fw-semibold mb-1"><%= t('.usage_notice_title') %></p>
+    <p class="mb-2"><%= t('.usage_notice') %></p>
+    <%= link_to t('.usage_notice_license'), IntegrationsHelper::EVOLUTION_LICENSE_URL, target: '_blank', rel: 'noopener', class: 'alert-link' %>
+  </div>
 </div>

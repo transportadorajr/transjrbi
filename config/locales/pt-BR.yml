@@ -1035,6 +1035,8 @@ pt-BR:
       open_ai/account:
         api_key: Chave da API
         default_model: Modelo
+        input_token_price: Preço dos tokens de entrada
+        output_token_price: Preço dos tokens de saída
       atua/device_registration:
         tenant: Empresa
         status_type: Situação
@@ -1336,6 +1338,11 @@ pt-BR:
       open_ai/account_form:
         api_key: Chave da API
         default_model: Modelo
+        input_token_price: Preço dos tokens de entrada
+        output_token_price: Preço dos tokens de saída
+      copilot/metrics_filter_form:
+        start_date: Mensagens a partir de
+        end_date: Mensagens até
       copilot/contact_form:
         name: Nome
         phone: Telefone
@@ -1719,6 +1726,11 @@ pt-BR:
           attributes:
             end_date:
               before_start_date: não pode ser anterior à data inicial
+        copilot/metrics_filter_form:
+          attributes:
+            end_date:
+              before_start_date: não pode ser anterior à data inicial
+              period_too_long: deve ficar a no máximo 12 meses da data inicial
         third_party_return_filter_form:
           attributes:
             end_date:
@@ -2868,6 +2880,8 @@ pt-BR:
         r2_account_id_hint: Os 32 caracteres exibidos no painel do R2, em Account Details.
         r2_bucket_hint: 'Nome do bucket criado no R2. Ex.: river-imagens'
         open_ai_default_model_hint: 'Modelo da OpenAI que gera as respostas. Ex.: gpt-6-luna'
+        open_ai_price_unit: US$
+        open_ai_token_price_hint: Opcional. Preço em dólar por 1 milhão de tokens, na tabela da OpenAI para o modelo acima. Usado para estimar o custo nas métricas do Copiloto.
         secret_stored_hint: Por segurança o valor atual não é exibido. Deixe em branco para mantê-lo.
         secret_missing_hint: Ainda não configurado.
     atua_accounts:
@@ -2890,6 +2904,9 @@ pt-BR:
         url_hint: 'Ex.: https://whatsapp.suaempresa.com.br'
         instance_name_hint: Deixe em branco para usar %{name}. Ao trocar o nome, será preciso ler um novo QR Code.
         instance_token_hint: Gerado ao conectar o Copiloto. Informe só se a instância já existir na Evolution API.
+        usage_notice_title: Uso da Evolution API
+        usage_notice: Este sistema utiliza a Evolution API para a comunicação do Copiloto JR com o WhatsApp.
+        usage_notice_license: Ver a licença da Evolution API
       update:
         success: Integração com %{integration} salva com sucesso.
   users:
@@ -6565,6 +6582,7 @@ pt-BR:
     copilot_connection: Conexão
     copilot_contacts: Contatos
     copilot_faqs: Perguntas frequentes
+    copilot_metrics: Métricas
     gerensat_docs: Gerensat (API)
     hr_module: RH
     integrations: Integrações
@@ -7276,6 +7294,42 @@ pt-BR:
         answer_hint: O Copiloto usa este texto para responder. Respostas com mais de 500 caracteres podem chegar divididas em mais de uma mensagem.
         category_hint: Opcional. Escolha uma categoria já usada ou escreva uma nova.
         active_hint: O Copiloto não consulta uma pergunta inativa.
+    metrics:
+      period_presets:
+        month: Mês
+        last_month: Mês passado
+        week: Sem. atual
+        last_week: Sem. passada
+      subjects:
+        ordens_e_infos: Viagens e ordens
+        agenda_manutencao: Manutenção
+        duvidas_frequentes: Dúvidas do dia a dia
+        falar_com_atendente: Falar com atendente
+      columns:
+        question: Dúvida
+        count: Vezes
+        not_found_count: Sem resposta
+      show:
+        title: Métricas do Copiloto
+        period: Mensagens de %{from} a %{to}
+        period_label: Período
+        description: Conta as mensagens dos contatos autorizados que o Copiloto aceitou. Números sem cadastro e mensagens acima do limite ficam de fora.
+        messages: Mensagens
+        not_found_rate: Não encontrei
+        errors: Com erro
+        tokens: Tokens
+        cost: Custo estimado
+        cost_below_minimum: menos de %{minimum}
+        tokens_detail: "%{input} tokens de entrada e %{output} de saída."
+        cost_estimate: O custo usa os preços atuais da integração com a OpenAI e não inclui a transcrição de áudios nem os descontos do provedor.
+        cost_missing: Para ver o custo estimado, os preços dos tokens precisam estar na integração com a OpenAI.
+        configure_prices: Informar os preços
+        daily_title: Mensagens por dia
+        daily_subtitle: Mensagens recebidas em cada dia do período.
+        subjects_title: Assuntos mais consultados
+        subjects_subtitle: Mensagens em que o Copiloto consultou cada assunto.
+        questions_title: Dúvidas mais comuns
+        questions_subtitle: Buscas nas perguntas frequentes. As sem resposta mostram o que falta cadastrar.
   whatsapp_devices:
     show:
       title: Conectar WhatsApp

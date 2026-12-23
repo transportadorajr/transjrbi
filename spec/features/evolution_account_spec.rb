@@ -40,6 +40,15 @@ describe 'Evolution account' do
       expect(page).to have_text('Chave global da API não pode ficar em branco')
     end
 
+    scenario 'shows the notice that the system uses the Evolution API' do
+      visit edit_integrations_evolution_account_path
+
+      within('#evolution_usage_notice') do
+        expect(page).to have_text('Este sistema utiliza a Evolution API para a comunicação do Copiloto JR com o WhatsApp.')
+        expect(page).to have_link('Ver a licença da Evolution API', href: IntegrationsHelper::EVOLUTION_LICENSE_URL)
+      end
+    end
+
     scenario 'is reached from the connection screen' do
       visit copilot_connection_path
       click_on 'Configurar Evolution API'
@@ -60,6 +69,15 @@ describe 'Evolution account' do
     let!(:account) { create(:evolution_account, tenant:) }
 
     before { login_as(owner, scope: :user) }
+
+    scenario 'shows the notice that the system uses the Evolution API' do
+      visit edit_integrations_evolution_account_path
+
+      within('#evolution_usage_notice') do
+        expect(page).to have_text('Este sistema utiliza a Evolution API para a comunicação do Copiloto JR com o WhatsApp.')
+        expect(page).to have_link('Ver a licença da Evolution API', href: IntegrationsHelper::EVOLUTION_LICENSE_URL)
+      end
+    end
 
     scenario 'keeps the secrets left blank and never shows them' do
       visit edit_integrations_evolution_account_path

@@ -6,7 +6,7 @@ class MoneyInput < SimpleForm::Inputs::StringInput
     options[:data] = money_data.merge(options[:data] || {})
 
     template.content_tag(:div, class: 'input-group') do
-      template.safe_join([template.content_tag(:span, currency_format(:unit), class: 'input-group-text'),
+      template.safe_join([template.content_tag(:span, options.delete(:unit) || currency_format(:unit), class: 'input-group-text'),
                           @builder.text_field(attribute_name, options)])
     end
   end

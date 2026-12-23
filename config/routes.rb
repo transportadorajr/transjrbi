@@ -145,6 +145,7 @@ Rails.application.routes.draw do
       resource :connection_status, only: :show
       resources :contacts, except: %i[show destroy], concerns: :activatable
       resources :faqs, except: %i[show destroy], concerns: :activatable
+      resource :metrics, only: :show
     end
 
     resource :gerensat_docs, only: :show do

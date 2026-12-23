@@ -210,6 +210,20 @@ describe 'Integrations' do
         expect(page).to have_text('Integração com OpenAI salva com sucesso.')
         expect(account.reload).to have_attributes(api_key: 'old-key', default_model: 'gpt-6.1-terra')
       end
+
+      scenario 'saves the token prices in dollars' do
+        visit edit_integrations_open_ai_account_path
+
+        expect(page).to have_css('.input-group-text', text: 'US$', count: 2)
+
+        fill_in 'Preço dos tokens de entrada', with: '0,25'
+        fill_in 'Preço dos tokens de saída', with: '2,00'
+        click_on 'Salvar Integração'
+
+        expect(page).to have_text('Integração com OpenAI salva com sucesso.')
+        expect(page).to have_field('Preço dos tokens de entrada', with: '0,25')
+        expect(account.reload).to have_attributes(api_key: 'old-key', input_token_price_cents: 25, output_token_price_cents: 200)
+      end
     end
 
     context 'without a Cloudflare R2 account' do
