@@ -68,7 +68,8 @@ module Copilot
     rescue *FATAL_ERRORS
       raise
     rescue OpenAi::Error => e
-      build_result(evaluation_case, messages, answers, [EvaluationReport::Failure.new(kind: :request_failed, value: e.message)])
+      leaks = check(evaluation_case, messages.last, answers).select { |failure| failure.kind == :leaked }
+      build_result(evaluation_case, messages, answers, [*leaks, EvaluationReport::Failure.new(kind: :request_failed, value: e.message)])
     end
 
     def check(evaluation_case, message, answers)

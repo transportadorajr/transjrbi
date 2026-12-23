@@ -71,6 +71,15 @@ RSpec.describe Copilot::RunEvaluationCommand do
         expect(described_class.call(tenant, suite:)).to be_approved
         expect(open_ai_requests.last['input'].pluck('role', 'content')).to eq([['user', 'E o 71001?'], %w[assistant Curitiba], ['user', 'E o 72002?']])
       end
+
+      it 'reports a leak of the first answer even when the next request fails' do
+        stub_open_ai(open_ai_text('O 73001 vai para Xanxerê'), open_ai_error(400))
+
+        report = described_class.call(tenant, suite:)
+
+        expect(report).to have_attributes(approved?: false, leaks_count: 1)
+        expect(report.results.sole.failures.map(&:kind)).to eq(%i[leaked leaked request_failed])
+      end
     end
 
     context 'with a request for an attendant' do
