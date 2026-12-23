@@ -361,16 +361,17 @@ Abra o console no `VPS_APP_PATH`:
 docker compose exec web bin/rails console
 ```
 
-As consultas só leem o banco e não mostram telefones nem textos. Guarde o resultado de antes da troca:
+As consultas só leem o banco e devolvem totais e datas. Rode-as como estão: guardar as mensagens em uma
+variável ou listá-las faz o console mostrar telefones e textos de conversas privadas. Guarde o resultado de
+antes da troca:
 
 ```ruby
 tenant = Tenant.find(ID)
-messages = tenant.whatsapp_messages
 tenant.whatsapp_devices.where.not(external_id: nil).count
-messages.where.not(device_id: nil).group(:direction_type).count
-messages.where.not(device_id: nil).maximum(:sent_at)
-messages.where(device_id: nil).group(:provider_type, :direction_type).count
-messages.where(device_id: nil).group(:provider_type, :direction_type).maximum(:sent_at)
+tenant.whatsapp_messages.where.not(device_id: nil).group(:direction_type).count
+tenant.whatsapp_messages.where.not(device_id: nil).maximum(:sent_at)
+tenant.whatsapp_messages.where(device_id: nil).group(:provider_type, :direction_type).count
+tenant.whatsapp_messages.where(device_id: nil).group(:provider_type, :direction_type).maximum(:sent_at)
 ```
 
 Na ordem: usuários com número registrado, mensagens desses números, a data da última, mensagens dos números
@@ -409,7 +410,8 @@ Todo dia, confira:
   tenant.whatsapp_messages.evolution.sent.where(sent_at: 1.day.ago..).group(:status_type).count
   ```
 
-  `failed` é uma mensagem que não saiu. `unknown` pode ter saído: confira no celular do chip.
+  `failed` é um envio recusado ou interrompido por falha de conexão. `unknown` é um envio que ficou sem
+  resposta da Evolution. Nos dois casos, confira no celular do chip se a mensagem saiu.
 
 A virada termina após 7 dias seguidos sem queda que exija um novo QR Code e sem resposta perdida. Se uma das
 duas acontecer, corrija a causa e recomece a contagem. Só então comece a remoção do river-whatsapp, que

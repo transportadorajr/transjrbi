@@ -220,7 +220,7 @@ Recomendação: **descontinuar, sem migrar**.
 - O sistema guarda conversas pessoais que não usa e que não têm prazo de exclusão: a limpeza de 180 dias
   (2.6) só alcança a Evolution.
 - Migrar exigiria uma instância da Evolution por usuário, com mais memória no VPS e um QR Code para cada um.
-- Nenhuma função visível do sistema se perde.
+- Só a tela de conectar o número deixa de existir. Nenhuma outra função depende dela.
 
 Antes de decidir, rode o inventário da seção 8 do [infra.md](infra.md) para saber quantos usuários têm um
 número registrado. Se a recomendação for aceita, avise-os e defina a exclusão das mensagens já gravadas, que

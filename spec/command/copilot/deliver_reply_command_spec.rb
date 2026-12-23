@@ -64,10 +64,7 @@ RSpec.describe Copilot::DeliverReplyCommand do
   end
 
   context 'with a tenant that went back to river-whatsapp' do
-    before do
-      account.tenant.update!(whatsapp_provider_type: :evolution)
-      account.tenant.update!(whatsapp_provider_type: :river_whatsapp)
-    end
+    before { account.tenant.update!(whatsapp_provider_type: :river_whatsapp) }
 
     it 'still replies through the Evolution API to a message it delivered' do
       deliver('Oi!')
