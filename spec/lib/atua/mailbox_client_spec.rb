@@ -22,12 +22,24 @@ RSpec.describe Atua::MailboxClient do
   end
 
   describe '.for' do
-    it 'requires the complete access to the mailbox' do
-      tenant = create(:tenant)
-      expect { described_class.for(tenant) }.to raise_error(Atua::ConfigurationError, /não está configurado/)
+    let!(:tenant) { create(:tenant) }
 
-      create(:atua_account, tenant:, mailbox_address: 'integracao@transjr.test', mailbox_password: 'app-password', mailbox_sender: 'codigo@atua.test')
-      expect(described_class.for(tenant.reload)).to be_a(described_class)
+    context 'without the access to the mailbox' do
+      before { create(:atua_account, tenant:) }
+
+      it 'raises a configuration error' do
+        expect { described_class.for(tenant) }.to raise_error(Atua::ConfigurationError, /não está configurado/)
+      end
+    end
+
+    context 'with the access to the mailbox' do
+      before do
+        create(:atua_account, tenant:, mailbox_address: 'integracao@transjr.test', mailbox_password: 'app-password', mailbox_sender: 'codigo@atua.test')
+      end
+
+      it 'builds the client of the tenant' do
+        expect(described_class.for(tenant)).to be_a(described_class)
+      end
     end
   end
 
@@ -38,7 +50,8 @@ RSpec.describe Atua::MailboxClient do
       message = client.latest_message(since:)
 
       expect(message).to have_attributes(subject: 'Verificação', text: 'Nova', received_at: Time.utc(2026, 12, 22, 13, 1))
-      expect(message.inspect).not_to include('Nova')
+      expect(message).to be_a(Entity)
+      expect([message.inspect, message.to_s].join).not_to include('Nova')
       expect(imap).to have_received(:login).with('integracao@transjr.test', 'app-password')
       expect(imap).to have_received(:examine).with('INBOX')
       expect(imap).to have_received(:uid_search).with(['FROM', 'codigo@atua.test', 'SINCE', '21-Dec-2026'])

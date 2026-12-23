@@ -33,19 +33,22 @@ RSpec.describe Atua::Session do
   end
 
   describe '.discard' do
-    it 'removes only the session of the tenant' do
-      create(:atua_session, tenant:)
-      other = create(:atua_session)
+    let!(:other) { create(:atua_session) }
 
+    before { create(:atua_session, tenant:) }
+
+    it 'removes only the session of the tenant' do
       described_class.discard(tenant)
 
       expect(described_class.all).to contain_exactly(other)
     end
   end
 
-  it 'allows a single session per tenant' do
-    create(:atua_session, tenant:)
+  describe 'validations' do
+    before { create(:atua_session, tenant:) }
 
-    expect(build(:atua_session, tenant:)).not_to be_valid
+    it 'allows a single session per tenant' do
+      expect(build(:atua_session, tenant:)).not_to be_valid
+    end
   end
 end
