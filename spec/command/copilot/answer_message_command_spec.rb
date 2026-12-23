@@ -129,7 +129,7 @@ RSpec.describe Copilot::AnswerMessageCommand do
     end
   end
 
-  context 'with a driver contact whose driver was removed driver was removed and an audio' do
+  context 'with a driver contact whose driver was removed and an audio' do
     let(:attributes) { { content_type: 'audioMessage', body: nil } }
     let!(:contact) { create(:copilot_contact, :driver, tenant:, phone: '5511999999999') }
 
