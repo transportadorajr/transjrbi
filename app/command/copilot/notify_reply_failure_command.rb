@@ -1,7 +1,6 @@
 module Copilot
   class NotifyReplyFailureCommand
     SOURCE = 'copilot.reply'.freeze
-    PHONE = /\d{10,}/
 
     class << self
       def call(whatsapp_message, text, delivery_id:, error:)
@@ -33,7 +32,7 @@ module Copilot
       I18n.t(
         'copilot.errors.reply_failed',
         message: whatsapp_message.id, tenant: whatsapp_message.tenant.trade_name, part: sent_parts + 1,
-        total: SplitReplyCommand.call(text).size, reason: error.message.gsub(PHONE, '[FILTERED]')
+        total: SplitReplyCommand.call(text).size, reason: error.message
       )
     end
 

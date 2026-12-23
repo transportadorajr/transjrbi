@@ -76,7 +76,7 @@ RSpec.describe Evolution::Client do
       expect(client.send_text(phone: '5511999999999', text: 'Olá!').external_id).to eq('BAE5F2A1')
     end
 
-    it 'raises a request error with every message of the API when the message is refused' do
+    it 'raises a request error with every message of the API, without the phone, when the message is refused' do
       stub_request(:post, send_url).to_return(
         status: 400, body: { status: 400, error: 'Bad Request', response: { message: [{ jid: '5511999999999@s.whatsapp.net', exists: false }] } }.to_json,
       )
@@ -84,7 +84,7 @@ RSpec.describe Evolution::Client do
       expect { send_text }.to raise_error(an_instance_of(Whatsapp::RequestError)) { |error|
         expect(error.status).to eq(400)
         expect(error.message).to eq(
-          'A Evolution API recusou a requisição em /message/sendText/copiloto-jr (HTTP 400): {"jid":"5511999999999@s.whatsapp.net","exists":false}',
+          'A Evolution API recusou a requisição em /message/sendText/copiloto-jr (HTTP 400): {"jid":"[FILTERED]@s.whatsapp.net","exists":false}',
         )
       }
     end
