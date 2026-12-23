@@ -10,6 +10,15 @@ RSpec.describe OpenAi::Account do
     expect(create(:open_ai_account).reload.default_model).to eq('gpt-6-luna')
   end
 
+  it 'has the token prices only when both are set, in dollars' do
+    account = build(:open_ai_account, input_token_price_cents: 25, output_token_price_cents: 200)
+
+    expect(account).to be_token_prices
+    expect(account.output_token_price).to eq(Money.from_cents(200, 'USD'))
+    expect(build(:open_ai_account)).not_to be_token_prices
+    expect(build(:open_ai_account, input_token_price_cents: 25)).not_to be_token_prices
+  end
+
   it 'requires a model' do
     expect(build(:open_ai_account, default_model: nil)).not_to be_valid
   end

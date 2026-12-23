@@ -1,6 +1,17 @@
 require 'rails_helper'
 
 RSpec.describe Copilot::Message do
+  describe '.by_period' do
+    let!(:first) { create(:copilot_message, created_at: Time.zone.local(2026, 12, 1)) }
+    let!(:last) { create(:copilot_message, created_at: Time.zone.local(2026, 12, 2, 23, 59)) }
+
+    before { [Time.zone.local(2026, 11, 30, 23, 59), Time.zone.local(2026, 12, 3)].each { |created_at| create(:copilot_message, created_at:) } }
+
+    it 'includes both days of the period entirely' do
+      expect(described_class.by_period(Date.new(2026, 12, 1)..Date.new(2026, 12, 2))).to contain_exactly(first, last)
+    end
+  end
+
   it 'requires the tenant, the conversation and the WhatsApp message' do
     message = described_class.new
 

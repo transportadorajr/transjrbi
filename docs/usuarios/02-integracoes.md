@@ -42,9 +42,14 @@ Na **OpenAI** você informa a chave da API, criada no painel da OpenAI, e o mode
 **Modelo** já vem preenchido com o mais barato, o `gpt-6-luna`. Troque-o só se precisar de respostas
 mais elaboradas, porque os modelos maiores custam mais por mensagem.
 
+Os campos **Preço dos tokens de entrada** e **Preço dos tokens de saída** são opcionais. Informe os
+dois, em dólar por 1 milhão de tokens, como aparecem na tabela de preços da OpenAI. Com eles, a tela
+**Copiloto JR > Métricas** mostra o custo estimado. Ao trocar o modelo, atualize os preços também.
+
 Em **Integrações > Evolution API** você informa o endereço do servidor e a chave global. O nome
 da instância é opcional. O token da instância é gerado pelo sistema: preencha só se a instância já
 existir no servidor. Se você trocar o nome da instância, será preciso conectar o número de novo.
+O fim da tela traz o aviso de que o sistema utiliza a Evolution API, com o link para a licença dela.
 
 Por segurança, senhas, tokens e chaves nunca são exibidos depois de salvos. Ao editar uma
 integração, deixe esses campos em branco para manter o valor atual, ou preencha para

@@ -1,0 +1,20 @@
+<%# locals: (questions:) %>
+
+<div class="table-responsive">
+  <table class="table app-table align-middle mb-0">
+    <thead>
+      <tr>
+        <%= copilot_metrics_sortable_header(:question) %>
+        <%= copilot_metrics_sortable_header(:count, class: 'text-end') %>
+        <%= copilot_metrics_sortable_header(:not_found_count, class: 'd-none d-md-table-cell text-end') %>
+      </tr>
+    </thead>
+    <tbody>
+      <%= render partial: 'question_row', collection: questions, as: :question %>
+    </tbody>
+  </table>
+</div>
+
+<div class="table-pagination">
+  <%= paginate questions, params: { anchor: 'copilot_metrics_questions' } %>
+</div>

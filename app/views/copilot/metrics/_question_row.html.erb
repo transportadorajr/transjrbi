@@ -1,0 +1,10 @@
+<%# locals: (question:, **) %>
+
+<tr>
+  <td class="text-break">
+    <span class="d-block"><%= question.text %></span>
+    <span class="d-block d-md-none text-muted text-small"><%= t('copilot.metrics.not_found', count: question.not_found_count) %></span>
+  </td>
+  <td class="text-end"><%= question.count %></td>
+  <td class="d-none d-md-table-cell text-end"><%= question.not_found_count %></td>
+</tr>
