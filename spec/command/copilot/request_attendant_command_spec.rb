@@ -38,6 +38,22 @@ RSpec.describe Copilot::RequestAttendantCommand do
       expect(Whatsapp::SendMessageJob).to have_been_enqueued.exactly(4).times
     end
 
+    context 'when one of them is a dismissed employee' do
+      let!(:employee) { create(:employee, tenant:) }
+
+      before do
+        attendants.first.update!(employee:)
+        EmployeeDismissalForm.new(employee:, dismissed_on: Date.current, severance_paid_on: nil).save
+      end
+
+      it 'warns only the others' do
+        expect(described_class.call(contact)).to eq(status: :requested)
+
+        expect(Whatsapp::SendMessageJob).to have_been_enqueued.once
+        expect(Whatsapp::SendMessageJob).to have_been_enqueued.with(hash_including(phone: '+5511980000003'))
+      end
+    end
+
     context 'when one of them asks' do
       let!(:attendant_conversation) { create(:copilot_conversation, contact: attendants.first) }
 
@@ -73,6 +89,17 @@ RSpec.describe Copilot::RequestAttendantCommand do
 
         expect(Whatsapp::SendMessageJob).to have_been_enqueued.with(hash_including(text: include('Telefone: +595981234567'))).twice
       end
+    end
+  end
+
+  context 'when the only administrative contact is an inactive employee' do
+    let!(:employee) { create(:employee, tenant:, activated: false) }
+
+    before { create(:copilot_contact, tenant:, employee:) }
+
+    it 'is unavailable and warns nobody' do
+      expect(described_class.call(contact)).to eq(status: :unavailable)
+      expect(Whatsapp::SendMessageJob).not_to have_been_enqueued
     end
   end
 

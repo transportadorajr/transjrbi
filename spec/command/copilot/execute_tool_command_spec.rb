@@ -40,6 +40,14 @@ RSpec.describe Copilot::ExecuteToolCommand do
       expect(orders[:documents_without_manifest].pluck(:number)).to eq([document.number])
     end
 
+    context 'when the employee of the driver is inactive' do
+      before { create(:employee, tenant:, driver: contact.driver, activated: false) }
+
+      it 'refuses every tool' do
+        expect(described_class::TOOLS.keys.map { |name| described_class.call(contact, name) }).to all(eq(status: :no_access))
+      end
+    end
+
     it 'refuses an unknown tool' do
       expect(described_class.call(contact, 'destroy_all')).to eq(status: :unknown_tool)
     end

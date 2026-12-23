@@ -38,7 +38,8 @@ module Copilot
     end
 
     def attendants
-      @attendants ||= tenant.copilot_contacts.activated.profile_administrative.where.not(id: contact.id).order(:id).to_a
+      @attendants ||= tenant.copilot_contacts.activated.profile_administrative.where.not(id: contact.id)
+        .preload(:employee, driver: :employee).order(:id).select(&:data_access?)
     end
 
     def unavailable

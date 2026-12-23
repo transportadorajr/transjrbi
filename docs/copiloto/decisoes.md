@@ -171,10 +171,11 @@ Quando um contato pede uma pessoa, o Copiloto avisa pelo WhatsApp todos os conta
 não tem um servidor de envio (SMTP) configurado.
 
 - Cada conversa gera no máximo um aviso por hora.
+- Um contato ligado a um funcionário demitido ou inativo não recebe o aviso nem pode pedir um atendente.
 - O administrativo responde direto no número da pessoa. O que ele escrever para o número do Copiloto é
   respondido pela IA.
 - O Copiloto continua respondendo o contato enquanto ele espera.
-- Sem nenhum contato administrativo ativo, o contato é orientado a procurar o administrativo e a equipe
+- Sem nenhum contato administrativo para avisar, o contato é orientado a procurar o administrativo e a equipe
   de desenvolvimento recebe o erro.
 
 ## 3. Perguntas que continuam em aberto

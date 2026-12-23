@@ -94,6 +94,39 @@ RSpec.describe Copilot::AnswerMessageCommand do
         expect(Copilot::Message.count).to eq(0)
       end
     end
+
+    context 'when its employee is dismissed and asks for an attendant' do
+      let(:attributes) { { body: 'atendente' } }
+      let!(:employee) { create(:employee, tenant:) }
+
+      before do
+        create(:copilot_contact, tenant:)
+        contact.update!(employee:)
+        EmployeeDismissalForm.new(employee:, dismissed_on: Date.current, severance_paid_on: nil).save
+      end
+
+      it 'refuses it without calling the AI or warning anyone' do
+        described_class.call(whatsapp_message)
+
+        expect(WebMock).not_to have_requested(:any, /./)
+        expect(Copilot::SendReplyJob).to have_been_enqueued.with(whatsapp_message.id, I18n.t('copilot.replies.unregistered')).once
+        expect(Whatsapp::SendMessageJob).not_to have_been_enqueued
+        expect(Copilot::Message.count).to eq(0)
+      end
+    end
+  end
+
+  context 'with a driver contact whose employee is inactive' do
+    let!(:contact) { create(:copilot_contact, :driver, tenant:, phone: '5511999999999') }
+
+    before { create(:employee, tenant:, driver: contact.driver, activated: false) }
+
+    it 'refuses it without calling the AI' do
+      described_class.call(whatsapp_message)
+
+      expect(WebMock).not_to have_requested(:any, /./)
+      expect(Copilot::SendReplyJob).to have_been_enqueued.with(whatsapp_message.id, I18n.t('copilot.replies.unregistered')).once
+    end
   end
 
   context 'with a driver contact whose driver was removed and an audio' do
