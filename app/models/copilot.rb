@@ -1,4 +1,5 @@
 module Copilot
+  class AttendantUnavailableError < StandardError; end
   class ReplyFailedError < StandardError; end
 
   class << self

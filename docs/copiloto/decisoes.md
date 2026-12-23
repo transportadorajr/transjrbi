@@ -26,6 +26,7 @@ primeira entrega, de propósito).
 | Subdomínio do manager da Evolution | Decidido em 2026-12-18: `whatsapp.<APP_DOMAIN>` | Desenvolvimento |
 | Onde ficam as chaves da Evolution | Decidido em 2026-12-18 | Desenvolvimento |
 | Recursos do servidor | Decidido em 2026-12-18: o VPS atual comporta | Desenvolvimento |
+| Canal do "falar com atendente" | Decidido em 2026-12-23: WhatsApp, para os contatos administrativos | Desenvolvimento |
 | Backup do servidor | Pendente, em discussão em card próprio | Desenvolvimento + diretoria |
 
 ## 2. Decisões
@@ -162,6 +163,19 @@ O repositório não documenta nenhum backup do VPS. A política (o que copiar, p
 frequência e como testar a restauração) está em discussão no card
 https://trello.com/c/ZL2mSPMQ. Até lá, o [infra.md](infra.md) descreve como fazer o dump e a
 restauração da Evolution à mão.
+
+### 2.12 Canal do "falar com atendente": decidido em 2026-12-23, WhatsApp
+
+Quando um contato pede uma pessoa, o Copiloto avisa pelo WhatsApp todos os contatos ativos com perfil
+**administrativo** da empresa, menos quem pediu. O e-mail foi descartado por enquanto porque a produção
+não tem um servidor de envio (SMTP) configurado.
+
+- Cada conversa gera no máximo um aviso por hora.
+- O administrativo responde direto no número da pessoa. O que ele escrever para o número do Copiloto é
+  respondido pela IA.
+- O Copiloto continua respondendo o contato enquanto ele espera.
+- Sem nenhum contato administrativo ativo, o contato é orientado a procurar o administrativo e a equipe
+  de desenvolvimento recebe o erro.
 
 ## 3. Perguntas que continuam em aberto
 

@@ -36,11 +36,24 @@ module Copilot
 
     def answer
       return I18n.t('copilot.replies.unsupported') if whatsapp_message.content_kind == :unsupported
+      return request_attendant if attendant_command?
 
       media = ReadMediaCommand.call(message)
       return I18n.t("copilot.replies.#{media.failure}") if media.failure
 
       GenerateAnswerCommand.call(message, image_url: media.image_url)
+    end
+
+    def attendant_command?
+      whatsapp_message.content_kind == :text && I18n.t('copilot.attendant.commands').include?(normalized_body)
+    end
+
+    def normalized_body
+      I18n.transliterate(whatsapp_message.body).downcase.gsub(/[^a-z\s]/, '').squish
+    end
+
+    def request_attendant
+      I18n.t("copilot.replies.attendant_#{ExecuteToolCommand.call(contact, 'falar_com_atendente')[:status]}")
     end
   end
 end
