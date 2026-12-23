@@ -1,0 +1,15 @@
+<tr id="<%= dom_id(item) %>">
+  <td class="text-break">
+    <span class="fw-semibold"><%= item.name %></span>
+    <span class="d-block d-md-none small text-muted text-nowrap"><%= item.formatted_phone %></span>
+  </td>
+  <td class="d-none d-md-table-cell text-nowrap"><%= item.formatted_phone %></td>
+  <td class="d-none d-md-table-cell"><%= item.profile_type_name %></td>
+  <td class="d-none d-lg-table-cell text-break"><%= copilot_contact_employee_name(item) %></td>
+  <td class="d-none d-lg-table-cell text-break"><%= copilot_contact_driver_name(item, driver_names) %></td>
+  <td class="d-none d-lg-table-cell text-nowrap"><%= copilot_contact_default_plate(item) %></td>
+  <td><%= copilot_contact_status_badge(item) %></td>
+  <td class="text-end text-nowrap">
+    <%= responsive_actions_menu(copilot_contacts_menu(item)) %>
+  </td>
+</tr>

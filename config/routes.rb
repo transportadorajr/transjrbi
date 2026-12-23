@@ -143,6 +143,7 @@ Rails.application.routes.draw do
     namespace :copilot do
       resource :connection, only: %i[show create destroy]
       resource :connection_status, only: :show
+      resources :contacts, except: %i[show destroy], concerns: :activatable
     end
 
     resource :gerensat_docs, only: :show do
