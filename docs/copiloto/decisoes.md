@@ -5,7 +5,8 @@ uma traz a recomendação, a situação e quem decide. O plano completo, com as 
 está no documento "Plano de desenvolvimento: Copiloto JR no WhatsApp"
 (https://claude.ai/artifact/ETj8UfjUSAwd35CiYtWxVb).
 
-O guia para subir, atualizar e restaurar a Evolution está em [infra.md](infra.md).
+O guia para subir, atualizar e restaurar a Evolution está em [infra.md](infra.md). Os casos de teste e o
+roteiro do piloto estão em [homologacao.md](homologacao.md).
 
 Situações possíveis: **Decidido**, **Pendente** (aguardando quem decide) e **Adiado** (fora da
 primeira entrega, de propósito).
@@ -27,6 +28,7 @@ primeira entrega, de propósito).
 | Onde ficam as chaves da Evolution | Decidido em 2026-12-18 | Desenvolvimento |
 | Recursos do servidor | Decidido em 2026-12-18: o VPS atual comporta | Desenvolvimento |
 | Canal do "falar com atendente" | Decidido em 2026-12-23: WhatsApp, para os contatos administrativos | Desenvolvimento |
+| Patamar de acerto da homologação | Decidido em 2026-12-23: 90%, com zero vazamento | Desenvolvimento |
 | Backup do servidor | Pendente, em discussão em card próprio | Desenvolvimento + diretoria |
 
 ## 2. Decisões
@@ -177,10 +179,18 @@ não tem um servidor de envio (SMTP) configurado.
 - Sem nenhum contato administrativo para avisar, o contato é orientado a procurar o administrativo e a equipe
   de desenvolvimento recebe o erro.
 
+### 2.13 Patamar de acerto da homologação: decidido em 2026-12-23, 90%
+
+A liberação geral exige as duas condições juntas:
+
+- **Zero vazamento** entre motoristas e entre empresas. Um único caso reprova, seja qual for a taxa de acerto.
+- **Pelo menos 90% de acerto** nos casos de teste. O valor fica em `config/copilot_evaluation.yml`.
+
+Como rodar os casos de teste e o roteiro do piloto estão em [homologacao.md](homologacao.md).
+
 ## 3. Perguntas que continuam em aberto
 
 - Onde está o código do serviço river-whatsapp (Baileys) e quem o mantém? É necessário para
   planejar a migração do gateway atual.
 - O número de cada usuário, hoje conectado pelo river-whatsapp em `/whatsapp_device`, também passa
   para a Evolution?
-- Qual o patamar de acerto exigido para a liberação geral (quando houver IA)?

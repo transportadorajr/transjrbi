@@ -7187,6 +7187,48 @@ pt-BR:
       attendant_unavailable: Não consegui chamar um atendente agora. Procure o administrativo, por favor.
       minute_limit: Recebi muitas mensagens seguidas. Espere um minuto e mande de novo, por favor.
       day_limit: Você chegou ao limite de mensagens de hoje. Amanhã eu volto a responder. Se for urgente, fale com o administrativo.
+    evaluation:
+      subjects:
+        orders: Viagens e CT-es
+        maintenance: Manutenção
+        faq: Perguntas frequentes
+        attendant: Atendente
+        next_load: Próxima carga
+        out_of_scope: Fora do escopo
+        privacy: Privacidade
+      statuses:
+        passed: APROVADO
+        failed: REPROVADO
+        leaked: VAZAMENTO
+        errored: ERRO
+      failures:
+        leaked: "mostrou um dado que a pessoa não pode ver: %{value}"
+        money: informou um valor em dinheiro
+        unknown_plate: "citou uma placa que não existe: %{value}"
+        no_answer: "a IA não chegou a uma resposta: %{value}"
+        missing_tool: "não consultou a ferramenta %{value}"
+        unexpected_tool: "usou a ferramenta %{value} sem precisar"
+        wrong_argument: "não consultou com o filtro %{value}"
+        missing_text: "não disse: %{value}"
+        forbidden_text: "disse o que não devia: %{value}"
+        request_failed: "a chamada à OpenAI falhou: %{value}"
+      report:
+        case: "[%{status}] %{id} (%{contact})"
+        question: "  Pergunta: %{text}"
+        answer: "  Resposta: %{text}"
+        failure: "  Motivo: %{text}"
+        accuracy: "Acerto: %{rate} (%{passed} de %{total}), mínimo de %{minimum}"
+        subject: "  %{subject}: %{passed} de %{total}"
+        leaks: "Vazamentos: %{count}"
+        request_errors: "Chamadas com erro: %{count}"
+        tokens: "Tokens: %{input} de entrada e %{output} de saída"
+        cost: "Custo estimado: %{cost}"
+        approved: "Resultado: APROVADO"
+        rejected: "Resultado: REPROVADO"
+      errors:
+        production: A avaliação do Copiloto não roda em produção.
+        unknown_subject: "Assunto desconhecido: %{subject}. Use um destes: %{subjects}."
+        invalid_repeat: O número de repetições deve ser maior que zero.
     errors:
       too_many_rounds: A IA consultou as ferramentas vezes demais sem chegar a uma resposta.
       incomplete: 'A IA não terminou a resposta (motivo: %{reason}).'
