@@ -5,7 +5,6 @@ module Dashboard
     FAQ_SUBJECT = 'duvidas_frequentes'.freeze
     FOUND = 'ok'.freeze
     CONCLUSIVE_STATUSES = [FOUND, 'not_found'].freeze
-    PRICED_TOKENS = 1_000_000
     SORT_VALUES = {
       'question' => ->(question) { I18n.transliterate(question.text).downcase },
       'count' => ->(question) { question.count },
@@ -42,9 +41,7 @@ module Dashboard
     end
 
     def cost
-      return unless account&.token_prices?
-
-      Money.from_cents((input_cost_cents + output_cost_cents) / PRICED_TOKENS, OpenAi::Account::PRICE_CURRENCY)
+      account&.cost_of(input_tokens:, output_tokens:)
     end
 
     def not_found_rate
@@ -85,14 +82,6 @@ module Dashboard
 
     def last_day
       period.cover?(Date.current) ? Date.current : period.last
-    end
-
-    def input_cost_cents
-      input_tokens * BigDecimal(account.input_token_price_cents)
-    end
-
-    def output_cost_cents
-      output_tokens * BigDecimal(account.output_token_price_cents)
     end
 
     def tool_calls

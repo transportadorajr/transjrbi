@@ -19,6 +19,13 @@ RSpec.describe OpenAi::Account do
     expect(build(:open_ai_account, input_token_price_cents: 25)).not_to be_token_prices
   end
 
+  it 'estimates the cost from the price of a million tokens of each kind' do
+    account = build(:open_ai_account, input_token_price_cents: 25, output_token_price_cents: 200)
+
+    expect(account.cost_of(input_tokens: 2_000_000, output_tokens: 500_000)).to eq(Money.from_cents(150, 'USD'))
+    expect(build(:open_ai_account).cost_of(input_tokens: 1, output_tokens: 1)).to be_nil
+  end
+
   it 'requires a model' do
     expect(build(:open_ai_account, default_model: nil)).not_to be_valid
   end

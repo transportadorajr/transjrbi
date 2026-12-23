@@ -1,6 +1,7 @@
 module OpenAi
   class Account < ApplicationRecord
     PRICE_CURRENCY = :usd
+    PRICED_TOKENS = 1_000_000
 
     belongs_to :tenant
 
@@ -17,6 +18,13 @@ module OpenAi
 
     def token_prices?
       input_token_price_cents.present? && output_token_price_cents.present?
+    end
+
+    def cost_of(input_tokens:, output_tokens:)
+      return unless token_prices?
+
+      cents = (input_tokens * BigDecimal(input_token_price_cents)) + (output_tokens * BigDecimal(output_token_price_cents))
+      Money.from_cents(cents / PRICED_TOKENS, PRICE_CURRENCY)
     end
   end
 end
