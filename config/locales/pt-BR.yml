@@ -1021,6 +1021,7 @@ pt-BR:
         answer: Resposta
         category: Categoria
         activated_at: Ativa desde
+        status: Status
       whatsapp/account:
         url: URL da API
         api_token: Token da API
@@ -1207,6 +1208,7 @@ pt-BR:
     models:
       docs/changelog_entry: Novidade
       copilot/contact_form: Contato do Copiloto
+      copilot/faq_form: Pergunta frequente
       user_confirmation_form: Confirmação de conta
       password_change_form: Troca de senha
       account_password_form: Alteração de senha
@@ -1342,6 +1344,11 @@ pt-BR:
         driver_code: Motorista
         default_plate: Placa padrão
         active: Contato ativo
+      copilot/faq_form:
+        question: Pergunta
+        answer: Resposta
+        category: Categoria
+        active: Pergunta ativa
       user_confirmation_form:
         password: Senha
         password_confirmation: Confirme a senha
@@ -2467,6 +2474,9 @@ pt-BR:
       copilot_contact:
         create: Cadastrar Contato
         update: Salvar Alterações
+      copilot_faq:
+        create: Cadastrar Pergunta
+        update: Salvar Alterações
       export_shortcut:
         create: Cadastrar Atalho
         update: Salvar Alterações
@@ -2556,6 +2566,10 @@ pt-BR:
       gallery/item:
         destroy: Excluir
       copilot/contact:
+        edit: Alterar
+        activate: Ativar
+        deactivate: Inativar
+      copilot/faq:
         edit: Alterar
         activate: Ativar
         deactivate: Inativar
@@ -6550,6 +6564,7 @@ pt-BR:
     copilot: Copiloto JR
     copilot_connection: Conexão
     copilot_contacts: Contatos
+    copilot_faqs: Perguntas frequentes
     gerensat_docs: Gerensat (API)
     hr_module: RH
     integrations: Integrações
@@ -7231,6 +7246,36 @@ pt-BR:
         driver_hint: Pode ficar em branco quando o funcionário já tem motorista vinculado. É obrigatório no perfil Motorista se não houver esse vínculo.
         default_plate_hint: Usada quando a pessoa pergunta sem informar a placa.
         active_hint: Um contato inativo não recebe dados do Copiloto.
+    faqs:
+      status:
+        active: Ativa
+        inactive: Inativa
+      index:
+        title: Perguntas frequentes do Copiloto
+        subtitle: Respostas que o Copiloto JR consulta para tirar as dúvidas do dia a dia pelo WhatsApp.
+        new_faq: Nova Pergunta
+        total: Total de perguntas
+        active: Perguntas ativas
+        inactive: Perguntas inativas
+      filters:
+        text: Pergunta ou resposta
+      new:
+        title: Nova pergunta
+        back: Voltar para as perguntas
+      edit:
+        title: Alterar pergunta
+        back: Voltar para as perguntas
+      create:
+        success: Pergunta cadastrada com sucesso.
+      update:
+        success: Pergunta atualizada com sucesso.
+      form:
+        faq_data: Dados da pergunta
+        faq_data_text: Qualquer contato ativo do Copiloto, motorista ou administrativo, pode receber esta resposta. Não cadastre informações restritas.
+        question_hint: Escreva como a pessoa perguntaria, com as palavras que ela usa.
+        answer_hint: O Copiloto usa este texto para responder. Respostas com mais de 500 caracteres podem chegar divididas em mais de uma mensagem.
+        category_hint: Opcional. Escolha uma categoria já usada ou escreva uma nova.
+        active_hint: O Copiloto não consulta uma pergunta inativa.
   whatsapp_devices:
     show:
       title: Conectar WhatsApp

@@ -2,11 +2,11 @@ require 'rails_helper'
 
 RSpec.describe Copilot::RequestAttendantCommand do
   let!(:tenant) { create(:tenant, trade_name: 'TransJR') }
-  let!(:contact) { create(:copilot_contact, :driver, tenant:, name: 'João Silva', phone: '5511980000001') }
+  let!(:contact) { create(:copilot_contact, :driver, tenant:, name: 'João Silva', phone: '5511970000001') }
   let!(:conversation) { create(:copilot_conversation, contact:) }
 
   context 'with administrative contacts' do
-    let!(:attendants) { [create(:copilot_contact, tenant:, phone: '5511980000002'), create(:copilot_contact, tenant:, phone: '5511980000003')] }
+    let!(:attendants) { [create(:copilot_contact, tenant:, phone: '5511970000002'), create(:copilot_contact, tenant:, phone: '5511970000003')] }
 
     before do
       create(:copilot_contact, tenant:, activated: false)
@@ -20,7 +20,7 @@ RSpec.describe Copilot::RequestAttendantCommand do
         expect(conversation.reload.attendant_requested_at).to eq(Time.current)
       end
 
-      text = "João Silva (Motorista) pediu para falar com um atendente.\nTelefone: +55 11 98000-0001\nMotivo: Dúvida sobre a descarga\n\n" \
+      text = "João Silva (Motorista) pediu para falar com um atendente.\nTelefone: +55 11 97000-0001\nMotivo: Dúvida sobre a descarga\n\n" \
              'Responda direto no número da pessoa. O que você escrever aqui vai para o Copiloto.'
       expect(Whatsapp::SendMessageJob).to have_been_enqueued.twice
       attendants.each do |attendant|
@@ -50,7 +50,7 @@ RSpec.describe Copilot::RequestAttendantCommand do
         expect(described_class.call(contact)).to eq(status: :requested)
 
         expect(Whatsapp::SendMessageJob).to have_been_enqueued.once
-        expect(Whatsapp::SendMessageJob).to have_been_enqueued.with(hash_including(phone: '+5511980000003'))
+        expect(Whatsapp::SendMessageJob).to have_been_enqueued.with(hash_including(phone: '+5511970000003'))
       end
     end
 
@@ -62,12 +62,12 @@ RSpec.describe Copilot::RequestAttendantCommand do
 
         expect(attendant_conversation.reload.attendant_requested_at).to be_present
         expect(Whatsapp::SendMessageJob).to have_been_enqueued.once
-        expect(Whatsapp::SendMessageJob).to have_been_enqueued.with(hash_including(phone: '+5511980000003', text: include('Motivo: não informado')))
+        expect(Whatsapp::SendMessageJob).to have_been_enqueued.with(hash_including(phone: '+5511970000003', text: include('Motivo: não informado')))
       end
     end
 
     context 'with another driver that asks in the same hour' do
-      let!(:other_contact) { create(:copilot_contact, :driver, tenant:, name: 'Pedro Lima', phone: '5511980000004') }
+      let!(:other_contact) { create(:copilot_contact, :driver, tenant:, name: 'Pedro Lima', phone: '5511970000004') }
       let!(:other_conversation) { create(:copilot_conversation, contact: other_contact) }
 
       it 'warns about each one apart, with only their own data' do
@@ -76,7 +76,7 @@ RSpec.describe Copilot::RequestAttendantCommand do
 
         expect(described_class.call(other_contact)).to eq(status: :requested)
 
-        text = a_string_including('Pedro Lima', '+55 11 98000-0004').and(satisfy { |body| ['João Silva', '98000-0001', 'Descarga'].none? { |data| body.include?(data) } })
+        text = a_string_including('Pedro Lima', '+55 11 97000-0004').and(satisfy { |body| ['João Silva', '97000-0001', 'Descarga'].none? { |data| body.include?(data) } })
         expect(Whatsapp::SendMessageJob).to have_been_enqueued.with(hash_including(text:)).twice
       end
     end
