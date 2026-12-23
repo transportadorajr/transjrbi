@@ -31,6 +31,16 @@ No **Cloudflare R2** você informa o ID da conta Cloudflare (os 32 caracteres qu
 painel do R2) e o nome do bucket. As chaves de acesso são configuradas pelo time da River, e o
 quadro só aparece como **Configurada** quando elas também estiverem prontas.
 
+Na **Atua** você também pode cadastrar a caixa do Gmail que recebe o código de verificação:
+
+- **E-mail que recebe o código:** de preferência uma caixa criada só para a integração.
+- **Senha de app do Gmail:** a senha de 16 caracteres criada em **Senhas de app**, na conta Google.
+  Ela exige a verificação em duas etapas. Não use a senha da conta.
+- **Remetente do código:** o endereço que envia o código da Atua. Só as mensagens dele são lidas.
+
+A leitura automática do código ainda não está ativa. Por enquanto, esses campos só guardam o
+acesso. Para remover o acesso, apague o e-mail e salve.
+
 Na **OpenAI** você informa a chave da API, criada no painel da OpenAI, e o modelo. O campo
 **Modelo** já vem preenchido com o mais barato, o `gpt-6-luna`. Troque-o só se precisar de respostas
 mais elaboradas, porque os modelos maiores custam mais por mensagem.

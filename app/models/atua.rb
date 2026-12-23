@@ -23,6 +23,9 @@ module Atua
   class ConversionError < Error; end
   class RetryableError < Error; end
   class ImportFailedError < Error; end
+  class ImportBlockedError < Error; end
+  class MailboxError < Error; end
+  class MailboxAuthenticationError < AuthenticationError; end
 
   class << self
     def table_name_prefix

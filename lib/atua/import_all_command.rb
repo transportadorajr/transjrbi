@@ -15,7 +15,7 @@ module Atua
     end
 
     def call
-      client = Client.new(Configuration.for(tenant))
+      client = Client.new(Configuration.for(tenant), tenant:)
 
       REPORT_TYPES.each_with_object([]) do |report_type, imports|
         imports.concat(ImportReportCommand.call(tenant, report_type, **period(report_type), client:))

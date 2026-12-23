@@ -57,6 +57,15 @@ RSpec.describe Atua::ImportReportJob do
       end
     end
 
+    it 'notifies Discord when the Atua asks for the verification code' do
+      allow(Atua::NotifyImportBlockedCommand).to receive(:call)
+      allow(Atua::ImportReportCommand).to receive(:call).and_raise(Atua::DeviceVerificationError, 'Código pedido')
+
+      described_class.perform_now(tenant.id, 'manifests', start_date, end_date)
+
+      expect(Atua::NotifyImportBlockedCommand).to have_received(:call).with(tenant.id, error: an_instance_of(Atua::DeviceVerificationError)).once
+    end
+
     {
       'a server error' => Atua::DownloadError.new('HTTP 503', status: 503),
       'a network failure' => Atua::SessionError.new('Timeout::Error'),

@@ -62,7 +62,7 @@ describe 'Integrations' do
 
         fill_in 'URL da Atua', with: ' https://transjr.atua.com.br/adm/ '
         fill_in 'Usuário', with: 'transjr'
-        fill_in 'Senha', with: 'secret-password'
+        fill_in 'atua_account_password', with: 'secret-password'
         fill_in 'Hash do dispositivo', with: 'device-hash'
 
         expect { click_on 'Salvar Integração' }.to change(Atua::Account, :count).by(1)
@@ -109,6 +109,23 @@ describe 'Integrations' do
 
         expect(page).to have_text('Integração com Atua salva com sucesso.')
         expect(account.reload).to have_attributes(username: 'new', password: 'old-password', device_cookie: 'old-cookie')
+      end
+
+      scenario 'configures the mailbox that receives the code and never shows its password' do
+        visit edit_integrations_atua_account_path
+        fill_in 'E-mail que recebe o código', with: 'integracao@transjr.test'
+        fill_in 'Senha de app do Gmail', with: 'abcd efgh ijkl mnop'
+        fill_in 'Remetente do código', with: 'codigo@atua.test'
+
+        expect { click_on 'Salvar Integração' }.not_to change(Atua::Account, :count)
+
+        expect(page).to have_text('Integração com Atua salva com sucesso.')
+        expect(account.reload).to have_attributes(mailbox_address: 'integracao@transjr.test', mailbox_password: 'abcdefghijklmnop',
+                                                  mailbox_sender: 'codigo@atua.test')
+
+        visit edit_integrations_atua_account_path
+        expect(page).to have_field('E-mail que recebe o código', with: 'integracao@transjr.test')
+        expect(find_field('Senha de app do Gmail').value).to be_blank
       end
     end
 

@@ -974,6 +974,9 @@ pt-BR:
         password: Senha
         device_cookie: Token do dispositivo
         device_hash: Hash do dispositivo
+        mailbox_address: E-mail que recebe o código
+        mailbox_password: Senha de app do Gmail
+        mailbox_sender: Remetente do código
       evolution/account:
         url: URL da Evolution API
         api_key: Chave global da API
@@ -1310,6 +1313,9 @@ pt-BR:
         password: Senha
         device_cookie: Token do dispositivo
         device_hash: Hash do dispositivo
+        mailbox_address: E-mail que recebe o código
+        mailbox_password: Senha de app do Gmail
+        mailbox_sender: Remetente do código
       whatsapp/account_form:
         url: URL da API
         api_token: Token da API
@@ -2844,6 +2850,11 @@ pt-BR:
         back: Voltar para as integrações
         submit: Salvar Integração
         atua_url_hint: 'Ex.: https://suaempresa.atua.com.br/adm'
+        atua_mailbox_title: Código de verificação por e-mail
+        atua_mailbox_subtitle: Caixa do Gmail em que a Atua envia o código. A leitura automática ainda não está ativa, mas o acesso já pode ser cadastrado.
+        atua_mailbox_address_hint: Use uma caixa exclusiva da integração. Deixe em branco para remover o acesso.
+        atua_mailbox_password_hint: Os 16 caracteres gerados em Senhas de app na conta Google. Não use a senha da conta.
+        atua_mailbox_sender_hint: Endereço que envia o código da Atua. Só as mensagens dele são lidas.
         whatsapp_url_hint: Deixe em branco para usar %{url}.
         r2_account_id_hint: Os 32 caracteres exibidos no painel do R2, em Account Details.
         r2_bucket_hint: 'Nome do bucket criado no R2. Ex.: river-imagens'
@@ -6874,6 +6885,10 @@ pt-BR:
       session_expired: A sessão da Atua expirou novamente logo após um novo login.
       request_failed: 'A requisição para %{path} falhou após %{attempts} tentativa(s): %{reason}.'
       import_failed: 'A importação de %{report} da %{tenant} (%{period}) falhou %{attempts} vezes seguidas e não será tentada de novo automaticamente: %{reason}'
+      import_blocked: 'As importações da Atua da %{tenant} estão paradas e precisam de uma ação: %{reason}'
+      mailbox_not_configured: O e-mail que recebe o código da Atua não está configurado. Preencha o endereço, a senha de app e o remetente na integração com a Atua.
+      mailbox_authentication: O Gmail recusou o acesso à caixa que recebe o código da Atua. Gere uma nova senha de app e atualize a integração com a Atua.
+      mailbox_unavailable: 'Não foi possível ler a caixa que recebe o código da Atua: %{reason}.'
       import_period: '%{start_date} a %{end_date}'
       import_without_period: sem período
       too_many_redirects: A Atua redirecionou a requisição vezes demais.

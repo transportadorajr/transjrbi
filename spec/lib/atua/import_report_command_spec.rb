@@ -394,7 +394,7 @@ RSpec.describe Atua::ImportReportCommand do
 
       before do
         allow(Atua::Configuration).to receive(:for).with(tenant).and_return(configuration)
-        allow(Atua::Client).to receive(:new).with(configuration).and_return(client)
+        allow(Atua::Client).to receive(:new).with(configuration, tenant:).and_return(client)
         allow(client).to receive(:download).and_return(
           [Atua::Download.new(report_type: :customers, start_date: nil, end_date: nil, content: atua_fixture_path(:customers).binread,
                               content_type: 'application/vnd.ms-excel', filename: 'rel_cliente_detalhado.xls')],
@@ -424,7 +424,7 @@ RSpec.describe Atua::ImportReportCommand do
       it 'imports a scheduled report from the production Atua instead of the mock' do
         ClimateControl.modify(ATUA_BASE_URL: 'http://localhost:4567/adm') { described_class.call(tenant, :customers) }
 
-        expect(Atua::Client).to have_received(:new).with(having_attributes(base_url: 'https://transjr.atua.com.br/adm'))
+        expect(Atua::Client).to have_received(:new).with(having_attributes(base_url: 'https://transjr.atua.com.br/adm'), tenant:)
       end
     end
 
