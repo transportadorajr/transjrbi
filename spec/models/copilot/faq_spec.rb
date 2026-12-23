@@ -53,11 +53,15 @@ RSpec.describe Copilot::Faq do
       expect(described_class.sorted_by('category', 'asc')).to eq([receipt, vacation, uniform])
     end
 
-    it 'lists each used category once' do
-      create(:copilot_faq, tenant:, category: 'RH')
-      create(:copilot_faq, category: 'Outra empresa')
+    context 'with a repeated category and one of another tenant' do
+      before do
+        create(:copilot_faq, tenant:, category: 'RH')
+        create(:copilot_faq, category: 'Outra empresa')
+      end
 
-      expect(tenant.copilot_faqs.categories).to eq(%w[Estrada RH])
+      it 'lists each used category of the tenant once' do
+        expect(tenant.copilot_faqs.categories).to eq(%w[Estrada RH])
+      end
     end
   end
 

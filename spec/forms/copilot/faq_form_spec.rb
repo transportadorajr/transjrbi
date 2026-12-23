@@ -48,10 +48,12 @@ RSpec.describe Copilot::FaqForm do
       expect(faq.answer).to eq('Entregue o comprovante no administrativo.')
     end
 
-    it 'suggests only the categories of the tenant' do
-      create(:copilot_faq, category: 'Outra empresa')
+    context 'when another tenant has its own category' do
+      before { create(:copilot_faq, category: 'Outra empresa') }
 
-      expect(described_class.new(tenant:).categories).to eq(['Documentos'])
+      it 'suggests only the categories of the tenant' do
+        expect(described_class.new(tenant:).categories).to eq(['Documentos'])
+      end
     end
   end
 end

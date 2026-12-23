@@ -115,25 +115,6 @@ describe 'Copiloto frequent questions' do
       expect(vacation.reload.answer).to eq('Procure o RH.')
     end
 
-    scenario 'takes a deactivated question out of the answers of the Copiloto' do
-      contact = create(:copilot_contact, tenant:)
-      search = -> { Copilot::SearchFaqsCommand.call(contact, question: 'férias')[:status] }
-
-      expect(search.call).to eq(:ok)
-
-      visit copilot_faqs_path
-      page.driver.submit :patch, deactivate_copilot_faq_path(vacation), {}
-
-      expect(page).to have_text('Registro inativado com sucesso.')
-      expect(vacation.reload).not_to be_activated
-      expect(search.call).to eq(:not_found)
-
-      page.driver.submit :patch, activate_copilot_faq_path(vacation), {}
-
-      expect(vacation.reload).to be_activated
-      expect(search.call).to eq(:ok)
-    end
-
     scenario 'does not reach a question of another tenant' do
       visit edit_copilot_faq_path(stranger)
 
@@ -158,6 +139,7 @@ describe 'Copiloto frequent questions' do
       use_mobile_screen(width: 360)
       visit copilot_faqs_path
 
+      expect(Copilot::Faq.count).to eq(4)
       expect(page).to have_text('Pessoal', count: 1)
       expect(page).to have_no_text('Procure o RH.')
       expect(page.evaluate_script('document.documentElement.scrollWidth <= window.innerWidth')).to be(true)
@@ -180,6 +162,33 @@ describe 'Copiloto frequent questions' do
       expect(page).to have_no_text('Tem uniforme?')
       expect(Copilot::Faq.count).to eq(4)
       expect(html_table_to_rows).to eq([header.map(&:upcase), ['Quando tiro férias?', *vacation_row[1..-2], '']])
+    end
+  end
+
+  context 'with a contact that asks the Copiloto', :app do
+    let!(:contact) { create(:copilot_contact, tenant:) }
+    let!(:vacation) { create(:copilot_faq, tenant:, question: 'Quando tiro férias?', answer: 'Procure o RH.') }
+
+    before { login_as(owner, scope: :user) }
+
+    def search_status
+      Copilot::SearchFaqsCommand.call(contact, question: 'férias')[:status]
+    end
+
+    scenario 'takes a deactivated question out of the answers of the Copiloto' do
+      expect(search_status).to eq(:ok)
+
+      visit copilot_faqs_path
+      page.driver.submit :patch, deactivate_copilot_faq_path(vacation), {}
+
+      expect(page).to have_text('Registro inativado com sucesso.')
+      expect(vacation.reload).not_to be_activated
+      expect(search_status).to eq(:not_found)
+
+      page.driver.submit :patch, activate_copilot_faq_path(vacation), {}
+
+      expect(vacation.reload).to be_activated
+      expect(search_status).to eq(:ok)
     end
   end
 
