@@ -28,6 +28,38 @@ RSpec.describe Copilot::AnswerMessageCommand do
       expect(Copilot::SendReplyJob).to have_been_enqueued.once
     end
 
+    context 'with the command that calls an attendant' do
+      let(:attributes) { { body: ' Falar com um ATENDENTE! ' } }
+
+      it 'confirms the request without calling the AI' do
+        create(:copilot_contact, tenant:)
+
+        described_class.call(whatsapp_message)
+
+        expect(WebMock).not_to have_requested(:any, /./)
+        expect(Copilot::SendReplyJob).to have_been_enqueued.with(whatsapp_message.id, I18n.t('copilot.replies.attendant_requested')).once
+        expect(Whatsapp::SendMessageJob).to have_been_enqueued.once
+      end
+
+      it 'does not promise an answer when there is nobody to warn' do
+        described_class.call(whatsapp_message)
+
+        expect(Copilot::SendReplyJob).to have_been_enqueued.with(whatsapp_message.id, I18n.t('copilot.replies.attendant_unavailable')).once
+      end
+    end
+
+    context 'with a question that only mentions the attendant' do
+      let(:attributes) { { body: 'O atendente já respondeu?' } }
+
+      it 'leaves the answer to the AI' do
+        stub_open_ai(open_ai_text('Ainda não sei.'))
+
+        described_class.call(whatsapp_message)
+
+        expect(Copilot::SendReplyJob).to have_been_enqueued.with(whatsapp_message.id, 'Ainda não sei.').once
+      end
+    end
+
     context 'with a sticker' do
       let(:attributes) { { content_type: 'stickerMessage', body: nil } }
 

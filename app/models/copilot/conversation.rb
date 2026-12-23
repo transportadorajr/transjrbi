@@ -22,15 +22,16 @@ end
 #
 # Table name: copilot_conversations
 #
-#  id               :bigint           not null, primary key
-#  last_activity_at :datetime         not null
-#  started_at       :datetime         not null
-#  summarized_at    :datetime
-#  summary          :text
-#  created_at       :datetime         not null
-#  updated_at       :datetime         not null
-#  contact_id       :bigint           not null
-#  tenant_id        :bigint           not null
+#  id                     :bigint           not null, primary key
+#  attendant_requested_at :datetime
+#  last_activity_at       :datetime         not null
+#  started_at             :datetime         not null
+#  summarized_at          :datetime
+#  summary                :text
+#  created_at             :datetime         not null
+#  updated_at             :datetime         not null
+#  contact_id             :bigint           not null
+#  tenant_id              :bigint           not null
 #
 # Indexes
 #

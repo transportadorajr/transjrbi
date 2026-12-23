@@ -18,6 +18,14 @@ RSpec.describe Copilot::ExecuteToolCommand do
       expect(described_class.call(contact, 'duvidas_frequentes', { 'question' => 'comprovante' })[:status]).to eq(:ok)
     end
 
+    it 'calls an attendant for the contact' do
+      create(:copilot_conversation, contact:)
+      create(:copilot_contact, tenant:)
+
+      expect(described_class.call(contact, 'falar_com_atendente', { 'reason' => 'Descarga' })).to eq(status: :requested)
+      expect(Whatsapp::SendMessageJob).to have_been_enqueued.with(hash_including(text: include(contact.name, 'Descarga'))).once
+    end
+
     it 'ignores arguments the tool does not declare' do
       orders = described_class.call(contact, 'ordens_e_infos', { 'driver_code' => other_document.driver_code, 'tenant_id' => 0 })
 
@@ -45,7 +53,7 @@ RSpec.describe Copilot::ExecuteToolCommand do
     definitions = described_class.definitions
 
     expect(definitions.map(&:name)).to eq(described_class::TOOLS.keys)
-    expect(definitions.map { |tool| tool.parameters[:required] }).to eq([%w[plate number], %w[plate], %w[question]])
+    expect(definitions.map { |tool| tool.parameters[:required] }).to eq([%w[plate number], %w[plate], %w[question], %w[reason]])
     expect(definitions).to all(have_attributes(strict: true))
     expect(definitions.map(&:to_json).join).not_to include('Translation missing')
   end

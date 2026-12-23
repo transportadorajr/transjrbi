@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_23_123551) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_23_134311) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -753,6 +753,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_123551) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.datetime "summarized_at"
+    t.datetime "attendant_requested_at"
     t.index ["contact_id", "last_activity_at"], name: "index_copilot_conversations_on_contact_id_and_last_activity_at"
     t.index ["tenant_id", "last_activity_at"], name: "index_copilot_conversations_on_tenant_id_and_last_activity_at"
   end

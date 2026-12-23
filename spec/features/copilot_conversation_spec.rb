@@ -132,6 +132,36 @@ describe 'Copilot conversation', :app, :inline_jobs do
         expect(open_ai_requests.last['input'][1]).to include('role' => 'assistant', 'content' => parts.join("\n"))
       end
 
+      context 'with an administrative contact to warn' do
+        let!(:attendant) { create(:copilot_contact, tenant:, phone: '5511980000009') }
+
+        def expect_notification(reason)
+          body = { number: attendant.phone, text: a_string_including(contact.name, '+55 11 98000-0001', "Motivo: #{reason}") }
+          expect(send_request.with(body: hash_including(body))).to have_been_requested.once
+        end
+
+        scenario 'warns the attendant when the AI understands the request, once even if the AI fails afterwards' do
+          stub_open_ai(
+            open_ai_tool_call('falar_com_atendente', { reason: 'Descarga' }), *Array.new(3) { open_ai_error(503) },
+            open_ai_tool_call('falar_com_atendente', { reason: 'Descarga' }), open_ai_text('Avisei o administrativo, alguém vai responder você.')
+          )
+
+          deliver({ conversation: 'Quero falar com alguém sobre a descarga' })
+
+          expect_notification('Descarga')
+          expect_reply('Avisei o administrativo, alguém vai responder você.')
+          expect(Copilot::Message.sole.tools_used.pluck('status')).to eq(%w[requested already_requested])
+        end
+
+        scenario 'warns the attendant and confirms it to the contact by the command, without calling the AI' do
+          deliver({ conversation: 'Falar com atendente' })
+
+          expect_notification('não informado')
+          expect_reply(I18n.t('copilot.replies.attendant_requested'))
+          expect(open_ai_requests).to be_empty
+        end
+      end
+
       scenario 'warns once a contact that sends too many messages, without calling the AI for them' do
         allow(Rails).to receive(:cache).and_return(ActiveSupport::Cache::MemoryStore.new)
         stub_open_ai(*Array.new(10) { open_ai_text('Certo.') })
