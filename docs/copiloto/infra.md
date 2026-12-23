@@ -160,11 +160,10 @@ Depois de subir, confira:
 A instância do Copiloto e a leitura do QR Code são feitas pela tela do JR BI, nas etapas
 seguintes. O QR Code dá acesso ao número: nunca o registre em log nem o compartilhe por print.
 
-### Criar a instância e trocar o provedor
+### Criar a instância
 
-O cadastro da conta, a instância e o QR Code são feitos pela tela, no host `app`; a troca do provedor, no
-console do Rails. Combine antes de fazer em produção: os passos criam a instância de verdade e mudam por onde saem
-as mensagens.
+O cadastro da conta, a instância e o QR Code são feitos pela tela, no host `app`. Combine antes de fazer em
+produção: os passos criam a instância de verdade.
 
 1. Em **Integrações > Evolution API**, informe a URL (`https://whatsapp.<APP_DOMAIN>`) e a chave global
    (a `EVOLUTION_API_KEY` do VPS). O nome da instância é opcional: vazio, ele vira `copiloto-jr`. Trocar
@@ -175,14 +174,8 @@ as mensagens.
    mostra o erro e nada é alterado.
 3. Leia o QR Code da tela com o celular do chip da instância. Só quem pode alterar o recurso
    "Conexão do Copiloto" vê o código.
-4. Troque o provedor do tenant:
 
-   ```ruby
-   tenant.update!(whatsapp_provider_type: :evolution)
-   ```
-
-A troca vale só para o número compartilhado. O número de cada usuário (`/whatsapp_device`) continua
-no river-whatsapp. Para voltar atrás, grave `:river_whatsapp` no mesmo campo.
+A troca do provedor em produção, com o período em paralelo e a volta, está na seção 8.
 
 ### Desconectar o número
 
@@ -329,3 +322,116 @@ O volume se chama `transjrbi_evolution_instances` porque o projeto do compose é
 Se a sessão não voltar conectada (o WhatsApp pode invalidar uma sessão antiga), leia o QR Code de
 novo pela tela do JR BI, com o celular do chip da instância. As mensagens recebidas enquanto a
 instância estava fora são entregues quando ela reconecta.
+
+## 8. Virada para a Evolution em produção
+
+### O que a troca muda
+
+O provedor é o campo `whatsapp_provider_type` de cada empresa. Ele só decide por onde sai uma mensagem do
+número compartilhado enviada **sem um provedor informado**, e hoje nenhum fluxo do sistema envia assim:
+
+| Fluxo | Por onde sai | A troca muda? |
+| --- | --- | --- |
+| Resposta do Copiloto | Provedor que entregou a mensagem | Não |
+| Aviso de "falar com atendente" | Sempre Evolution | Não |
+| Número de cada usuário (`/whatsapp_device`) | Sempre river-whatsapp | Não |
+| Envio futuro, sem provedor informado | Provedor da empresa | Sim |
+
+Na prática, a virada é **conectar o chip definitivo e liberar os contatos**. A troca do campo faz os próximos
+envios do sistema já nascerem na Evolution.
+
+### Antes de trocar
+
+- [ ] Piloto aprovado, com a tabela de [homologacao.md](homologacao.md) preenchida.
+- [ ] Chip de produção definido, com alguém responsável por ele (decisão 2.4).
+- [ ] O chip **não está conectado ao river-whatsapp**, nem como número compartilhado nem como número de um
+      usuário. No celular dele, confira **Aparelhos conectados**.
+- [ ] **Copiloto JR > Conexão** mostra o número conectado.
+- [ ] A chave da OpenAI está cadastrada e há um contato administrativo ativo.
+
+**Nunca ligue o mesmo chip aos dois provedores.** Os dois entregariam a mesma mensagem. No número
+compartilhado, se o river-whatsapp gravar primeiro, a da Evolution pode ser tratada como repetida, e o
+Copiloto não responde nem registra erro.
+
+### Inventário
+
+Abra o console no `VPS_APP_PATH`:
+
+```bash
+docker compose exec web bin/rails console
+```
+
+As consultas só leem o banco e devolvem totais e datas. Rode-as como estão: guardar as mensagens em uma
+variável ou listá-las faz o console mostrar telefones e textos de conversas privadas. Guarde o resultado de
+antes da troca:
+
+```ruby
+tenant = Tenant.find(ID)
+tenant.whatsapp_devices.where.not(external_id: nil).count
+tenant.whatsapp_messages.where.not(device_id: nil).group(:direction_type).count
+tenant.whatsapp_messages.where.not(device_id: nil).maximum(:sent_at)
+tenant.whatsapp_messages.where(device_id: nil).group(:provider_type, :direction_type).count
+tenant.whatsapp_messages.where(device_id: nil).group(:provider_type, :direction_type).maximum(:sent_at)
+```
+
+Na ordem: usuários com número registrado, mensagens desses números, a data da última, mensagens dos números
+compartilhados por provedor e a data da última de cada um. Um número registrado pode estar desconectado do
+WhatsApp.
+
+Se o river-whatsapp ainda recebe mensagens no número compartilhado, avise quem escreve para ele do número
+novo: por lá, a mensagem é gravada, mas ninguém é avisado e o Copiloto não responde.
+
+### Trocar
+
+1. No console:
+
+   ```ruby
+   tenant.update!(whatsapp_provider_type: :evolution)
+   ```
+
+2. De um contato liberado, mande um texto e um áudio e espere as respostas.
+3. Peça um atendente e confira se o administrativo recebeu o aviso.
+4. De um número sem cadastro, mande uma mensagem: só pode chegar a resposta de número não liberado.
+5. Anote a data e a hora da troca.
+
+### Período em paralelo
+
+Os dois serviços ficam no ar por **7 dias corridos**. O river-whatsapp continua atendendo os números dos
+usuários e recebendo no número compartilhado antigo. Não apague a conta dele em **Integrações > WhatsApp**.
+
+Todo dia, confira:
+
+- **Copiloto JR > Conexão:** o número continua conectado.
+- **Discord:** nenhum aviso de queda da Evolution nem de resposta que falhou.
+- **Copiloto JR > Métricas:** o volume e os erros do dia.
+- **Envios com problema**, no console:
+
+  ```ruby
+  tenant.whatsapp_messages.evolution.sent.where(sent_at: 1.day.ago..).group(:status_type).count
+  ```
+
+  `failed` é um envio recusado ou interrompido por falha de conexão. `unknown` é um envio que ficou sem
+  resposta da Evolution. Nos dois casos, confira no celular do chip se a mensagem saiu.
+
+A virada termina após 7 dias seguidos sem queda que exija um novo QR Code e sem resposta perdida. Se uma das
+duas acontecer, corrija a causa e recomece a contagem. Só então comece a remoção do river-whatsapp, que
+depende também da decisão sobre os números dos usuários ([decisoes.md](decisoes.md), 2.14).
+
+### Voltar para o river-whatsapp
+
+Volte se o número for bloqueado pelo WhatsApp, se a conexão não se mantiver nem com um novo QR Code ou se as
+respostas falharem sem uma causa conhecida. Se houver vazamento de dados, comece pelo passo 2.
+
+1. No console:
+
+   ```ruby
+   tenant.update!(whatsapp_provider_type: :river_whatsapp)
+   ```
+
+2. **O passo 1 não desliga o Copiloto.** Enquanto o número estiver conectado, ele continua recebendo e
+   respondendo pela Evolution. Para parar, use **Copiloto JR > Conexão > Desconectar**.
+3. Avise os contatos para falar direto com o administrativo. O river-whatsapp não responde com IA, então
+   o atendimento volta a ser feito por pessoas.
+
+A volta não apaga mensagens, contatos nem a instância. Para retomar, gere um novo QR Code, se tiver
+desconectado, e repita **Trocar**.

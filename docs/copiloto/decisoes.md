@@ -29,6 +29,7 @@ primeira entrega, de propósito).
 | Recursos do servidor | Decidido em 2026-12-18: o VPS atual comporta | Desenvolvimento |
 | Canal do "falar com atendente" | Decidido em 2026-12-23: WhatsApp, para os contatos administrativos | Desenvolvimento |
 | Patamar de acerto da homologação | Decidido em 2026-12-23: 90%, com zero vazamento | Desenvolvimento |
+| Números dos usuários no river-whatsapp | Pendente (recomendação: descontinuar) | Diretoria |
 | Backup do servidor | Pendente, em discussão em card próprio | Desenvolvimento + diretoria |
 
 ## 2. Decisões
@@ -201,9 +202,32 @@ A liberação geral exige as duas condições juntas:
 
 Como rodar os casos de teste e o roteiro do piloto estão em [homologacao.md](homologacao.md).
 
+### 2.14 Números dos usuários no river-whatsapp: pendente
+
+Cada usuário pode conectar o próprio número em `/whatsapp_device`, pelo river-whatsapp. Falta decidir se
+eles passam para a Evolution ou são descontinuados.
+
+O que o river-whatsapp faz hoje, levantado no código em 2026-12-23:
+
+| Uso | Situação |
+| --- | --- |
+| Envio pelo número compartilhado | Nenhum fluxo do sistema usa |
+| Recebimento no número compartilhado | A mensagem é gravada, sem resposta do Copiloto |
+| Número de cada usuário | As conversas privadas recebidas são gravadas, mas nenhuma tela as mostra e nada é enviado por ele |
+
+Recomendação: **descontinuar, sem migrar**.
+
+- O sistema guarda conversas pessoais que não usa e que não têm prazo de exclusão: a limpeza de 180 dias
+  (2.6) só alcança a Evolution.
+- Migrar exigiria uma instância da Evolution por usuário, com mais memória no VPS e um QR Code para cada um.
+- Só a tela de conectar o número deixa de existir. Nenhuma outra função depende dela.
+
+Antes de decidir, rode o inventário da seção 8 do [infra.md](infra.md) para saber quantos usuários têm um
+número registrado. Se a recomendação for aceita, avise-os e defina a exclusão das mensagens já gravadas, que
+não pode ser desfeita. Até lá, a tela continua funcionando. A remoção fica no card
+https://trello.com/c/QgIlhkW8.
+
 ## 3. Perguntas que continuam em aberto
 
 - Onde está o código do serviço river-whatsapp (Baileys) e quem o mantém? É necessário para
   planejar a migração do gateway atual.
-- O número de cada usuário, hoje conectado pelo river-whatsapp em `/whatsapp_device`, também passa
-  para a Evolution?
