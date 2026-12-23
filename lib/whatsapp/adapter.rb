@@ -4,7 +4,7 @@ module Whatsapp
     EVOLUTION = :evolution
     SENT_CONTENT_TYPE = 'conversation'.freeze
 
-    delegate :connection, :qr_code, :disconnect, :media, to: :messaging_client
+    delegate :connection, :qr_code, :disconnect, :media, :show_typing, to: :messaging_client
 
     class << self
       def for(tenant, device: nil, provider: nil)
@@ -22,9 +22,9 @@ module Whatsapp
       @provider ||= device || tenant.nil? ? RIVER_WHATSAPP : tenant.whatsapp_provider_type.to_sym
     end
 
-    def send_message(phone:, text:, delivery_id: nil)
+    def send_message(phone:, text:, delivery_id: nil, first_delivery_id: nil)
       client = messaging_client
-      message = pending_message(phone:, text:, delivery_id:)
+      message = pending_message(phone:, text:, delivery_id:, first_delivery_id:)
       result = client.send_message(phone:, text:)
       message.update!(status_type: :sent, external_id: result.external_id, error_message: nil, sent_at: Time.current)
 
@@ -60,11 +60,11 @@ module Whatsapp
 
     attr_reader :tenant, :device
 
-    def pending_message(phone:, text:, delivery_id:)
+    def pending_message(phone:, text:, delivery_id:, first_delivery_id:)
       message = delivery_id ? Message.find_or_initialize_by(delivery_id:) : Message.new
       message.update!(
         direction_type: :sent, tenant:, device:, provider_type: provider, phone:, body: text, content_type: SENT_CONTENT_TYPE,
-        sent_at: Time.current, status_type: :pending, error_message: nil
+        sent_at: Time.current, status_type: :pending, error_message: nil, first_delivery_id:
       )
       message
     end

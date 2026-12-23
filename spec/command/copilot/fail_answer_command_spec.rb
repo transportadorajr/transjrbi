@@ -12,7 +12,7 @@ RSpec.describe Copilot::FailAnswerCommand do
       described_class.call(message.whatsapp_message, error)
 
       expect(message.reload).to have_attributes(error_message: 'Fora do ar', answered?: true)
-      expect(Whatsapp::SendMessageJob).to have_been_enqueued.with(hash_including(text: I18n.t('copilot.replies.failure'))).once
+      expect(Copilot::SendReplyJob).to have_been_enqueued.with(message.whatsapp_message_id, I18n.t('copilot.replies.failure')).once
     end
   end
 
@@ -23,7 +23,7 @@ RSpec.describe Copilot::FailAnswerCommand do
     it 'only reports the error, as for a removed message' do
       [answered.whatsapp_message, whatsapp_message, nil].each { |item| described_class.call(item, error) }
 
-      expect(Whatsapp::SendMessageJob).not_to have_been_enqueued
+      expect(Copilot::SendReplyJob).not_to have_been_enqueued
       expect(Rails.error).to have_received(:report).with(error, severity: :error).exactly(3).times
     end
   end

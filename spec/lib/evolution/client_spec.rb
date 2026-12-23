@@ -76,7 +76,7 @@ RSpec.describe Evolution::Client do
       expect(client.send_text(phone: '5511999999999', text: 'Olá!').external_id).to eq('BAE5F2A1')
     end
 
-    it 'raises a request error with every message of the API when the message is refused' do
+    it 'raises a request error with every message of the API, without the phone, when the message is refused' do
       stub_request(:post, send_url).to_return(
         status: 400, body: { status: 400, error: 'Bad Request', response: { message: [{ jid: '5511999999999@s.whatsapp.net', exists: false }] } }.to_json,
       )
@@ -84,7 +84,7 @@ RSpec.describe Evolution::Client do
       expect { send_text }.to raise_error(an_instance_of(Whatsapp::RequestError)) { |error|
         expect(error.status).to eq(400)
         expect(error.message).to eq(
-          'A Evolution API recusou a requisição em /message/sendText/copiloto-jr (HTTP 400): {"jid":"5511999999999@s.whatsapp.net","exists":false}',
+          'A Evolution API recusou a requisição em /message/sendText/copiloto-jr (HTTP 400): {"jid":"[FILTERED]@s.whatsapp.net","exists":false}',
         )
       }
     end
@@ -211,6 +211,18 @@ RSpec.describe Evolution::Client do
       expect(media.inspect).not_to include(base64)
       expect(WebMock).to have_requested(:post, media_url).with(body: { message: { key: { id: '3EB0' } }, convertToMp4: false }).once
       expect(Admin::HttpRequest.last.response_body).to eq('{"mimetype":"image/jpeg","base64":"[FILTERED]","buffer":null}')
+    end
+  end
+
+  describe '#show_typing' do
+    let(:presence_url) { 'https://whatsapp.example.test/chat/sendPresence/copiloto-jr' }
+
+    it 'shows it for the given seconds, in milliseconds' do
+      stub_request(:post, presence_url).to_return(status: 201, body: { presence: 'composing' }.to_json)
+
+      expect(client.show_typing(phone: '5511999999999', duration: 1.5)).to have_attributes(presence: 'composing')
+      expect(WebMock).to have_requested(:post, presence_url)
+        .with(body: { number: '5511999999999', presence: 'composing', delay: 1500 }, headers: { 'apikey' => 'instance-token' }).once
     end
   end
 

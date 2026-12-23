@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_22_204714) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_23_123551) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -1972,9 +1972,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_204714) do
     t.enum "status_type", enum_type: "whatsapp_message_status_type"
     t.text "error_message"
     t.string "delivery_id"
+    t.string "first_delivery_id"
     t.index ["delivery_id"], name: "index_whatsapp_messages_on_delivery_id", unique: true, where: "(delivery_id IS NOT NULL)"
     t.index ["device_id", "sender", "external_id"], name: "index_whatsapp_messages_on_device_sender_and_external_id", unique: true, where: "(external_id IS NOT NULL)", nulls_not_distinct: true
     t.index ["device_id"], name: "index_whatsapp_messages_on_device_id"
+    t.index ["first_delivery_id"], name: "index_whatsapp_messages_on_first_delivery_id"
     t.index ["phone"], name: "index_whatsapp_messages_on_phone"
     t.index ["sent_at"], name: "index_whatsapp_messages_on_sent_at"
     t.index ["tenant_id"], name: "index_whatsapp_messages_on_tenant_id"

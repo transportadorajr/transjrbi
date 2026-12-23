@@ -7,10 +7,10 @@ RSpec.describe Copilot::RefuseContactCommand do
 
   it 'answers the same number once a day' do
     2.times { described_class.call(message) }
-    expect(Whatsapp::SendMessageJob).to have_been_enqueued.once
+    expect(Copilot::SendReplyJob).to have_been_enqueued.once
 
     travel_to(25.hours.from_now) { described_class.call(message) }
-    expect(Whatsapp::SendMessageJob).to have_been_enqueued.twice
+    expect(Copilot::SendReplyJob).to have_been_enqueued.twice
   end
 
   context 'with messages of another number and of another tenant' do
@@ -20,7 +20,7 @@ RSpec.describe Copilot::RefuseContactCommand do
     it 'answers each one on its own' do
       [message, other_number, other_tenant].each { |item| described_class.call(item) }
 
-      expect(Whatsapp::SendMessageJob).to have_been_enqueued.exactly(3).times
+      expect(Copilot::SendReplyJob).to have_been_enqueued.exactly(3).times
     end
   end
 end

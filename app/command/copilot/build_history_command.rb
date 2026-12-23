@@ -32,13 +32,13 @@ module Copilot
       previous_messages.flat_map do |previous|
         [
           OpenAi::Message.new(role: :user, content: previous.question),
-          previous.reply && OpenAi::Message.new(role: :assistant, content: previous.reply.body),
+          previous.reply && OpenAi::Message.new(role: :assistant, content: previous.reply_text),
         ]
       end
     end
 
     def previous_messages
-      conversation.unsummarized_messages.where.not(id: message.id).preload(:whatsapp_message, :reply).last(LIMIT)
+      conversation.unsummarized_messages.where.not(id: message.id).preload(:whatsapp_message, :reply, :reply_continuations).last(LIMIT)
     end
 
     def question

@@ -13,6 +13,7 @@ module Copilot
     def call
       return if whatsapp_message.content_kind == :ignored
       return RefuseContactCommand.call(whatsapp_message) unless contact&.data_access?
+      return if LimitContactCommand.call(contact, whatsapp_message)
       return if message.answered?
 
       ReplyCommand.call(whatsapp_message, answer)

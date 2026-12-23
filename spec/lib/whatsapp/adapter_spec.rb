@@ -173,6 +173,27 @@ RSpec.describe Whatsapp::Adapter do
     end
   end
 
+  describe '#show_typing' do
+    before { allow(RiverWhatsapp::Client).to receive(:new).and_call_original }
+
+    it 'does nothing on river-whatsapp' do
+      expect(described_class.for(tenant).show_typing(phone: '5511999999999', duration: 2)).to be_nil
+      expect(WebMock).not_to have_requested(:any, /./)
+    end
+
+    context 'with an Evolution API account' do
+      let!(:evolution_account) { create(:evolution_account, tenant:) }
+
+      it 'asks the instance to show it' do
+        request = stub_request(:post, 'https://whatsapp.example.test/chat/sendPresence/copiloto-jr').to_return(status: 201, body: '{}')
+
+        described_class.for(tenant, provider: :evolution).show_typing(phone: '5511999999999', duration: 2)
+
+        expect(request).to have_been_requested.once
+      end
+    end
+  end
+
   describe '#receive_message' do
     let(:incoming_message) do
       Whatsapp::IncomingMessage.new(

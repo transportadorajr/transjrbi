@@ -21,5 +21,7 @@ module RiverWhatsapp
     def send_message(phone:, text:)
       Whatsapp::Result.cast(request(Net::HTTP::Post, SEND_MESSAGE_PATH, body: Entity.serialize(OutgoingMessage.new(phone:, text:))))
     end
+
+    def show_typing(**); end
   end
 end

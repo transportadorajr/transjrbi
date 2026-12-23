@@ -7105,9 +7105,12 @@ pt-BR:
       unreadable_image: Não consegui abrir essa foto. Pode mandar de novo ou escrever a sua dúvida?
       not_understood: Não consegui responder essa pergunta. Pode escrever de outro jeito? Se for urgente, fale com o administrativo.
       failure: Não consegui responder agora. Tente de novo em alguns minutos. Se for urgente, fale com o administrativo.
+      minute_limit: Recebi muitas mensagens seguidas. Espere um minuto e mande de novo, por favor.
+      day_limit: Você chegou ao limite de mensagens de hoje. Amanhã eu volto a responder. Se for urgente, fale com o administrativo.
     errors:
       too_many_rounds: A IA consultou as ferramentas vezes demais sem chegar a uma resposta.
       incomplete: 'A IA não terminou a resposta (motivo: %{reason}).'
+      reply_failed: 'A resposta do Copiloto à mensagem %{message} da empresa %{tenant} não foi entregue. Falhou a parte %{part} de %{total}: %{reason}'
     connections:
       show:
         title: Conexão do Copiloto

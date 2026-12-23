@@ -17,7 +17,7 @@ RSpec.describe Whatsapp::SendMessageCommand do
     it "sends the message for #{phone} to #{recipient}" do
       described_class.call(phone:, text: ' Olá! ', tenant:)
 
-      expect(client).to have_received(:send_message).with(phone: recipient, text: 'Olá!', delivery_id: nil)
+      expect(client).to have_received(:send_message).with(phone: recipient, text: 'Olá!', delivery_id: nil, first_delivery_id: nil)
     end
   end
 
@@ -52,9 +52,9 @@ RSpec.describe Whatsapp::SendMessageCommand do
   end
 
   it 'passes the delivery to the adapter, so the attempts of a job share one message' do
-    described_class.call(phone: '11999999999', text: 'Olá!', tenant:, delivery_id: 'job-1')
+    described_class.call(phone: '11999999999', text: 'Olá!', tenant:, delivery_id: 'job-1:2', first_delivery_id: 'job-1')
 
-    expect(client).to have_received(:send_message).with(phone: '5511999999999', text: 'Olá!', delivery_id: 'job-1')
+    expect(client).to have_received(:send_message).with(phone: '5511999999999', text: 'Olá!', delivery_id: 'job-1:2', first_delivery_id: 'job-1')
   end
 
   it 'raises the error of the adapter' do

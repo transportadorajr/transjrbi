@@ -35,6 +35,15 @@ RSpec.describe Copilot::Message do
       it 'finds it by the job that sent it' do
         expect(message.reload).to have_attributes(reply:, answered?: true, valid?: true)
       end
+
+      context 'with more parts' do
+        let!(:second_part) { create(:whatsapp_message, :sent, tenant: message.tenant, body: 'Parte 2', first_delivery_id: 'job-1') }
+        let!(:third_part) { create(:whatsapp_message, :sent, tenant: message.tenant, body: 'Parte 3', first_delivery_id: 'job-1') }
+
+        it 'reads every part of it, in order' do
+          expect(message.reload.reply_text).to eq("#{reply.body}\nParte 2\nParte 3")
+        end
+      end
     end
 
     context 'with a reply of another tenant' do
@@ -44,6 +53,15 @@ RSpec.describe Copilot::Message do
         expect(message.reload).not_to be_valid
         expect(message.errors.to_hash).to eq(reply: ['deve ser da mesma empresa da mensagem'])
       end
+    end
+  end
+
+  context 'without a reply' do
+    let!(:message) { create(:copilot_message) }
+    let!(:other_message) { create(:whatsapp_message, :sent, tenant: message.tenant) }
+
+    it 'has no text of the reply' do
+      expect(message.reply_text).to be_nil
     end
   end
 

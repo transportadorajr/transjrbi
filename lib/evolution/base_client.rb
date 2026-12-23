@@ -5,6 +5,7 @@ module Evolution
     SUCCESS = (200..299)
     UNAUTHORIZED = 401
     UNAVAILABLE = [500, 502, 503].freeze
+    PHONE = /\d{10,}/
     OPEN_TIMEOUT = 10
     READ_TIMEOUT = 30
     CONNECTION_ERRORS = [Net::OpenTimeout, Errno::ECONNREFUSED, Errno::EHOSTUNREACH, Errno::ENETUNREACH, SocketError].freeze
@@ -72,7 +73,7 @@ module Evolution
       response = payload['response']
       messages = Array.wrap(response.is_a?(Hash) ? response['message'] : nil).map { |message| message.is_a?(String) ? message : message.to_json }
 
-      messages.join('; ').presence || payload['error'].presence || '-'
+      (messages.join('; ').presence || payload['error'].presence || '-').to_s.gsub(PHONE, '[FILTERED]')
     end
 
     def parse(response)

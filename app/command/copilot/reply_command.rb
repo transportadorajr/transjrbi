@@ -31,10 +31,7 @@ module Copilot
     end
 
     def enqueue
-      Whatsapp::SendMessageJob.perform_later(
-        phone: "#{Whatsapp::SendMessageCommand::INTERNATIONAL_PREFIX}#{whatsapp_message.phone}", text:,
-        tenant_id: whatsapp_message.tenant_id, provider: whatsapp_message.provider_type
-      )
+      SendReplyJob.perform_later(whatsapp_message.id, text)
     end
   end
 end
