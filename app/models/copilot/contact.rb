@@ -2,13 +2,17 @@ module Copilot
   class Contact < ApplicationRecord
     include Activatable
     include SameTenant
+    include Sortable
 
     PROFILES = %i[driver administrative].freeze
     COUNTRY_CODE = '55'.freeze
     INTERNATIONAL_PREFIX = '+'.freeze
     NATIONAL_PHONE_LENGTHS = (10..11)
     MOBILE_WITHOUT_NINTH_DIGIT = /\A(55\d{2})([6-9]\d{7})\z/
+    BRAZILIAN_PHONE = /\A55(\d{2})(\d{4,5})(\d{4})\z/
     PHONE_FORMAT = /\A(?:55\d{10,11}|(?!55|0)\d{11,15})\z/
+
+    sortable :name
 
     belongs_to :tenant
     belongs_to :employee, optional: true
@@ -24,12 +28,20 @@ module Copilot
     validates :name, :phone, presence: true
     validates :phone, format: { with: PHONE_FORMAT }, uniqueness: { scope: :tenant_id }, allow_blank: true
     validates_same_tenant :employee, :driver
-    validate :driver_profile_must_have_driver
-    validate :driver_must_match_employee
+    validate :driver_profile_must_have_driver, :driver_must_match_employee, if: :activated?
 
+    scope :by_name, ->(name) { where(arel_table[:name].matches("%#{sanitize_sql_like(name)}%")) }
+    scope :by_profile_type, ->(profile_type) { where(profile_type:) }
     scope :by_phone, ->(phone) { where(phone: normalize_phone(phone)) }
 
     class << self
+      def statuses
+        {
+          I18n.t('copilot.contacts.status.active') => :active,
+          I18n.t('copilot.contacts.status.inactive') => :deactivated,
+        }
+      end
+
       def normalize_phone(value)
         digits = value.to_s.gsub(/\D/, '')
         digits = "#{COUNTRY_CODE}#{digits}" if national_phone?(value, digits)
@@ -46,6 +58,13 @@ module Copilot
 
     def phone=(value)
       super(self.class.normalize_phone(value))
+    end
+
+    def formatted_phone
+      return if phone.blank?
+
+      match = BRAZILIAN_PHONE.match(phone)
+      match ? "(#{match[1]}) #{match[2]}-#{match[3]}" : "#{INTERNATIONAL_PREFIX}#{phone}"
     end
 
     def effective_driver

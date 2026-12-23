@@ -381,6 +381,11 @@ shared:
           controllers:
             - copilot/connections
             - copilot/connection_statuses
+        - name: copilot_contacts
+          resource: copilot_contacts
+          url: /copilot/contacts
+          controllers:
+            - copilot/contacts
     - name: integrations
       icon: plug
       menus:

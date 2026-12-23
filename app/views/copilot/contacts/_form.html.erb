@@ -1,0 +1,52 @@
+<div class="card form-card">
+  <div class="form-card-header">
+    <p class="form-card-title"><%= t('copilot.contacts.form.contact_data') %></p>
+    <p class="form-card-subtitle"><%= t('copilot.contacts.form.contact_data_text') %></p>
+  </div>
+  <%= simple_form_for(contact_form, url: copilot_contact_form_url(contact_form)) do |f| %>
+    <div class="form-card-body">
+      <div class="row g-3">
+        <div class="col-12 col-lg-6">
+          <%= f.input :name, required: true, input_html: { class: 'form-control', autocomplete: :off } %>
+        </div>
+        <div class="col-12 col-lg-6">
+          <%= f.input :phone, as: :tel, required: true, hint: t('copilot.contacts.form.phone_hint'),
+                              input_html: { class: 'form-control', inputmode: :tel, autocomplete: :off } %>
+        </div>
+        <div class="col-12">
+          <%= f.input :profile_type, collection: Copilot::ContactForm.enum_options_for_select(:profile_type), required: true,
+                                     include_blank: t('helpers.select.prompt'), hint: t('copilot.contacts.form.profile_type_hint'),
+                                     input_html: { class: 'form-select' } %>
+        </div>
+        <div class="col-12 col-lg-6">
+          <%= f.label :employee_id, for: nil, id: 'copilot_contact_employee_select_label', class: 'form-label' %>
+          <%= render 'components/select2', id: 'copilot_contact_employee_select', name: "#{f.object_name}[employee_id]",
+                                           options: copilot_contact_employee_options(contact_form), selected: contact_form.employee_id,
+                                           placeholder: t('copilot.contacts.form.employee_placeholder') %>
+          <%= f.error :employee_id, class: 'invalid-feedback d-block' %>
+        </div>
+        <div class="col-12 col-lg-6">
+          <%= f.label :driver_code, for: nil, id: 'copilot_contact_driver_select_label', class: 'form-label' %>
+          <%= render 'components/select2', id: 'copilot_contact_driver_select', name: "#{f.object_name}[driver_code]",
+                                           options: copilot_contact_driver_options(contact_form), selected: contact_form.driver_code,
+                                           placeholder: t('copilot.contacts.form.driver_placeholder') %>
+          <%= f.error :driver_code, class: 'invalid-feedback d-block' %>
+          <p class="form-text mb-0"><%= t('copilot.contacts.form.driver_hint') %></p>
+        </div>
+        <div class="col-12 col-lg-6">
+          <%= f.input :default_plate, hint: t('copilot.contacts.form.default_plate_hint'),
+                                      input_html: { class: 'form-control text-uppercase', autocomplete: :off } %>
+        </div>
+        <div class="col-12">
+          <%= f.input :active, as: :boolean, hint: t('copilot.contacts.form.active_hint'),
+                               input_html: { class: 'form-check-input me-2' } %>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-card-footer">
+      <%= f.button :submit, copilot_contact_form_submit_label(contact_form), class: 'btn btn-primary btn-primary-action px-4 btn-round' %>
+      <%= link_to t('helpers.links.cancel'), copilot_contacts_path, class: 'btn btn-outline-secondary px-4 btn-round' %>
+    </div>
+  <% end %>
+</div>
