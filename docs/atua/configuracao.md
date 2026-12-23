@@ -162,14 +162,14 @@ tenant.update!(
 
 Depois do login, os cookies da sessão ficam cifrados em `atua_sessions` (um registro por
 tenant) e são usados por todas as importações até a Atua recusá-los. Só então o client faz um
-novo login. Trocar a senha na tela de Integrações descarta a sessão guardada.
+novo login. Trocar a senha em **Integrações > Atua** descarta a sessão guardada.
 
 Se a Atua pedir o código, recusar o login ou mudar o layout de um relatório, a importação para e
 o time é avisado no Discord, no máximo uma vez por hora para cada empresa e motivo.
 
 ### 3.5. Caixa do Gmail que recebe o código
 
-Na tela de Integrações, a Atua aceita o e-mail, a senha de app e o remetente do código. O
+A tela **Integrações > Atua** aceita o e-mail, a senha de app e o remetente do código. O
 `Atua::MailboxClient` lê essa caixa por IMAP, sem marcar as mensagens como lidas.
 
 - A conta precisa da verificação em duas etapas e de uma senha de app. No Workspace, o

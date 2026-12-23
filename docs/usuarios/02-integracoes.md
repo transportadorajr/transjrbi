@@ -1,8 +1,8 @@
 # Integrações
 
-A tela **Integrações** reúne o acesso aos sistemas externos que o sistema usa para trabalhar
-pela sua empresa. Ela fica no menu **Integrações > Configurações**, no endereço **app**, e só
-aparece para quem tem permissão de Integrações.
+O menu **Integrações** reúne o acesso aos sistemas externos que o sistema usa para trabalhar
+pela sua empresa. Cada integração tem o seu próprio submenu, no endereço **app**, e só aparece
+para quem tem permissão para alterar as Integrações.
 
 ## Integrações disponíveis
 
@@ -14,22 +14,19 @@ aparece para quem tem permissão de Integrações.
 - **Cloudflare R2:** conta e bucket onde as imagens da sua empresa são guardadas.
 - **OpenAI:** chave e modelo de inteligência artificial que o Copiloto JR vai usar para responder
   às mensagens.
+- **Evolution API:** acesso ao servidor de WhatsApp usado pelo número do Copiloto JR.
 
-O acesso ao servidor de WhatsApp do Copiloto JR fica em uma tela própria, no menu
-**Integrações > Evolution API**.
-
-Cada integração aparece em um quadro, que diz se ela está **Configurada** ou **Não
-configurada** e quando foi alterada pela última vez.
+O topo da tela diz se a integração está **Configurada** ou **Não configurada** e quando foi
+alterada pela última vez. A tela da Evolution API não mostra essa informação.
 
 ## Como configurar
 
-1. Abra **Integrações > Configurações**.
-2. No quadro da integração, toque em **Configurar**.
-3. Preencha os campos e toque em **Salvar Integração**.
+1. Abra o menu **Integrações** e toque na integração, como **Atua** ou **TomTom**.
+2. Preencha os campos e toque em **Salvar Integração**.
 
 No **Cloudflare R2** você informa o ID da conta Cloudflare (os 32 caracteres que aparecem no
-painel do R2) e o nome do bucket. As chaves de acesso são configuradas pelo time da River, e o
-quadro só aparece como **Configurada** quando elas também estiverem prontas.
+painel do R2) e o nome do bucket. As chaves de acesso são configuradas pelo time da River, e a
+integração só aparece como **Configurada** quando elas também estiverem prontas.
 
 Na **Atua** você também pode cadastrar a caixa do Gmail que recebe o código de verificação:
 

@@ -389,15 +389,35 @@ shared:
     - name: integrations
       icon: plug
       menus:
-        - name: integration_accounts
+        - name: atua_account
           resource: integrations
-          url: /integrations
+          action: update
+          url: /integrations/atua_account/edit
           controllers:
-            - integrations
             - integrations/atua_accounts
+        - name: whatsapp_account
+          resource: integrations
+          action: update
+          url: /integrations/whatsapp_account/edit
+          controllers:
             - integrations/whatsapp_accounts
+        - name: tomtom_account
+          resource: integrations
+          action: update
+          url: /integrations/tomtom_account/edit
+          controllers:
             - integrations/tomtom_accounts
+        - name: r2_account
+          resource: integrations
+          action: update
+          url: /integrations/r2_account/edit
+          controllers:
             - integrations/r2_accounts
+        - name: open_ai_account
+          resource: integrations
+          action: update
+          url: /integrations/open_ai_account/edit
+          controllers:
             - integrations/open_ai_accounts
         - name: evolution_account
           resource: integrations

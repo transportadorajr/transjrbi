@@ -1,26 +1,14 @@
 module IntegrationsHelper
-  def integration_dom_id(integration)
-    "integration_#{integration.key}"
-  end
-
-  def integration_status_badge(integration)
-    return status_badge(t('integrations.status.configured'), kind: :success) if integration.configured?
+  def integration_status_badge(account)
+    return status_badge(t('integrations.status.configured'), kind: :success) if account.configured?
 
     status_badge(t('integrations.status.not_configured'), kind: :warning)
   end
 
-  def integration_updated_at(integration)
-    return unless integration.updated_at
+  def integration_updated_at(account)
+    return unless account.updated_at
 
-    content_tag(:p, t('integrations.index.updated_at', time: l(integration.updated_at, format: :date_time)), class: 'small text-muted mb-0')
-  end
-
-  def integration_edit_button(integration)
-    return unless can?(:update, :integrations)
-
-    link_to public_send(:"edit_integrations_#{integration.key}_account_path"), class: 'btn btn-outline-secondary btn-round mt-auto align-self-start' do
-      safe_join([icon(:pencil, class: 'me-2'), t('integrations.index.edit')])
-    end
+    content_tag(:p, t('integrations.accounts.edit.updated_at', time: l(account.updated_at, format: :date_time)), class: 'form-card-subtitle')
   end
 
   def integration_secret_input(form, attribute, required: true, missing_hint: t('integrations.accounts.edit.secret_missing_hint'))

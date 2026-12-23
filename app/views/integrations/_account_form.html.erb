@@ -1,22 +1,14 @@
 <% content_for :title, t('integrations.accounts.edit.title', integration: t("integrations.names.#{key}")) %>
 
 <div class="page-shell">
-  <div class="mb-3 page-breadcrumb">
-    <nav aria-label="breadcrumb">
-      <ol class="breadcrumb">
-        <li class="breadcrumb-item"><%= link_to t('integrations.index.title'), integrations_path %></li>
-        <li class="breadcrumb-item active" aria-current="page"><%= t("integrations.names.#{key}") %></li>
-      </ol>
-    </nav>
-    <%= page_header_tag t('integrations.accounts.edit.title', integration: t("integrations.names.#{key}")),
-                        back_path: integrations_path, back_title: t('integrations.accounts.edit.back'), wrapper_class: 'mb-0' %>
-  </div>
+  <%= page_header_tag t('integrations.accounts.edit.title', integration: t("integrations.names.#{key}")),
+                      subtitle: t("integrations.descriptions.#{key}") %>
 
   <%= simple_form_for(account_form, url:, method: :patch) do |f| %>
     <div class="card form-card">
-      <div class="form-card-header">
-        <p class="form-card-title"><%= t("integrations.names.#{key}") %></p>
-        <p class="form-card-subtitle"><%= t("integrations.descriptions.#{key}") %></p>
+      <div class="form-card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <%= integration_status_badge(account_form.account) %>
+        <%= integration_updated_at(account_form.account) %>
       </div>
       <div class="form-card-body">
         <div class="row g-3">
@@ -25,7 +17,6 @@
       </div>
       <div class="form-card-footer">
         <%= f.button :submit, t('integrations.accounts.edit.submit'), class: 'btn btn-primary btn-primary-action px-4 btn-round' %>
-        <%= link_to t('helpers.links.cancel'), integrations_path, class: 'btn btn-outline-secondary px-4 btn-round' %>
       </div>
     </div>
   <% end %>

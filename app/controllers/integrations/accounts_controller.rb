@@ -13,7 +13,7 @@ module Integrations
       @account_form.assign_attributes(account_params)
 
       if @account_form.save
-        redirect_to saved_path, notice: t('.success', integration: t("integrations.names.#{integration_key}"))
+        redirect_to({ action: :edit }, notice: t('.success', integration: t("integrations.names.#{integration_key}")))
       else
         flash.now[:alert] = @account_form.errors.full_messages.to_sentence
         render :edit, status: :unprocessable_content
@@ -28,10 +28,6 @@ module Integrations
 
     def integration_key
       raise NotImplementedError
-    end
-
-    def saved_path
-      integrations_path
     end
 
     def account_params
