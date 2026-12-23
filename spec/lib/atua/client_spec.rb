@@ -579,6 +579,86 @@ RSpec.describe Atua::Client do
     end
   end
 
+  describe 'stored session' do
+    let!(:tenant) { create(:tenant) }
+    let(:client) { described_class.new(configuration, tenant:) }
+    let(:html) { { status: 200, body: '<script>top.location = "login.php"</script>', headers: { 'Content-Type' => 'text/html' } } }
+
+    before do
+      stub_login
+      stub_form('rel_cliente_detalhado.php')
+    end
+
+    it 'reuses the session in the next client without logging in again' do
+      stub_report('rel_cliente_detalhado.php')
+      client.download(:customers)
+
+      other_client = described_class.new(configuration, tenant:)
+      allow(other_client).to receive(:pause)
+      other_client.download(:customers)
+
+      expect(a_request(:post, "#{base_url}/login.php")).to have_been_made.once
+      expect(a_request(:post, "#{base_url}/rel_cliente_detalhado.php").with(headers: { 'Cookie' => 'PHPSESSID=abc123' })).to have_been_made.twice
+      expect(other_client).to be_logged_in
+    end
+
+    it 'does not use the session of another tenant' do
+      create(:atua_session, base_url:, username: 'transjr')
+
+      client.login
+
+      expect(a_request(:post, "#{base_url}/login.php")).to have_been_made.once
+    end
+
+    context 'with an expired session' do
+      before { create(:atua_session, tenant:, base_url:, username: 'transjr') }
+
+      it 'logs in again and replaces it when the login form comes back' do
+        stub_report('rel_cliente_detalhado.php', { status: 200, body: login_form }, xls_response)
+
+        expect(client.download(:customers).first.content).to eq(xls)
+        expect(a_request(:post, "#{base_url}/login.php")).to have_been_made.once
+        expect(Atua::Session.cookies_for(tenant, configuration)).to eq('PHPSESSID' => 'abc123')
+      end
+
+      it 'logs in again when any other page comes instead of the report' do
+        stub_report('rel_cliente_detalhado.php', html, xls_response)
+
+        expect(client.download(:customers).first.content).to eq(xls)
+        expect(a_request(:post, "#{base_url}/login.php")).to have_been_made.once
+      end
+
+      it 'reports the unexpected page when it comes back after the new login' do
+        stub_report('rel_cliente_detalhado.php', html)
+
+        expect { client.download(:customers) }.to raise_error(Atua::DownloadError)
+        expect(a_request(:post, "#{base_url}/login.php")).to have_been_made.once
+      end
+
+      it 'removes it when the new login is refused' do
+        stub_login(body: login_form)
+        stub_report('rel_cliente_detalhado.php', { status: 200, body: login_form })
+
+        expect { client.download(:customers) }.to raise_error(Atua::AuthenticationError)
+        expect(Atua::Session.count).to eq(0)
+      end
+
+      it 'ignores it when the device registration asks for a code' do
+        client.request_device_code
+
+        expect(a_request(:post, "#{base_url}/login.php")).to have_been_made.once
+      end
+    end
+
+    it 'stores the cookies the Atua renews during a download' do
+      stub_report('rel_cliente_detalhado.php', xls_response.deep_merge(headers: { 'Set-Cookie' => 'PHPSESSID=renewed; path=/' }))
+
+      client.download(:customers)
+
+      expect(Atua::Session.cookies_for(tenant, configuration)).to eq('PHPSESSID' => 'renewed')
+    end
+  end
+
   describe 'request history' do
     context 'with a report download' do
       before do

@@ -16,7 +16,7 @@ module Atua
     good_job_concurrency_rule(label: -> { report_label }, perform_limit: 1)
     good_job_concurrency_rule(label: SESSION_LABEL, perform_limit: 1)
 
-    discard_on(*ACTION_REQUIRED_ERRORS)
+    discard_on(*ACTION_REQUIRED_ERRORS) { |job, error| NotifyImportBlockedCommand.call(job.arguments.first, error:) }
     retry_on RetryableError, wait: RETRY_WAIT, attempts: RETRY_ATTEMPTS do |job, error|
       raise NotifyImportFailureCommand.call(*job.arguments.first(4), error:, attempts: RETRY_ATTEMPTS)
     end

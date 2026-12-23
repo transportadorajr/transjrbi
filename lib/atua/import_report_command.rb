@@ -62,7 +62,7 @@ module Atua
     end
 
     def client
-      @client ||= Client.new(Configuration.for(tenant))
+      @client ||= Client.new(Configuration.for(tenant), tenant:)
     end
   end
 end

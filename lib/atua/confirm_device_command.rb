@@ -32,7 +32,7 @@ module Atua
     attr_reader :registration, :code
 
     def client
-      @client ||= Client.new(Configuration.for(registration.tenant), retries: false)
+      @client ||= Client.new(Configuration.for(registration.tenant), tenant: registration.tenant, retries: false)
     end
   end
 end

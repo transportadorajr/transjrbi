@@ -52,12 +52,14 @@ module Atua
 
     delegate :source_type, to: :configuration
 
-    def initialize(configuration, retries: true, logger: Rails.logger)
+    def initialize(configuration, tenant: nil, retries: true, logger: Rails.logger)
       @configuration = configuration
+      @tenant = tenant
       @max_attempts = retries ? MAX_ATTEMPTS : 1
       @logger = logger
       @cookies = {}
       @logged_in = false
+      @restored = false
       @requests = 0
 
       seed_device_cookies
@@ -72,18 +74,14 @@ module Atua
     end
 
     def login
-      return if logged_in?
+      return if logged_in? || restore_session
 
-      form_page = request(:get, LOGIN_PAGE_PATH, failure: SessionError)
-      response = request(:post, LOGIN_PATH, form: login_params(form_page), headers: post_headers(LOGIN_PAGE_PATH), retryable: false, failure: SessionError)
-
-      raise AuthenticationError.new(I18n.t('atua.errors.login_status', status: response.code), **diagnostics(response)) unless response.code == '200'
-
-      ensure_logged_in(response)
+      authenticate
     end
 
     def request_device_code
-      login
+      reset_cookies
+      authenticate
       nil
     rescue DeviceVerificationError
       verification = @device_verification
@@ -122,7 +120,16 @@ module Atua
 
     private
 
-    attr_reader :configuration, :max_attempts, :logger, :cookies
+    attr_reader :configuration, :tenant, :max_attempts, :logger, :cookies
+
+    def authenticate
+      form_page = request(:get, LOGIN_PAGE_PATH, failure: SessionError)
+      response = request(:post, LOGIN_PATH, form: login_params(form_page), headers: post_headers(LOGIN_PAGE_PATH), retryable: false, failure: SessionError)
+
+      raise AuthenticationError.new(I18n.t('atua.errors.login_status', status: response.code), **diagnostics(response)) unless response.code == '200'
+
+      ensure_logged_in(response)
+    end
 
     def download_period(report, start_date, end_date)
       with_session do
@@ -130,7 +137,7 @@ module Atua
         params = report.form_params(start_date:, end_date:, button:)
         response = request(:post, report.endpoint, form: params, headers: post_headers(report.endpoint))
 
-        build_download(report, response, start_date, end_date)
+        build_download(report, response, start_date, end_date).tap { store_session }
       end
     end
 
@@ -150,9 +157,32 @@ module Atua
     end
 
     def reset_session
+      Session.discard(tenant) if tenant
+      reset_cookies
+    end
+
+    def reset_cookies
       @logged_in = false
+      @restored = false
       cookies.clear
       seed_device_cookies
+    end
+
+    def restore_session
+      stored_cookies = tenant ? Session.cookies_for(tenant, configuration) : {}
+      return if stored_cookies.empty?
+
+      cookies.merge!(stored_cookies)
+      @stored_cookies = cookies.dup
+      @restored = true
+      @logged_in = true
+    end
+
+    def store_session
+      return if tenant.nil? || cookies == @stored_cookies
+
+      Session.store(tenant, configuration, cookies)
+      @stored_cookies = cookies.dup
     end
 
     def ensure_logged_in(response)
@@ -163,6 +193,8 @@ module Atua
       raise AuthenticationError.new(I18n.t('atua.errors.invalid_credentials'), **diagnostics(response)) if login_form?(response)
 
       @logged_in = true
+      @restored = false
+      store_session
     end
 
     def device_verification_page?(response)
@@ -217,7 +249,7 @@ module Atua
       body = response.body.to_s.b
 
       unless response.code == '200' && body.start_with?(XLS_SIGNATURE)
-        raise SessionExpired if login_form?(response)
+        raise SessionExpired if login_form?(response) || @restored
 
         raise DownloadError.new(
           I18n.t('atua.errors.unexpected_content', report: report.type, status: response.code, content_type: response['content-type'].to_s, excerpt: excerpt(response)),

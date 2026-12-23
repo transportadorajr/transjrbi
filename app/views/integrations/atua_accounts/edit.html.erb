@@ -14,4 +14,21 @@
   <div class="col-12 col-lg-6">
     <%= integration_secret_input(f, :device_hash) %>
   </div>
+  <div class="col-12">
+    <p class="form-card-title"><%= t('integrations.accounts.edit.atua_mailbox_title') %></p>
+    <p class="form-card-subtitle"><%= t('integrations.accounts.edit.atua_mailbox_subtitle') %></p>
+  </div>
+  <div class="col-12 col-lg-6">
+    <%= f.input :mailbox_address, as: :email, required: false,
+                                  hint: t('integrations.accounts.edit.atua_mailbox_address_hint'),
+                                  input_html: { class: 'form-control', autocomplete: 'off' } %>
+  </div>
+  <div class="col-12 col-lg-6">
+    <%= integration_secret_input(f, :mailbox_password, required: false, missing_hint: t('integrations.accounts.edit.atua_mailbox_password_hint')) %>
+  </div>
+  <div class="col-12 col-lg-6">
+    <%= f.input :mailbox_sender, as: :email, required: false,
+                                 hint: t('integrations.accounts.edit.atua_mailbox_sender_hint'),
+                                 input_html: { class: 'form-control', autocomplete: 'off' } %>
+  </div>
 <% end %>
