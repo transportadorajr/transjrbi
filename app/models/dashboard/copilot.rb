@@ -6,6 +6,11 @@ module Dashboard
     FOUND = 'ok'.freeze
     CONCLUSIVE_STATUSES = [FOUND, 'not_found'].freeze
     PRICED_TOKENS = 1_000_000
+    SORT_VALUES = {
+      'question' => ->(question) { I18n.transliterate(question.text).downcase },
+      'count' => ->(question) { question.count },
+      'not_found_count' => ->(question) { question.not_found_count },
+    }.freeze
 
     Question = Data.define(:text, :count, :not_found_count)
     Search = Data.define(:key, :text, :found)
@@ -14,10 +19,6 @@ module Dashboard
       @messages = messages.by_period(period)
       @period = period
       @account = account
-    end
-
-    def empty?
-      messages_count.zero?
     end
 
     def messages_count
@@ -64,6 +65,14 @@ module Dashboard
     def questions
       @questions ||= searches.group_by(&:key).values.map { |grouped| build_question(grouped) }
         .sort_by { |question| [-question.count, -question.not_found_count, question.text] }
+    end
+
+    def sorted_questions(column, direction)
+      value = SORT_VALUES[column.to_s]
+      return questions if value.nil?
+
+      sorted = questions.sort_by { |question| [value.call(question), question.text] }
+      direction.to_s == 'desc' ? sorted.reverse : sorted
     end
 
     private

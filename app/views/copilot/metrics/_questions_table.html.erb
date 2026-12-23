@@ -4,9 +4,9 @@
   <table class="table app-table align-middle mb-0">
     <thead>
       <tr>
-        <th><%= t('copilot.metrics.columns.question') %></th>
-        <th class="text-end"><%= t('copilot.metrics.columns.count') %></th>
-        <th class="text-end"><%= t('copilot.metrics.columns.not_found_count') %></th>
+        <%= copilot_metrics_sortable_header(:question) %>
+        <%= copilot_metrics_sortable_header(:count, class: 'text-end') %>
+        <%= copilot_metrics_sortable_header(:not_found_count, class: 'd-none d-md-table-cell text-end') %>
       </tr>
     </thead>
     <tbody>

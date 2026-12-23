@@ -2,6 +2,8 @@ require 'rails_helper'
 
 describe 'Copiloto metrics' do
   let(:header) { ['Dúvida', 'Vezes', 'Sem resposta'] }
+  let(:ferias_row) { ['Férias 1 sem resposta', '2', '1'] }
+  let(:comprovante_row) { ['comprovante Nenhuma sem resposta', '1', '0'] }
   let!(:tenant) { create(:tenant) }
   let!(:owner) { create(:user, tenant:, user_type: :owner) }
   let!(:app_resource) { create(:resource, slug: 'app', writable: false) }
@@ -60,19 +62,47 @@ describe 'Copiloto metrics' do
 
       expect(Copilot::Message.count).to eq(4)
       expect(cards).to eq(['Mensagens 2', 'Não encontrei 50,0%', 'Com erro 1', 'Tokens 1.100.000'])
-      expect(html_table_to_rows).to eq([header, %w[Férias 2 1]])
+      expect(html_table_to_rows).to eq([header, ferias_row])
       expect(page).to have_no_text('segredo de outra empresa')
       expect(page).to have_no_text('Antonio Ramos')
       expect(page).to have_link('Informar os preços', href: edit_integrations_open_ai_account_path)
     end
 
-    scenario 'shows the estimated cost once the prices are set' do
-      create(:open_ai_account, tenant:, input_token_price_cents: 25, output_token_price_cents: 200)
-      visit copilot_metrics_path
+    context 'with the token prices set' do
+      let!(:account) { create(:open_ai_account, tenant:, input_token_price_cents: 25, output_token_price_cents: 200) }
 
-      expect(cards.last).to eq('Custo estimado US$ 0,45')
-      expect(page).to have_text('O custo usa os preços atuais da integração com a OpenAI')
-      expect(page).to have_no_link('Informar os preços')
+      scenario 'shows the estimated cost' do
+        visit copilot_metrics_path
+
+        expect(account).to be_token_prices
+        expect(cards.last).to eq('Custo estimado US$ 0,45')
+        expect(page).to have_text('O custo usa os preços atuais da integração com a OpenAI')
+        expect(page).to have_no_link('Informar os preços')
+      end
+    end
+
+    context 'with another question in the month' do
+      let!(:message) { create(:copilot_message, conversation:, created_at: Time.zone.local(2026, 12, 11, 9), tools_used: [faq('comprovante')]) }
+
+      scenario 'sorts the questions and keeps the sort while filtering' do
+        visit copilot_metrics_path
+        expect(message.tenant.copilot_messages.count).to eq(4)
+        expect(html_table_to_rows).to eq([header, ferias_row, comprovante_row])
+
+        within('#copilot_metrics_questions') { click_on 'Dúvida' }
+        expect(html_table_to_rows).to eq([header, comprovante_row, ferias_row])
+
+        within('#copilot_metrics_questions') { click_on 'Dúvida' }
+        expect(html_table_to_rows).to eq([header, ferias_row, comprovante_row])
+
+        within('#copilot_metrics_questions') { click_on 'Vezes' }
+        within('#copilot_metrics_questions') { click_on 'Vezes' }
+        within('#filtersModal') { click_on 'Aplicar' }
+        expect(html_table_to_rows).to eq([header, comprovante_row, ferias_row])
+
+        click_on 'Mês'
+        expect(html_table_to_rows).to eq([header, comprovante_row, ferias_row])
+      end
     end
 
     scenario 'filters by period' do
@@ -80,7 +110,7 @@ describe 'Copiloto metrics' do
       click_on 'Mês passado'
 
       expect(page).to have_text('Mensagens de 01/11/2026 a 30/11/2026')
-      expect(html_table_to_rows).to eq([header, %w[comprovante 1 0]])
+      expect(html_table_to_rows).to eq([header, comprovante_row])
 
       within('#filtersModal') do
         fill_in 'Mensagens a partir de', with: '2026-12-01'
@@ -88,7 +118,7 @@ describe 'Copiloto metrics' do
         click_on 'Aplicar'
       end
 
-      expect(html_table_to_rows).to eq([header, %w[Férias 2 1]])
+      expect(html_table_to_rows).to eq([header, ferias_row])
     end
 
     scenario 'refuses a period longer than 12 months' do
@@ -104,6 +134,9 @@ describe 'Copiloto metrics' do
 
       expect(page).to have_css('#copilot_metrics_daily canvas')
       expect(page).to have_css('#copilot_metrics_subjects canvas')
+      expect(page).to have_no_css('th', text: /sem resposta/i)
+      expect(page).to have_css('#copilot_metrics_questions td', text: '1 sem resposta')
+      expect(page).to have_link('Ordenar por')
       expect(page.evaluate_script('document.documentElement.scrollWidth <= window.innerWidth')).to be(true)
     end
   end
@@ -119,9 +152,11 @@ describe 'Copiloto metrics' do
 
     scenario 'keeps the period while paging' do
       visit copilot_metrics_path(start_date: '2026-12-10', end_date: '2026-12-20')
+      expect(Copilot::Message.count).to eq(1)
+
       within('.table-pagination') { click_on '2' }
 
-      expect(html_table_to_rows).to eq([header, ["duvida #{format('%03d', Kaminari.config.default_per_page)}", '1', '0']])
+      expect(html_table_to_rows).to eq([header, ["duvida #{format('%03d', Kaminari.config.default_per_page)} Nenhuma sem resposta", '1', '0']])
       expect(page).to have_text('Mensagens de 10/12/2026 a 20/12/2026')
     end
   end

@@ -42,6 +42,7 @@
         <p class="table-card-title"><%= t('.questions_title') %></p>
         <p class="table-card-subtitle"><%= t('.questions_subtitle') %></p>
       </div>
+      <%= sort_menu(copilot_metrics_sort_columns) %>
     </div>
     <div class="table-card-body">
       <% if @questions.any? %>

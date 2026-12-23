@@ -7309,6 +7309,10 @@ pt-BR:
         question: Dúvida
         count: Vezes
         not_found_count: Sem resposta
+      not_found:
+        zero: Nenhuma sem resposta
+        one: 1 sem resposta
+        other: "%{count} sem resposta"
       show:
         title: Métricas do Copiloto
         period: Mensagens de %{from} a %{to}

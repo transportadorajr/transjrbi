@@ -24,7 +24,6 @@ RSpec.describe Dashboard::Copilot do
 
   context 'without messages' do
     it 'has nothing to show' do
-      expect(dashboard).to be_empty
       expect(dashboard).to have_attributes(messages_count: 0, errors_count: 0, total_tokens: 0, not_found_rate: nil, subjects_data: {}, questions: [])
     end
   end
@@ -106,6 +105,21 @@ RSpec.describe Dashboard::Copilot do
       create_message(faq('folga', 'not_found'), faq('folga'))
 
       expect(dashboard.questions.map(&:to_h)).to eq([{ text: 'folga', count: 1, not_found_count: 0 }])
+    end
+
+    it 'sorts by the question ignoring accents and by the counts, keeping the most common first by default' do
+      create_message(faq('férias', 'not_found'))
+      create_message(faq('Zona azul'))
+      create_message(faq('zona azul'))
+      create_message(faq('folga'))
+
+      texts = ->(*sort) { dashboard.sorted_questions(*sort).map(&:text) }
+
+      expect(texts.call('question', 'asc')).to eq(['férias', 'folga', 'Zona azul'])
+      expect(texts.call('question', 'desc')).to eq(['Zona azul', 'folga', 'férias'])
+      expect(texts.call('count', 'desc').first).to eq('Zona azul')
+      expect(texts.call('not_found_count', 'desc').first).to eq('férias')
+      expect(texts.call('unknown', 'desc')).to eq(['Zona azul', 'férias', 'folga'])
     end
 
     it 'ignores the searches without a question' do

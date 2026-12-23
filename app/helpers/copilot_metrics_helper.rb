@@ -1,6 +1,8 @@
 module CopilotMetricsHelper
   include ChartsHelper
 
+  PHONE_HIDDEN_SORT_COLUMNS = %i[not_found_count].freeze
+
   def copilot_metrics_period_label(filter_form)
     t('copilot.metrics.show.period', from: l(filter_form.start_date), to: l(filter_form.end_date))
   end
@@ -12,9 +14,19 @@ module CopilotMetricsHelper
   def copilot_metrics_period_preset_link(preset, filter_form)
     period = Copilot::MetricsFilterForm.preset_period(preset)
     variation = period == filter_form.period ? 'btn-primary' : 'btn-outline-secondary'
+    query = request.query_parameters.symbolize_keys.slice(:sort, :direction)
 
-    link_to t(preset, scope: 'copilot.metrics.period_presets'), copilot_metrics_path(start_date: period.first, end_date: period.last),
+    link_to t(preset, scope: 'copilot.metrics.period_presets'), copilot_metrics_path(**query, start_date: period.first, end_date: period.last),
             class: "btn btn-sm #{variation}"
+  end
+
+  def copilot_metrics_sortable_header(column, **)
+    sortable_header(t(column, scope: 'copilot.metrics.columns'), column, first_direction: column == :question ? :asc : :desc,
+                                                                         anchor: 'copilot_metrics_questions', **)
+  end
+
+  def copilot_metrics_sort_columns
+    PHONE_HIDDEN_SORT_COLUMNS.map { |column| [t(column, scope: 'copilot.metrics.columns'), column, :desc] }
   end
 
   def copilot_metrics_cards(dashboard)
@@ -37,7 +49,7 @@ module CopilotMetricsHelper
   end
 
   def copilot_metrics_daily_chart(dashboard)
-    data = dashboard.daily_data.transform_keys { |date| l(date, format: '%d/%m') }
+    data = dashboard.daily_data.transform_keys { |date| l(date, format: :chart_week) }
 
     column_chart(copilot_metrics_series(data), height: CHART_HEIGHT, legend: false, thousands: t('number.format.delimiter'),
                                                library: chart_bar_library(:x).deep_merge(scales: { x: { ticks: { autoSkip: true, maxRotation: 0 } },
@@ -48,7 +60,7 @@ module CopilotMetricsHelper
     data = dashboard.subjects_data.transform_keys { |subject| t(subject, scope: 'copilot.metrics.subjects') }
     return render('shared/no_content', message: t('shared.no_content.analytics_message')) if data.empty?
 
-    bar_chart(copilot_metrics_series(data), height: CHART_HEIGHT, legend: false, thousands: t('number.format.delimiter'),
+    bar_chart(copilot_metrics_series(data), height: "#{[data.size * STACKED_RANKING_BAR_HEIGHT, RANKING_MIN_HEIGHT].max}px", legend: false, thousands: t('number.format.delimiter'),
                                             library: chart_bar_library(:y).deep_merge(scales: { x: { ticks: { precision: 0 } } },
                                                                                       plugins: { datalabels: RANKING_BAR_LABELS,
                                                                                                  stackedLabels: { display: true } }))

@@ -7,7 +7,7 @@ module Copilot
       return redirect_to(copilot_metrics_path, alert: @filter_form.errors.full_messages.to_sentence) if @filter_form.invalid?
 
       @dashboard = Dashboard::Copilot.new(current_tenant.copilot_messages, period: @filter_form.period, account: current_tenant.open_ai_account)
-      @questions = listing_page(@dashboard.questions)
+      @questions = listing_page(@dashboard.sorted_questions(params[:sort], params[:direction]))
     end
 
     private
