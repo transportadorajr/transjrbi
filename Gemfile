@@ -79,7 +79,7 @@ group :test do
   gem 'rails-controller-testing'
 end
 
-gem 'money-rails', '~> 3.0'
+gem 'money-rails', '~> 3.1'
 gem 'aasm'
 
 gem 'roo'
