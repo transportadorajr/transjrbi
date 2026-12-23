@@ -31,14 +31,16 @@ RSpec.describe Copilot::AnswerMessageCommand do
     context 'with the command that calls an attendant' do
       let(:attributes) { { body: ' Falar com um ATENDENTE! ' } }
 
-      it 'confirms the request without calling the AI' do
-        create(:copilot_contact, tenant:)
+      context 'with an administrative contact to warn' do
+        let!(:attendant) { create(:copilot_contact, tenant:) }
 
-        described_class.call(whatsapp_message)
+        it 'confirms the request without calling the AI' do
+          described_class.call(whatsapp_message)
 
-        expect(WebMock).not_to have_requested(:any, /./)
-        expect(Copilot::SendReplyJob).to have_been_enqueued.with(whatsapp_message.id, I18n.t('copilot.replies.attendant_requested')).once
-        expect(Whatsapp::SendMessageJob).to have_been_enqueued.once
+          expect(WebMock).not_to have_requested(:any, /./)
+          expect(Copilot::SendReplyJob).to have_been_enqueued.with(whatsapp_message.id, I18n.t('copilot.replies.attendant_requested')).once
+          expect(Whatsapp::SendMessageJob).to have_been_enqueued.with(hash_including(phone: "+#{attendant.phone}")).once
+        end
       end
 
       it 'does not promise an answer when there is nobody to warn' do

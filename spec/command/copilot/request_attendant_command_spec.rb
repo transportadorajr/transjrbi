@@ -38,21 +38,41 @@ RSpec.describe Copilot::RequestAttendantCommand do
       expect(Whatsapp::SendMessageJob).to have_been_enqueued.exactly(4).times
     end
 
-    it 'does not warn the administrative contact that asked' do
-      create(:copilot_conversation, contact: attendants.first)
+    context 'when one of them asks' do
+      let!(:attendant_conversation) { create(:copilot_conversation, contact: attendants.first) }
 
-      described_class.call(attendants.first)
+      it 'warns only the others' do
+        described_class.call(attendants.first)
 
-      expect(Whatsapp::SendMessageJob).to have_been_enqueued.once
-      expect(Whatsapp::SendMessageJob).to have_been_enqueued.with(hash_including(phone: '+5511980000003', text: include('Motivo: não informado')))
+        expect(attendant_conversation.reload.attendant_requested_at).to be_present
+        expect(Whatsapp::SendMessageJob).to have_been_enqueued.once
+        expect(Whatsapp::SendMessageJob).to have_been_enqueued.with(hash_including(phone: '+5511980000003', text: include('Motivo: não informado')))
+      end
     end
 
-    it 'shows a foreign phone with its country code' do
-      contact.update!(phone: '+595981234567')
+    context 'with another driver that asks in the same hour' do
+      let!(:other_contact) { create(:copilot_contact, :driver, tenant:, name: 'Pedro Lima', phone: '5511980000004') }
+      let!(:other_conversation) { create(:copilot_conversation, contact: other_contact) }
 
-      described_class.call(contact)
+      it 'warns about each one apart, with only their own data' do
+        described_class.call(contact, reason: 'Descarga')
+        expect(other_conversation.reload.attendant_requested_at).to be_nil
 
-      expect(Whatsapp::SendMessageJob).to have_been_enqueued.with(hash_including(text: include('Telefone: +595981234567'))).twice
+        expect(described_class.call(other_contact)).to eq(status: :requested)
+
+        text = a_string_including('Pedro Lima', '+55 11 98000-0004').and(satisfy { |body| ['João Silva', '98000-0001', 'Descarga'].none? { |data| body.include?(data) } })
+        expect(Whatsapp::SendMessageJob).to have_been_enqueued.with(hash_including(text:)).twice
+      end
+    end
+
+    context 'with a foreign phone' do
+      before { contact.update!(phone: '+595981234567') }
+
+      it 'shows it with its country code' do
+        described_class.call(contact)
+
+        expect(Whatsapp::SendMessageJob).to have_been_enqueued.with(hash_including(text: include('Telefone: +595981234567'))).twice
+      end
     end
   end
 

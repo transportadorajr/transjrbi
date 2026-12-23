@@ -18,12 +18,20 @@ RSpec.describe Copilot::ExecuteToolCommand do
       expect(described_class.call(contact, 'duvidas_frequentes', { 'question' => 'comprovante' })[:status]).to eq(:ok)
     end
 
-    it 'calls an attendant for the contact' do
-      create(:copilot_conversation, contact:)
-      create(:copilot_contact, tenant:)
+    context 'with contacts of two tenants to call an attendant' do
+      let!(:conversation) { create(:copilot_conversation, contact:) }
+      let!(:attendant) { create(:copilot_contact, tenant:) }
+      let!(:other_attendant) { create(:copilot_contact) }
 
-      expect(described_class.call(contact, 'falar_com_atendente', { 'reason' => 'Descarga' })).to eq(status: :requested)
-      expect(Whatsapp::SendMessageJob).to have_been_enqueued.with(hash_including(text: include(contact.name, 'Descarga'))).once
+      it 'warns only the tenant of the contact, whatever the arguments' do
+        arguments = { 'reason' => 'Descarga', 'tenant_id' => other_attendant.tenant_id, 'contact_id' => other_attendant.id }
+
+        expect(described_class.call(contact, 'falar_com_atendente', arguments)).to eq(status: :requested)
+        expect(conversation.reload.attendant_requested_at).to be_present
+        expect(Whatsapp::SendMessageJob).to have_been_enqueued.once
+        expect(Whatsapp::SendMessageJob).to have_been_enqueued
+          .with(hash_including(phone: "+#{attendant.phone}", tenant_id: tenant.id, text: include(contact.name, 'Descarga')))
+      end
     end
 
     it 'ignores arguments the tool does not declare' do

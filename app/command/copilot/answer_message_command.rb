@@ -45,13 +45,15 @@ module Copilot
     end
 
     def attendant_command?
-      return false unless whatsapp_message.content_kind == :text
+      whatsapp_message.content_kind == :text && I18n.t('copilot.attendant.commands').include?(normalized_body)
+    end
 
-      I18n.t('copilot.attendant.commands').include?(I18n.transliterate(whatsapp_message.body).downcase.gsub(/[^a-z\s]/, '').squish)
+    def normalized_body
+      I18n.transliterate(whatsapp_message.body).downcase.gsub(/[^a-z\s]/, '').squish
     end
 
     def request_attendant
-      I18n.t("copilot.replies.attendant_#{RequestAttendantCommand.call(contact)[:status]}")
+      I18n.t("copilot.replies.attendant_#{ExecuteToolCommand.call(contact, 'falar_com_atendente')[:status]}")
     end
   end
 end
