@@ -177,6 +177,52 @@ RSpec.describe Copilot::Contact do
     end
   end
 
+  context 'with a driver contact whose driver was removed' do
+    let!(:contact) { create(:copilot_contact, :driver) }
+
+    before { contact.driver.destroy! }
+
+    it 'can be deactivated but not activated again' do
+      expect(contact.reload.update(activated: false)).to be(true)
+      expect(contact.reload).not_to be_activated
+
+      expect(contact.update(activated: true)).to be(false)
+      expect(contact.errors).to be_of_kind(:driver, :blank)
+    end
+  end
+
+  describe '#formatted_phone' do
+    it 'formats Brazilian numbers and keeps the country code of the others' do
+      { '11988887777' => '(11) 98888-7777', '1133334444' => '(11) 3333-4444', '+1 555 123-4567' => '+15551234567' }.each do |phone, formatted|
+        contact = build(:copilot_contact, phone:)
+
+        expect(contact.formatted_phone).to eq(formatted)
+        expect(build(:copilot_contact, phone: formatted).phone).to eq(contact.phone)
+      end
+      expect(described_class.new.formatted_phone).to be_nil
+    end
+  end
+
+  describe 'listing scopes' do
+    let!(:tenant) { create(:tenant) }
+    let!(:driver) { create(:copilot_contact, :driver, tenant:, name: 'Álvaro 100% Lima') }
+    let!(:administrative) { create(:copilot_contact, tenant:, name: 'Bruna Reis', activated: false) }
+
+    it 'filters by name, profile and status' do
+      expect(described_class.by_name('lima')).to eq([driver])
+      expect(described_class.by_name('0% L')).to eq([driver])
+      expect(described_class.by_name('%')).to eq([driver])
+      expect(described_class.by_profile_type('administrative')).to eq([administrative])
+      expect(described_class.statuses).to eq('Ativo' => :active, 'Inativo' => :deactivated)
+      expect(described_class.by_status(:deactivated)).to eq([administrative])
+    end
+
+    it 'sorts by name ignoring accents' do
+      expect(described_class.sorted_by(:name, :asc)).to eq([driver, administrative])
+      expect(described_class.sorted_by(:name, :desc)).to eq([administrative, driver])
+    end
+  end
+
   describe '#transport_documents' do
     let!(:contact) { create(:copilot_contact, :driver) }
     let!(:administrative) { create(:copilot_contact, tenant: contact.tenant) }

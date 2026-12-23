@@ -993,6 +993,7 @@ pt-BR:
         driver: Motorista
         default_plate: Placa padrão
         activated_at: Ativo desde
+        status: Status
       copilot/conversation:
         tenant: Empresa
         contact: Contato
@@ -1202,6 +1203,7 @@ pt-BR:
   activemodel:
     models:
       docs/changelog_entry: Novidade
+      copilot/contact_form: Contato do Copiloto
       user_confirmation_form: Confirmação de conta
       password_change_form: Troca de senha
       account_password_form: Alteração de senha
@@ -1326,6 +1328,14 @@ pt-BR:
       open_ai/account_form:
         api_key: Chave da API
         default_model: Modelo
+      copilot/contact_form:
+        name: Nome
+        phone: Telefone
+        profile_type: Perfil
+        employee_id: Funcionário
+        driver_code: Motorista
+        default_plate: Placa padrão
+        active: Contato ativo
       user_confirmation_form:
         password: Senha
         password_confirmation: Confirme a senha
@@ -2448,6 +2458,9 @@ pt-BR:
       export_plant:
         create: Cadastrar Planta
         update: Salvar Alterações
+      copilot_contact:
+        create: Cadastrar Contato
+        update: Salvar Alterações
       export_shortcut:
         create: Cadastrar Atalho
         update: Salvar Alterações
@@ -2536,6 +2549,10 @@ pt-BR:
     tooltips:
       gallery/item:
         destroy: Excluir
+      copilot/contact:
+        edit: Alterar
+        activate: Ativar
+        deactivate: Inativar
       vehicle_component_change:
         edit: Alterar
       emergency_contact:
@@ -6521,6 +6538,7 @@ pt-BR:
     evolution_account: Evolution API
     copilot: Copiloto JR
     copilot_connection: Conexão
+    copilot_contacts: Contatos
     gerensat_docs: Gerensat (API)
     integration_accounts: Configurações
     hr_module: RH
@@ -7164,6 +7182,41 @@ pt-BR:
       disconnect: Desconectar
       disconnecting: Desconectando…
       confirm_disconnect: Deseja desconectar o número do Copiloto? Ele deixa de receber e enviar mensagens até que um novo QR Code seja lido.
+    contacts:
+      status:
+        active: Ativo
+        inactive: Inativo
+      driver: "%{name} (%{code})"
+      driver_code: Código %{code}
+      index:
+        title: Contatos do Copiloto
+        subtitle: Pessoas autorizadas a consultar os dados da operação com o Copiloto JR pelo WhatsApp.
+        new_contact: Novo Contato
+        total: Total de contatos
+        active: Contatos ativos
+        inactive: Contatos inativos
+      filters:
+        phone_hint: Informe o número completo, com DDD.
+      new:
+        title: Novo contato
+        back: Voltar para os contatos
+      edit:
+        title: Alterar contato
+        back: Voltar para os contatos
+      create:
+        success: Contato cadastrado com sucesso.
+      update:
+        success: Contato atualizado com sucesso.
+      form:
+        contact_data: Dados do contato
+        contact_data_text: O Copiloto JR só responde com dados da operação aos telefones ativos desta lista.
+        phone_hint: Com DDD. Para números de outro país, comece com + e o código do país.
+        profile_type_hint: O motorista vê só os próprios dados. O administrativo consulta os dados de toda a empresa e recebe os pedidos de atendente.
+        employee_placeholder: Selecione o funcionário
+        driver_placeholder: Selecione o motorista
+        driver_hint: Pode ficar em branco quando o funcionário já tem motorista vinculado. É obrigatório no perfil Motorista se não houver esse vínculo.
+        default_plate_hint: Usada quando a pessoa pergunta sem informar a placa.
+        active_hint: Um contato inativo não recebe dados do Copiloto.
   whatsapp_devices:
     show:
       title: Conectar WhatsApp
