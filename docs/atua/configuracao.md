@@ -158,6 +158,28 @@ tenant.update!(
 - As duas marcas são duráveis. Se um dia caírem, a Atua volta a pedir login (e, se o
   dispositivo for revogado, um novo código por e-mail) — aí refaça este passo.
 
+### 3.4. Sessão reaproveitada
+
+Depois do login, os cookies da sessão ficam cifrados em `atua_sessions` (um registro por
+tenant) e são usados por todas as importações até a Atua recusá-los. Só então o client faz um
+novo login. Trocar a senha na tela de Integrações descarta a sessão guardada.
+
+Se a Atua pedir o código, recusar o login ou mudar o layout de um relatório, a importação para e
+o time é avisado no Discord, no máximo uma vez por hora para cada empresa e motivo.
+
+### 3.5. Caixa do Gmail que recebe o código
+
+Na tela de Integrações, a Atua aceita o e-mail, a senha de app e o remetente do código. O
+`Atua::MailboxClient` lê essa caixa por IMAP, sem marcar as mensagens como lidas.
+
+- A conta precisa da verificação em duas etapas e de uma senha de app. No Workspace, o
+  administrador precisa liberar IMAP e senhas de app.
+- Só a caixa de entrada é lida: crie um filtro para as mensagens da Atua nunca irem para o spam
+  nem serem arquivadas.
+- Trocar a senha da conta Google revoga a senha de app.
+- **O login ainda não usa essa leitura.** Faltam um e-mail de exemplo, para extrair o código, e
+  o mapeamento da nova tela da Atua.
+
 ---
 
 ## 4. Desenvolvimento (sem a Atua real)

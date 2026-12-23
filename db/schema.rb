@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_23_141014) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_23_170108) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -184,6 +184,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_141014) do
     t.text "device_hash"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "mailbox_address"
+    t.text "mailbox_password"
+    t.string "mailbox_sender"
     t.index ["tenant_id"], name: "index_atua_accounts_on_tenant_id", unique: true
   end
 
@@ -423,6 +426,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_141014) do
     t.index ["tenant_id", "number", "branch_name"], name: "index_atua_manifests_on_tenant_id_and_number_and_branch_name"
     t.index ["tenant_id", "plate"], name: "index_atua_manifests_on_tenant_id_and_plate"
     t.index ["tenant_id", "status"], name: "index_atua_manifests_on_tenant_id_and_status"
+  end
+
+  create_table "atua_sessions", force: :cascade do |t|
+    t.bigint "tenant_id", null: false
+    t.string "base_url", null: false
+    t.string "username", null: false
+    t.text "cookies", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["tenant_id"], name: "index_atua_sessions_on_tenant_id", unique: true
   end
 
   create_table "atua_toll_vouchers", force: :cascade do |t|
@@ -2035,6 +2048,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_141014) do
   add_foreign_key "atua_manifests", "atua_imports", on_delete: :nullify
   add_foreign_key "atua_manifests", "tenants"
   add_foreign_key "atua_manifests", "users", column: "empty_leg_disregarded_by_id"
+  add_foreign_key "atua_sessions", "tenants"
   add_foreign_key "atua_toll_vouchers", "atua_imports", on_delete: :nullify
   add_foreign_key "atua_toll_vouchers", "tenants"
   add_foreign_key "atua_transport_document_manifests", "atua_imports", on_delete: :nullify
