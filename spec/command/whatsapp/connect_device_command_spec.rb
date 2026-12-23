@@ -21,6 +21,23 @@ RSpec.describe Whatsapp::ConnectDeviceCommand do
     expect(client).to have_received(:register_device).once
   end
 
+  context 'with a tenant on the Evolution API' do
+    let(:registrations_client) { instance_double(RiverWhatsapp::RegistrationsClient, create: registration) }
+
+    before do
+      user.tenant.update!(whatsapp_provider_type: :evolution)
+      allow(Whatsapp::Adapter).to receive(:for).with(user.tenant).and_call_original
+      allow(RiverWhatsapp::RegistrationsClient).to receive(:for).with(user.tenant).and_return(registrations_client)
+    end
+
+    it 'keeps connecting the number of the user through river-whatsapp' do
+      expect { described_class.call(user) }.to change(Whatsapp::Device, :count).by(1)
+
+      expect(Whatsapp::Device.last).to have_attributes(user:, external_id: 'client-1', api_token: 'device-token')
+      expect(registrations_client).to have_received(:create).once
+    end
+  end
+
   context 'with a disconnected device' do
     let!(:device) { create(:whatsapp_device, :disconnected, user:) }
 

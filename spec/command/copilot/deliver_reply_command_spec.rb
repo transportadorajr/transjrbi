@@ -62,4 +62,18 @@ RSpec.describe Copilot::DeliverReplyCommand do
 
     expect(Whatsapp::Message.sent.sole).to have_attributes(body: 'Oi!', status_type: 'sent', phone: whatsapp_message.phone, provider_type: 'evolution')
   end
+
+  context 'with a tenant that went back to river-whatsapp' do
+    before do
+      account.tenant.update!(whatsapp_provider_type: :evolution)
+      account.tenant.update!(whatsapp_provider_type: :river_whatsapp)
+    end
+
+    it 'still replies through the Evolution API to a message it delivered' do
+      deliver('Oi!')
+
+      expect(calls.last).to eq([:text, 'Oi!'])
+      expect(Whatsapp::Message.sent.sole).to have_attributes(provider_type: 'evolution', status_type: 'sent')
+    end
+  end
 end
