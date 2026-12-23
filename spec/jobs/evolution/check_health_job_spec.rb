@@ -15,7 +15,17 @@ RSpec.describe Evolution::CheckHealthJob do
 
       expect(Evolution::CheckHealthCommand).to have_received(:call).with(healthy)
       expect(Evolution::CheckHealthCommand).not_to have_received(:call).with(without_instance)
-      expect(Rails.error).to have_received(:report).once
+      expect(Rails.error).to have_received(:report)
+        .with(an_instance_of(StandardError), hash_including(severity: :error, context: hash_including(tenant_id: broken.tenant_id))).once
+    end
+
+    it 'reports a failure of the job itself' do
+      error = ActiveRecord::ConnectionNotEstablished.new
+      allow(Evolution::Account).to receive(:where).and_raise(error)
+      allow(Rails.error).to receive(:report)
+
+      expect { described_class.perform_now }.to raise_error(error)
+      expect(Rails.error).to have_received(:report).with(error, severity: :error)
     end
   end
 
