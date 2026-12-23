@@ -10,13 +10,12 @@ RSpec.describe Copilot::AnswerMessageCommand do
   context 'with a registered contact' do
     let!(:contact) { create(:copilot_contact, tenant:, phone: '5511999999999') }
 
-    it 'finds the contact without the ninth digit and answers on the provider that delivered the message' do
+    it 'finds the contact without the ninth digit and answers it' do
       stub_open_ai(open_ai_text('Olá, Maria!'))
 
       described_class.call(whatsapp_message)
 
-      expect(Whatsapp::SendMessageJob).to have_been_enqueued
-        .with(phone: '+551199999999', text: 'Olá, Maria!', tenant_id: tenant.id, provider: 'evolution').once
+      expect(Copilot::SendReplyJob).to have_been_enqueued.with(whatsapp_message.id, 'Olá, Maria!').once
       expect(whatsapp_message.reload.copilot_message.conversation.contact).to eq(contact)
     end
 
@@ -26,7 +25,7 @@ RSpec.describe Copilot::AnswerMessageCommand do
       2.times { described_class.call(Whatsapp::Message.find(whatsapp_message.id)) }
 
       expect(request).to have_been_requested.once
-      expect(Whatsapp::SendMessageJob).to have_been_enqueued.once
+      expect(Copilot::SendReplyJob).to have_been_enqueued.once
     end
 
     context 'with a sticker' do
@@ -34,7 +33,20 @@ RSpec.describe Copilot::AnswerMessageCommand do
 
       it 'ignores it' do
         expect { described_class.call(whatsapp_message) }.not_to change(Copilot::Message, :count)
-        expect(Whatsapp::SendMessageJob).not_to have_been_enqueued
+        expect(Copilot::SendReplyJob).not_to have_been_enqueued
+      end
+    end
+
+    context 'with the limit of the contact reached and an audio' do
+      let(:attributes) { { content_type: 'audioMessage', body: nil } }
+
+      before { allow(Copilot::LimitContactCommand).to receive(:call).with(contact, whatsapp_message).and_return(:minute) }
+
+      it 'neither downloads the audio nor calls the AI' do
+        described_class.call(whatsapp_message)
+
+        expect(WebMock).not_to have_requested(:any, /./)
+        expect(Copilot::Message.count).to eq(0)
       end
     end
 
@@ -44,7 +56,7 @@ RSpec.describe Copilot::AnswerMessageCommand do
       it 'refuses it without calling the AI' do
         described_class.call(whatsapp_message)
 
-        expect(Whatsapp::SendMessageJob).to have_been_enqueued.with(hash_including(text: I18n.t('copilot.replies.unregistered'))).once
+        expect(Copilot::SendReplyJob).to have_been_enqueued.with(whatsapp_message.id, I18n.t('copilot.replies.unregistered')).once
         expect(Copilot::Message.count).to eq(0)
       end
     end
@@ -59,7 +71,7 @@ RSpec.describe Copilot::AnswerMessageCommand do
     it 'refuses it without downloading the audio' do
       described_class.call(whatsapp_message)
 
-      expect(Whatsapp::SendMessageJob).to have_been_enqueued.with(hash_including(text: I18n.t('copilot.replies.unregistered'))).once
+      expect(Copilot::SendReplyJob).to have_been_enqueued.with(whatsapp_message.id, I18n.t('copilot.replies.unregistered')).once
     end
   end
 end

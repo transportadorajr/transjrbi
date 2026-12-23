@@ -37,6 +37,11 @@ describe 'Copilot conversation', :app, :inline_jobs do
         .to_return { { status: 201, body: { key: { id: SecureRandom.hex } }.to_json, headers: { 'Content-Type' => 'application/json' } } }
     end
 
+    let!(:typing_request) do
+      stub_request(:post, 'https://whatsapp.example.test/chat/sendPresence/copiloto-jr')
+        .to_return(status: 201, body: { presence: 'composing' }.to_json, headers: { 'Content-Type' => 'application/json' })
+    end
+
     context 'with a driver' do
       let!(:contact) { create(:copilot_contact, :driver, tenant:, phone:) }
       let!(:document) { create(:atua_transport_document, tenant:, driver_code: contact.driver.code, issued_at: 1.day.ago) }
@@ -112,6 +117,31 @@ describe 'Copilot conversation', :app, :inline_jobs do
         expect(open_ai_requests.last['input'].pluck('role', 'content'))
           .to eq([['user', 'Tem manutenção?'], ['assistant', 'Qual é a placa?'], ['user', 'ABC1D23']])
         expect(Copilot::Conversation.count).to eq(1)
+      end
+
+      scenario 'splits a long answer, typing before each part, and remembers it whole' do
+        parts = ["Viagem: #{'a' * 390}", "Entrega: #{'b' * 390}"]
+        stub_open_ai(open_ai_text(parts.join("\n\n")), open_ai_text('Certo.'))
+
+        deliver({ conversation: 'Como estão as minhas viagens?' })
+        deliver({ conversation: 'Obrigado' }, id: 'MSG2')
+
+        parts.each { |part| expect_reply(part) }
+        expect(typing_request).to have_been_requested.times(3)
+        expect(Whatsapp::Message.sent.order(:id).pluck(:body, :status_type)).to eq([*parts, 'Certo.'].map { |body| [body, 'sent'] })
+        expect(open_ai_requests.last['input'][1]).to include('role' => 'assistant', 'content' => parts.join("\n"))
+      end
+
+      scenario 'warns once a contact that sends too many messages, without calling the AI for them' do
+        allow(Rails).to receive(:cache).and_return(ActiveSupport::Cache::MemoryStore.new)
+        stub_open_ai(*Array.new(10) { open_ai_text('Certo.') })
+
+        freeze_time { 12.times { |index| deliver({ conversation: 'Oi' }, id: "MSG#{index}") } }
+
+        expect_reply('Certo.', times: 10)
+        expect_reply('Recebi muitas mensagens seguidas. Espere um minuto e mande de novo, por favor.')
+        expect(Copilot::Message.count).to eq(10)
+        expect(Whatsapp::Message.received.count).to eq(12)
       end
     end
 

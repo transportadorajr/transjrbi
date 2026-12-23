@@ -32,7 +32,7 @@ module Copilot
     attr_reader :conversation, :message, :keep
 
     def messages
-      @messages ||= conversation.unsummarized_messages.preload(:whatsapp_message, :reply).to_a
+      @messages ||= conversation.unsummarized_messages.preload(:whatsapp_message, :reply, :reply_continuations).to_a
     end
 
     def older_messages
@@ -44,7 +44,7 @@ module Copilot
     end
 
     def transcript
-      older_messages.map { |item| I18n.t('copilot.summary.exchange', question: item.question, answer: item.reply&.body || '-') }.join("\n")
+      older_messages.map { |item| I18n.t('copilot.summary.exchange', question: item.question, answer: item.reply_text || '-') }.join("\n")
     end
   end
 end

@@ -14,6 +14,16 @@ RSpec.describe Whatsapp::EvolutionProvider do
     end
   end
 
+  describe '#show_typing' do
+    it 'asks the client to show it' do
+      allow(client).to receive(:show_typing)
+
+      provider.show_typing(phone: '5511999999999', duration: 2)
+
+      expect(client).to have_received(:show_typing).with(phone: '5511999999999', duration: 2)
+    end
+  end
+
   describe '#connection' do
     { 'open' => :open, 'connecting' => :connecting, 'close' => :closed, nil => :closed }.each do |state, status|
       it "converts the state #{state.inspect} to #{status}" do

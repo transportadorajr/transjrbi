@@ -32,7 +32,7 @@ RSpec.describe Copilot::AnswerMessageJob do
     allow(Copilot::AnswerMessageCommand).to receive(:call).and_raise(OpenAi::UnavailableError)
 
     expect { described_class.perform_now(whatsapp_message.id) }.to have_enqueued_job(described_class).with(whatsapp_message.id).once
-    expect(Whatsapp::SendMessageJob).not_to have_been_enqueued
+    expect(Copilot::SendReplyJob).not_to have_been_enqueued
     expect(Rails.error).not_to have_received(:report)
   end
 
@@ -40,7 +40,7 @@ RSpec.describe Copilot::AnswerMessageJob do
     allow(Copilot::GenerateAnswerCommand).to receive(:call).and_raise(OpenAi::QuotaExceededError, 'Sem saldo')
 
     expect { described_class.perform_now(whatsapp_message.id) }.to raise_error(OpenAi::QuotaExceededError)
-    expect(Whatsapp::SendMessageJob).to have_been_enqueued.with(hash_including(text: I18n.t('copilot.replies.failure'))).once
+    expect(Copilot::SendReplyJob).to have_been_enqueued.with(whatsapp_message.id, I18n.t('copilot.replies.failure')).once
     expect(whatsapp_message.reload.copilot_message.error_message).to eq('Sem saldo')
     expect(Rails.error).to have_received(:report).with(an_instance_of(OpenAi::QuotaExceededError), severity: :error).once
   end
@@ -51,6 +51,6 @@ RSpec.describe Copilot::AnswerMessageJob do
     expect { perform_enqueued_jobs(only: described_class) { described_class.perform_later(whatsapp_message.id) } }
       .to raise_error(Minitest::UnexpectedError, /OpenAi::RateLimitError/)
     expect(Copilot::GenerateAnswerCommand).to have_received(:call).exactly(3).times
-    expect(Whatsapp::SendMessageJob).to have_been_enqueued.once
+    expect(Copilot::SendReplyJob).to have_been_enqueued.once
   end
 end

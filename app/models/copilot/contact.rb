@@ -15,6 +15,7 @@ module Copilot
     belongs_to :driver, optional: true
 
     has_many :conversations, dependent: :destroy
+    has_many :messages, through: :conversations
 
     enum :profile_type, PROFILES.index_with(&:to_s), prefix: :profile, validate: true
 

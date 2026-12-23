@@ -1,6 +1,7 @@
 module Evolution
   class Client < BaseClient
     SEND_TEXT_PATH = 'message/sendText'.freeze
+    PRESENCE_PATH = 'chat/sendPresence'.freeze
     CONNECTION_STATE_PATH = 'instance/connectionState'.freeze
     CONNECT_PATH = 'instance/connect'.freeze
     LOGOUT_PATH = 'instance/logout'.freeze
@@ -18,6 +19,12 @@ module Evolution
       body = Entity.serialize(OutgoingText.new(phone:, text:))
 
       SentMessage.cast(request(Net::HTTP::Post, instance_path(SEND_TEXT_PATH), body:))
+    end
+
+    def show_typing(phone:, duration:)
+      body = Entity.serialize(PresenceRequest.new(phone:, presence: :composing, delay: (duration * 1000).to_i))
+
+      Presence.cast(request(Net::HTTP::Post, instance_path(PRESENCE_PATH), body:))
     end
 
     def media(external_id)

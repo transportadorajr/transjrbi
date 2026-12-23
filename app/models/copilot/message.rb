@@ -7,6 +7,9 @@ module Copilot
     belongs_to :whatsapp_message, class_name: 'Whatsapp::Message', inverse_of: :copilot_message
     belongs_to :reply, class_name: 'Whatsapp::Message', primary_key: :delivery_id, foreign_key: :reply_delivery_id, optional: true, inverse_of: false
 
+    has_many :reply_continuations, -> { order(:id) }, class_name: 'Whatsapp::Message', primary_key: :reply_delivery_id, foreign_key: :first_delivery_id,
+                                                      dependent: nil, inverse_of: false
+
     validates :whatsapp_message_id, uniqueness: true
     validates :input_tokens, :output_tokens, numericality: { only_integer: true, greater_than_or_equal_to: 0 }, allow_nil: true
     validates_same_tenant :conversation, :whatsapp_message, :reply
@@ -14,6 +17,10 @@ module Copilot
 
     def answered?
       reply_delivery_id.present?
+    end
+
+    def reply_text
+      [reply, *reply_continuations].map(&:body).join("\n") if reply
     end
 
     def question

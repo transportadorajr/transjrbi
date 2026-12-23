@@ -214,6 +214,18 @@ RSpec.describe Evolution::Client do
     end
   end
 
+  describe '#show_typing' do
+    let(:presence_url) { 'https://whatsapp.example.test/chat/sendPresence/copiloto-jr' }
+
+    it 'shows it for the given seconds, in milliseconds' do
+      stub_request(:post, presence_url).to_return(status: 201, body: { presence: 'composing' }.to_json)
+
+      expect(client.show_typing(phone: '5511999999999', duration: 1.5)).to have_attributes(presence: 'composing')
+      expect(WebMock).to have_requested(:post, presence_url)
+        .with(body: { number: '5511999999999', presence: 'composing', delay: 1500 }, headers: { 'apikey' => 'instance-token' }).once
+    end
+  end
+
   describe '#logout' do
     let(:logout_url) { 'https://whatsapp.example.test/instance/logout/copiloto-jr' }
 

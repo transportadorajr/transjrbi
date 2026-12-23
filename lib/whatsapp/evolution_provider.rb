@@ -21,6 +21,11 @@ module Whatsapp
       Result.new(success: true, external_id: client.send_text(phone:, text:).external_id)
     end
 
+    def show_typing(phone:, duration:)
+      client.show_typing(phone:, duration:)
+      nil
+    end
+
     def media(external_id)
       media = client.media(external_id)
 
