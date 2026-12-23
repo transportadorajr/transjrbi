@@ -71,10 +71,13 @@ describe 'Copiloto contacts' do
     scenario 'sorts by name' do
       visit copilot_contacts_path(sort: 'name', direction: 'desc')
 
+      expect(Copilot::Contact.count).to eq(4)
       expect(html_table_to_rows).to eq([header, zeca_row, maria_row, antonio_row])
     end
 
     scenario 'filters by each field' do
+      expect(Copilot::Contact.count).to eq(4)
+
       { { name: 'souza' } => [maria_row], { phone: '(11) 8888-7777' } => [antonio_row], { profile_type: 'driver' } => [antonio_row],
         { status: 'deactivated' } => [zeca_row] }.each do |filters, rows|
         visit copilot_contacts_path(filters)
@@ -86,6 +89,7 @@ describe 'Copiloto contacts' do
     scenario 'keeps the counters of both statuses when filtering by status' do
       visit copilot_contacts_path(status: 'active')
 
+      expect(Copilot::Contact.count).to eq(4)
       expect(html_table_to_rows).to eq([header, antonio_row, maria_row])
       expect(page).to have_css('.counter-card', text: "Contatos inativos\n1")
     end
@@ -181,28 +185,33 @@ describe 'Copiloto contacts' do
       end
 
       expect(page).to have_no_text('Maria Souza')
-      expect(html_table_to_rows.size).to eq(2)
+      expect(Copilot::Contact.count).to eq(4)
+      expect(html_table_to_rows).to eq([header.map(&:upcase), ['Antonio Ramos', *antonio_row[1..-2], '']])
     end
   end
 
   context 'with more contacts than a page', :app do
-    before do
-      11.times { |index| create(:copilot_contact, tenant:, name: format('Pessoa %02d', index + 1)) }
-      create(:copilot_contact, tenant:, name: 'Outro Nome')
-      login_as(owner, scope: :user)
+    let!(:people) { (10..20).map { |number| create(:copilot_contact, tenant:, name: "Pessoa #{number}", phone: "119888877#{number}") } }
+    let!(:other) { create(:copilot_contact, tenant:, name: 'Outro Nome') }
+    let(:rows) do
+      people.reverse.map do |person|
+        phone = person.formatted_phone
+
+        ["#{person.name} #{phone}", phone, 'Administrativo', '-', '-', '-', 'Ativo', 'Opções Alterar Inativar']
+      end
     end
+
+    before { login_as(owner, scope: :user) }
 
     scenario 'paginates keeping the filter and the sort' do
       visit copilot_contacts_path(name: 'pessoa', sort: 'name', direction: 'desc')
 
       expect(Copilot::Contact.count).to eq(12)
-      expect(html_table_to_rows.size).to eq(11)
-      expect(html_table_to_rows.second.first).to start_with('Pessoa 11')
+      expect(html_table_to_rows).to eq([header, *rows.first(10)])
 
       within('.table-pagination') { click_on '2' }
 
-      expect(html_table_to_rows.size).to eq(2)
-      expect(html_table_to_rows.last.first).to start_with('Pessoa 01')
+      expect(html_table_to_rows).to eq([header, rows.last])
     end
   end
 
@@ -271,6 +280,7 @@ describe 'Copiloto contacts' do
       visit copilot_contacts_path
 
       expect(page).to have_text('Maria Souza')
+      expect(Copilot::Contact.count).to eq(1)
       expect(page).to have_no_link('Novo Contato')
       expect(html_table_to_rows).to eq([header, ['Maria Souza (11) 98888-7777', '(11) 98888-7777', 'Administrativo', '-', '-', '-', 'Ativo', '']])
     end

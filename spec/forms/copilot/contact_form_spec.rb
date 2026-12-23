@@ -67,11 +67,13 @@ RSpec.describe Copilot::ContactForm do
       expect { build_form(name: '', profile_type: 'driver', driver_code: 77).save }.not_to change(Driver, :count)
     end
 
-    it 'reuses the driver already registered' do
-      driver = create(:driver, tenant:, code: 77)
+    context 'when the driver is already registered' do
+      let!(:driver) { create(:driver, tenant:, code: 77) }
 
-      expect { build_form(profile_type: 'driver', driver_code: 77).save }.not_to change(Driver, :count)
-      expect(Copilot::Contact.last.driver).to eq(driver)
+      it 'reuses it' do
+        expect { build_form(profile_type: 'driver', driver_code: 77).save }.not_to change(Driver, :count)
+        expect(Copilot::Contact.last.driver).to eq(driver)
+      end
     end
   end
 

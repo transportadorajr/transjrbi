@@ -26,6 +26,10 @@ module CopilotContactsHelper
     driver_names[driver.code].presence || copilot_contact_driver_label(driver)
   end
 
+  def copilot_contact_default_plate(contact)
+    contact.default_plate || t('tax.blank')
+  end
+
   def copilot_contact_profile_type_options
     options_for_select(Copilot::Contact.enum_options_for_select(:profile_type), params[:profile_type])
   end

@@ -36,20 +36,33 @@ RSpec.describe CopilotContactsHelper do
     end
   end
 
+  describe '#copilot_contact_default_plate' do
+    it 'shows the plate or a blank mark' do
+      expect(helper.copilot_contact_default_plate(build(:copilot_contact, default_plate: 'abc-1d23'))).to eq('ABC1D23')
+      expect(helper.copilot_contact_default_plate(build(:copilot_contact))).to eq(I18n.t('tax.blank'))
+    end
+  end
+
   describe '#copilot_contact_driver_options' do
     let!(:driver) { create(:driver, tenant:, code: 77, display_name: nil) }
     let!(:contact) { create(:copilot_contact, tenant:, driver:) }
 
     before { create(:atua_vehicle, tenant:, driver_code: 80, driver_name: 'BRUNO DIAS') }
 
-    it 'lists the drivers of Atua and keeps the current one, without repeating it' do
+    it 'lists the drivers of Atua and keeps the current one' do
       form = Copilot::ContactForm.for_contact(contact)
 
       expect(helper.copilot_contact_driver_options(form)).to eq([['Código 77', 77], ['BRUNO DIAS (80)', 80]])
+    end
 
-      create(:atua_vehicle, tenant:, driver_code: 77, driver_name: 'ANTONIO RAMOS')
+    context 'when the current driver is in Atua' do
+      before { create(:atua_vehicle, tenant:, driver_code: 77, driver_name: 'ANTONIO RAMOS') }
 
-      expect(helper.copilot_contact_driver_options(form)).to eq([['ANTONIO RAMOS (77)', 77], ['BRUNO DIAS (80)', 80]])
+      it 'does not repeat it' do
+        form = Copilot::ContactForm.for_contact(contact)
+
+        expect(helper.copilot_contact_driver_options(form)).to eq([['ANTONIO RAMOS (77)', 77], ['BRUNO DIAS (80)', 80]])
+      end
     end
   end
 end
