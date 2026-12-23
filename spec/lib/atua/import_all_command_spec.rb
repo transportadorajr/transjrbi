@@ -29,7 +29,7 @@ RSpec.describe Atua::ImportAllCommand do
 
   before do
     allow(Atua::Configuration).to receive(:for).with(tenant).and_return(configuration)
-    allow(Atua::Client).to receive(:new).with(configuration).and_return(client)
+    allow(Atua::Client).to receive(:new).with(configuration, tenant:).and_return(client)
     allow(client).to receive(:pause)
     stub_request(:get, "#{base_url}/login.php?f_popup=true").to_return(status: 200, body: login_form)
   end

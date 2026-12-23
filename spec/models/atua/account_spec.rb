@@ -31,6 +31,37 @@ RSpec.describe Atua::Account do
     end
   end
 
+  describe '#mailbox_configured?' do
+    it 'needs the address, the password and the sender' do
+      mailbox = { mailbox_address: 'integracao@transjr.test', mailbox_password: 'app-password', mailbox_sender: 'codigo@atua.test' }
+
+      expect(build(:atua_account, **mailbox)).to be_mailbox_configured
+      mailbox.each_key { |name| expect(build(:atua_account, **mailbox, name => nil)).not_to be_mailbox_configured }
+    end
+  end
+
+  describe 'stored session' do
+    let!(:account) { create(:atua_account) }
+
+    before { create(:atua_session, tenant: account.tenant) }
+
+    it 'is discarded when the password changes' do
+      expect { account.update!(password: 'new-password') }.to change(Atua::Session, :count).by(-1)
+    end
+
+    it 'is kept when the password stays the same' do
+      expect { account.update!(mailbox_address: 'integracao@transjr.test', password: 'secret-password') }.not_to change(Atua::Session, :count)
+    end
+  end
+
+  it 'stores the mailbox password encrypted' do
+    account = create(:atua_account, mailbox_password: 'app-password')
+    raw = described_class.connection.select_value("SELECT mailbox_password FROM atua_accounts WHERE id = #{account.id}")
+
+    expect(raw).not_to include('app-password')
+    expect(account.reload.mailbox_password).to eq('app-password')
+  end
+
   it 'stores the secrets encrypted' do
     account = create(:atua_account, password: 'secret-password', device_cookie: 'cookie', device_hash: 'hash')
     raw = described_class.connection.select_one("SELECT password, device_cookie, device_hash FROM atua_accounts WHERE id = #{account.id}")

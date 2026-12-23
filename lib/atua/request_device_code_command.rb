@@ -27,7 +27,7 @@ module Atua
     attr_reader :tenant
 
     def client
-      @client ||= Client.new(Configuration.for(tenant), retries: false)
+      @client ||= Client.new(Configuration.for(tenant), tenant:, retries: false)
     end
   end
 end
