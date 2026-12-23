@@ -53,7 +53,7 @@ module Copilot
     end
 
     def data_access?
-      activated? && (profile_administrative? || effective_driver.present?)
+      activated? && employees_activated? && (profile_administrative? || effective_driver.present?)
     end
 
     def transport_documents
@@ -64,6 +64,10 @@ module Copilot
     end
 
     private
+
+    def employees_activated?
+      [employee, driver&.employee].compact.all?(&:activated?)
+    end
 
     def driver_profile_must_have_driver
       errors.add(:driver, :blank) if profile_driver? && effective_driver.nil?

@@ -175,6 +175,62 @@ RSpec.describe Copilot::Contact do
 
       expect(contact.reload).not_to be_data_access
     end
+
+    context 'with an employee linked to contacts in different ways' do
+      let!(:tenant) { create(:tenant) }
+      let!(:driver) { create(:driver, tenant:) }
+      let!(:employee) { create(:employee, tenant:, driver:, admitted_on: Date.new(2024, 3, 10)) }
+      let!(:contacts) do
+        [
+          create(:copilot_contact, tenant:, employee:),
+          create(:copilot_contact, tenant:, employee:, profile_type: :driver),
+          create(:copilot_contact, tenant:, driver:, profile_type: :driver),
+        ]
+      end
+
+      it 'is lost when the employee is dismissed and returns when the employee is reactivated' do
+        EmployeeDismissalForm.new(employee:, dismissed_on: '2026-11-20', severance_paid_on: '').save
+
+        expect(data_access).to eq([false, false, false])
+        expect(contacts.map { |contact| contact.reload.activated? }).to eq([true, true, true])
+
+        EmployeeForm.for_employee(employee.reload).save_activation(true)
+
+        expect(employee.reload).to be_dismissed
+        expect(data_access).to eq([true, true, true])
+      end
+
+      it 'is lost when the employee is deactivated' do
+        EmployeeForm.for_employee(employee).save_activation(false)
+
+        expect(data_access).to eq([false, false, false])
+      end
+
+      it 'does not return to a contact that was itself deactivated' do
+        contacts.first.update!(activated: false)
+        employee.update!(activated: false)
+        employee.update!(activated: true)
+
+        expect(data_access).to eq([false, true, true])
+      end
+
+      def data_access
+        contacts.map { |contact| described_class.find(contact.id).data_access? }
+      end
+    end
+
+    context 'with an active employee and a driver of an inactive one' do
+      let!(:tenant) { create(:tenant) }
+      let!(:driver) { create(:driver, tenant:) }
+      let!(:employee) { create(:employee, tenant:, legal_id: nil) }
+      let!(:mixed_contact) { create(:copilot_contact, tenant:, employee:, driver:) }
+
+      before { create(:employee, tenant:, driver:, legal_id: nil, activated: false) }
+
+      it 'requires both employees to be active' do
+        expect(mixed_contact).not_to be_data_access
+      end
+    end
   end
 
   describe '#transport_documents' do
