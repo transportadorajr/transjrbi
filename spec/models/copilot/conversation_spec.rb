@@ -37,6 +37,16 @@ RSpec.describe Copilot::Conversation do
     end
   end
 
+  context 'with conversations on both sides of the retention period' do
+    let!(:expired) { create(:copilot_conversation, started_at: 181.days.ago) }
+
+    before { create(:copilot_conversation, started_at: 181.days.ago, last_activity_at: 179.days.ago) }
+
+    it 'expires by the last activity' do
+      expect(described_class.expired).to eq([expired])
+    end
+  end
+
   context 'with a message' do
     let!(:message) { create(:copilot_message) }
 

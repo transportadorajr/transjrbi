@@ -149,8 +149,8 @@ Na primeira subida, a imagem cria as tabelas no banco da Evolution sozinha (scri
 
 Depois de subir, confira:
 
-1. `https://whatsapp.<APP_DOMAIN>/` responde, a partir de um IP liberado.
-2. O manager (`https://whatsapp.<APP_DOMAIN>/manager`) não abre a partir de outro IP.
+1. `https://whatsapp.<APP_DOMAIN>/` responde.
+2. O manager (`https://whatsapp.<APP_DOMAIN>/manager`) pede a chave e não entra sem ela.
 3. Os logs não têm erro de banco ou de Redis:
 
    ```bash
@@ -219,20 +219,71 @@ servidores do WhatsApp usados pela Evolution, que é de onde o JR BI os lê.
 
 Em produção, a queda da conexão é avisada no Discord: na hora, quando o WhatsApp desconecta o
 aparelho e é preciso ler o QR Code de novo, e depois de 5 minutos, quando a Evolution continua
-tentando reconectar. Se o container `evolution` estiver fora do ar, nenhum evento chega e não há
-aviso.
+tentando reconectar.
+
+Além dos eventos, o JR BI consulta a Evolution a cada 5 minutos, em cada empresa com a instância criada:
+
+- **Ela não responde, dá erro ou recusa a chave:** o Discord recebe um aviso por queda, se a verificação
+  seguinte também falhar. Não há aviso quando ela volta.
+- **Ela responde com uma situação diferente da gravada:** algum evento se perdeu. A situação é corrigida, e a
+  queda gera os avisos acima.
+
+Ao receber o aviso de que a Evolution não responde, veja no `VPS_APP_PATH` se o container está de pé e o que
+ele registrou:
+
+```bash
+docker compose ps evolution evolution-db evolution-redis
+```
+
+```bash
+docker compose logs --tail 100 evolution
+```
+
+A verificação roda no container `jobs`. Se ele ou o VPS inteiro cair, não há aviso.
 
 ## 5. Atualizar
 
-1. Leia as notas da versão nova em https://github.com/evolution-foundation/evolution-api/releases.
-   Mudanças que exigem migração, licença (2.4.x) ou variável nova precisam de um card antes.
-2. Teste a versão nova com o número de homologação, nunca direto em produção.
-3. Faça o backup da seção 6.
-4. Troque a tag da imagem `evolution` no `deploy/compose.yaml`, num PR, e faça o deploy.
-5. Confira os mesmos itens da seção 4 e se a instância continua conectada.
+Faça uma versão por vez, fora do horário de maior uso, com alguém que possa ler o QR Code com o celular do
+chip de produção.
 
-**Voltar atrás:** volte a tag anterior no compose e faça o deploy de novo. Se a versão nova
-migrou o banco de um jeito que a anterior não lê, restaure o dump feito no passo 3 (seção 7).
+### Antes
+
+1. Leia as notas de todas as versões entre a atual e a nova em
+   https://github.com/evolution-foundation/evolution-api/releases. Mudanças que exigem migração, licença
+   (2.4.x) ou variável nova precisam de um card antes.
+2. Compare o `.env.example` da versão nova com a tabela da seção 2.
+
+### Homologação
+
+Teste com o chip de homologação, em uma Evolution separada, com banco e volume próprios. Nunca use o banco,
+o volume nem o chip de produção. Só siga se tudo funcionar:
+
+- [ ] O container sobe e os logs não têm erro de banco ou de Redis.
+- [ ] O QR Code é gerado e lido em **Copiloto JR > Conexão**.
+- [ ] Um texto, um áudio (também de um iPhone) e uma foto são recebidos e respondidos.
+- [ ] Reiniciar o container mantém a instância conectada, sem um novo QR Code.
+- [ ] **Desconectar** encerra a sessão, e um novo QR Code conecta de novo.
+
+### Produção
+
+1. Faça o backup da seção 6 e guarde os arquivos fora do VPS.
+2. Troque a tag da imagem `evolution` no `deploy/compose.yaml`, num PR, e faça o deploy. O WhatsApp fica
+   alguns segundos sem conexão, e as mensagens desse intervalo chegam quando ela volta.
+3. Confira os itens da seção 4.
+4. Em **Copiloto JR > Conexão**, veja se o número continua conectado. Mande um texto e um áudio e espere a
+   resposta.
+5. Acompanhe o Discord por 15 minutos. Uma troca rápida não gera aviso; um aviso de que a Evolution não
+   responde significa que ela não voltou.
+6. Atualize a versão neste documento e em [decisoes.md](decisoes.md).
+
+### Voltar atrás
+
+Volte se a Evolution não responder em 15 minutos, se a instância não conectar nem com um novo QR Code ou se as
+mensagens não forem recebidas ou respondidas.
+
+1. Volte a tag anterior no `deploy/compose.yaml` e faça o deploy de novo.
+2. Se a versão nova migrou o banco de um jeito que a anterior não lê, restaure o backup (seção 7).
+3. Repita a conferência acima.
 
 ## 6. Backup
 
