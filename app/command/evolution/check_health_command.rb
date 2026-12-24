@@ -29,7 +29,7 @@ module Evolution
     attr_reader :account, :checked_at
 
     def adapter
-      Whatsapp::Adapter.for(account.tenant, provider: Whatsapp::Adapter::EVOLUTION)
+      Whatsapp::Adapter.for(account.tenant)
     end
 
     def recover

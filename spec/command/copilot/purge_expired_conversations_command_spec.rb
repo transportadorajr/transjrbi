@@ -38,7 +38,9 @@ RSpec.describe Copilot::PurgeExpiredConversationsCommand do
 
   context 'with messages that must be kept' do
     let!(:on_the_limit) { create(:whatsapp_message, provider_type: :evolution, sent_at: 180.days.ago) }
-    let!(:personal) { create(:whatsapp_message, provider_type: :river_whatsapp, sent_at: 1.year.ago) }
+    let!(:personal) { create(:whatsapp_message, sent_at: 1.year.ago) }
+
+    before { Whatsapp::Message.where(id: personal.id).update_all("provider_type = 'river_whatsapp'") }
 
     it 'keeps the ones within the period and the ones of the numbers of the users' do
       described_class.call

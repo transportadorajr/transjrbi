@@ -28,7 +28,7 @@ describe 'Copilot conversation', :app, :inline_jobs do
     JSON.parse(open_ai_requests.flat_map { |request| request['input'] }.find { |item| item['type'] == 'function_call_output' }['output'])
   end
 
-  context 'with a tenant that still sends through river-whatsapp' do
+  context 'with the Evolution API and OpenAI accounts' do
     let!(:tenant) { create(:tenant) }
     let!(:evolution_account) { create(:evolution_account, tenant:) }
     let!(:open_ai_account) { create(:open_ai_account, tenant:) }

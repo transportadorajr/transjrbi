@@ -47,12 +47,6 @@
               <%= t('layouts.main.change_password') %>
             <% end %>
           </li>
-          <li>
-            <%= link_to whatsapp_device_path, class: 'dropdown-item navbar-dropdown-item' do %>
-              <span class="dropdown-item-icon"><%= icon :whatsapp %></span>
-              <%= t('layouts.main.whatsapp') %>
-            <% end %>
-          </li>
           <%= docs_options_menu_item %>
           <li>
             <%= link_to destroy_user_session_path, class: 'dropdown-item navbar-dropdown-item', data: { turbo_method: :delete } do %>

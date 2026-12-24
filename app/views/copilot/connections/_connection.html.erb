@@ -4,7 +4,7 @@
     <%= turbo_frame_tag CopilotConnectionsHelper::COPILOT_CONNECTION_FRAME_ID,
                         src: copilot_connection_status_path,
                         data: { frame_polling_target: 'frame', action: 'turbo:frame-load->frame-polling#schedule' } do %>
-      <%= render 'whatsapp_connections/connecting' %>
+      <%= render 'copilot/connection_statuses/connecting' %>
     <% end %>
 
     <div class="d-none text-center py-4" data-frame-polling-target="expired">

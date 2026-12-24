@@ -29,26 +29,10 @@ RSpec.describe Whatsapp::SendMessageCommand do
     end
   end
 
-  context 'with a registered device' do
-    let!(:device) { create(:whatsapp_device, api_token: 'device-token', user: create(:user, tenant:)) }
-
-    it 'sends through the adapter of the device' do
-      described_class.call(phone: '11999999999', text: 'Olá!', device:)
-
-      expect(Whatsapp::Adapter).to have_received(:for).with(tenant, device:, provider: nil)
-    end
-  end
-
-  it 'sends the message through the adapter of the tenant without a device' do
+  it 'sends the message through the adapter of the tenant' do
     described_class.call(phone: '11999999999', text: 'Olá!', tenant:)
 
-    expect(Whatsapp::Adapter).to have_received(:for).with(tenant, device: nil, provider: nil)
-  end
-
-  it 'sends through the given provider, whatever the one of the tenant' do
-    described_class.call(phone: '11999999999', text: 'Olá!', tenant:, provider: 'evolution')
-
-    expect(Whatsapp::Adapter).to have_received(:for).with(tenant, device: nil, provider: :evolution)
+    expect(Whatsapp::Adapter).to have_received(:for).with(tenant)
   end
 
   it 'passes the delivery to the adapter, so the attempts of a job share one message' do
@@ -61,16 +45,6 @@ RSpec.describe Whatsapp::SendMessageCommand do
     allow(client).to receive(:send_message).and_raise(Whatsapp::UnavailableError)
 
     expect { described_class.call(phone: '11999999999', text: 'Olá!', tenant:) }.to raise_error(Whatsapp::UnavailableError)
-  end
-
-  context 'with a disconnected device' do
-    let!(:device) { create(:whatsapp_device, :disconnected) }
-
-    it 'refuses to send the message' do
-      expect { described_class.call(phone: '11999999999', text: 'Olá!', device:) }
-        .to raise_error(Whatsapp::DisconnectedDeviceError, 'O dispositivo do WhatsApp está desconectado.')
-      expect(client).not_to have_received(:send_message)
-    end
   end
 
   it 'refuses a blank text' do

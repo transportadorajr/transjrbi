@@ -8,8 +8,6 @@ para quem tem permissão para alterar as Integrações.
 
 - **Atua:** endereço, usuário, senha e dispositivo autorizado usados para baixar os relatórios
   do ERP Atua (CT-es, manifestos, despesas, clientes e veículos).
-- **WhatsApp:** tokens da API de WhatsApp usados para conectar o número de cada usuário e
-  enviar mensagens.
 - **TomTom:** chave usada para calcular as distâncias das rotas e os trechos vazios das viagens.
 - **Cloudflare R2:** conta e bucket onde as imagens da sua empresa são guardadas.
 - **OpenAI:** chave e modelo de inteligência artificial que o Copiloto JR vai usar para responder
@@ -58,7 +56,6 @@ trocá-lo.
 ## O que acontece se uma integração não estiver configurada
 
 - **Atua:** as importações dos relatórios falham com um aviso de configuração incompleta.
-- **WhatsApp:** não é possível conectar um número nem enviar mensagens.
 - **TomTom:** as distâncias novas e os trechos vazios deixam de ser calculados. As rotas já
   calculadas continuam aparecendo.
 - **Cloudflare R2:** não é possível guardar novas imagens nem abrir as que já foram enviadas.

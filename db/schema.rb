@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_23_194433) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_23_201936) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -1986,7 +1986,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_194433) do
     t.bigint "device_id"
     t.enum "direction_type", default: "received", null: false, enum_type: "whatsapp_message_direction_type"
     t.bigint "tenant_id", null: false
-    t.enum "provider_type", default: "river_whatsapp", enum_type: "whatsapp_message_provider_type"
+    t.enum "provider_type", default: "evolution", enum_type: "whatsapp_message_provider_type"
     t.enum "status_type", enum_type: "whatsapp_message_status_type"
     t.text "error_message"
     t.string "delivery_id"

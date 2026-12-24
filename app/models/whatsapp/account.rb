@@ -1,40 +1,6 @@
 module Whatsapp
   class Account < ApplicationRecord
     belongs_to :tenant
-
-    encrypts :api_token
-    encrypts :webhook_token
-    encrypts :admin_token
-
-    validates :tenant_id, uniqueness: true
-    validates :url, format: { with: URI::RFC2396_PARSER.make_regexp(%w[http https]) }, allow_blank: true
-
-    class << self
-      def for_webhook(token, client_id:)
-        return if token.blank?
-
-        accounts_for_webhook(client_id).find_each.find { |account| account.webhook_token_matches?(token) }
-      end
-
-      private
-
-      def accounts_for_webhook(client_id)
-        tenant_id = Device.where(external_id: client_id).pick(:tenant_id) if client_id.present?
-        tenant_id ? where(tenant_id:) : all
-      end
-    end
-
-    def webhook_token_matches?(token)
-      webhook_token.present? && ActiveSupport::SecurityUtils.secure_compare(token, webhook_token)
-    end
-
-    def configured?
-      api_token.present? && webhook_token.present?
-    end
-
-    def api_url
-      url.presence || Whatsapp::DEFAULT_URL
-    end
   end
 end
 

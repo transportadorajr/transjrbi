@@ -4,16 +4,6 @@ module Whatsapp
     belongs_to :user
 
     has_many :messages, dependent: :delete_all
-
-    encrypts :api_token
-
-    validates :user_id, uniqueness: true
-    validates :external_id, uniqueness: true, allow_nil: true
-    validates :api_token, presence: true, if: :external_id?
-
-    def registered?
-      external_id.present?
-    end
   end
 end
 

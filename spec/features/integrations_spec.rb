@@ -38,7 +38,7 @@ describe 'Integrations' do
       before { create(:atua_account, tenant: other_tenant) }
 
       scenario 'opens every integration from its own submenu with its status and without its secrets' do
-        { 'Atua' => edit_integrations_atua_account_path, 'WhatsApp' => edit_integrations_whatsapp_account_path,
+        { 'Atua' => edit_integrations_atua_account_path,
           'Cloudflare R2' => edit_integrations_r2_account_path, 'OpenAI' => edit_integrations_open_ai_account_path }.each do |name, path|
           open_submenu(name)
 
@@ -137,19 +137,6 @@ describe 'Integrations' do
         visit edit_integrations_atua_account_path
         expect(page).to have_field('E-mail que recebe o código', with: 'integracao@transjr.test')
         expect(find_field('Senha de app do Gmail').value).to be_blank
-      end
-    end
-
-    context 'without a WhatsApp account' do
-      scenario 'configures the WhatsApp tokens' do
-        visit edit_integrations_whatsapp_account_path
-        fill_in 'Token da API', with: 'api-token'
-        fill_in 'Token do webhook', with: 'webhook-token'
-
-        expect { click_on 'Salvar Integração' }.to change(Whatsapp::Account, :count).by(1)
-
-        expect(page).to have_text('Integração com WhatsApp salva com sucesso.')
-        expect(tenant.reload.whatsapp_account).to have_attributes(url: nil, api_token: 'api-token', webhook_token: 'webhook-token', admin_token: nil)
       end
     end
 

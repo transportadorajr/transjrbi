@@ -1022,11 +1022,6 @@ pt-BR:
         category: Categoria
         activated_at: Ativa desde
         status: Status
-      whatsapp/account:
-        url: URL da API
-        api_token: Token da API
-        webhook_token: Token do webhook
-        admin_token: Token de administração
       tomtom/account:
         api_key: Chave da API
       r2/account:
@@ -1097,7 +1092,6 @@ pt-BR:
         trade_name: Nome fantasia
         users: Usuários
         owner: Usuário administrador
-        whatsapp_provider_type: Provedor do WhatsApp
       user:
         tenant: Empresa
         name: Nome
@@ -1320,11 +1314,6 @@ pt-BR:
         mailbox_address: E-mail que recebe o código
         mailbox_password: Senha de app do Gmail
         mailbox_sender: Remetente do código
-      whatsapp/account_form:
-        url: URL da API
-        api_token: Token da API
-        webhook_token: Token do webhook
-        admin_token: Token de administração
       tomtom/account_form:
         api_key: Chave da API
       evolution/account_form:
@@ -2131,10 +2120,6 @@ pt-BR:
         fourth_axle_low_side: QUARTO EIXO GRADE BAIXA
         rodotrem: RODOTREM
         ls: LS
-    tenant:
-      whatsapp_provider_type:
-        river_whatsapp: River WhatsApp
-        evolution: Evolution API
     evolution/account:
       connection_status_type:
         connecting: Conectando
@@ -2149,7 +2134,6 @@ pt-BR:
         received: Recebida
         sent: Enviada
       provider_type:
-        river_whatsapp: River WhatsApp
         evolution: Evolution API
       status_type:
         pending: Pendente
@@ -2850,14 +2834,12 @@ pt-BR:
   integrations:
     names:
       atua: Atua
-      whatsapp: WhatsApp
       tomtom: TomTom
       r2: Cloudflare R2
       open_ai: OpenAI
       evolution: Evolution API
     descriptions:
       atua: Endereço, usuário e dispositivo autorizado usados para baixar os relatórios da Atua desta empresa.
-      whatsapp: Tokens da API de WhatsApp da River usados para conectar os números dos usuários e enviar mensagens.
       tomtom: Chave da API usada para calcular as distâncias e os trechos vazios das viagens.
       r2: Conta e bucket do Cloudflare R2 onde as imagens desta empresa são armazenadas.
       open_ai: Chave e modelo de inteligência artificial usados pelo Copiloto JR para responder às mensagens.
@@ -2876,7 +2858,6 @@ pt-BR:
         atua_mailbox_address_hint: Use uma caixa exclusiva da integração. Deixe em branco para remover o acesso.
         atua_mailbox_password_hint: Os 16 caracteres gerados em Senhas de app na conta Google. Não use a senha da conta.
         atua_mailbox_sender_hint: Endereço que envia o código da Atua. Só as mensagens dele são lidas.
-        whatsapp_url_hint: Deixe em branco para usar %{url}.
         r2_account_id_hint: Os 32 caracteres exibidos no painel do R2, em Account Details.
         r2_bucket_hint: 'Nome do bucket criado no R2. Ex.: river-imagens'
         open_ai_default_model_hint: 'Modelo da OpenAI que gera as respostas. Ex.: gpt-6-luna'
@@ -2885,9 +2866,6 @@ pt-BR:
         secret_stored_hint: Por segurança o valor atual não é exibido. Deixe em branco para mantê-lo.
         secret_missing_hint: Ainda não configurado.
     atua_accounts:
-      update:
-        success: Integração com %{integration} salva com sucesso.
-    whatsapp_accounts:
       update:
         success: Integração com %{integration} salva com sucesso.
     tomtom_accounts:
@@ -6528,7 +6506,6 @@ pt-BR:
       toggle_sidebar: Recolher menu lateral
       options: Opções
       change_password: Alterar senha
-      whatsapp: Conectar WhatsApp
       docs: Documentação
       logout: Sair
   pwa:
@@ -6573,7 +6550,6 @@ pt-BR:
       hour_minute: '%H:%M'
   menus:
     atua_account: Atua
-    whatsapp_account: WhatsApp
     tomtom_account: TomTom
     r2_account: Cloudflare R2
     open_ai_account: OpenAI
@@ -7100,13 +7076,8 @@ pt-BR:
       file_not_found: Arquivo não encontrado.
   whatsapp:
     errors:
-      missing_credential: 'Configuração do WhatsApp incompleta: falta %{key}. Configure a integração no menu Integrações.'
-      unauthorized: A API do WhatsApp recusou o token de acesso (HTTP 401).
-      rejected: 'A API do WhatsApp recusou a requisição em %{path} (HTTP %{status}): %{message}'
-      request_failed: 'A requisição para a API do WhatsApp em %{path} falhou: %{reason}.'
       blank_text: A mensagem do WhatsApp não pode ficar em branco.
       invalid_phone: O telefone informado não é válido para o WhatsApp.
-      disconnected_device: O dispositivo do WhatsApp está desconectado.
   copilot:
     prompt: |-
       Você é o Copiloto JR, o assistente interno de uma transportadora no WhatsApp. Hoje é %{today}.
@@ -7253,6 +7224,14 @@ pt-BR:
         success: Número do Copiloto desconectado com sucesso.
         failure: Não foi possível desconectar o número do Copiloto. Tente novamente em alguns minutos.
     connection_statuses:
+      connecting:
+        text: Conectando ao WhatsApp…
+      qr_code:
+        image: QR Code para conectar o WhatsApp
+        heading: Leia o QR Code com o seu celular
+        open_app: Abra o WhatsApp no celular.
+        open_devices: Toque em Aparelhos conectados e depois em Conectar um aparelho.
+        scan: Aponte a câmera para o código desta tela.
       status:
         open: Conectado
         closed: Desconectado
@@ -7377,44 +7356,6 @@ pt-BR:
         subjects_subtitle: Mensagens em que o Copiloto consultou cada assunto.
         questions_title: Dúvidas mais comuns
         questions_subtitle: Buscas nas perguntas frequentes. As sem resposta mostram o que falta cadastrar.
-  whatsapp_devices:
-    show:
-      title: Conectar WhatsApp
-      subtitle: Vincule o seu número ao sistema para enviar e receber mensagens.
-    introduction:
-      heading: Nenhum dispositivo conectado
-      text: Ao conectar, um QR Code aparece nesta tela para você ler com o WhatsApp do seu celular.
-      connect: Conectar dispositivo
-    privacy:
-      heading: Antes de conectar, saiba o que será registrado
-      text: Enquanto o dispositivo estiver conectado, todas as mensagens recebidas em conversas privadas deste número ficam gravadas no sistema, inclusive as pessoais. Mensagens de grupos não são gravadas.
-    connection:
-      expired: O QR Code expirou
-      expired_text: Gere um novo código quando estiver com o celular em mãos.
-      renew: Gerar novo código
-      disconnect: Desconectar dispositivo
-      confirm_destroy: Deseja desconectar este dispositivo? Para voltar a usar, será preciso ler um novo QR Code.
-    create:
-      failure: Não foi possível iniciar a conexão com o WhatsApp. Tente novamente em alguns minutos.
-    destroy:
-      success: Dispositivo desconectado com sucesso.
-      failure: Não foi possível desconectar o dispositivo. Tente novamente em alguns minutos.
-  whatsapp_connections:
-    connecting:
-      text: Conectando ao WhatsApp…
-    qr_code:
-      image: QR Code para conectar o WhatsApp
-      heading: Leia o QR Code com o seu celular
-      open_app: Abra o WhatsApp no celular.
-      open_devices: Toque em Aparelhos conectados e depois em Conectar um aparelho.
-      scan: Aponte a câmera para o código desta tela.
-    open:
-      status: Conectado
-      text: O seu WhatsApp está conectado ao sistema.
-    failed:
-      status: Conexão indisponível
-      text: Não foi possível consultar a conexão. Se o problema continuar, desconecte o dispositivo e conecte novamente.
-      retry: Tentar novamente
   rack_attack:
     blocked: Acesso bloqueado temporariamente por excesso de requisições. Tente novamente mais tarde.
     throttled: Muitas requisições em pouco tempo. Seu acesso foi bloqueado temporariamente.

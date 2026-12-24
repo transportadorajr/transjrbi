@@ -68,7 +68,6 @@ class UsersController < BaseController
     authorize!(:deactivate, @user)
 
     @user.update!(activated: false)
-    Whatsapp::DisconnectDeviceJob.perform_later(@user.whatsapp_device) if @user.whatsapp_device&.registered?
 
     redirect_to users_path(**listing_params), notice: t('.success')
   end

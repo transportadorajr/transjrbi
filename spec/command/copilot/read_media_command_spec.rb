@@ -14,7 +14,7 @@ RSpec.describe Copilot::ReadMediaCommand do
 
   before do
     create(:open_ai_account, tenant:)
-    allow(Whatsapp::Adapter).to receive(:for).with(tenant, provider: :evolution).and_return(adapter)
+    allow(Whatsapp::Adapter).to receive(:for).with(tenant).and_return(adapter)
     allow(Rails.error).to receive(:report)
   end
 

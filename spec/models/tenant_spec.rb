@@ -17,6 +17,18 @@ RSpec.describe Tenant do
     end
   end
 
+  describe 'WhatsApp messages of a device' do
+    let!(:tenant) { create(:tenant) }
+    let!(:device) { create(:whatsapp_device, tenant:, user: create(:user)) }
+    let!(:message) { create(:whatsapp_message, tenant:) }
+
+    before { Whatsapp::Message.where(id: message.id).update_all("device_id = #{device.id}") }
+
+    it 'are removed before the device they point to' do
+      expect { tenant.destroy! }.to change(Whatsapp::Message, :count).by(-1).and change(Whatsapp::Device, :count).by(-1)
+    end
+  end
+
   describe 'Copiloto records' do
     let!(:tenant) { create(:tenant) }
     let!(:contact) { create(:copilot_contact, :driver, tenant:) }
@@ -33,20 +45,6 @@ RSpec.describe Tenant do
         .and change(Copilot::Conversation, :count).from(2).to(1)
         .and change(Copilot::Contact, :count).from(2).to(1)
         .and change(Copilot::Faq, :count).from(1).to(0)
-    end
-  end
-
-  describe '#whatsapp_provider_type' do
-    context 'with a tenant created without a provider' do
-      let!(:tenant) { create(:tenant) }
-
-      it 'is river-whatsapp by default' do
-        expect(tenant.reload).to be_whatsapp_provider_river_whatsapp
-      end
-    end
-
-    it 'refuses an unknown provider' do
-      expect(build(:tenant, whatsapp_provider_type: :other)).not_to be_valid
     end
   end
 

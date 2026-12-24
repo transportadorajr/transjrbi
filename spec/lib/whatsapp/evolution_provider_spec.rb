@@ -78,7 +78,7 @@ RSpec.describe Whatsapp::EvolutionProvider do
 
       expect(described_class.incoming_message(message, tenant_id: 7)).to have_attributes(
         provider: :evolution, tenant_id: 7, external_id: '1', sender: '5511999999999@s.whatsapp.net', phone: '5511999999999',
-        sender_name: 'Maria', content_type: 'conversation', body: 'Oi', timestamp: 1_765_459_200, client_id: nil
+        sender_name: 'Maria', content_type: 'conversation', body: 'Oi', timestamp: 1_765_459_200
       )
     end
   end
