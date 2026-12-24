@@ -2,6 +2,8 @@ module Whatsapp
   class Device < ApplicationRecord
     belongs_to :tenant
     belongs_to :user
+
+    has_many :messages, dependent: :delete_all
   end
 end
 

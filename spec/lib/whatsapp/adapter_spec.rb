@@ -62,10 +62,14 @@ RSpec.describe Whatsapp::Adapter do
       expect(Whatsapp::Message.last).to have_attributes(status_type: 'sent', error_message: nil)
     end
 
-    it 'refuses to send without the account of the tenant' do
-      [create(:tenant), nil].each do |other_tenant|
-        expect { described_class.for(other_tenant).send_message(phone: '5511999999999', text: 'Olá!') }
-          .to raise_error(Whatsapp::ConfigurationError).and not_change(Whatsapp::Message, :count)
+    context 'with a tenant without the account' do
+      let!(:other_tenant) { create(:tenant) }
+
+      it 'refuses to send the message, as it does without a tenant' do
+        [other_tenant, nil].each do |sender|
+          expect { described_class.for(sender).send_message(phone: '5511999999999', text: 'Olá!') }
+            .to raise_error(Whatsapp::ConfigurationError).and not_change(Whatsapp::Message, :count)
+        end
       end
     end
   end

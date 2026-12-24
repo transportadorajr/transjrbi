@@ -28,10 +28,11 @@ describe 'Removed WhatsApp gateway' do
   end
 
   context 'when on the app host', :app do
+    let!(:integrations) { create(:resource, slug: 'integrations', name: 'Integrações') }
+
     it_behaves_like 'a host without the screens of the user numbers'
 
     scenario 'answers 404 to the integration screen and leaves it out of the menu' do
-      create(:resource, slug: 'integrations', name: 'Integrações')
       visit edit_integrations_atua_account_path
 
       within('#sidebar') { expect(page).to have_no_link('WhatsApp', exact: true, visible: :all) }
