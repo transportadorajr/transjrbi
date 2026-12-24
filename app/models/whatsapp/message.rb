@@ -21,7 +21,7 @@ module Whatsapp
     validates :external_id, :sender, presence: true, if: :received?
     validates :phone, :body, :status_type, presence: true, if: :sent?
 
-    scope :expired, -> { evolution.where(sent_at: ...RETENTION.ago) }
+    scope :expired, -> { where(sent_at: ...RETENTION.ago) }
 
     def content_kind
       kind = CONTENT_KINDS.fetch(content_type, :ignored)

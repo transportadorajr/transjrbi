@@ -1,11 +1,11 @@
 require 'rails_helper'
 
 RSpec.describe Copilot::PurgeExpiredConversationsJob do
-  context 'with an expired message' do
-    before { create(:whatsapp_message, provider_type: :evolution, sent_at: 181.days.ago) }
+  context 'with an expired conversation' do
+    before { create(:copilot_conversation, started_at: 181.days.ago) }
 
     it 'deletes it' do
-      expect { described_class.perform_now }.to change(Whatsapp::Message, :count).by(-1)
+      expect { described_class.perform_now }.to change(Copilot::Conversation, :count).by(-1)
     end
   end
 

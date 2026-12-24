@@ -6546,6 +6546,7 @@ pt-BR:
       month_name: '%B de %Y'
   time:
     formats:
+      archive: '%d/%m/%Y %H:%M:%S %z'
       date_time: '%d/%m/%Y %H:%M'
       hour_minute: '%H:%M'
   menus:
@@ -7078,6 +7079,16 @@ pt-BR:
     errors:
       blank_text: A mensagem do WhatsApp não pode ficar em branco.
       invalid_phone: O telefone informado não é válido para o WhatsApp.
+    archive:
+      header: 'Mensagens de WhatsApp de %{tenant} | Total: %{count} | Arquivo gerado em %{generated_at}'
+      status: 'Situação: %{value}'
+      phone: 'Telefone: %{value}'
+      contact: 'Contato: %{value}'
+      number_owner: 'Número do usuário: %{value}'
+      content_type: 'Tipo: %{value}'
+      external_id: 'ID: %{value}'
+      error: 'Erro: %{value}'
+      transcription: 'Transcrição: %{value}'
   copilot:
     prompt: |-
       Você é o Copiloto JR, o assistente interno de uma transportadora no WhatsApp. Hoje é %{today}.

@@ -22,7 +22,7 @@ primeira entrega, de propósito).
 | Versão da Evolution | Decidido em 2026-12-18: `v2.3.8` | Desenvolvimento, com aval da diretoria |
 | Chips de produção e de homologação | Pendente | Administrativo |
 | Perfis e usuários iniciais | Pendente | Operação |
-| Prazo de retenção (LGPD) | Pendente de confirmação (limpeza já ativa com 180 dias) | Jurídico / RH |
+| Prazo de retenção (LGPD) | Pendente de confirmação (limpeza mensal, com 180 dias) | Jurídico / RH |
 | Fonte da próxima carga | Pendente | Operação |
 | Subdomínio do manager da Evolution | Decidido em 2026-12-18: `whatsapp.<APP_DOMAIN>` | Desenvolvimento |
 | Onde ficam as chaves da Evolution | Decidido em 2026-12-18 | Desenvolvimento |
@@ -94,15 +94,20 @@ pessoas do piloto (3 a 5). Os nomes e telefones são cadastrados no sistema, nã
 
 ### 2.6 Prazo de retenção (LGPD): 180 dias, pendente de confirmação
 
-As conversas são guardadas por 180 dias e apagadas depois por uma limpeza diária, às 3h55. O Jurídico / RH
-ainda precisa confirmar o prazo; como as mensagens mais antigas são de dezembro de 2026, nada é apagado
-antes de junho de 2027, e até lá dá para trocá-lo sem perda.
+As mensagens de WhatsApp ficam na base por 180 dias. No dia 1º de cada mês, às 3h15, as que passaram desse prazo
+são salvas em um arquivo TXT por empresa e só então apagadas (decidido em 2026-12-24). Uma mensagem fica na base,
+portanto, por até 7 meses. Como as mais antigas são de dezembro de 2026, o primeiro arquivo sai em julho de 2027.
 
-- **O que é apagado:** as mensagens recebidas e enviadas pela Evolution, inclusive as de números sem cadastro,
-  com a transcrição e o consumo da IA, e as conversas que ficam sem mensagens. A exclusão não pode ser desfeita.
-- **O que fica:** os contatos, as perguntas frequentes e as mensagens do número de cada usuário
-  (river-whatsapp).
-- **Métricas:** passam a cobrir só os últimos 180 dias.
+- **O que é arquivado e apagado:** as mensagens recebidas e enviadas, inclusive as de números sem cadastro e o
+  histórico do river-whatsapp, com a transcrição dos áudios. O consumo da IA é apagado sem ser arquivado, e as
+  conversas que ficam sem mensagens também.
+- **Se o arquivo não for salvo, nada é apagado**, e a equipe é avisada no Discord.
+- **Onde fica:** no Cloudflare R2 da empresa, na pasta `whatsapp_messages`. Como abrir um arquivo está na seção 9
+  do [infra.md](infra.md).
+- **O que fica na base:** os contatos e as perguntas frequentes.
+- **Pendente com o Jurídico / RH:** confirmar os 180 dias, definir por quanto tempo o TXT fica guardado e quem
+  pode abri-lo. Os arquivos guardam conversas privadas e hoje não têm prazo de exclusão.
+- **Métricas:** passam a cobrir só as mensagens que ainda estão na base.
 - **Resumo:** o de um contato que continua conversando passa de uma conversa para a outra e pode citar um
   assunto mais antigo.
 - **Falta fazer:** o banco da Evolution guarda a própria cópia das mensagens, que esta limpeza não alcança. Os
