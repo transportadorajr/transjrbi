@@ -326,46 +326,16 @@ instância estava fora são entregues quando ela reconecta.
 ## 8. Remoção do river-whatsapp
 
 A Evolution é o único provedor do WhatsApp. O sistema deixou de usar o antigo, o river-whatsapp, no deploy de
-2026-12-24. O deploy seguinte apaga os dados dele.
+2026-12-24, quando nenhum número de usuário estava mais registrado.
 
-### Desligar o serviço antigo
+O deploy seguinte apaga só os **dados de acesso** a ele: a tabela `whatsapp_accounts`, os tokens dos números em
+`whatsapp_devices` e a coluna `tenants.whatsapp_provider_type`. As mensagens ficam na base, com o usuário do
+número que recebeu cada uma ([decisoes.md](decisoes.md), 2.14).
 
-O sistema não fala mais com o river-whatsapp, então não consegue desconectar um número que tenha ficado ligado
-a ele. Abra o console no `VPS_APP_PATH`:
+Falta, fora do sistema:
 
-```bash
-docker compose exec web bin/rails console
-```
-
-Veja quantos números ainda estão registrados. Depois da exclusão dos dados, não dá mais para consultar:
-
-```ruby
-Whatsapp::Device.where.not(external_id: nil).count
-```
-
-1. Se houver algum, peça a cada usuário para remover o aparelho em **WhatsApp > Aparelhos conectados**.
-2. Desligue o servidor do river-whatsapp e apague as sessões guardadas nele.
-3. Remova a chave `whatsapp` das credentials, se ela existir.
-
-### Apagar os dados
-
-As migrations apagam as mensagens do river-whatsapp, as tabelas `whatsapp_devices` e `whatsapp_accounts` e as
-colunas `whatsapp_messages.device_id` e `tenants.whatsapp_provider_type`. As mensagens da Evolution ficam.
-
-**Não pode ser desfeito.** Antes do deploy, confirme:
-
-- [ ] A diretoria decidiu descontinuar os números dos usuários ([decisoes.md](decisoes.md), 2.14) e aceitou a
-      exclusão das mensagens.
-- [ ] Nenhum número continua registrado, ou os usuários já removeram o aparelho.
-- [ ] O Copiloto recebe e responde pela Evolution.
-
-Veja no console quantas mensagens serão apagadas:
-
-```ruby
-Whatsapp::Message.where("provider_type = 'river_whatsapp' OR device_id IS NOT NULL").count
-```
-
-Os backups feitos à mão antes disso ainda guardam essas mensagens e precisam ser descartados.
+1. Desligar o servidor do river-whatsapp e apagar as sessões guardadas nele.
+2. Remover a chave `whatsapp` das credentials, se ela existir.
 
 ### Parar o Copiloto
 

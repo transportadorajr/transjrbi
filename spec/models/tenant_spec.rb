@@ -15,6 +15,16 @@ RSpec.describe Tenant do
     end
   end
 
+  describe 'WhatsApp messages of a device' do
+    let!(:tenant) { create(:tenant) }
+    let!(:device) { create(:whatsapp_device, tenant:, user: create(:user)) }
+    let!(:message) { create(:whatsapp_message, tenant:, device:) }
+
+    it 'are removed before the device they point to' do
+      expect { tenant.destroy! }.to change(Whatsapp::Message, :count).by(-1).and change(Whatsapp::Device, :count).by(-1)
+    end
+  end
+
   describe 'Copiloto records' do
     let!(:tenant) { create(:tenant) }
     let!(:contact) { create(:copilot_contact, :driver, tenant:) }

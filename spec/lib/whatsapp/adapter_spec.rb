@@ -101,6 +101,16 @@ RSpec.describe Whatsapp::Adapter do
       )
     end
 
+    context 'with the same message in the history of the removed gateway' do
+      let!(:old_message) { create(:whatsapp_message, tenant:, sender: incoming_message.sender, external_id: incoming_message.external_id) }
+
+      before { Whatsapp::Message.where(id: old_message.id).update_all("provider_type = 'river_whatsapp'") }
+
+      it 'records the one of the Evolution API, so the Copiloto can answer it' do
+        expect(adapter.receive_message(incoming_message)).to be_previously_new_record
+      end
+    end
+
     context 'with another tenant' do
       let!(:other_tenant) { create(:tenant) }
 

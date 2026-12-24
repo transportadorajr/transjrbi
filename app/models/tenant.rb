@@ -16,6 +16,7 @@ class Tenant < ApplicationRecord
   has_many :copilot_contacts, class_name: 'Copilot::Contact', dependent: :delete_all
   has_many :copilot_faqs, class_name: 'Copilot::Faq', dependent: :delete_all
   has_many :whatsapp_messages, class_name: 'Whatsapp::Message', dependent: :delete_all
+  has_many :whatsapp_devices, class_name: 'Whatsapp::Device', dependent: :destroy
   has_one :atua_account, class_name: 'Atua::Account', dependent: :destroy
   has_one :atua_session, class_name: 'Atua::Session', dependent: :destroy
   has_one :r2_account, class_name: 'R2::Account', dependent: :destroy

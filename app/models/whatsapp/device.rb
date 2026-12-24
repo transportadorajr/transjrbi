@@ -1,0 +1,29 @@
+module Whatsapp
+  class Device < ApplicationRecord
+    belongs_to :tenant
+    belongs_to :user
+
+    has_many :messages, dependent: :delete_all
+  end
+end
+
+# == Schema Information
+#
+# Table name: whatsapp_devices
+#
+#  id         :bigint           not null, primary key
+#  created_at :datetime         not null
+#  updated_at :datetime         not null
+#  tenant_id  :bigint           not null
+#  user_id    :bigint           not null
+#
+# Indexes
+#
+#  index_whatsapp_devices_on_tenant_id  (tenant_id)
+#  index_whatsapp_devices_on_user_id    (user_id) UNIQUE
+#
+# Foreign Keys
+#
+#  fk_rails_...  (tenant_id => tenants.id)
+#  fk_rails_...  (user_id => users.id)
+#

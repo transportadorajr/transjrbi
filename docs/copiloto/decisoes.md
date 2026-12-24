@@ -29,7 +29,7 @@ primeira entrega, de propósito).
 | Recursos do servidor | Decidido em 2026-12-18: o VPS atual comporta | Desenvolvimento |
 | Canal do "falar com atendente" | Decidido em 2026-12-23: WhatsApp, para os contatos administrativos | Desenvolvimento |
 | Patamar de acerto da homologação | Decidido em 2026-12-23: 90%, com zero vazamento | Desenvolvimento |
-| Números dos usuários no river-whatsapp | Pendente (recomendação: descontinuar) | Diretoria |
+| Números dos usuários no river-whatsapp | Decidido em 2026-12-24: descontinuados, com o histórico mantido | Diretoria |
 | Backup do servidor | Pendente, em discussão em card próprio | Desenvolvimento + diretoria |
 
 ## 2. Decisões
@@ -100,7 +100,8 @@ antes de junho de 2027, e até lá dá para trocá-lo sem perda.
 
 - **O que é apagado:** as mensagens recebidas e enviadas pela Evolution, inclusive as de números sem cadastro,
   com a transcrição e o consumo da IA, e as conversas que ficam sem mensagens. A exclusão não pode ser desfeita.
-- **O que fica:** os contatos e as perguntas frequentes.
+- **O que fica:** os contatos, as perguntas frequentes e as mensagens do número de cada usuário
+  (river-whatsapp).
 - **Métricas:** passam a cobrir só os últimos 180 dias.
 - **Resumo:** o de um contato que continua conversando passa de uma conversa para a outra e pode citar um
   assunto mais antigo.
@@ -201,18 +202,19 @@ A liberação geral exige as duas condições juntas:
 
 Como rodar os casos de teste e o roteiro do piloto estão em [homologacao.md](homologacao.md).
 
-### 2.14 Números dos usuários no river-whatsapp: pendente
+### 2.14 Números dos usuários no river-whatsapp: descontinuados
 
 Cada usuário podia conectar o próprio número pelo river-whatsapp. O sistema gravava as conversas privadas
 recebidas, mas nenhuma tela as mostrava e nada era enviado por esses números.
 
-Recomendação: **descontinuar, sem migrar**. Migrar exigiria uma instância da Evolution por usuário, com mais
-memória no VPS e um QR Code para cada um.
+Decidido em 2026-12-24:
 
-O sistema deixou de usar o river-whatsapp em 2026-12-24 (card https://trello.com/c/QgIlhkW8). Falta registrar
-aqui a decisão da diretoria. O deploy seguinte **apaga as mensagens, os números e os tokens já gravados**, e isso
-não pode ser desfeito: ele só pode ir para produção com a exclusão confirmada. Os passos estão na seção 8 do
-[infra.md](infra.md).
+- **Os números foram descontinuados, sem migrar.** Migrar exigiria uma instância da Evolution por usuário, com
+  mais memória no VPS e um QR Code para cada um.
+- **As mensagens já gravadas são mantidas** para auditoria, com o usuário do número que recebeu cada uma. As que
+  passarem de 6 meses serão salvas em um arquivo TXT e só então apagadas da base.
+
+Falta o Jurídico / RH definir por quanto tempo o TXT fica guardado e quem pode abri-lo (2.6).
 
 ## 3. Perguntas que continuam em aberto
 
