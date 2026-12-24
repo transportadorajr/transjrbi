@@ -13,7 +13,11 @@ shared:
   copilot_expired_conversations:
     cron: '55 3 * * * America/Sao_Paulo'
     class: 'Copilot::PurgeExpiredConversationsJob'
-    description: 'Deletes the messages of the Evolution API older than 180 days and the conversations of the Copiloto left without messages'
+    description: 'Deletes the conversations of the Copiloto without activity for 180 days that were left without messages'
+  whatsapp_expired_messages:
+    cron: '15 3 1 * * America/Sao_Paulo'
+    class: 'Whatsapp::ArchiveExpiredMessagesJob'
+    description: 'Saves the WhatsApp messages older than 180 days in a text file of each tenant on Cloudflare R2 and then deletes them'
   evolution_health:
     cron: '*/5 * * * * America/Sao_Paulo'
     class: 'Evolution::CheckHealthJob'

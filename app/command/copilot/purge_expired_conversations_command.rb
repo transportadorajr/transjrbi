@@ -7,7 +7,6 @@ module Copilot
     end
 
     def call
-      Whatsapp::Message.expired.in_batches(of: BATCH_SIZE).delete_all
       Conversation.expired.where.missing(:messages).in_batches(of: BATCH_SIZE).delete_all
     end
   end

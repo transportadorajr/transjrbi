@@ -341,3 +341,27 @@ Falta, fora do sistema:
 
 Se o número for bloqueado ou houver vazamento de dados, use **Copiloto JR > Conexão > Desconectar** e avise os
 contatos para falar direto com o administrativo. Para retomar, gere um novo QR Code.
+
+## 9. Arquivo das mensagens antigas
+
+No dia 1º de cada mês as mensagens com mais de 180 dias vão para um TXT no Cloudflare R2 e saem da base
+([decisoes.md](decisoes.md), 2.6). A empresa precisa ter o R2 configurado em **Integrações > Cloudflare R2**, com
+as chaves nas credentials. Sem isso, nada é apagado e a equipe recebe o erro no Discord.
+
+O nome do arquivo começa com as datas da primeira e da última mensagem dele, como
+`2026-12-14_2026-12-31_<código>.txt`.
+
+Para abrir um arquivo, copie o nome dele no painel da Cloudflare, na pasta `whatsapp_messages` do bucket da
+empresa, e gere no console um link que vale por 15 minutos:
+
+```ruby
+R2::Client.for(Tenant.find(ID)).url(key: 'whatsapp_messages/NOME-DO-ARQUIVO.txt')
+```
+
+O arquivo tem conversas privadas: não o envie por e-mail ou mensagem, e apague a cópia baixada depois do uso.
+
+Se o arquivo de um mês falhar, corrija a causa e rode de novo:
+
+```ruby
+Whatsapp::ArchiveExpiredMessagesJob.perform_later
+```
