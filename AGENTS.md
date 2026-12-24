@@ -453,7 +453,7 @@ On the VPS every host is served by Traefik (`deploy/compose.yaml`): the `web` se
 
 ### Maintenance Subdomain
 
-The maintenance subdomain serves only the maintenance module (work orders, workshop employees, suppliers) and the vehicles registration — never the truck groups or any other logistics screen. It uses the same `User` login, the `application` layout and the same styles:
+The maintenance subdomain serves only the maintenance module (work orders, workshop employees, suppliers), the vehicles registration and the WhatsApp conversations — never the truck groups or any other logistics screen. It uses the same `User` login, the `application` layout and the same styles:
 
 - Devise and the password screens are served on every app subdomain, and `vehicles` on `app`, `logistica` and `manutencao`; the maintenance routes live in the `[APP_SUBDOMAIN, MAINTENANCE_SUBDOMAIN]` block, and the `MAINTENANCE_SUBDOMAIN` block holds only its root (`MaintenanceHomeController`), which redirects to the first maintenance screen the user can read.
 - The sidebar comes from the `maintenance` key of `config/menu.yml` (`sidebar_menus` in `MenuHelper`). The `logistica` sidebar has no maintenance entry; on the `app` host the module shows up as the Manutenção group.

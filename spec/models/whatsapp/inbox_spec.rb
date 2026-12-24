@@ -3,10 +3,10 @@ require 'rails_helper'
 RSpec.describe Whatsapp::Inbox do
   let!(:tenant) { create(:tenant) }
 
-  def conversations(**filters)
-    inbox = described_class.new(tenant, filter_form: Whatsapp::ConversationFilterForm.new(filters))
+  def conversations(*filters)
+    inbox = described_class.new(tenant)
 
-    inbox.conversations(inbox.latest_messages.to_a)
+    inbox.conversations(inbox.latest_messages(*filters).to_a)
   end
 
   def message(*, **)
@@ -72,40 +72,52 @@ RSpec.describe Whatsapp::Inbox do
   end
 
   describe 'filters' do
+    let(:messages) { described_class.new(tenant).messages }
     let!(:antonio) { message(phone: '5511988887777', sender_name: 'Toninho', sent_at: Time.zone.local(2026, 12, 1, 23, 30)) }
     let!(:maria) { message(phone: '5511977776666', sender_name: 'Maria', sent_at: Time.zone.local(2026, 12, 10, 9)) }
 
     before { create(:copilot_contact, tenant:, name: 'Antonio Ramos', phone: '11988887777') }
 
-    it 'searches by the name of the contact and by the name on WhatsApp' do
-      expect(conversations(search: 'ramos').map(&:last_message)).to eq([antonio])
-      expect(conversations(search: 'toninho').map(&:last_message)).to eq([antonio])
-      expect(conversations(search: 'mar').map(&:last_message)).to eq([maria])
-      expect(conversations(search: '100%').map(&:last_message)).to be_empty
+    it 'searches by the name of the contact of the tenant and by the name on WhatsApp' do
+      create(:copilot_contact, name: 'Carlos de Outra', phone: '11977776666')
+
+      expect(conversations(messages.by_search('ramos')).map(&:last_message)).to eq([antonio])
+      expect(conversations(messages.by_search(' TONINHO ')).map(&:last_message)).to eq([antonio])
+      expect(conversations(messages.by_search('mar')).map(&:last_message)).to eq([maria])
+      expect(conversations(messages.by_search('carlos'))).to be_empty
+      expect(conversations(messages.by_search('a%'))).to be_empty
     end
 
     it 'searches by the phone as it is written on the screen, with or without the ninth digit' do
-      expect(conversations(search: '(11) 98888-7777').map(&:last_message)).to eq([antonio])
-      expect(conversations(search: '(11) 8888-7777').map(&:last_message)).to eq([antonio])
-      expect(conversations(search: '7776666').map(&:last_message)).to eq([maria])
-      expect(conversations(search: '--').map(&:last_message)).to be_empty
+      expect(conversations(messages.by_search('(11) 98888-7777')).map(&:last_message)).to eq([antonio])
+      expect(conversations(messages.by_search('(11) 8888-7777')).map(&:last_message)).to eq([antonio])
+      expect(conversations(messages.by_search('7776666')).map(&:last_message)).to eq([maria])
+      expect(conversations(messages.by_search('--'))).to be_empty
     end
 
-    it 'filters by the period and still shows the last message of the conversation' do
+    it 'filters by the whole days of the period and still shows the last message of the conversation' do
       reply = message(:sent, phone: '5511988887777', sent_at: Time.zone.local(2026, 12, 20, 9))
 
-      expect(conversations(start_date: '2026-12-01', end_date: '2026-12-01').map(&:last_message)).to eq([reply])
-      expect(conversations(start_date: '2026-12-21')).to be_empty
+      expect(conversations(messages.by_sent_from('2026-12-01').by_sent_until('2026-12-01')).map(&:last_message)).to eq([reply])
+      expect(conversations(messages.by_sent_from('2026-12-21'))).to be_empty
+      expect(conversations(messages.by_sent_from('invalid').by_sent_until('')).size).to eq(2)
     end
 
     it 'keeps only the conversations with a delivery error or an error of the Copiloto' do
       message(:sent, phone: '5511977776666', status_type: 'failed', error_message: 'HTTP 400', sent_at: Time.zone.local(2026, 12, 9))
       message(phone: '5511955554444', sent_at: Time.zone.local(2026, 12, 11))
-      expect(conversations(with_error: '1').map(&:key)).to eq(['5511977776666'])
+      expect(conversations(messages.with_error).map(&:key)).to eq(['5511977776666'])
 
       create(:copilot_message, conversation: create(:copilot_conversation, contact: tenant.copilot_contacts.first), whatsapp_message: antonio, error_message: 'Falhou')
-      expect(conversations(with_error: '1').map(&:key)).to eq(%w[5511977776666 5511988887777])
+      expect(conversations(messages.with_error).map(&:key)).to eq(%w[5511977776666 5511988887777])
       expect(conversations.map(&:with_error?)).to eq([false, true, true])
+    end
+
+    it 'combines the search of a person with the error of another message' do
+      message(:sent, phone: '5511988887777', status_type: 'failed', sent_at: Time.zone.local(2026, 12, 2))
+
+      expect(conversations(messages.by_search('toninho'), messages.with_error).map(&:key)).to eq(['5511988887777'])
+      expect(conversations(messages.by_search('maria'), messages.with_error)).to be_empty
     end
   end
 end

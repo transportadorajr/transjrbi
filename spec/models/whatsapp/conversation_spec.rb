@@ -5,10 +5,10 @@ RSpec.describe Whatsapp::Conversation do
   let(:conversation) { Whatsapp::Inbox.new(tenant).find(tenant.whatsapp_messages.order(:id).last.id) }
 
   it 'shows the messages from the oldest to the newest, grouped by day' do
+    create(:whatsapp_message, tenant:, phone: '5511900001111', sender: 'outra@s.whatsapp.net', sent_at: Time.zone.local(2026, 12, 10, 9))
     first = create(:whatsapp_message, tenant:, sent_at: Time.zone.local(2026, 12, 9, 23, 50))
     second = create(:whatsapp_message, tenant:, sent_at: Time.zone.local(2026, 12, 10, 8))
     reply = create(:whatsapp_message, :sent, tenant:, sent_at: Time.zone.local(2026, 12, 10, 8))
-    create(:whatsapp_message, tenant:, phone: '5511900001111', sender: 'outra@s.whatsapp.net', id: 1, sent_at: Time.zone.local(2026, 12, 10, 9))
 
     page = conversation.page
 

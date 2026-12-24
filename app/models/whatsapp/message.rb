@@ -7,6 +7,7 @@ module Whatsapp
       'locationMessage' => :unsupported, 'liveLocationMessage' => :unsupported, 'contactMessage' => :unsupported, 'contactsArrayMessage' => :unsupported
     }.freeze
     ERROR_STATUSES = %i[failed unknown].freeze
+    LETTERS = /[[:alpha:]]/
     CONVERSATION_KEY = Arel.sql(<<~'SQL'.squish).freeze
       COALESCE(regexp_replace(NULLIF(whatsapp_messages.phone, ''), '^(55\d{2})([6-9]\d{7})$', '\19\2'), whatsapp_messages.sender)
     SQL
@@ -28,14 +29,34 @@ module Whatsapp
     scope :expired, -> { where(sent_at: ...RETENTION.ago) }
     scope :by_conversation_key, ->(key) { where(CONVERSATION_KEY.in(Array(key))) }
     scope :by_conversation_key_in, ->(messages) { where(CONVERSATION_KEY.in(messages.select(CONVERSATION_KEY).arel)) }
-    scope :by_sender_name, ->(name) { where(arel_table[:sender_name].matches("%#{sanitize_sql_like(name)}%")) }
-    scope :by_phone_digits, ->(digits) { where(CONVERSATION_KEY.matches_any(digits.map { |value| "%#{sanitize_sql_like(value)}%" })).where.not(phone: [nil, '']) }
+    scope :by_sent_from, ->(date) { (date = parse_date(date)) ? where(sent_at: date.beginning_of_day..) : all }
+    scope :by_sent_until, ->(date) { (date = parse_date(date)) ? where(sent_at: ..date.end_of_day) : all }
+    scope :by_search, ->(search) { search.match?(LETTERS) ? by_person_name(search.squish) : by_phone_digits(search) }
+    scope :by_person_name, ->(name) {
+      contacts = Copilot::Contact.by_name(name).where(Copilot::Contact.arel_table[:tenant_id].eq(arel_table[:tenant_id]))
+        .where(Copilot::Contact.arel_table[:phone].eq(CONVERSATION_KEY))
+
+      where(arel_table[:sender_name].matches("%#{sanitize_sql_like(name)}%").or(contacts.arel.exists))
+    }
+    scope :by_phone_digits, ->(phone) {
+      digits = [phone.gsub(/\D/, ''), Copilot::Contact.normalize_phone(phone)].compact_blank.uniq
+
+      digits.any? ? where(CONVERSATION_KEY.matches_any(digits.map { |value| "%#{value}%" })).where.not(phone: [nil, '']) : none
+    }
     scope :with_error, -> {
       where(status_type: ERROR_STATUSES).or(where(id: Copilot::Message.where.not(error_message: nil).select(:whatsapp_message_id)))
     }
     scope :latest_by_conversation, -> {
       select(Arel.sql("DISTINCT ON (#{CONVERSATION_KEY}) whatsapp_messages.*")).order(CONVERSATION_KEY, sent_at: :desc, id: :desc)
     }
+
+    class << self
+      def parse_date(value)
+        Date.iso8601(value.to_s)
+      rescue Date::Error
+        nil
+      end
+    end
 
     def content_kind
       kind = CONTENT_KINDS.fetch(content_type, :ignored)

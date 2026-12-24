@@ -7,16 +7,6 @@ module Whatsapp
 
     validate :end_date_must_not_precede_start_date
 
-    def search=(value)
-      super(value.to_s.squish.presence)
-    end
-
-    def period
-      return if start_date.nil? && end_date.nil?
-
-      start_date&.beginning_of_day..end_date&.end_of_day
-    end
-
     private
 
     def end_date_must_not_precede_start_date

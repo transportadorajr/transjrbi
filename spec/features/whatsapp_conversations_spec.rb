@@ -134,6 +134,24 @@ describe 'WhatsApp conversations' do
     end
   end
 
+  context 'with more conversations than a page' do
+    let!(:messages) do
+      Array.new(11) { |number| create(:whatsapp_message, tenant:, phone: "55119000000#{number + 10}", sender_name: "Pessoa #{number}") }
+    end
+    let!(:maria) { create(:whatsapp_message, tenant:, phone: '5511977776666', sender_name: 'Maria') }
+
+    before { login_as(owner, scope: :user) }
+
+    scenario 'pages the conversations keeping the filters' do
+      visit_list(search: 'pessoa')
+      expect(Whatsapp::Message.count).to eq(messages.size + 1)
+      expect(items.size).to eq(10)
+
+      click_on 'Próxima'
+      expect(items).to contain_exactly(start_with('Pessoa'))
+    end
+  end
+
   context 'with conversations' do
     let!(:contact) { create(:copilot_contact, :driver, tenant:, name: 'Antonio Ramos', phone: '11988887777') }
     let!(:question) do
@@ -176,16 +194,6 @@ describe 'WhatsApp conversations' do
       visit_list(start_date: '2026-12-17', end_date: '2026-12-01')
       expect(items).to be_empty
       expect(page).to have_text('Mensagens até não pode ser anterior à data inicial')
-    end
-
-    scenario 'pages the conversations keeping the filters' do
-      11.times { |number| create(:whatsapp_message, tenant:, phone: "55119000000#{number + 10}", sender_name: "Pessoa #{number}", sent_at: Time.zone.local(2026, 12, 1)) }
-
-      visit_list(search: 'pessoa')
-      expect(items.size).to eq(10)
-
-      click_on 'Próxima'
-      expect(items.size).to eq(1)
     end
 
     scenario 'shows the messages with their status, lookups and errors' do
