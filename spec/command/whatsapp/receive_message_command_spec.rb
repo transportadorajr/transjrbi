@@ -44,9 +44,9 @@ RSpec.describe Whatsapp::ReceiveMessageCommand do
       expect(Copilot::AnswerMessageJob).not_to have_been_enqueued
     end
 
-    it 'discards a message of the previous gateway left in the queue, without storing or answering it' do
-      [payload.except('provider'), payload.merge('provider' => 'river_whatsapp', 'clientId' => 'client-1')].each do |old_payload|
-        expect { described_class.call(old_payload) }.not_to change(Whatsapp::Message, :count)
+    it 'discards a message that did not come from the Evolution API, without storing or answering it' do
+      [payload.except('provider'), payload.merge('provider' => 'other')].each do |unknown_payload|
+        expect { described_class.call(unknown_payload) }.not_to change(Whatsapp::Message, :count)
       end
 
       expect(Copilot::AnswerMessageJob).not_to have_been_enqueued

@@ -8,10 +8,8 @@ RSpec.describe Whatsapp::Device do
   end
 
   context 'with messages of the removed gateway' do
-    let!(:message) { create(:whatsapp_message, tenant: device.tenant) }
+    let!(:message) { create(:whatsapp_message, tenant: device.tenant, device:) }
     let!(:other_message) { create(:whatsapp_message, tenant: device.tenant) }
-
-    before { Whatsapp::Message.where(id: message.id).update_all("device_id = #{device.id}") }
 
     it 'removes only its messages when the user is removed' do
       expect { device.user.destroy! }.to change(described_class, :count).by(-1)

@@ -5,13 +5,11 @@ RSpec.describe Tenant do
     it 'removes the accounts of the integrations with the tenant' do
       tenant = create(:tenant)
       create(:atua_account, tenant:)
-      create(:whatsapp_account, tenant:)
       create(:tomtom_account, tenant:)
       create(:open_ai_account, tenant:)
 
       expect { tenant.destroy! }
         .to change(Atua::Account, :count).by(-1)
-        .and change(Whatsapp::Account, :count).by(-1)
         .and change(Tomtom::Account, :count).by(-1)
         .and change(OpenAi::Account, :count).by(-1)
     end
@@ -20,9 +18,7 @@ RSpec.describe Tenant do
   describe 'WhatsApp messages of a device' do
     let!(:tenant) { create(:tenant) }
     let!(:device) { create(:whatsapp_device, tenant:, user: create(:user)) }
-    let!(:message) { create(:whatsapp_message, tenant:) }
-
-    before { Whatsapp::Message.where(id: message.id).update_all("device_id = #{device.id}") }
+    let!(:message) { create(:whatsapp_message, tenant:, device:) }
 
     it 'are removed before the device they point to' do
       expect { tenant.destroy! }.to change(Whatsapp::Message, :count).by(-1).and change(Whatsapp::Device, :count).by(-1)

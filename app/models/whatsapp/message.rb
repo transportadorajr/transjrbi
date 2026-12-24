@@ -7,9 +7,8 @@ module Whatsapp
       'locationMessage' => :unsupported, 'liveLocationMessage' => :unsupported, 'contactMessage' => :unsupported, 'contactsArrayMessage' => :unsupported
     }.freeze
 
-    self.ignored_columns += %w[device_id]
-
     belongs_to :tenant
+    belongs_to :device, optional: true
 
     has_one :copilot_message, class_name: 'Copilot::Message', foreign_key: :whatsapp_message_id, inverse_of: :whatsapp_message,
                               dependent: :delete
@@ -50,6 +49,7 @@ end
 #  created_at        :datetime         not null
 #  updated_at        :datetime         not null
 #  delivery_id       :string
+#  device_id         :bigint
 #  external_id       :string
 #  first_delivery_id :string
 #  tenant_id         :bigint           not null
@@ -58,11 +58,11 @@ end
 #
 #  index_whatsapp_messages_on_delivery_id                    (delivery_id) UNIQUE WHERE (delivery_id IS NOT NULL)
 #  index_whatsapp_messages_on_device_id                      (device_id)
-#  index_whatsapp_messages_on_device_sender_and_external_id  (device_id,sender,external_id) UNIQUE NULLS NOT DISTINCT WHERE (external_id IS NOT NULL)
 #  index_whatsapp_messages_on_first_delivery_id              (first_delivery_id)
 #  index_whatsapp_messages_on_phone                          (phone)
 #  index_whatsapp_messages_on_sent_at                        (sent_at)
 #  index_whatsapp_messages_on_tenant_id                      (tenant_id)
+#  index_whatsapp_messages_on_tenant_sender_and_external_id  (tenant_id,sender,external_id) UNIQUE NULLS NOT DISTINCT WHERE ((external_id IS NOT NULL) AND (provider_type = 'evolution'::whatsapp_message_provider_type))
 #
 # Foreign Keys
 #

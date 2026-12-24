@@ -325,48 +325,17 @@ instância estava fora são entregues quando ela reconecta.
 
 ## 8. Remoção do river-whatsapp
 
-A Evolution é o único provedor do WhatsApp. A remoção do antigo, o river-whatsapp, ocupa dois deploys: o
-primeiro para de usá-lo e o segundo apaga os dados.
+A Evolution é o único provedor do WhatsApp. O sistema deixou de usar o antigo, o river-whatsapp, no deploy de
+2026-12-24, quando nenhum número de usuário estava mais registrado.
 
-### Antes do primeiro deploy
+O deploy seguinte apaga só os **dados de acesso** a ele: a tabela `whatsapp_accounts`, os tokens dos números em
+`whatsapp_devices` e a coluna `tenants.whatsapp_provider_type`. As mensagens ficam na base, com o usuário do
+número que recebeu cada uma ([decisoes.md](decisoes.md), 2.14).
 
-- [ ] O Copiloto atende pela Evolution há 7 dias seguidos, sem queda que exija um novo QR Code e sem resposta
-      perdida.
-- [ ] A diretoria decidiu descontinuar os números dos usuários ([decisoes.md](decisoes.md), 2.14).
-- [ ] Quem conectou um número foi avisado.
-- [ ] Todos os números foram desconectados.
+Falta, fora do sistema:
 
-Desconecte os números **logo antes do deploy**, com a versão anterior ainda no ar. Depois dele o sistema não
-fala mais com o river-whatsapp, e os celulares continuariam ligados a ele. Abra o console no `VPS_APP_PATH`:
-
-```bash
-docker compose exec web bin/rails console
-```
-
-```ruby
-Whatsapp::Device.where.not(external_id: nil).find_each { |device| Whatsapp::DisconnectDeviceJob.perform_later(device) }
-```
-
-Espere a contagem chegar a zero antes de seguir. Se não chegar, veja o erro nas requisições HTTP do admin:
-
-```ruby
-Whatsapp::Device.where.not(external_id: nil).count
-```
-
-### Depois do primeiro deploy
-
-1. Confira se o Copiloto recebe e responde uma mensagem.
-2. Remova a chave `whatsapp` das credentials, se ela existir.
-3. Desligue o servidor do river-whatsapp.
-
-As mensagens, os números e os tokens antigos continuam no banco até o segundo deploy. Voltar a versão anterior
-ainda é possível, mas cada usuário precisa ler um QR Code de novo.
-
-### Segundo deploy
-
-Apaga as mensagens do river-whatsapp, as tabelas `whatsapp_devices` e `whatsapp_accounts` e as colunas
-`whatsapp_messages.device_id` e `tenants.whatsapp_provider_type`. **Não pode ser desfeito**: confirme a
-exclusão antes. Os backups feitos à mão ainda guardam essas mensagens e precisam ser descartados.
+1. Desligar o servidor do river-whatsapp e apagar as sessões guardadas nele.
+2. Remover a chave `whatsapp` das credentials, se ela existir.
 
 ### Parar o Copiloto
 

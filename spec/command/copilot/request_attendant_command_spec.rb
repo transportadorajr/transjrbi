@@ -24,7 +24,7 @@ RSpec.describe Copilot::RequestAttendantCommand do
              'Responda direto no número da pessoa. O que você escrever aqui vai para o Copiloto.'
       expect(Whatsapp::SendMessageJob).to have_been_enqueued.twice
       attendants.each do |attendant|
-        expect(Whatsapp::SendMessageJob).to have_been_enqueued.with(phone: "+#{attendant.phone}", text:, tenant_id: tenant.id, provider: 'evolution')
+        expect(Whatsapp::SendMessageJob).to have_been_enqueued.with(phone: "+#{attendant.phone}", text:, tenant_id: tenant.id)
       end
     end
 

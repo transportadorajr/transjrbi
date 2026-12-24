@@ -32,9 +32,8 @@ module Whatsapp
     end
 
     def receive_message(incoming_message)
-      Message.create_or_find_by!(tenant:, sender: incoming_message.sender, external_id: incoming_message.external_id) do |message|
+      Message.create_or_find_by!(tenant:, provider_type: provider, sender: incoming_message.sender, external_id: incoming_message.external_id) do |message|
         message.assign_attributes(
-          provider_type: provider,
           phone: incoming_message.phone,
           sender_name: incoming_message.sender_name,
           content_type: incoming_message.content_type,
