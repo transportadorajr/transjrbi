@@ -72,3 +72,6 @@ application.register('frame-polling', FramePollingController);
 
 import AttachmentCarouselController from './attachment_carousel_controller';
 application.register('attachment-carousel', AttachmentCarouselController);
+
+import ChatController from './chat_controller';
+application.register('chat', ChatController);

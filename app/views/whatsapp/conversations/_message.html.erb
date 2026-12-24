@@ -1,0 +1,11 @@
+<%# locals: (message:, **) %>
+
+<%= tag.article id: dom_id(message), class: ['chat-bubble', "chat-bubble-#{message.direction_type}"] do %>
+  <%= whatsapp_message_content(message) %>
+  <%= whatsapp_message_error(message) %>
+  <%= whatsapp_copilot_details(message) %>
+  <p class="chat-bubble-meta">
+    <%= tag.time l(message.sent_at, format: :hour_minute), datetime: message.sent_at.iso8601 %>
+    <%= whatsapp_message_status(message) %>
+  </p>
+<% end %>

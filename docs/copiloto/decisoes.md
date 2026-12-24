@@ -218,6 +218,7 @@ Decidido em 2026-12-24:
   mais memória no VPS e um QR Code para cada um.
 - **As mensagens já gravadas são mantidas** para auditoria, com o usuário do número que recebeu cada uma. As que
   passarem de 6 meses serão salvas em um arquivo TXT e só então apagadas da base.
+- **Elas não aparecem na tela de conversas do WhatsApp**, que mostra só as do número da empresa.
 
 Falta o Jurídico / RH definir por quanto tempo o TXT fica guardado e quem pode abri-lo (2.6).
 

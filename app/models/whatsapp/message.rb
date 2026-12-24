@@ -6,6 +6,10 @@ module Whatsapp
       'videoMessage' => :unsupported, 'ptvMessage' => :unsupported, 'documentMessage' => :unsupported, 'documentWithCaptionMessage' => :unsupported,
       'locationMessage' => :unsupported, 'liveLocationMessage' => :unsupported, 'contactMessage' => :unsupported, 'contactsArrayMessage' => :unsupported
     }.freeze
+    ERROR_STATUSES = %i[failed unknown].freeze
+    CONVERSATION_KEY = Arel.sql(<<~'SQL'.squish).freeze
+      COALESCE(regexp_replace(NULLIF(whatsapp_messages.phone, ''), '^(55\d{2})([6-9]\d{7})$', '\19\2'), whatsapp_messages.sender)
+    SQL
 
     belongs_to :tenant
     belongs_to :device, optional: true
@@ -22,11 +26,29 @@ module Whatsapp
     validates :phone, :body, :status_type, presence: true, if: :sent?
 
     scope :expired, -> { where(sent_at: ...RETENTION.ago) }
+    scope :by_conversation_key, ->(key) { where(CONVERSATION_KEY.in(Array(key))) }
+    scope :by_conversation_key_in, ->(messages) { where(CONVERSATION_KEY.in(messages.select(CONVERSATION_KEY).arel)) }
+    scope :by_sender_name, ->(name) { where(arel_table[:sender_name].matches("%#{sanitize_sql_like(name)}%")) }
+    scope :by_phone_digits, ->(digits) { where(CONVERSATION_KEY.matches_any(digits.map { |value| "%#{sanitize_sql_like(value)}%" })).where.not(phone: [nil, '']) }
+    scope :with_error, -> {
+      where(status_type: ERROR_STATUSES).or(where(id: Copilot::Message.where.not(error_message: nil).select(:whatsapp_message_id)))
+    }
+    scope :latest_by_conversation, -> {
+      select(Arel.sql("DISTINCT ON (#{CONVERSATION_KEY}) whatsapp_messages.*")).order(CONVERSATION_KEY, sent_at: :desc, id: :desc)
+    }
 
     def content_kind
       kind = CONTENT_KINDS.fetch(content_type, :ignored)
 
       kind == :text && body.blank? ? :ignored : kind
+    end
+
+    def conversation_key
+      Copilot::Contact.normalize_phone("#{Copilot::Contact::INTERNATIONAL_PREFIX}#{phone}") || sender
+    end
+
+    def delivery_error?
+      status_failed? || status_unknown?
     end
   end
 end

@@ -1,0 +1,32 @@
+<%= tag.div class: 'whatsapp-conversations',
+            data: { controller: 'chat', action: 'hidden.bs.modal->chat#close', turbo_temporary: true } do %>
+  <%= render layout: 'components/new_modal',
+             locals: { id: WhatsappConversationsHelper::WHATSAPP_MODAL_ID, title: t('whatsapp.conversations.title'), title_icon: :whatsapp,
+                       modal_class: 'chat-modal', dialog_class: 'modal-xl modal-fullscreen-lg-down', auto_show: true, show_footer: false } do %>
+    <div class="chat-panel" data-chat-target="panel">
+      <section class="chat-sidebar" aria-label="<%= t('whatsapp.conversations.list') %>">
+        <%= render 'whatsapp/conversations/filters' %>
+
+        <div class="chat-list">
+          <%= turbo_frame_tag WhatsappConversationsHelper::WHATSAPP_LIST_FRAME_ID,
+                              src: whatsapp_conversations_path,
+                              data: { chat_target: 'list', action: 'turbo:frame-load->chat#highlight' } do %>
+            <p class="text-body-secondary text-center py-4 mb-0"><%= t('whatsapp.conversations.loading') %></p>
+          <% end %>
+        </div>
+      </section>
+
+      <section class="chat-thread" aria-label="<%= t('whatsapp.conversations.messages') %>">
+        <%= turbo_frame_tag WhatsappConversationsHelper::WHATSAPP_THREAD_FRAME_ID,
+                            class: 'chat-thread-frame',
+                            data: { chat_target: 'thread', action: 'turbo:frame-load->chat#loaded' } do %>
+          <div class="chat-placeholder">
+            <%= icon(:'chat-dots') %>
+            <p class="fw-medium mb-1"><%= t('whatsapp.conversations.select') %></p>
+            <p class="small mb-0"><%= t('whatsapp.conversations.read_only') %></p>
+          </div>
+        <% end %>
+      </section>
+    </div>
+  <% end %>
+<% end %>

@@ -1,0 +1,9 @@
+<%# locals: (page:, conversations:) %>
+
+<ul class="list-unstyled mb-0">
+  <%= render partial: 'whatsapp/conversations/item', collection: conversations, as: :conversation %>
+</ul>
+
+<div class="chat-pagination">
+  <%= paginate page, window: 1 %>
+</div>

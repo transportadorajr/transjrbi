@@ -1,0 +1,22 @@
+<%# locals: (conversation:, page:) %>
+
+<%= turbo_frame_tag WhatsappConversationsHelper::WHATSAPP_THREAD_FRAME_ID do %>
+  <header class="chat-header" data-chat-target="current" data-conversation="<%= conversation.dom_key %>">
+    <%= button_tag icon(:'arrow-left'), type: :button, class: 'btn btn-light btn-sm d-lg-none', data: { action: 'chat#back' },
+                                        aria: { label: t('whatsapp.conversations.back') } %>
+    <span class="chat-avatar"><%= icon(:person) %></span>
+    <div class="chat-header-info">
+      <p class="chat-header-name"><%= whatsapp_conversation_name(conversation) %></p>
+      <p class="chat-header-phone"><%= whatsapp_conversation_subtitle(conversation) %></p>
+    </div>
+  </header>
+
+  <%= tag.div class: 'chat-messages', tabindex: 0, data: { chat_target: 'messages' }, aria: { label: t('whatsapp.conversations.messages') } do %>
+    <%= render 'whatsapp/conversations/messages', page: %>
+  <% end %>
+
+  <footer class="chat-footer">
+    <%= icon(:lock, class: 'me-1') %>
+    <%= t('whatsapp.conversations.read_only') %>
+  </footer>
+<% end %>

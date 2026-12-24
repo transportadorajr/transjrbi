@@ -1,0 +1,3 @@
+<%= turbo_frame_tag WhatsappConversationsHelper::WHATSAPP_LIST_FRAME_ID do %>
+  <%= whatsapp_conversations_list(@filter_form, @page, @conversations) %>
+<% end %>

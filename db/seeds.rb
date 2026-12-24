@@ -81,6 +81,7 @@ end
   'copilot_contacts' => { name: 'Contatos do Copiloto', writable: true },
   'copilot_faqs' => { name: 'Perguntas do Copiloto', writable: true },
   'copilot_metrics' => { name: 'Métricas do Copiloto', writable: false },
+  'whatsapp_conversations' => { name: 'Conversas do WhatsApp', writable: false },
 }.each do |slug, attributes|
   Resource.find_or_create_by!(slug:) do |resource|
     resource.assign_attributes(attributes)

@@ -1,0 +1,37 @@
+<%= form_with url: whatsapp_conversations_path, method: :get, class: 'chat-filters',
+              data: { turbo_frame: WhatsappConversationsHelper::WHATSAPP_LIST_FRAME_ID, chat_target: 'filters' } do |f| %>
+  <div class="input-group">
+    <%= f.search_field :search, class: 'form-control bg-light', placeholder: t('whatsapp.conversations.search'), autocomplete: 'off',
+                                aria: { label: t('whatsapp.conversations.search') } %>
+    <%= f.button icon(:search), class: 'btn btn-outline-secondary', name: nil, aria: { label: t('whatsapp.conversations.submit_search') } %>
+    <%= button_tag icon(:funnel), type: :button, class: 'btn btn-outline-secondary',
+                                  data: { bs_toggle: 'collapse', bs_target: '#whatsapp_conversations_filters' },
+                                  aria: { label: t('shared.filters'), expanded: false, controls: 'whatsapp_conversations_filters' } %>
+  </div>
+
+  <div class="collapse" id="whatsapp_conversations_filters">
+    <div class="row g-2 pt-3">
+      <div class="col-6">
+        <%= f.label :start_date, Whatsapp::ConversationFilterForm.human_attribute_name(:start_date), class: 'form-label fw-medium small' %>
+        <%= f.date_field :start_date, class: 'form-control form-control-sm bg-light' %>
+      </div>
+
+      <div class="col-6">
+        <%= f.label :end_date, Whatsapp::ConversationFilterForm.human_attribute_name(:end_date), class: 'form-label fw-medium small' %>
+        <%= f.date_field :end_date, class: 'form-control form-control-sm bg-light' %>
+      </div>
+
+      <div class="col-12">
+        <div class="form-check">
+          <%= f.check_box :with_error, { class: 'form-check-input', include_hidden: false }, '1' %>
+          <%= f.label :with_error, Whatsapp::ConversationFilterForm.human_attribute_name(:with_error), class: 'form-check-label' %>
+        </div>
+      </div>
+
+      <div class="col-12 d-flex gap-2">
+        <%= f.button t('shared.apply_filters'), class: 'btn btn-sm btn-primary btn-round flex-fill', name: nil %>
+        <%= button_tag t('shared.clear_filters'), type: :button, class: 'btn btn-sm btn-light btn-round flex-fill', data: { action: 'chat#clear' } %>
+      </div>
+    </div>
+  </div>
+<% end %>
