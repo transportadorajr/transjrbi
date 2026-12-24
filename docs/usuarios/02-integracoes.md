@@ -11,8 +11,8 @@ para quem tem permissão para alterar as Integrações.
 - **TomTom:** chave usada para calcular as distâncias das rotas e os trechos vazios das viagens.
 - **Cloudflare R2:** conta e bucket onde ficam as imagens da sua empresa e o arquivo das conversas
   antigas de WhatsApp.
-- **OpenAI:** chave e modelo de inteligência artificial que o Copiloto JR vai usar para responder
-  às mensagens.
+- **OpenAI:** chave e modelo de inteligência artificial que o [Copiloto JR](/copiloto-jr) usa para
+  responder às mensagens.
 - **Evolution API:** acesso ao servidor de WhatsApp usado pelo número do Copiloto JR.
 
 O topo da tela diz se a integração está **Configurada** ou **Não configurada** e quando foi
