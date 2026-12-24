@@ -4,7 +4,8 @@ O botão do **WhatsApp**, na barra do topo, abre as conversas do número da empr
 conectado ao Copiloto JR. Ele aparece nos endereços **app**, **logística** e **manutenção**, só para
 quem tem a permissão **Conversas do WhatsApp**.
 
-A tela é **somente leitura**: serve para consultar o histórico, e não envia mensagens.
+A tela é **somente leitura**: serve para consultar o histórico, e não envia mensagens. Para saber o que o
+Copiloto responde e como liberar uma pessoa, veja [Copiloto JR](/copiloto-jr).
 
 ## Lista de conversas
 
