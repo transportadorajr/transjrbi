@@ -4,18 +4,25 @@ module CopilotConnectionsHelper
   COPILOT_WATCH_INTERVAL = 60_000
   COPILOT_WATCHED_STATES = %i[open reconnecting].freeze
   COPILOT_REFRESHABLE_STATES = %i[waiting reconnecting failed].freeze
+  COPILOT_QR_CODE_OPTIONS = { module_size: 6, offset: 24, fill: 'fff', color: '000', viewbox: true, use_path: true }.freeze
 
   def copilot_connection_partial(account)
     account&.server_configured? ? 'connection' : 'not_configured'
   end
 
   def copilot_connection_status(connection)
-    return render('whatsapp_connections/qr_code', connection:) if connection&.qr_code.present?
+    return render('copilot/connection_statuses/qr_code', connection:) if connection&.qr_code.present?
 
     state = copilot_connection_state(connection)
-    return render('whatsapp_connections/connecting') if state == :connecting
+    return render('copilot/connection_statuses/connecting') if state == :connecting
 
     render('copilot/connection_statuses/state', state:, connection:)
+  end
+
+  def copilot_qr_code_tag(code)
+    svg = RQRCode::QRCode.new(code, level: :l).as_svg(**COPILOT_QR_CODE_OPTIONS)
+
+    image_tag "data:image/svg+xml;base64,#{Base64.strict_encode64(svg)}", alt: t('copilot.connection_statuses.qr_code.image'), class: 'whatsapp-qr-code'
   end
 
   def copilot_connection_badge(state)

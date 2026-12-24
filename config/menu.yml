@@ -405,12 +405,6 @@ shared:
           url: /integrations/atua_account/edit
           controllers:
             - integrations/atua_accounts
-        - name: whatsapp_account
-          resource: integrations
-          action: update
-          url: /integrations/whatsapp_account/edit
-          controllers:
-            - integrations/whatsapp_accounts
         - name: tomtom_account
           resource: integrations
           action: update

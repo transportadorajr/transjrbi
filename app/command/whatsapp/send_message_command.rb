@@ -7,17 +7,15 @@ module Whatsapp
     INTERNATIONAL_LENGTHS = (8..15)
 
     class << self
-      def call(phone:, text:, device: nil, tenant: nil, delivery_id: nil, first_delivery_id: nil, provider: nil)
-        new(phone:, text:, device:, tenant:, delivery_id:, first_delivery_id:, provider:).call
+      def call(phone:, text:, tenant: nil, delivery_id: nil, first_delivery_id: nil)
+        new(phone:, text:, tenant:, delivery_id:, first_delivery_id:).call
       end
     end
 
-    def initialize(phone:, text:, device: nil, tenant: nil, delivery_id: nil, first_delivery_id: nil, provider: nil)
-      @device = device
+    def initialize(phone:, text:, tenant: nil, delivery_id: nil, first_delivery_id: nil)
       @delivery_id = delivery_id
       @first_delivery_id = first_delivery_id
-      @provider = provider&.to_sym
-      @tenant = device&.tenant || tenant
+      @tenant = tenant
       @phone = phone.to_s.strip
       @text = text.to_s.strip
     end
@@ -25,14 +23,12 @@ module Whatsapp
     def call
       raise InvalidMessageError, I18n.t('whatsapp.errors.blank_text') if text.empty?
 
-      raise DisconnectedDeviceError, I18n.t('whatsapp.errors.disconnected_device') if device && !device.registered?
-
-      Adapter.for(tenant, device:, provider:).send_message(phone: recipient, text:, delivery_id:, first_delivery_id:)
+      Adapter.for(tenant).send_message(phone: recipient, text:, delivery_id:, first_delivery_id:)
     end
 
     private
 
-    attr_reader :phone, :text, :device, :tenant, :delivery_id, :first_delivery_id, :provider
+    attr_reader :phone, :text, :tenant, :delivery_id, :first_delivery_id
 
     def recipient
       return digits if phone.start_with?(INTERNATIONAL_PREFIX) && INTERNATIONAL_LENGTHS.cover?(digits.size)

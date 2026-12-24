@@ -5,7 +5,6 @@ RSpec.describe Integrations::ImportCredentialsCommand do
   let(:credentials) do
     {
       atua: { base_url: 'https://transjr.atua.com.br/adm', username: 'transjr', password: 'secret-password', device_cookie: 'cookie', device_hash: 'hash' },
-      whatsapp: { url: 'https://wpp.example.test', api_token: 'api', webhook_token: 'webhook', admin_token: 'admin' },
       tomtom: { api_key: 'tomtom-key' },
     }
   end
@@ -20,13 +19,11 @@ RSpec.describe Integrations::ImportCredentialsCommand do
   it 'copies the credentials to the accounts of the tenant' do
     expect { described_class.call(tenant) }
       .to change(Atua::Account, :count).by(1)
-      .and change(Whatsapp::Account, :count).by(1)
       .and change(Tomtom::Account, :count).by(1)
 
     tenant.reload
     expect(tenant.atua_account).to have_attributes(url: 'https://transjr.atua.com.br/adm', username: 'transjr', password: 'secret-password',
                                                    device_cookie: 'cookie', device_hash: 'hash')
-    expect(tenant.whatsapp_account).to have_attributes(url: 'https://wpp.example.test', api_token: 'api', webhook_token: 'webhook', admin_token: 'admin')
     expect(tenant.tomtom_account.api_key).to eq('tomtom-key')
   end
 
@@ -43,7 +40,7 @@ RSpec.describe Integrations::ImportCredentialsCommand do
     described_class.call(tenant)
     tenant.tomtom_account.update!(api_key: 'changed-on-the-screen')
 
-    expect { described_class.call(tenant) }.not_to change { [Atua::Account.count, Whatsapp::Account.count, Tomtom::Account.count] }
+    expect { described_class.call(tenant) }.not_to change { [Atua::Account.count, Tomtom::Account.count] }
     expect(tenant.tomtom_account.reload.api_key).to eq('changed-on-the-screen')
   end
 
@@ -51,7 +48,7 @@ RSpec.describe Integrations::ImportCredentialsCommand do
     let(:credentials) { {} }
 
     it 'creates no account' do
-      expect { described_class.call(tenant) }.not_to change { [Atua::Account.count, Whatsapp::Account.count, Tomtom::Account.count] }
+      expect { described_class.call(tenant) }.not_to change { [Atua::Account.count, Tomtom::Account.count] }
     end
   end
 end

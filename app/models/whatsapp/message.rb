@@ -7,14 +7,15 @@ module Whatsapp
       'locationMessage' => :unsupported, 'liveLocationMessage' => :unsupported, 'contactMessage' => :unsupported, 'contactsArrayMessage' => :unsupported
     }.freeze
 
+    self.ignored_columns += %w[device_id]
+
     belongs_to :tenant
-    belongs_to :device, optional: true
 
     has_one :copilot_message, class_name: 'Copilot::Message', foreign_key: :whatsapp_message_id, inverse_of: :whatsapp_message,
                               dependent: :delete
 
     enum :direction_type, %i[received sent].index_with(&:to_s), validate: true
-    enum :provider_type, %i[river_whatsapp evolution].index_with(&:to_s), validate: { allow_nil: true }
+    enum :provider_type, { evolution: 'evolution' }, validate: { allow_nil: true }
     enum :status_type, %i[pending sent failed unknown].index_with(&:to_s), prefix: :status, validate: { allow_nil: true }
 
     validates :content_type, :sent_at, presence: true
@@ -41,7 +42,7 @@ end
 #  direction_type    :enum             default("received"), not null
 #  error_message     :text
 #  phone             :string
-#  provider_type     :enum             default("river_whatsapp")
+#  provider_type     :enum             default("evolution")
 #  sender            :string
 #  sender_name       :string
 #  sent_at           :datetime         not null
@@ -49,7 +50,6 @@ end
 #  created_at        :datetime         not null
 #  updated_at        :datetime         not null
 #  delivery_id       :string
-#  device_id         :bigint
 #  external_id       :string
 #  first_delivery_id :string
 #  tenant_id         :bigint           not null

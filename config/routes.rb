@@ -54,9 +54,7 @@ Rails.application.routes.draw do
 
     resource :password_change, only: %i[edit update]
     resource :account_password, only: %i[edit update]
-    resource :whatsapp_device, only: %i[show create destroy]
     resources :r2_files, only: :show, param: :token if R2.disk?
-    resource :whatsapp_connection, only: :show
   end
 
   constraints subdomain: [Transjrbi::APP_SUBDOMAIN, Transjrbi::LOGISTICS_SUBDOMAIN, Transjrbi::MAINTENANCE_SUBDOMAIN] do
@@ -133,7 +131,6 @@ Rails.application.routes.draw do
 
     namespace :integrations do
       resource :atua_account, only: %i[edit update]
-      resource :whatsapp_account, only: %i[edit update]
       resource :tomtom_account, only: %i[edit update]
       resource :r2_account, only: %i[edit update]
       resource :open_ai_account, only: %i[edit update]
@@ -153,7 +150,6 @@ Rails.application.routes.draw do
     end
 
     namespace :webhooks do
-      resource :whatsapp, only: :create, controller: :whatsapp
       resource :evolution, only: :create, controller: :evolution
     end
   end

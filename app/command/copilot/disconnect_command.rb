@@ -38,7 +38,7 @@ module Copilot
     end
 
     def disconnect
-      Whatsapp::Adapter.for(tenant, provider: Whatsapp::Adapter::EVOLUTION).disconnect
+      Whatsapp::Adapter.for(tenant).disconnect
     rescue Whatsapp::RequestError => e
       raise unless ALREADY_DISCONNECTED.include?(e.status)
     end

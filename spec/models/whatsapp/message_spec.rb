@@ -52,7 +52,7 @@ RSpec.describe Whatsapp::Message do
 
     before do
       create(:whatsapp_message, provider_type: :evolution, sent_at: 179.days.ago)
-      create(:whatsapp_message, provider_type: :river_whatsapp, sent_at: 181.days.ago)
+      create(:whatsapp_message, sent_at: 181.days.ago).tap { |message| described_class.where(id: message.id).update_all("provider_type = 'river_whatsapp'") }
     end
 
     it 'expires only the ones of the Evolution API' do
@@ -62,7 +62,7 @@ RSpec.describe Whatsapp::Message do
 
   it 'translates the providers and the statuses' do
     expect(described_class.provider_types.keys.map { |key| I18n.t("enums.whatsapp/message.provider_type.#{key}") })
-      .to eq(['River WhatsApp', 'Evolution API'])
+      .to eq(['Evolution API'])
     expect(described_class.status_types.keys.map { |key| I18n.t("enums.whatsapp/message.status_type.#{key}") })
       .to eq(%w[Pendente Enviada Falhou Indefinida])
   end

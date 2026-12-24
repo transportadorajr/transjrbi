@@ -11,8 +11,7 @@ RSpec.describe Copilot::StartConnectionCommand do
     stub_request(:get, "#{api_url}/instance/connect/copiloto-jr").to_return(body: { code: '2@code' }.to_json)
   end
 
-  it 'prepares the instance and asks the Evolution API for a QR code, whatever the provider of the tenant' do
-    expect(tenant).to be_whatsapp_provider_river_whatsapp
+  it 'prepares the instance and asks the Evolution API for a QR code' do
     expect(described_class.call(tenant).code).to eq('2@code')
     expect(WebMock).to have_requested(:post, "#{api_url}/webhook/set/copiloto-jr").once
   end

@@ -1,0 +1,13 @@
+<div class="row g-4 align-items-center mb-4" data-frame-polling-target="pending">
+  <div class="col-12 col-lg-5 text-center">
+    <%= copilot_qr_code_tag(connection.qr_code) %>
+  </div>
+  <div class="col-12 col-lg-7">
+    <p class="fw-medium"><%= t('.heading') %></p>
+    <ol class="mb-0">
+      <li><%= t('.open_app') %></li>
+      <li><%= t('.open_devices') %></li>
+      <li><%= t('.scan') %></li>
+    </ol>
+  </div>
+</div>

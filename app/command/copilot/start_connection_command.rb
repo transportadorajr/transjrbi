@@ -13,7 +13,7 @@ module Copilot
     def call
       Evolution::ProvisionInstanceCommand.call(tenant)
 
-      Whatsapp::Adapter.for(tenant, provider: Whatsapp::Adapter::EVOLUTION).qr_code
+      Whatsapp::Adapter.for(tenant).qr_code
     end
 
     private

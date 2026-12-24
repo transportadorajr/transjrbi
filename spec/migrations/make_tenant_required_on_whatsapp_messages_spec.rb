@@ -6,13 +6,14 @@ RSpec.describe MakeTenantRequiredOnWhatsappMessages do
 
   let!(:account) { create(:whatsapp_account) }
   let!(:device) { create(:whatsapp_device) }
-  let!(:device_message) { create(:whatsapp_message, device:) }
-  let!(:shared_message) { create(:whatsapp_message, device: nil) }
-  let!(:sent_message) { create(:whatsapp_message, :sent, device:) }
+  let!(:device_message) { create(:whatsapp_message) }
+  let!(:shared_message) { create(:whatsapp_message) }
+  let!(:sent_message) { create(:whatsapp_message, :sent) }
 
   before do
     migration.down
     Whatsapp::Message.update_all(tenant_id: nil, status_type: nil)
+    Whatsapp::Message.where(id: [device_message.id, sent_message.id]).update_all("device_id = #{device.id}")
   end
 
   after { Whatsapp::Message.reset_column_information }

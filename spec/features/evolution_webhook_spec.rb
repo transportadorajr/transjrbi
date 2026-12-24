@@ -13,7 +13,7 @@ describe 'Evolution webhook', :inline_jobs do
   end
 
   context 'with an Evolution account' do
-    let!(:tenant) { create(:tenant, whatsapp_provider_type: :evolution) }
+    let!(:tenant) { create(:tenant) }
     let!(:account) { create(:evolution_account, tenant:) }
     let!(:send_request) do
       stub_request(:post, 'https://whatsapp.example.test/message/sendText/copiloto-jr')
@@ -26,7 +26,7 @@ describe 'Evolution webhook', :inline_jobs do
 
         expect(page.status_code).to eq(200)
         expect(Whatsapp::Message.last).to have_attributes(
-          tenant:, device: nil, provider_type: 'evolution', direction_type: 'received', external_id: '3EB0C767D26A1D8F5B4A',
+          tenant:, provider_type: 'evolution', direction_type: 'received', external_id: '3EB0C767D26A1D8F5B4A',
           phone: '5511999999999', sender_name: 'Maria', body: 'Olá!', sent_at: Time.zone.at(1_765_459_200)
         )
         expect(send_request).not_to have_been_requested

@@ -44,4 +44,11 @@ RSpec.describe CopilotConnectionsHelper do
       expect(status_text(:connecting)).to include('Aguardando leitura')
     end
   end
+
+  it 'draws the QR code as an embedded image' do
+    image = Capybara.string(helper.copilot_qr_code_tag('2@code')).find('img')
+
+    expect(image[:alt]).to eq('QR Code para conectar o WhatsApp')
+    expect(Base64.decode64(image[:src].delete_prefix('data:image/svg+xml;base64,'))).to include('<svg')
+  end
 end

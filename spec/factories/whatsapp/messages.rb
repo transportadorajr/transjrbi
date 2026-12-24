@@ -7,8 +7,8 @@ FactoryBot.define do
     content_type { 'conversation' }
     body { 'Olá!' }
     sent_at { Time.current }
-    provider_type { 'river_whatsapp' }
-    tenant { device&.tenant || association(:tenant) }
+    provider_type { 'evolution' }
+    tenant
 
     trait :sent do
       direction_type { 'sent' }

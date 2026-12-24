@@ -12,7 +12,7 @@ module Copilot
 
     def initialize(tenant, qr_code: false)
       @account = tenant.evolution_account
-      @adapter = Whatsapp::Adapter.for(tenant, provider: Whatsapp::Adapter::EVOLUTION)
+      @adapter = Whatsapp::Adapter.for(tenant)
       @with_qr_code = qr_code
     end
 

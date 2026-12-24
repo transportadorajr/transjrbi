@@ -14,7 +14,6 @@ module Integrations
 
     def call
       import_atua
-      import_whatsapp
       import_tomtom
     end
 
@@ -34,12 +33,6 @@ module Integrations
         device_hash: decrypt(legacy_tenant_values[:atua_device_hash]) || credentials[:device_hash],
       }
       create(Atua::Account, attributes)
-    end
-
-    def import_whatsapp
-      return if Whatsapp::Account.exists?(tenant:)
-
-      create(Whatsapp::Account, credential(:whatsapp).slice(:url, :api_token, :webhook_token, :admin_token))
     end
 
     def import_tomtom

@@ -28,21 +28,21 @@ module Copilot
 
     attr_reader :whatsapp_message, :text, :first_delivery_id
 
-    delegate :tenant, :provider_type, to: :whatsapp_message
+    delegate :tenant, to: :whatsapp_message
 
     def phone
       "#{Whatsapp::SendMessageCommand::INTERNATIONAL_PREFIX}#{whatsapp_message.phone}"
     end
 
     def show_typing
-      Whatsapp::Adapter.for(tenant, provider: provider_type.to_sym).show_typing(phone: whatsapp_message.phone, duration: rand(TYPING_SECONDS))
+      Whatsapp::Adapter.for(tenant).show_typing(phone: whatsapp_message.phone, duration: rand(TYPING_SECONDS))
     rescue Whatsapp::Error
       nil
     end
 
     def deliver(part, delivery_id)
       Whatsapp::SendMessageCommand.call(
-        phone:, text: part, tenant:, provider: provider_type, delivery_id:,
+        phone:, text: part, tenant:, delivery_id:,
         first_delivery_id: (first_delivery_id if delivery_id != first_delivery_id)
       )
     end
