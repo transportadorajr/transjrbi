@@ -3,6 +3,7 @@ module Whatsapp
     FOLDER = 'whatsapp_messages'.freeze
     CONTENT_TYPE = 'text/plain; charset=utf-8'.freeze
     BATCH_SIZE = 1_000
+    DIGEST_LENGTH = 16
 
     class << self
       def call(tenant)
@@ -15,7 +16,7 @@ module Whatsapp
     end
 
     def call
-      return if message_ids.empty?
+      return if expired_messages.empty?
 
       upload
       delete_messages
@@ -27,8 +28,12 @@ module Whatsapp
 
     attr_reader :tenant
 
+    def expired_messages
+      @expired_messages ||= tenant.whatsapp_messages.expired.order(:sent_at, :id).pluck(:id, :sent_at)
+    end
+
     def message_ids
-      @message_ids ||= tenant.whatsapp_messages.expired.order(:sent_at, :id).ids
+      @message_ids ||= expired_messages.map(&:first)
     end
 
     def upload
@@ -44,7 +49,15 @@ module Whatsapp
     end
 
     def key
-      @key ||= "#{FOLDER}/#{Time.current.strftime('%Y-%m-%d-%H%M%S')}-#{SecureRandom.hex(4)}.txt"
+      "#{FOLDER}/#{[*period, digest].join('_')}.txt"
+    end
+
+    def period
+      [expired_messages.first, expired_messages.last].map { |_id, sent_at| sent_at.to_date.iso8601 }
+    end
+
+    def digest
+      Digest::SHA256.hexdigest(message_ids.join(',')).first(DIGEST_LENGTH)
     end
   end
 end

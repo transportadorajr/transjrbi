@@ -10,6 +10,7 @@ module Whatsapp
 
   class ConfigurationError < Error; end
   class InvalidMessageError < Error; end
+  class IncompleteArchiveError < Error; end
   class RequestError < Error; end
   class AuthenticationError < RequestError; end
   class UnavailableError < RequestError; end

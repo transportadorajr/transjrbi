@@ -13,7 +13,11 @@ RSpec.describe Whatsapp::BuildArchiveCommand do
     expect(build([failed.id])).to include('Enviada | Situação: Falhou').and include('Erro: Recusada pela API').and end_with("\n    Linha 1\n    Linha 2\n")
   end
 
-  it 'never writes a message of another tenant' do
-    expect(build([failed.id, other_tenant_message.id])).not_to include('Outra empresa')
+  it 'refuses to build a file missing any message, such as one of another tenant or already deleted' do
+    io = StringIO.new
+
+    expect { described_class.call(tenant, [failed.id, other_tenant_message.id], io) }
+      .to raise_error(Whatsapp::IncompleteArchiveError, 'O arquivo das mensagens do WhatsApp ficou incompleto: 1 de 2 mensagens. Nada foi apagado.')
+    expect(io.string).not_to include('Outra empresa')
   end
 end

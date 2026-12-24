@@ -51,12 +51,25 @@ RSpec.describe Whatsapp::ArchiveExpiredMessagesCommand do
       expect(Copilot::Message.count).to eq(0)
     end
 
-    it 'never reuses the name of a file' do
+    it 'keeps the file of a month when it archives the next one, naming both after the period of the messages' do
       first_key = described_class.call(tenant)
-      create(:whatsapp_message, tenant:, sent_at: 1.year.ago)
+      travel_to(1.month.from_now)
 
-      expect(described_class.call(tenant)).not_to eq(first_key)
+      expect(first_key).to match(%r{\Awhatsapp_messages/2026-12-19_2026-12-21_\h{16}\.txt\z})
+      expect(described_class.call(tenant)).to start_with('whatsapp_messages/2027-01-02_2027-01-02_')
       expect(R2.disk_root.join(tenant.id.to_s, first_key).read).to include('id-1', 'id-2', 'id-3')
+      expect(Whatsapp::Message.all).to eq([other_tenant_message])
+    end
+
+    it 'replaces its own file when the messages could not be deleted after the upload' do
+      allow(Whatsapp::Message).to receive(:transaction).and_raise(ActiveRecord::ConnectionFailed)
+      expect { described_class.call(tenant) }.to raise_error(ActiveRecord::ConnectionFailed)
+      allow(Whatsapp::Message).to receive(:transaction).and_call_original
+
+      key = described_class.call(tenant)
+
+      expect(R2.disk_root.join(tenant.id.to_s).glob('**/*.txt')).to eq([R2.disk_root.join(tenant.id.to_s, key)])
+      expect(Whatsapp::Message.all).to contain_exactly(recent, other_tenant_message)
     end
 
     it 'deletes nothing when the file cannot be saved' do

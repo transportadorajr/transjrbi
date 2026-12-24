@@ -2841,7 +2841,7 @@ pt-BR:
     descriptions:
       atua: Endereço, usuário e dispositivo autorizado usados para baixar os relatórios da Atua desta empresa.
       tomtom: Chave da API usada para calcular as distâncias e os trechos vazios das viagens.
-      r2: Conta e bucket do Cloudflare R2 onde as imagens desta empresa são armazenadas.
+      r2: Conta e bucket do Cloudflare R2 onde ficam as imagens desta empresa e o arquivo das conversas antigas de WhatsApp.
       open_ai: Chave e modelo de inteligência artificial usados pelo Copiloto JR para responder às mensagens.
       evolution: Acesso ao servidor de WhatsApp usado pelo número do Copiloto JR.
     status:
@@ -7079,6 +7079,7 @@ pt-BR:
     errors:
       blank_text: A mensagem do WhatsApp não pode ficar em branco.
       invalid_phone: O telefone informado não é válido para o WhatsApp.
+      incomplete_archive: 'O arquivo das mensagens do WhatsApp ficou incompleto: %{written} de %{expected} mensagens. Nada foi apagado.'
     archive:
       header: 'Mensagens de WhatsApp de %{tenant} | Total: %{count} | Arquivo gerado em %{generated_at}'
       status: 'Situação: %{value}'

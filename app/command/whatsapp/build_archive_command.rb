@@ -17,7 +17,8 @@ module Whatsapp
 
     def call
       io.puts(translate(:header, tenant: inline(tenant.trade_name), count: message_ids.size, generated_at: timestamp(Time.current)))
-      message_ids.each_slice(BATCH_SIZE) { |ids| messages(ids).each { |message| write(message) } }
+      written = message_ids.each_slice(BATCH_SIZE).sum { |ids| messages(ids).each { |message| write(message) }.size }
+      raise IncompleteArchiveError, I18n.t('whatsapp.errors.incomplete_archive', written:, expected: message_ids.size) if written != message_ids.size
 
       io
     end
