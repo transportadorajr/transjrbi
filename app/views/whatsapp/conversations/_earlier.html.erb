@@ -1,0 +1,5 @@
+<%# locals: (page:, before:) %>
+
+<%= turbo_frame_tag whatsapp_earlier_frame_id(before) do %>
+  <%= render 'whatsapp/conversations/messages', page: %>
+<% end %>

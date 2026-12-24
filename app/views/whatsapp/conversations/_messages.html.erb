@@ -1,0 +1,8 @@
+<%# locals: (page:) %>
+
+<%= whatsapp_earlier_messages(page) %>
+
+<% page.by_day.each do |date, messages| %>
+  <p class="chat-day"><span><%= whatsapp_day_label(date) %></span></p>
+  <%= render partial: 'whatsapp/conversations/message', collection: messages, as: :message %>
+<% end %>

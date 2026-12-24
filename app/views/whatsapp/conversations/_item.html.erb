@@ -1,0 +1,20 @@
+<%# locals: (conversation:, **) %>
+
+<li>
+  <%= link_to whatsapp_conversation_path(conversation.last_message),
+              class: 'chat-item',
+              data: { turbo_frame: WhatsappConversationsHelper::WHATSAPP_THREAD_FRAME_ID, action: 'chat#open',
+                      chat_target: 'item', conversation: conversation.dom_key } do %>
+    <span class="chat-avatar"><%= icon(:person) %></span>
+    <span class="chat-item-body">
+      <span class="chat-item-line">
+        <span class="chat-item-name"><%= whatsapp_conversation_name(conversation) %></span>
+        <span class="chat-item-time"><%= whatsapp_conversation_time(conversation.last_message) %></span>
+      </span>
+      <span class="chat-item-line">
+        <span class="chat-item-preview"><%= whatsapp_message_preview(conversation.last_message) %></span>
+        <%= whatsapp_conversation_error_icon(conversation) %>
+      </span>
+    </span>
+  <% end %>
+</li>

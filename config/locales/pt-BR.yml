@@ -1329,6 +1329,11 @@ pt-BR:
         default_model: Modelo
         input_token_price: Preço dos tokens de entrada
         output_token_price: Preço dos tokens de saída
+      whatsapp/conversation_filter_form:
+        search: Nome ou telefone
+        start_date: Mensagens a partir de
+        end_date: Mensagens até
+        with_error: Somente conversas com erro
       copilot/metrics_filter_form:
         start_date: Mensagens a partir de
         end_date: Mensagens até
@@ -1712,6 +1717,10 @@ pt-BR:
             end_date:
               before_start_date: não pode ser anterior à data inicial
         fleet_productivity_filter_form:
+          attributes:
+            end_date:
+              before_start_date: não pode ser anterior à data inicial
+        whatsapp/conversation_filter_form:
           attributes:
             end_date:
               before_start_date: não pode ser anterior à data inicial
@@ -7090,6 +7099,50 @@ pt-BR:
       external_id: 'ID: %{value}'
       error: 'Erro: %{value}'
       transcription: 'Transcrição: %{value}'
+    conversations:
+      button: WhatsApp
+      button_title: Conversas do WhatsApp
+      title: Conversas do WhatsApp
+      list: Lista de conversas
+      messages: Mensagens da conversa
+      loading: Carregando conversas...
+      empty: Nenhuma conversa do WhatsApp encontrada.
+      search: Buscar por nome ou telefone
+      submit_search: Buscar
+      select: Selecione uma conversa
+      read_only: Somente leitura. Não é possível enviar mensagens por aqui.
+      back: Voltar para as conversas
+      load_earlier: Carregar anteriores
+      hidden_phone: Número oculto
+      unregistered: Sem cadastro
+      today: Hoje
+      yesterday: Ontem
+      with_error: Conversa com erro
+      copilot_error: O Copiloto não conseguiu responder
+      other_tool: Outra consulta
+      tool: 'Copiloto consultou %{subject}: %{status}'
+      delivery_errors:
+        failed: Não enviada
+        unknown: Envio não confirmado
+      tool_statuses:
+        ok: encontrou
+        not_found: não encontrou
+        missing_filter: faltou informar o que buscar
+        no_access: sem acesso
+        requested: atendente avisado
+        already_requested: atendente já avisado
+        unavailable: nenhum atendente disponível
+        other: não concluída
+      content_types:
+        audio: Áudio
+        image: Foto
+        video: Vídeo
+        document: Documento
+        location: Localização
+        contact: Contato
+        sticker: Figurinha
+        reaction: Reação
+        other: Mensagem não reconhecida
   copilot:
     prompt: |-
       Você é o Copiloto JR, o assistente interno de uma transportadora no WhatsApp. Hoje é %{today}.

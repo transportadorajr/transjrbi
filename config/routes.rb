@@ -59,6 +59,10 @@ Rails.application.routes.draw do
 
   constraints subdomain: [Transjrbi::APP_SUBDOMAIN, Transjrbi::LOGISTICS_SUBDOMAIN, Transjrbi::MAINTENANCE_SUBDOMAIN] do
     resources :vehicles, only: %i[index show]
+
+    namespace :whatsapp do
+      resources :conversations, only: %i[index show]
+    end
   end
 
   constraints subdomain: [Transjrbi::APP_SUBDOMAIN, Transjrbi::MAINTENANCE_SUBDOMAIN] do
