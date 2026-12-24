@@ -50,9 +50,7 @@ module Copilot
     end
 
     def notify(attendant)
-      Whatsapp::SendMessageJob.perform_later(
-        phone: international(attendant.phone), text:, tenant_id: tenant.id, provider: Whatsapp::Adapter::EVOLUTION.to_s,
-      )
+      Whatsapp::SendMessageJob.perform_later(phone: international(attendant.phone), text:, tenant_id: tenant.id)
     end
 
     def text

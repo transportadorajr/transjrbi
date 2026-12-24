@@ -7,7 +7,6 @@ class User < ApplicationRecord
   belongs_to :tenant
 
   has_many :accesses, dependent: :destroy
-  has_one :whatsapp_device, class_name: 'Whatsapp::Device', dependent: :destroy
 
   # Módulos do Devise em uso.
   # Disponíveis para o futuro: :lockable, :timeoutable, :omniauthable

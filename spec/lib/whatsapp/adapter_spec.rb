@@ -100,5 +100,14 @@ RSpec.describe Whatsapp::Adapter do
         sender: '5511999999999@s.whatsapp.net', body: 'Olá!', sent_at: Time.zone.at(1_765_459_200)
       )
     end
+
+    context 'with another tenant' do
+      let!(:other_tenant) { create(:tenant) }
+
+      it 'records the same message once for each tenant' do
+        expect { [tenant, other_tenant].each { |receiver| described_class.for(receiver).receive_message(incoming_message) } }
+          .to change(tenant.whatsapp_messages, :count).by(1).and change(other_tenant.whatsapp_messages, :count).by(1)
+      end
+    end
   end
 end

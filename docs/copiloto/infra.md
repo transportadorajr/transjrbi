@@ -325,48 +325,47 @@ instância estava fora são entregues quando ela reconecta.
 
 ## 8. Remoção do river-whatsapp
 
-A Evolution é o único provedor do WhatsApp. A remoção do antigo, o river-whatsapp, ocupa dois deploys: o
-primeiro para de usá-lo e o segundo apaga os dados.
+A Evolution é o único provedor do WhatsApp. O sistema deixou de usar o antigo, o river-whatsapp, no deploy de
+2026-12-24. O deploy seguinte apaga os dados dele.
 
-### Antes do primeiro deploy
+### Desligar o serviço antigo
 
-- [ ] O Copiloto atende pela Evolution há 7 dias seguidos, sem queda que exija um novo QR Code e sem resposta
-      perdida.
-- [ ] A diretoria decidiu descontinuar os números dos usuários ([decisoes.md](decisoes.md), 2.14).
-- [ ] Quem conectou um número foi avisado.
-- [ ] Todos os números foram desconectados.
-
-Desconecte os números **logo antes do deploy**, com a versão anterior ainda no ar. Depois dele o sistema não
-fala mais com o river-whatsapp, e os celulares continuariam ligados a ele. Abra o console no `VPS_APP_PATH`:
+O sistema não fala mais com o river-whatsapp, então não consegue desconectar um número que tenha ficado ligado
+a ele. Abra o console no `VPS_APP_PATH`:
 
 ```bash
 docker compose exec web bin/rails console
 ```
 
-```ruby
-Whatsapp::Device.where.not(external_id: nil).find_each { |device| Whatsapp::DisconnectDeviceJob.perform_later(device) }
-```
-
-Espere a contagem chegar a zero antes de seguir. Se não chegar, veja o erro nas requisições HTTP do admin:
+Veja quantos números ainda estão registrados. Depois da exclusão dos dados, não dá mais para consultar:
 
 ```ruby
 Whatsapp::Device.where.not(external_id: nil).count
 ```
 
-### Depois do primeiro deploy
+1. Se houver algum, peça a cada usuário para remover o aparelho em **WhatsApp > Aparelhos conectados**.
+2. Desligue o servidor do river-whatsapp e apague as sessões guardadas nele.
+3. Remova a chave `whatsapp` das credentials, se ela existir.
 
-1. Confira se o Copiloto recebe e responde uma mensagem.
-2. Remova a chave `whatsapp` das credentials, se ela existir.
-3. Desligue o servidor do river-whatsapp.
+### Apagar os dados
 
-As mensagens, os números e os tokens antigos continuam no banco até o segundo deploy. Voltar a versão anterior
-ainda é possível, mas cada usuário precisa ler um QR Code de novo.
+As migrations apagam as mensagens do river-whatsapp, as tabelas `whatsapp_devices` e `whatsapp_accounts` e as
+colunas `whatsapp_messages.device_id` e `tenants.whatsapp_provider_type`. As mensagens da Evolution ficam.
 
-### Segundo deploy
+**Não pode ser desfeito.** Antes do deploy, confirme:
 
-Apaga as mensagens do river-whatsapp, as tabelas `whatsapp_devices` e `whatsapp_accounts` e as colunas
-`whatsapp_messages.device_id` e `tenants.whatsapp_provider_type`. **Não pode ser desfeito**: confirme a
-exclusão antes. Os backups feitos à mão ainda guardam essas mensagens e precisam ser descartados.
+- [ ] A diretoria decidiu descontinuar os números dos usuários ([decisoes.md](decisoes.md), 2.14) e aceitou a
+      exclusão das mensagens.
+- [ ] Nenhum número continua registrado, ou os usuários já removeram o aparelho.
+- [ ] O Copiloto recebe e responde pela Evolution.
+
+Veja no console quantas mensagens serão apagadas:
+
+```ruby
+Whatsapp::Message.where("provider_type = 'river_whatsapp' OR device_id IS NOT NULL").count
+```
+
+Os backups feitos à mão antes disso ainda guardam essas mensagens e precisam ser descartados.
 
 ### Parar o Copiloto
 

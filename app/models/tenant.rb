@@ -1,7 +1,7 @@
 class Tenant < ApplicationRecord
   include Sortable
 
-  self.ignored_columns += %w[atua_url atua_device_token atua_device_hash whatsapp_provider_type]
+  self.ignored_columns += %w[atua_url atua_device_token atua_device_hash]
 
   sortable :name
   sortable :trade_name
@@ -16,10 +16,8 @@ class Tenant < ApplicationRecord
   has_many :copilot_contacts, class_name: 'Copilot::Contact', dependent: :delete_all
   has_many :copilot_faqs, class_name: 'Copilot::Faq', dependent: :delete_all
   has_many :whatsapp_messages, class_name: 'Whatsapp::Message', dependent: :delete_all
-  has_many :whatsapp_devices, class_name: 'Whatsapp::Device', dependent: :destroy
   has_one :atua_account, class_name: 'Atua::Account', dependent: :destroy
   has_one :atua_session, class_name: 'Atua::Session', dependent: :destroy
-  has_one :whatsapp_account, class_name: 'Whatsapp::Account', dependent: :destroy
   has_one :r2_account, class_name: 'R2::Account', dependent: :destroy
   has_one :tomtom_account, class_name: 'Tomtom::Account', dependent: :destroy
   has_one :evolution_account, class_name: 'Evolution::Account', dependent: :destroy

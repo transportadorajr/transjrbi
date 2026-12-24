@@ -100,8 +100,7 @@ antes de junho de 2027, e até lá dá para trocá-lo sem perda.
 
 - **O que é apagado:** as mensagens recebidas e enviadas pela Evolution, inclusive as de números sem cadastro,
   com a transcrição e o consumo da IA, e as conversas que ficam sem mensagens. A exclusão não pode ser desfeita.
-- **O que fica:** os contatos, as perguntas frequentes e as mensagens do número de cada usuário
-  (river-whatsapp).
+- **O que fica:** os contatos e as perguntas frequentes.
 - **Métricas:** passam a cobrir só os últimos 180 dias.
 - **Resumo:** o de um contato que continua conversando passa de uma conversa para a outra e pode citar um
   assunto mais antigo.
@@ -210,9 +209,10 @@ recebidas, mas nenhuma tela as mostrava e nada era enviado por esses números.
 Recomendação: **descontinuar, sem migrar**. Migrar exigiria uma instância da Evolution por usuário, com mais
 memória no VPS e um QR Code para cada um.
 
-O código que remove o river-whatsapp (card https://trello.com/c/QgIlhkW8) já parte dessa recomendação e **só
-pode ir para produção depois da decisão**. Falta também confirmar a exclusão das mensagens já gravadas, que
-não pode ser desfeita e fica para o deploy seguinte. Os passos estão na seção 8 do [infra.md](infra.md).
+O sistema deixou de usar o river-whatsapp em 2026-12-24 (card https://trello.com/c/QgIlhkW8). Falta registrar
+aqui a decisão da diretoria. O deploy seguinte **apaga as mensagens, os números e os tokens já gravados**, e isso
+não pode ser desfeito: ele só pode ir para produção com a exclusão confirmada. Os passos estão na seção 8 do
+[infra.md](infra.md).
 
 ## 3. Perguntas que continuam em aberto
 

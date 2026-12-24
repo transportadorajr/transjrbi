@@ -50,12 +50,9 @@ RSpec.describe Whatsapp::Message do
   context 'with messages on both sides of the retention period' do
     let!(:expired) { create(:whatsapp_message, provider_type: :evolution, sent_at: 181.days.ago) }
 
-    before do
-      create(:whatsapp_message, provider_type: :evolution, sent_at: 179.days.ago)
-      create(:whatsapp_message, sent_at: 181.days.ago).tap { |message| described_class.where(id: message.id).update_all("provider_type = 'river_whatsapp'") }
-    end
+    before { create(:whatsapp_message, provider_type: :evolution, sent_at: 179.days.ago) }
 
-    it 'expires only the ones of the Evolution API' do
+    it 'expires only the ones past it' do
       expect(described_class.expired).to eq([expired])
     end
   end
