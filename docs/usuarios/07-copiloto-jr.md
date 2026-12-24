@@ -27,8 +27,11 @@ Basta mandar uma mensagem para o número do Copiloto, como em uma conversa norma
 - **Falar com uma pessoa:** escreva **atendente**. O Copiloto avisa os contatos administrativos, que
   respondem direto no WhatsApp de quem pediu.
 
-O motorista não precisa informar a placa. Sem placa nem número, ele recebe as viagens dos últimos 30
-dias. O contato administrativo precisa informar a placa ou o número do CT-e ou do manifesto. Para
+O motorista não precisa informar a placa. Sem o número do CT-e ou do manifesto, o Copiloto procura só as
+viagens dos últimos 30 dias e detalha até as 10 mais recentes. Para uma viagem mais antiga, informe o
+número.
+
+O contato administrativo precisa informar a placa ou o número do CT-e ou do manifesto. Para
 manutenção, precisa informar a placa, a não ser que tenha uma **Placa padrão** no cadastro.
 
 A pergunta pode ser por texto, áudio ou foto, como a foto de um CT-e. O Copiloto não lê vídeos,
@@ -79,8 +82,9 @@ a ter quando ele é reativado.
 Qualquer contato ativo, motorista ou administrativo, pode receber essas respostas. Não cadastre senhas,
 valores nem informações restritas.
 
-Para saber o que falta cadastrar, abra **Copiloto JR > Métricas** e veja **Dúvidas mais comuns**. A coluna
-**Sem resposta** mostra o que as pessoas perguntaram e o Copiloto não encontrou.
+Para saber o que falta cadastrar, abra **Copiloto JR > Métricas** e veja **Dúvidas mais comuns**. O
+número de vezes **sem resposta** mostra o que as pessoas perguntaram e o Copiloto não encontrou. No
+celular, ele aparece embaixo de cada dúvida.
 
 ## Como conectar ou reconectar o número
 
@@ -118,7 +122,7 @@ lido. Use-o só quando quiser parar o Copiloto ou trocar o celular.
   novo.
 - **"Você chegou ao limite de mensagens de hoje":** o limite é de 100 mensagens por dia. O Copiloto volta a
   responder no dia seguinte.
-- **O Copiloto não encontrou a viagem:** confira a placa ou o número. O motorista só encontra as viagens
-  dele.
+- **O Copiloto não encontrou a viagem:** confira a placa ou o número. Se a viagem tem mais de 30 dias, pergunte
+  pelo número do CT-e ou do manifesto. O motorista só encontra as viagens dele.
 - **O Copiloto não responde ninguém:** veja se o número está **Conectado** e se a integração com a OpenAI
   está configurada em [Integrações](/integracoes).
