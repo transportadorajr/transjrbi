@@ -1,0 +1,25 @@
+<% content_for :title, t('.title') %>
+
+<div class="page-shell">
+  <div class="mb-3 page-breadcrumb">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><%= link_to t('cargo_shipment_forwardings.index.title'), cargo_shipment_forwardings_path %></li>
+        <li class="breadcrumb-item active" aria-current="page"><%= t('.title') %></li>
+      </ol>
+    </nav>
+    <%= page_header_tag t('.title'), subtitle: @cargo_shipment.customer_name, back_path: cargo_shipment_forwardings_path, back_title: t('.back'),
+                                     wrapper_class: 'mb-0' %>
+  </div>
+
+  <div class="card detail-card mb-4">
+    <div class="detail-card-header">
+      <p class="detail-card-title"><%= t('cargo_shipments.show.cargo_shipment_data') %></p>
+    </div>
+    <div class="detail-card-body">
+      <%= render 'cargo_shipments/details', id: 'cargo_shipment_data', items: cargo_shipment_cargo_items(@cargo_shipment) %>
+    </div>
+  </div>
+
+  <%= render 'form', assignment_form: @assignment_form %>
+</div>

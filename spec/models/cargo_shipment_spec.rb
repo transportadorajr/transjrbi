@@ -12,11 +12,21 @@ RSpec.describe CargoShipment do
       expect(shipment.errors.attribute_names).to contain_exactly(:customer_name, :loading_on, :destination_state)
     end
 
-    it 'does not accept an unknown vehicle type' do
-      shipment = build(:cargo_shipment, tenant:, origin_city: maringa, vehicle_type: %w[ls carreta])
+    it 'does not accept unknown axles, delivery time or plate' do
+      shipment = build(:cargo_shipment, tenant:, origin_city: maringa, axles: [4], delivery_time: '7h', plate: 'ABC')
 
       expect(shipment).not_to be_valid
-      expect(shipment.errors.attribute_names).to eq([:vehicle_type])
+      expect(shipment.errors.attribute_names).to contain_exactly(:axles, :delivery_time, :plate)
+    end
+
+    it 'does not accept employees or users of another tenant' do
+      other_tenant = create(:tenant)
+      employee = create(:employee, tenant: other_tenant)
+      shipment = build(:cargo_shipment, tenant:, origin_city: maringa, employee:, negotiator: employee, operator: employee,
+                                        created_by: create(:user, tenant: other_tenant))
+
+      expect(shipment).not_to be_valid
+      expect(shipment.errors.attribute_names).to contain_exactly(:employee, :negotiator, :operator, :created_by)
     end
 
     it 'does not accept a weight that is not positive' do
@@ -27,27 +37,45 @@ RSpec.describe CargoShipment do
     end
   end
 
-  describe '#vehicle_type_names' do
-    it 'translates the requested vehicle types in the order they were chosen' do
-      shipment = build(:cargo_shipment, tenant:, origin_city: maringa, vehicle_type: %w[fourth_axle_low_side sider])
+  describe 'freight total' do
+    let(:shipment) { create(:cargo_shipment, tenant:, origin_city: maringa, weight_tons: 30, freight_rate_type: 'per_ton', freight_rate_cents: 100_00) }
 
-      expect(shipment.vehicle_type_names).to eq(['QUARTO EIXO GRADE BAIXA', 'SÓ SIDER'])
+    it 'is the weight times the rate per ton and follows the weight' do
+      expect(shipment.freight_total_cents).to eq(300_000)
+
+      shipment.update!(weight_tons: BigDecimal('30.555'))
+      expect(shipment.freight_total_cents).to eq(305_550)
+
+      shipment.update!(weight_tons: nil)
+      expect(shipment.freight_total_cents).to be_nil
+    end
+
+    it 'does not change with the weight when the freight is full' do
+      shipment.update!(freight_rate_type: 'full', freight_rate_cents: nil, freight_total_cents: 500_000)
+      shipment.update!(weight_tons: 40)
+
+      expect(shipment.reload.freight_total_cents).to eq(500_000)
     end
   end
 
   describe 'export' do
     let!(:customer) { create(:atua_customer, tenant:, code: 7101, document: '12.345.678/0001-90', document_digits: '12345678000190') }
     let!(:shipment) do
-      create(:cargo_shipment, tenant:, origin_city: maringa, customer:, delivery_on: Date.new(2026, 12, 18), vehicle_type: %w[sider_low_side ls])
+      create(:cargo_shipment, tenant:, origin_city: maringa, customer:, delivery_on: Date.new(2026, 12, 18), axles: [5, 6], body_type: %w[sider low_side])
     end
 
-    it 'exports the CNPJ of the customer and the translated vehicle types' do
+    it 'exports the CNPJ of the customer, the axles and the translated body types' do
       columns = described_class.export_columns.index_by(&:name)
 
       expect(columns['customer_code'].header).to eq('CNPJ do cliente')
       expect(columns['customer_code'].value(shipment)).to eq('12.345.678/0001-90')
-      expect(columns['vehicle_type'].value(shipment)).to eq('SIDER / GRADE BAIXA, LS')
+      expect(columns['axles'].value(shipment)).to eq('5, 6')
+      expect(columns['body_type'].value(shipment)).to eq('Sider, Grade baixa')
       expect(columns['delivery_on'].header).to eq('Data de entrega')
+    end
+
+    it 'has a translated header for every column' do
+      expect(described_class.export_columns.reject(&:translated?).map(&:name)).to eq([])
     end
   end
 

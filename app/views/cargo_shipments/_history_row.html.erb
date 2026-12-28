@@ -1,0 +1,12 @@
+<%# locals: (row:) %>
+
+<tr>
+  <td>
+    <span class="d-block text-nowrap"><%= l(row.recorded_at, format: :date_time) %></span>
+    <small class="d-md-none text-body-secondary"><%= row.user_name %></small>
+  </td>
+  <td class="d-none d-md-table-cell text-break"><%= row.user_name %></td>
+  <td class="text-break"><%= row.field %></td>
+  <td class="d-none d-md-table-cell text-break"><%= row.before %></td>
+  <td class="text-break"><%= row.after %></td>
+</tr>

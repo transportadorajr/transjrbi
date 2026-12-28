@@ -1,14 +1,26 @@
 class CargoShipmentForm < BaseForm
+  CARGO_ATTRIBUTES = %i[customer_code origin_city_id destination_city destination_state loading_on delivery_on delivery_time axles body_type
+                        recipient_name unloading_contact_name unloading_contact_phone negotiator_id operator_id notes prioritized].freeze
+  PHONE_FORMAT = /\A\d{10,11}\z/
+
   attribute :customer_code, :integer
   attribute :origin_city_id, :integer
   attribute :destination_city, :string
   attribute :destination_state, :string
   attribute :loading_on, :date
   attribute :delivery_on, :date
+  attribute :delivery_time, :string
   attribute :weight_tons, :string
-  attribute :vehicle_type, default: -> { [] }
-  attribute :employee_id, :integer
-  attribute :forwarding_note, :string
+  attribute :axles, default: -> { [] }
+  attribute :body_type, default: -> { [] }
+  attribute :recipient_name, :string
+  attribute :unloading_contact_name, :string
+  attribute :unloading_contact_phone, :string
+  attribute :negotiator_id, :integer
+  attribute :operator_id, :integer
+  attribute :freight_rate_type, :string
+  attribute :freight_rate, :string
+  attribute :freight_total, :string
   attribute :notes, :string
   attribute :prioritized, :boolean, default: false
 
@@ -16,14 +28,18 @@ class CargoShipmentForm < BaseForm
 
   validates :customer_code, :origin_city_id, :destination_state, :loading_on, presence: true
   validates :destination_state, format: { with: /\A[A-Z]{2}\z/ }, allow_blank: true
+  validates :delivery_time, format: { with: CargoShipment::DELIVERY_TIME_FORMAT }, allow_nil: true
+  validates :unloading_contact_phone, format: { with: PHONE_FORMAT }, allow_nil: true
+  validates :freight_rate_type, inclusion: { in: CargoShipment.freight_rate_types.keys }, allow_nil: true
   validate :weight_tons_must_be_positive
   validate :delivery_on_must_not_precede_loading_on
-  validate :customer_must_have_a_cnpj
-  validate :vehicle_type_must_be_known
+  validate :customer_must_be_selectable
+  validate :axles_and_body_type_must_be_known
   validate :origin_city_must_belong_to_tenant
-  validate :employee_must_be_a_driver
+  validate :staff_must_be_selectable
+  validate :freight_value_must_be_positive
 
-  attr_accessor :tenant
+  attr_accessor :tenant, :user
   attr_writer :cargo_shipment
 
   delegate :id, :persisted?, to: :cargo_shipment
@@ -31,11 +47,9 @@ class CargoShipmentForm < BaseForm
   class << self
     def for_cargo_shipment(shipment)
       form = new(
-        customer_code: shipment.customer_code, origin_city_id: shipment.origin_city_id, destination_city: shipment.destination_city,
-        destination_state: shipment.destination_state, loading_on: shipment.loading_on, delivery_on: shipment.delivery_on,
-        weight_tons: format_decimal(shipment.weight_tons), vehicle_type: shipment.vehicle_type,
-        employee_id: shipment.employee_id, forwarding_note: shipment.forwarding_note, notes: shipment.notes, prioritized: shipment.prioritized?,
-        tenant: shipment.tenant
+        **shipment.slice(*CARGO_ATTRIBUTES).symbolize_keys, weight_tons: format_decimal(shipment.weight_tons),
+                                                            freight_rate_type: shipment.freight_rate_type, freight_rate: format_cents(shipment.freight_rate_cents),
+                                                            freight_total: format_cents(shipment.freight_total_cents), tenant: shipment.tenant
       )
       form.cargo_shipment = shipment
       form
@@ -43,12 +57,11 @@ class CargoShipmentForm < BaseForm
   end
 
   def cargo_shipment
-    @cargo_shipment ||= tenant.cargo_shipments.new
+    @cargo_shipment ||= tenant.cargo_shipments.new(created_by: user)
   end
 
   def customers
-    tenant.atua_customers.with_cnpj.or(tenant.atua_customers.where(code: cargo_shipment.customer_code))
-      .order(:name, :code)
+    selectable_customers.or(tenant.atua_customers.where(code: cargo_shipment.customer_code)).order(:name, :code)
   end
 
   def customer
@@ -59,8 +72,9 @@ class CargoShipmentForm < BaseForm
     tenant.cities.activated.or(tenant.cities.where(id: cargo_shipment.origin_city_id)).order(:name, :state)
   end
 
-  def drivers
-    tenant.employees.active_drivers.or(tenant.employees.where(id: cargo_shipment.employee_id)).order(:name)
+  def staff
+    tenant.employees.active_administrative.or(tenant.employees.where(id: [cargo_shipment.negotiator_id, cargo_shipment.operator_id].compact))
+      .order(:name, :id)
   end
 
   def weight_tons_value
@@ -68,20 +82,44 @@ class CargoShipmentForm < BaseForm
   end
 
   def submit
-    cargo_shipment.update!(
-      customer_code:, customer_name: customer_name_value, origin_city_id:, destination_city:, destination_state:, loading_on:, delivery_on:,
-      weight_tons: weight_tons_value, vehicle_type:, employee_id:, forwarding_note:, notes:, prioritized:
-    )
+    cargo_shipment.update!(**attributes.symbolize_keys.slice(*CARGO_ATTRIBUTES), customer_name: customer_name_value, weight_tons: weight_tons_value,
+                                                                                 **freight_attributes)
   end
 
   private
 
   def normalize_fields
-    self.vehicle_type = Array(vehicle_type).compact_blank.map(&:to_s).uniq
-    self.destination_city = destination_city.to_s.squish.presence
+    normalize_lists
+    normalize_texts
     self.destination_state = destination_state.to_s.squish.upcase
-    self.forwarding_note = forwarding_note.to_s.squish.presence
+    self.unloading_contact_phone = unloading_contact_phone.to_s.gsub(/\D/, '').presence
     self.notes = notes.to_s.strip.presence
+  end
+
+  def normalize_lists
+    self.axles = Array(axles).compact_blank.map(&:to_i).uniq.sort
+    self.body_type = Array(body_type).compact_blank.map(&:to_s).uniq
+  end
+
+  def normalize_texts
+    %i[destination_city recipient_name unloading_contact_name delivery_time freight_rate_type].each do |name|
+      public_send(:"#{name}=", public_send(name).to_s.squish.presence)
+    end
+  end
+
+  def selectable_customers
+    customers = tenant.atua_customers.with_cnpj
+    groups = tenant.customer_groups.in_cargo_shipments
+
+    groups.exists? ? customers.where(customer_group_id: groups.select(:id)) : customers
+  end
+
+  def freight_attributes
+    case freight_rate_type
+    when 'per_ton' then { freight_rate_type:, freight_rate_cents: self.class.parse_cents(freight_rate) }
+    when 'full' then { freight_rate_type:, freight_rate_cents: nil, freight_total_cents: self.class.parse_cents(freight_total) }
+    else { freight_rate_type: nil, freight_rate_cents: nil, freight_total_cents: nil }
+    end
   end
 
   def customer_name_value
@@ -94,16 +132,15 @@ class CargoShipmentForm < BaseForm
     errors.add(:delivery_on, :before_loading_on)
   end
 
-  def customer_must_have_a_cnpj
+  def customer_must_be_selectable
     return if customer_code.blank? || customer
 
     errors.add(:customer_code, :invalid)
   end
 
-  def vehicle_type_must_be_known
-    return if (vehicle_type - CargoShipment::VEHICLE_TYPES).empty?
-
-    errors.add(:vehicle_type, :inclusion)
+  def axles_and_body_type_must_be_known
+    errors.add(:axles, :inclusion) unless (axles - CargoShipment::AXLE_OPTIONS).empty?
+    errors.add(:body_type, :inclusion) unless (body_type - CargoShipment::BODY_TYPES).empty?
   end
 
   def weight_tons_must_be_positive
@@ -118,9 +155,17 @@ class CargoShipmentForm < BaseForm
     errors.add(:origin_city_id, :invalid)
   end
 
-  def employee_must_be_a_driver
-    return if employee_id.blank? || drivers.exists?(employee_id)
+  def staff_must_be_selectable
+    %i[negotiator_id operator_id].each do |name|
+      employee_id = public_send(name)
+      errors.add(name, :invalid) if employee_id.present? && !staff.exists?(employee_id)
+    end
+  end
 
-    errors.add(:employee_id, :invalid)
+  def freight_value_must_be_positive
+    name = { 'per_ton' => :freight_rate, 'full' => :freight_total }[freight_rate_type]
+    return if name.nil? || self.class.parse_cents(public_send(name))&.positive?
+
+    errors.add(name, :greater_than, count: 0)
   end
 end

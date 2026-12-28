@@ -1,0 +1,8 @@
+<%# locals: (id:, items:) %>
+
+<%= tag.dl class: 'row detail-list mb-0', id: do %>
+  <% items.each do |name, value| %>
+    <dt class="col-12 col-md-3"><%= CargoShipment.human_attribute_name(name) %></dt>
+    <dd class="col-12 col-md-9 text-break"><%= value.presence || t('tax.blank') %></dd>
+  <% end %>
+<% end %>

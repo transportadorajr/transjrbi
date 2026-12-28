@@ -113,6 +113,21 @@ RSpec.describe CustomerGroupForm do
       expect(customer_group.reload.in_export_summary_at).to be_nil
     end
 
+    it 'lists the group in the cargo shipments and takes it out' do
+      form = described_class.for_customer_group(customer_group)
+      form.assign_attributes(in_cargo_shipments: '1')
+
+      expect(form.save).to be(true)
+      expect(customer_group.reload.in_cargo_shipments_at).to be_present
+
+      form = described_class.for_customer_group(customer_group)
+      expect(form.in_cargo_shipments).to be(true)
+      form.assign_attributes(in_cargo_shipments: '0')
+
+      expect(form.save).to be(true)
+      expect(customer_group.reload.in_cargo_shipments_at).to be_nil
+    end
+
     it 'updates the group keeping its own name available and the activation date' do
       form = described_class.for_customer_group(customer_group)
       form.assign_attributes(terms: "TERRAFEC\nTERRINHA ALIMENTOS", active: '1')

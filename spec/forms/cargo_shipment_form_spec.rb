@@ -5,7 +5,7 @@ RSpec.describe CargoShipmentForm do
   let(:other_tenant) { create(:tenant, name: 'Outra Transportadora Ltda', trade_name: 'Outra') }
   let(:maringa) { create(:city, tenant:, name: 'Maringá', state: 'PR') }
   let(:driver_position) { create(:job_position, tenant:, area_type: 'driver') }
-  let(:mechanic_position) { create(:job_position, tenant:, area_type: 'mechanic') }
+  let(:office) { create(:job_position, tenant:, area_type: 'administrative') }
   let(:carioca) { create(:employee, tenant:, name: 'JOSÉ DA SILVA', nickname: 'CARIOCA', job_position: driver_position) }
   let(:consolata) do
     create(:atua_customer, tenant:, code: 7101, name: 'consolata  marialva', document: '12.345.678/0001-90', document_digits: '12345678000190')
@@ -38,13 +38,45 @@ RSpec.describe CargoShipmentForm do
       expect(form_with(delivery_on: Date.new(2026, 12, 14))).to be_valid
     end
 
-    it 'only accepts the known vehicle types' do
-      expect(form_with(vehicle_type: ['', 'sider', 'rodotrem'])).to be_valid
+    it 'only accepts the known axles and body types' do
+      expect(form_with(axles: ['', '5', '9'], body_type: ['', 'sider'])).to be_valid
 
-      form = form_with(vehicle_type: %w[sider truck])
+      form = form_with(axles: %w[4], body_type: %w[truck])
 
       expect(form).not_to be_valid
-      expect(form.errors.full_messages).to eq(['Tipos de veículo solicitados contém um tipo de veículo desconhecido'])
+      expect(form.errors.full_messages).to eq(['Eixos contém uma quantidade desconhecida', 'Carroceria contém uma carroceria desconhecida'])
+    end
+
+    it 'only accepts a valid delivery time and a phone with the area code' do
+      expect(form_with(delivery_time: '07:00', unloading_contact_phone: '(44) 99999-0000')).to be_valid
+      expect(form_with(delivery_time: '25:00')).not_to be_valid
+      expect(form_with(unloading_contact_phone: '99999-0000')).not_to be_valid
+    end
+
+    it 'requires the value of the chosen freight type' do
+      form = form_with(freight_rate_type: 'per_ton')
+      expect(form).not_to be_valid
+      expect(form.errors.attribute_names).to eq([:freight_rate])
+
+      form = form_with(freight_rate_type: 'full', freight_total: '0,00')
+      expect(form).not_to be_valid
+      expect(form.errors.attribute_names).to eq([:freight_total])
+      expect(form_with(freight_rate_type: 'daily')).not_to be_valid
+    end
+
+    context 'with groups marked as main cargo takers' do
+      let!(:group) { create(:customer_group, tenant:, name: 'GERDAU', in_cargo_shipments_at: Time.current) }
+      let!(:gerdau) do
+        create(:atua_customer, tenant:, code: 7104, name: 'GERDAU', document: '12.345.678/0002-71', document_digits: '12345678000271',
+                               customer_group: group)
+      end
+      let!(:shipment) { create(:cargo_shipment, tenant:, origin_city: maringa, customer: consolata) }
+
+      it 'only offers their customers and keeps the customer of an existing shipment' do
+        expect(described_class.new(tenant:).customers).to eq([gerdau])
+        expect(form_with(customer_code: consolata.code)).not_to be_valid
+        expect(described_class.for_cargo_shipment(shipment).customers).to contain_exactly(gerdau, consolata)
+      end
     end
 
     context 'with customers without a CNPJ or of another tenant' do
@@ -56,7 +88,7 @@ RSpec.describe CargoShipmentForm do
 
         form = form_with(customer_code: person.code)
         expect(form).not_to be_valid
-        expect(form.errors.full_messages).to eq(['Cliente não é um cliente com CNPJ desta empresa'])
+        expect(form.errors.full_messages).to eq(['Cliente tomador não é um dos principais tomadores com CNPJ desta empresa'])
         expect(form_with(customer_code: stranger.code)).not_to be_valid
       end
     end
@@ -72,24 +104,32 @@ RSpec.describe CargoShipmentForm do
       end
     end
 
-    context 'with drivers and other employees' do
-      let!(:mechanic) { create(:employee, tenant:, legal_id: nil, job_position: mechanic_position) }
-      let!(:dismissed) { create(:employee, tenant:, legal_id: nil, job_position: driver_position, dismissed_on: Date.new(2026, 11, 30)) }
+    context 'with administrative and other employees' do
+      let!(:jonas) { create(:employee, tenant:, legal_id: nil, job_position: office) }
+      let!(:dismissed) { create(:employee, tenant:, legal_id: nil, job_position: office, dismissed_on: Date.new(2026, 11, 30)) }
+      let!(:stranger) do
+        create(:employee, tenant: other_tenant, legal_id: nil, job_position: create(:job_position, tenant: other_tenant, area_type: 'administrative'))
+      end
 
-      it 'only accepts an active driver as the forwarded employee' do
-        expect(form_with(employee_id: carioca.id)).to be_valid
-        form = form_with(employee_id: mechanic.id)
-        expect(form).not_to be_valid
-        expect(form.errors.full_messages).to eq(['Motorista não é um motorista ativo'])
-        expect(form_with(employee_id: dismissed.id)).not_to be_valid
+      it 'only accepts active administrative employees of the tenant' do
+        expect(form_with(negotiator_id: jonas.id, operator_id: jonas.id)).to be_valid
+
+        [carioca, dismissed, stranger].each do |employee|
+          form = form_with(negotiator_id: employee.id, operator_id: employee.id)
+          expect(form).not_to be_valid
+          expect(form.errors.attribute_names).to eq(%i[negotiator_id operator_id])
+        end
       end
     end
   end
 
   describe '#save' do
+    let(:user) { create(:user, tenant:) }
+
     it 'creates the shipment with the normalized fields and the name of the customer' do
       form = form_with(destination_city: ' São  Paulo ', delivery_on: Date.new(2026, 12, 16), weight_tons: '37,5',
-                       vehicle_type: ['', 'ls', 'sider_low_side', 'ls'], employee_id: carioca.id, forwarding_note: '  ',
+                       axles: ['', '6', '5', '6'], body_type: ['', 'low_side'], delivery_time: '07:00', recipient_name: '  ',
+                       unloading_contact_phone: '(44) 99999-0000', freight_rate_type: 'per_ton', freight_rate: '100,00', user:,
                        notes: "  Carga paletizada\n", prioritized: '1')
 
       expect { form.save }.to change(CargoShipment, :count).by(1)
@@ -97,34 +137,33 @@ RSpec.describe CargoShipmentForm do
       expect(CargoShipment.last).to have_attributes(
         tenant:, customer_code: 7101, customer_name: 'CONSOLATA MARIALVA', origin_city: maringa, destination_city: 'São Paulo',
         destination_state: 'SP', loading_on: Date.new(2026, 12, 14), delivery_on: Date.new(2026, 12, 16), weight_tons: BigDecimal('37.5'),
-        vehicle_type: %w[ls sider_low_side], employee: carioca, forwarding_note: nil, notes: 'Carga paletizada',
+        axles: [5, 6], body_type: %w[low_side], delivery_time: '07:00', recipient_name: nil, unloading_contact_phone: '44999990000',
+        freight_rate_cents: 100_00, freight_total_cents: 375_000, created_by: user, employee: nil, plate: nil, notes: 'Carga paletizada',
         prioritized?: true, canceled?: false
       )
     end
 
-    context 'when the shipment has vehicle types' do
-      let!(:shipment) { create(:cargo_shipment, tenant:, origin_city: maringa, customer: consolata, vehicle_type: %w[sider rodotrem]) }
-
-      it 'clears them when none is selected' do
-        form = described_class.for_cargo_shipment(shipment)
-        form.assign_attributes(vehicle_type: [''])
-
-        expect(form.save).to be(true)
-        expect(shipment.reload.vehicle_type).to eq([])
+    context 'when the shipment is already forwarded' do
+      let!(:shipment) do
+        create(:cargo_shipment, tenant:, origin_city: maringa, customer: consolata, employee: carioca, plate: 'RHJ4E07', axles: [9],
+                                body_type: %w[sider], freight_rate_type: 'full', freight_total_cents: 500_000, weight_tons: 30)
       end
-    end
 
-    context 'when the forwarded driver was dismissed' do
-      let!(:shipment) { create(:cargo_shipment, tenant:, origin_city: maringa, customer: consolata, employee: carioca) }
-
-      before { carioca.update!(dismissed_on: Date.new(2026, 12, 1)) }
-
-      it 'keeps the driver of the shipment' do
+      it 'keeps the driver, the plate and the full freight and clears the axles' do
         form = described_class.for_cargo_shipment(shipment)
-        form.assign_attributes(weight_tons: '38')
+        form.assign_attributes(weight_tons: '38', axles: [''], body_type: [''])
 
         expect(form.save).to be(true)
-        expect(shipment.reload).to have_attributes(employee: carioca, weight_tons: BigDecimal('38'))
+        expect(shipment.reload).to have_attributes(employee: carioca, plate: 'RHJ4E07', weight_tons: BigDecimal('38'), axles: [], body_type: [],
+                                                   freight_total_cents: 500_000)
+      end
+
+      it 'clears the freight when no type is chosen' do
+        form = described_class.for_cargo_shipment(shipment)
+        form.assign_attributes(freight_rate_type: '')
+
+        expect(form.save).to be(true)
+        expect(shipment.reload).to have_attributes(freight_rate_type: nil, freight_rate_cents: nil, freight_total_cents: nil)
       end
     end
   end

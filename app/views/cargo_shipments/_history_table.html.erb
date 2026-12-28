@@ -1,0 +1,24 @@
+<%# locals: (collection:) %>
+
+<div class="table-responsive">
+  <table class="table app-table align-middle mb-0">
+    <thead>
+      <tr>
+        <th><%= t('cargo_shipments.history.columns.recorded_at') %></th>
+        <th class="d-none d-md-table-cell"><%= t('cargo_shipments.history.columns.user') %></th>
+        <th><%= t('cargo_shipments.history.columns.field') %></th>
+        <th class="d-none d-md-table-cell"><%= t('cargo_shipments.history.columns.before') %></th>
+        <th><%= t('cargo_shipments.history.columns.after') %></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% collection.each do |row| %>
+        <%= render 'history_row', row: %>
+      <% end %>
+    </tbody>
+  </table>
+</div>
+
+<div class="table-pagination">
+  <%= paginate collection %>
+</div>
