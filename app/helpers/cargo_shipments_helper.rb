@@ -50,6 +50,17 @@ module CargoShipmentsHelper
     t('cargo_shipments.weight', weight: number_with_precision(cargo_shipment.weight_tons, precision: 3, strip_insignificant_zeros: true))
   end
 
+  def cargo_shipment_order_number(cargo_shipment)
+    return if cargo_shipment.order_number.blank?
+
+    tag.small(t('cargo_shipments.order_number', number: cargo_shipment.order_number), class: 'd-block text-body-secondary text-break')
+  end
+
+  def cargo_shipment_form_data(cargo_shipment_form)
+    { controller: 'cargo-freight order-number', order_number_customer_codes_value: cargo_shipment_form.order_number_customer_codes,
+      action: 'input->cargo-freight#update change->cargo-freight#update change->order-number#update' }
+  end
+
   def cargo_shipment_forwarding(cargo_shipment)
     driver = cargo_shipment.employee && (cargo_shipment.employee.nickname.presence || cargo_shipment.employee.name)
 
@@ -102,8 +113,8 @@ module CargoShipmentsHelper
   def cargo_shipment_cargo_items(cargo_shipment)
     {
       customer_name: cargo_shipment.customer_name, customer_document: cargo_shipment_customer_document(cargo_shipment),
-      loading_on: l(cargo_shipment.loading_on), delivery: cargo_shipment_delivery(cargo_shipment), origin_city: cargo_shipment_origin(cargo_shipment),
-      destination: cargo_shipment_destination(cargo_shipment), recipient_name: cargo_shipment.recipient_name,
+      order_number: cargo_shipment.order_number, loading_on: l(cargo_shipment.loading_on), delivery: cargo_shipment_delivery(cargo_shipment),
+      origin_city: cargo_shipment_origin(cargo_shipment), destination: cargo_shipment_destination(cargo_shipment), recipient_name: cargo_shipment.recipient_name,
       unloading_contact: cargo_shipment_unloading_contact(cargo_shipment), weight_tons: cargo_shipment_weight(cargo_shipment),
       axles: cargo_shipment_axles(cargo_shipment), body_type: cargo_shipment_body_type(cargo_shipment),
       prioritized: cargo_shipment_priority_label(cargo_shipment), notes: cargo_shipment.notes

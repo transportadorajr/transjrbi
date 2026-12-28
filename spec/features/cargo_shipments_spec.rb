@@ -144,6 +144,7 @@ describe 'Cargo shipments' do
         expect(dl_to_hash('#cargo_shipment_data')).to eq(
           'Cliente tomador' => 'RIO AZUL',
           'CNPJ do cliente' => '12.345.678/0001-90',
+          'Número do pedido' => '-',
           'Data de carregamento' => '14/12/2026',
           'Entrega' => '17/12/2026',
           'Origem' => 'Paranavaí - PR',
@@ -358,6 +359,97 @@ describe 'Cargo shipments' do
       end
     end
 
+    context 'when the customer requires the order number' do
+      let!(:group) do
+        create(:customer_group, tenant:, name: 'INDEMIL', in_cargo_shipments_at: Time.current, requires_order_number_at: Time.current)
+      end
+      let!(:gerdau_group) { create(:customer_group, tenant:, name: 'GERDAU', in_cargo_shipments_at: Time.current) }
+      let!(:indemil) do
+        create(:atua_customer, tenant:, code: 341, name: 'INDEMIL', document: '61.887.899/0001-09', document_digits: '61887899000109',
+                               customer_group: group)
+      end
+      let!(:gerdau) do
+        create(:atua_customer, tenant:, code: 7301, name: 'GERDAU', document: '45.678.901/0001-23', document_digits: '45678901000123',
+                               customer_group: gerdau_group)
+      end
+
+      def choose_customer(name)
+        within('#cargo_shipment_customer_select') do
+          find('.select2-trigger').click
+          find('.select2-option', text: name).click
+        end
+      end
+
+      scenario 'marks the number as required when the customer is chosen and saves only with it', :js do
+        visit new_cargo_shipment_path
+        use_mobile_screen
+
+        expect(page).to have_no_css('[data-order-number-target="field"] abbr')
+        choose_customer('INDEMIL')
+        expect(page).to have_css('[data-order-number-target="field"] abbr')
+        choose_customer('GERDAU')
+        expect(page).to have_no_css('[data-order-number-target="field"] abbr')
+        choose_customer('INDEMIL')
+        select 'Maringá - PR', from: 'Cidade de origem'
+        fill_in 'UF de destino', with: 'SP'
+        click_on 'Cadastrar Carga'
+
+        expect(page).to have_text('Número do pedido não pode ficar em branco')
+        expect(CargoShipment.count).to eq(0)
+        expect(page).to have_css('[data-order-number-target="field"] abbr')
+
+        fill_in 'Número do pedido', with: '4500123'
+        expect do
+          click_on 'Cadastrar Carga'
+          expect(page).to have_text('Carga cadastrada com sucesso.')
+        end.to change(CargoShipment, :count).by(1)
+
+        expect(CargoShipment.last).to have_attributes(customer_code: 341, customer_name: 'INDEMIL', order_number: '4500123')
+        visit cargo_shipments_path
+        expect(page).to have_css('td', text: 'Pedido 4500123')
+      end
+
+      context 'with shipments already registered' do
+        let!(:old) { create(:cargo_shipment, tenant:, origin_city: maringa, customer: indemil, customer_name: 'INDEMIL') }
+        let!(:numbered) { create(:cargo_shipment, tenant:, origin_city: maringa, customer: gerdau, customer_name: 'GERDAU', order_number: '9100') }
+
+        scenario 'demands the number when an old shipment is edited and records it in the history' do
+          visit edit_cargo_shipment_path(old)
+          click_on 'Salvar Alterações'
+          expect(page).to have_text('Número do pedido não pode ficar em branco')
+
+          fill_in 'Número do pedido', with: '4500123'
+          expect { click_on 'Salvar Alterações' }.not_to change(CargoShipment, :count)
+
+          expect(old.reload.order_number).to eq('4500123')
+          expect(dl_to_hash('#cargo_shipment_data')).to include('Número do pedido' => '4500123')
+          expect(html_table_to_rows(table: find('#cargo_shipment_history table')).second[2..]).to eq(['Número do pedido', '', '4500123'])
+        end
+
+        scenario 'still forwards and cancels an old shipment without the number' do
+          visit edit_cargo_shipment_forwarding_path(old)
+          fill_in 'Terceiro ou outro encaminhamento', with: 'AMARAL'
+          click_on 'Salvar encaminhamento'
+          expect(old.reload).to have_attributes(status: :forwarded, order_number: nil)
+
+          click_on 'Cancelar carga'
+          expect(old.reload).to be_canceled
+        end
+
+        scenario 'filters the shipments by the order number' do
+          visit cargo_shipments_path
+          expect(CargoShipment.count).to eq(2)
+
+          within('#filtersModal') do
+            fill_in 'Número do pedido', with: '910'
+            click_on 'Aplicar'
+          end
+
+          expect(html_table_to_rows.drop(1).map(&:third)).to eq(['GERDAU Pedido 9100'])
+        end
+      end
+    end
+
     context 'when filtering by who closed the shipment and by the responsible' do
       let!(:office) { create(:job_position, tenant:, name: 'ANALISTA', area_type: 'administrative') }
       let!(:jonas) { create(:employee, tenant:, name: 'JONAS COMERCIAL', legal_id: nil, job_position: office) }
@@ -386,14 +478,14 @@ describe 'Cargo shipments' do
       let!(:jonas) { create(:employee, tenant:, name: 'JONAS COMERCIAL', legal_id: nil, job_position: office) }
       let!(:shipment) do
         create(:cargo_shipment, tenant:, origin_city: maringa, negotiator: jonas, operator: jonas, created_by: owner, axles: [5, 6],
-                                body_type: %w[low_side], weight_tons: 30, freight_rate_type: 'per_ton', freight_rate_cents: 100_00)
+                                order_number: '4500123', body_type: %w[low_side], weight_tons: 30, freight_rate_type: 'per_ton', freight_rate_cents: 100_00)
       end
 
       scenario 'brings the new columns with the freight', :xlsx_service do
         visit cargo_shipments_path(format: :xlsx)
 
         expect(downloaded_xlsx_records.first).to include(
-          'Quem fechou a carga' => 'JONAS COMERCIAL', 'Responsável pela carga' => 'JONAS COMERCIAL', 'Cadastrada por' => 'Bruna Dona',
+          'Número do pedido' => '4500123', 'Quem fechou a carga' => 'JONAS COMERCIAL', 'Responsável pela carga' => 'JONAS COMERCIAL', 'Cadastrada por' => 'Bruna Dona',
           'Eixos' => '5, 6', 'Carroceria' => 'Grade baixa', 'Modalidade do frete' => 'Por tonelada (R$/t)', 'Valor total do frete' => 3000
         )
       end

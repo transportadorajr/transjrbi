@@ -79,6 +79,34 @@ RSpec.describe CargoShipmentForm do
       end
     end
 
+    context 'with a group that requires the order number' do
+      let!(:group) { create(:customer_group, tenant:, name: 'INDEMIL', requires_order_number_at: Time.current) }
+      let!(:indemil) { create(:atua_customer, tenant:, code: 341, name: 'INDEMIL', document_digits: '61887899000109', customer_group: group) }
+      let!(:other_group) { create(:customer_group, tenant: other_tenant, name: 'CONSOLATA', requires_order_number_at: Time.current) }
+      let!(:stranger) { create(:atua_customer, tenant: other_tenant, code: consolata.code, customer_group: other_group) }
+
+      it 'requires the number only for the customers of the group' do
+        form = form_with(customer_code: indemil.code, order_number: '   ')
+
+        expect(form).not_to be_valid
+        expect(form.errors.full_messages).to eq(['Número do pedido não pode ficar em branco'])
+        expect(form_with(customer_code: indemil.code, order_number: '4500/A')).to be_valid
+        expect(form_with).to be_valid
+      end
+
+      it 'lists only the codes of the customers of the tenant that require it' do
+        expect(described_class.new(tenant:).order_number_customer_codes).to eq([341])
+      end
+    end
+
+    it 'limits the length of the order number' do
+      expect(form_with(order_number: '1' * 60)).to be_valid
+
+      form = form_with(order_number: '1' * 61)
+      expect(form).not_to be_valid
+      expect(form.errors.attribute_names).to eq([:order_number])
+    end
+
     context 'with customers without a CNPJ or of another tenant' do
       let!(:person) { create(:atua_customer, tenant:, code: 7102, document: '123.456.789-01', document_digits: '12345678901') }
       let!(:stranger) { create(:atua_customer, tenant: other_tenant, code: 7103) }
@@ -127,7 +155,7 @@ RSpec.describe CargoShipmentForm do
     let(:user) { create(:user, tenant:) }
 
     it 'creates the shipment with the normalized fields and the name of the customer' do
-      form = form_with(destination_city: ' São  Paulo ', delivery_on: Date.new(2026, 12, 16), weight_tons: '37,5',
+      form = form_with(order_number: ' 4500  A ', destination_city: ' São  Paulo ', delivery_on: Date.new(2026, 12, 16), weight_tons: '37,5',
                        axles: ['', '6', '5', '6'], body_type: ['', 'low_side'], delivery_time: '07:00', recipient_name: '  ',
                        unloading_contact_phone: '(44) 99999-0000', freight_rate_type: 'per_ton', freight_rate: '100,00', user:,
                        notes: "  Carga paletizada\n", prioritized: '1')
@@ -135,7 +163,7 @@ RSpec.describe CargoShipmentForm do
       expect { form.save }.to change(CargoShipment, :count).by(1)
 
       expect(CargoShipment.last).to have_attributes(
-        tenant:, customer_code: 7101, customer_name: 'CONSOLATA MARIALVA', origin_city: maringa, destination_city: 'São Paulo',
+        tenant:, order_number: '4500 A', customer_code: 7101, customer_name: 'CONSOLATA MARIALVA', origin_city: maringa, destination_city: 'São Paulo',
         destination_state: 'SP', loading_on: Date.new(2026, 12, 14), delivery_on: Date.new(2026, 12, 16), weight_tons: BigDecimal('37.5'),
         axles: [5, 6], body_type: %w[low_side], delivery_time: '07:00', recipient_name: nil, unloading_contact_phone: '44999990000',
         freight_rate_cents: 100_00, freight_total_cents: 375_000, created_by: user, employee: nil, plate: nil, notes: 'Carga paletizada',

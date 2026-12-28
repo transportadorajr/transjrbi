@@ -1,5 +1,5 @@
 <%= simple_form_for(cargo_shipment_form, url: cargo_shipment_form_url(cargo_shipment_form),
-                                         data: { controller: 'cargo-freight', action: 'input->cargo-freight#update change->cargo-freight#update' }) do |f| %>
+                                         data: cargo_shipment_form_data(cargo_shipment_form)) do |f| %>
   <div class="card form-card mb-4">
     <div class="form-card-header">
       <p class="form-card-title"><%= t('cargo_shipments.form.cargo_data') %></p>
@@ -7,10 +7,14 @@
     </div>
     <div class="form-card-body">
       <div class="row g-3">
-        <div class="col-12">
+        <div class="col-12 col-lg-8" data-order-number-target="customer">
           <%= f.label :customer_code, required: true, for: nil, id: 'cargo_shipment_customer_select_label', class: 'form-label' %>
           <%= cargo_shipment_customer_field(cargo_shipment_form, f) %>
           <%= tag.div t('cargo_shipments.form.customer_hint'), class: 'form-text' %>
+        </div>
+        <div class="col-12 col-lg-4" data-order-number-target="field">
+          <%= f.input :order_number, required: true, hint: t('cargo_shipments.form.order_number_hint'),
+                                     input_html: { class: 'form-control', autocomplete: 'off', maxlength: CargoShipmentForm::ORDER_NUMBER_LENGTH } %>
         </div>
         <div class="col-12 col-lg-4">
           <%= f.input :loading_on, as: :string, required: true, input_html: { class: 'form-control', type: :date } %>

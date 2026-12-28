@@ -520,6 +520,7 @@ pt-BR:
         customer_name: Cliente tomador
         customer_code: CNPJ do cliente
         customer_document: CNPJ do cliente
+        order_number: Número do pedido
         delivery: Entrega
         delivery_on: Data de entrega
         delivery_time: Horário de entrega
@@ -659,6 +660,8 @@ pt-BR:
         in_export_summary_at: Entra no resumo da exportação desde
         in_cargo_shipments: Programação de embarques
         in_cargo_shipments_at: Principal tomador da programação desde
+        requires_order_number: Número do pedido
+        requires_order_number_at: Exige número do pedido desde
       product_group:
         name: Nome
         parent: Grupo
@@ -1407,6 +1410,7 @@ pt-BR:
         pays_advance_icms: JR paga a guia de ICMS antecipado
         in_export_summary: Entra no resumo da exportação
         in_cargo_shipments: Principal tomador na programação de embarques
+        requires_order_number: Exige número do pedido na programação de embarques
       product_group_form:
         name: Nome
         parent_id: Grupo
@@ -1423,6 +1427,7 @@ pt-BR:
         active: Ativa
       cargo_shipment_form:
         customer_code: Cliente tomador
+        order_number: Número do pedido
         origin_city_id: Cidade de origem
         destination_city: Cidade de destino
         destination_state: UF de destino
@@ -3422,6 +3427,9 @@ pt-BR:
       cargo_shipments:
         listed: Sim, os clientes do grupo aparecem no cadastro de carga
         not_listed: Não, os clientes do grupo não aparecem no cadastro de carga
+      order_number:
+        required: Obrigatório no cadastro de carga
+        optional: Opcional no cadastro de carga
     new:
       title: Novo Grupo
       back: Voltar para grupos de clientes
@@ -3458,6 +3466,8 @@ pt-BR:
       in_cargo_shipments_hint: >-
         Marque para os clientes deste grupo aparecerem como Cliente tomador no cadastro de carga da Programação de
         embarques.
+      requires_order_number_hint: >-
+        Marque para a carga dos clientes deste grupo só ser salva com o Número do pedido.
   product_groups:
     unclassified_alert:
       title:
@@ -6312,6 +6322,7 @@ pt-BR:
       'no': Não
     city_state: '%{city} - %{state}'
     weight: '%{weight} t'
+    order_number: Pedido %{number}
     driver_with_nickname: '%{name} (%{nickname})'
     axles: '%{axles} eixos'
     or: ' ou '
@@ -6414,6 +6425,7 @@ pt-BR:
       cargo_data_text: Cadastre a carga sem motorista nem placa. Ela fica disponível na aba Encaminhamento.
       customer_placeholder: Busque pelo nome ou CNPJ
       customer_hint: Principais tomadores, marcados em Grupos de clientes. Digite o CNPJ, com ou sem pontuação, para achar a empresa certa.
+      order_number_hint: Obrigatório para os clientes que exigem o pedido, como marcado em Grupos de clientes.
       delivery_on_hint: Opcional. Quando a carga precisa chegar ao destino.
       delivery_time_hint: 'Opcional. Ex.: 07:00.'
       axles_placeholder: Selecione os eixos aceitos

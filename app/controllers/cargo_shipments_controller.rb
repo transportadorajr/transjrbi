@@ -1,9 +1,10 @@
 class CargoShipmentsController < BaseController
   LISTED_ASSOCIATIONS = %i[origin_city employee customer negotiator operator created_by].freeze
-  PERMITTED_ATTRIBUTES = %i[customer_code origin_city_id destination_city destination_state loading_on delivery_on delivery_time weight_tons
-                            recipient_name unloading_contact_name unloading_contact_phone negotiator_id operator_id notes prioritized].freeze
+  PERMITTED_ATTRIBUTES = %i[customer_code order_number origin_city_id destination_city destination_state loading_on delivery_on delivery_time
+                            weight_tons recipient_name unloading_contact_name unloading_contact_phone negotiator_id operator_id notes prioritized].freeze
 
   has_scope :by_customer_name, as: :customer_name
+  has_scope :by_order_number, as: :order_number
   has_scope :by_origin_macro_region, as: :macro_region_id
   has_scope :loading_from, as: :loading_from, default: -> { Date.current.iso8601 }
   has_scope :loading_until, as: :loading_until

@@ -15,15 +15,17 @@ caminhões vão descarregar.
 2. Escolha o **Cliente tomador**, buscando pelo nome ou pelo CNPJ, e preencha a **Data de
    carregamento**, a **Cidade de origem** e a **UF de destino**. A **Cidade de destino** é
    opcional: deixe em branco quando só o estado for conhecido.
-3. Se quiser, preencha os campos opcionais:
+3. Preencha o **Número do pedido** quando o cliente exigir, como a Indemil: sem ele a carga não é
+   salva. Para os outros clientes o campo é opcional.
+4. Se quiser, preencha os campos opcionais:
    - **Data de entrega** e **Horário de entrega**.
    - **Toneladas**, **Eixos** (5, 6, 7 ou 9) e **Carroceria** (sider ou grade baixa). Dá para
      marcar mais de uma opção, por exemplo 5 ou 6 eixos com grade baixa.
    - **Cliente de destino** e o nome e o telefone/WhatsApp do **contato na descarga**.
    - **Quem fechou a carga** e **Responsável pela carga**.
    - **Observações**, inclusive o local de retirada.
-4. Marque **Carga prioritária** para destacar a carga em amarelo na lista.
-5. Toque em **Cadastrar Carga**. Não é preciso informar motorista nem placa: a carga fica
+5. Marque **Carga prioritária** para destacar a carga em amarelo na lista.
+6. Toque em **Cadastrar Carga**. Não é preciso informar motorista nem placa: a carga fica
    disponível na aba **Encaminhamento**.
 
 A cidade de origem é escolhida entre as cidades cadastradas em **Cadastros > Cidades**.
@@ -31,6 +33,11 @@ A cidade de origem é escolhida entre as cidades cadastradas em **Cadastros > Ci
 O **Cliente tomador** mostra os clientes dos grupos marcados como **Principal tomador na
 programação de embarques**, no cadastro do grupo de clientes. Para incluir outro cliente, marque
 o grupo dele.
+
+O **Número do pedido** é obrigatório para os clientes dos grupos marcados como **Exige número do
+pedido na programação de embarques**, também no cadastro do grupo. Ele aparece abaixo do nome do
+cliente na lista, na página da carga, no histórico e no Excel, e não vai na mensagem ao motorista.
+Uma carga antiga sem o número continua podendo ser encaminhada, mas pede o número quando for alterada.
 
 **Quem fechou a carga** e **Responsável pela carga** mostram os funcionários ativos da área
 administrativa. Se faltar alguém, cadastre a pessoa no RH.
@@ -165,7 +172,7 @@ também ficam registrados. O histórico começa em 28/12/2026: alterações ante
 ## Filtros e exportação
 
 A lista mostra, de início, as cargas com carregamento de hoje em diante, ordenadas pela data.
-No botão de filtros é possível escolher outro período, o cliente, a região de origem, quem
+No botão de filtros é possível escolher outro período, o cliente, o número do pedido, a região de origem, quem
 fechou a carga, o responsável e a situação. Os quadros no topo contam as cargas abertas, encaminhadas e canceladas do filtro
 escolhido. A lista pode ser exportada em PDF e em Excel; o Excel traz também uma aba com os
 caminhões a alocar.

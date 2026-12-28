@@ -1,9 +1,11 @@
 class CargoShipmentForm < BaseForm
-  CARGO_ATTRIBUTES = %i[customer_code origin_city_id destination_city destination_state loading_on delivery_on delivery_time axles body_type
-                        recipient_name unloading_contact_name unloading_contact_phone negotiator_id operator_id notes prioritized].freeze
+  CARGO_ATTRIBUTES = %i[customer_code order_number origin_city_id destination_city destination_state loading_on delivery_on delivery_time axles
+                        body_type recipient_name unloading_contact_name unloading_contact_phone negotiator_id operator_id notes prioritized].freeze
+  ORDER_NUMBER_LENGTH = 60
   PHONE_FORMAT = /\A\d{10,11}\z/
 
   attribute :customer_code, :integer
+  attribute :order_number, :string
   attribute :origin_city_id, :integer
   attribute :destination_city, :string
   attribute :destination_state, :string
@@ -27,6 +29,8 @@ class CargoShipmentForm < BaseForm
   before_validation :normalize_fields
 
   validates :customer_code, :origin_city_id, :destination_state, :loading_on, presence: true
+  validates :order_number, presence: true, if: :order_number_required?
+  validates :order_number, length: { maximum: ORDER_NUMBER_LENGTH }
   validates :destination_state, format: { with: /\A[A-Z]{2}\z/ }, allow_blank: true
   validates :delivery_time, format: { with: CargoShipment::DELIVERY_TIME_FORMAT }, allow_nil: true
   validates :unloading_contact_phone, format: { with: PHONE_FORMAT }, allow_nil: true
@@ -68,6 +72,14 @@ class CargoShipmentForm < BaseForm
     @customer ||= customers.find_by(code: customer_code) if customer_code
   end
 
+  def order_number_required?
+    customer&.customer_group&.requires_order_number? || false
+  end
+
+  def order_number_customer_codes
+    customers.where(customer_group_id: tenant.customer_groups.requires_order_number.select(:id)).pluck(:code)
+  end
+
   def origin_cities
     tenant.cities.activated.or(tenant.cities.where(id: cargo_shipment.origin_city_id)).order(:name, :state)
   end
@@ -102,7 +114,7 @@ class CargoShipmentForm < BaseForm
   end
 
   def normalize_texts
-    %i[destination_city recipient_name unloading_contact_name delivery_time freight_rate_type].each do |name|
+    %i[order_number destination_city recipient_name unloading_contact_name delivery_time freight_rate_type].each do |name|
       public_send(:"#{name}=", public_send(name).to_s.squish.presence)
     end
   end
