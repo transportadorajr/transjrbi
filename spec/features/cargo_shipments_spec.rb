@@ -539,24 +539,37 @@ describe 'Cargo shipments' do
       expect(WebMock).not_to have_requested(:any, /gerensat/)
     end
 
-    scenario 'shows that the truck is at the base' do
-      position.update!(address: 'Prx Rua Joo Rotta, MARING - PR', reference: 'em Base Transportadora Jr, Maringa, Pr')
+    context 'when it is inside the base area' do
+      before { position.update!(address: 'Prx Rua Joo Rotta, MARING - PR', reference: 'em Base Transportadora Jr, Maringa, Pr') }
 
-      visit cargo_shipments_path
+      scenario 'shows that the truck is at the base' do
+        visit cargo_shipments_path
 
-      expect(VehiclePosition.count).to eq(1)
-      within('#cargo_supply') do
-        expect(html_table_to_rows(table: find('table'))[1][6]).to eq('Na base · Maringá - PR · faltam 320 km Posição de 14/12/2026 08:50')
+        expect(Atua::Manifest.count).to eq(2)
+        expect(VehiclePosition.count).to eq(1)
+        within('#cargo_supply') do
+          expect(html_table_to_rows(table: find('table'))[1]).to eq(
+            ['CARIOCA', 'RHJ4E07', 'Rodotrem', 'Maringá - PR', '12/12/2026', '15/12/2026 08:30 No prazo',
+             'Na base · Maringá - PR · faltam 320 km Posição de 14/12/2026 08:50', 'Chegando', '', ''],
+          )
+        end
       end
     end
 
-    scenario 'shows the whole address when it has no city' do
-      position.update!(address: 'BR-376, km 180', remaining_distance_meters: nil)
+    context 'when its address has no city' do
+      before { position.update!(address: 'BR-376, km 180', remaining_distance_meters: nil) }
 
-      visit cargo_shipments_path
+      scenario 'shows the whole address' do
+        visit cargo_shipments_path
 
-      within('#cargo_supply') do
-        expect(html_table_to_rows(table: find('table'))[1][6]).to eq('BR-376, km 180 Posição de 14/12/2026 08:50')
+        expect(Atua::Manifest.count).to eq(2)
+        expect(VehiclePosition.count).to eq(1)
+        within('#cargo_supply') do
+          expect(html_table_to_rows(table: find('table'))[1]).to eq(
+            ['CARIOCA', 'RHJ4E07', 'Rodotrem', 'Maringá - PR', '12/12/2026', '15/12/2026 08:30 No prazo',
+             'BR-376, km 180 Posição de 14/12/2026 08:50', 'Chegando', '', ''],
+          )
+        end
       end
     end
 
