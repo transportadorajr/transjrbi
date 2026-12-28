@@ -1,13 +1,13 @@
-<%# locals: (collection:, param_name:) %>
+<%# locals: (collection:, param_name:, anchor:, scope: nil) %>
 
 <div class="table-responsive">
   <table class="table app-table align-middle mb-0">
     <thead>
       <tr>
-        <th><%= t('truck_destinations.columns.driver') %></th>
+        <%= sortable_header(t('truck_destinations.columns.driver'), :driver, anchor:, scope:) %>
         <th class="d-none d-lg-table-cell"><%= t('truck_destinations.columns.truck_group') %></th>
         <th><%= t('truck_destinations.columns.city') %></th>
-        <th><%= t('truck_destinations.columns.arrival') %></th>
+        <%= sortable_header(t('truck_destinations.columns.arrival'), :arrival, anchor:, scope:) %>
         <th class="d-none d-md-table-cell"><%= t('truck_destinations.columns.return_shipment') %></th>
       </tr>
     </thead>

@@ -129,7 +129,8 @@ Cada região tem um cartão com:
 
 Toque no cartão para ver só os caminhões da região na lista abaixo. Para voltar, toque em **Ver todas
 as regiões**. O período começa em hoje e vai até seis dias à frente; no botão de filtros dá para
-escolher outro, de até 31 dias, a região e o tipo de conjunto. A lista pode ser exportada em Excel.
+escolher outro, de até 31 dias, a região e o tipo de conjunto. Toque em **Motorista** ou
+**Previsão**, no topo da lista, para mudar a ordem. A lista pode ser exportada em Excel.
 
 ### De onde vêm os dados
 

@@ -29,7 +29,7 @@ class TruckDestinationFilterForm < BaseForm
   def end_date_must_be_within_the_limit
     if end_date < start_date
       errors.add(:end_date, :before_start_date)
-    elsif period.count > MAXIMUM_DAYS
+    elsif end_date - start_date >= MAXIMUM_DAYS
       errors.add(:end_date, :period_too_long, count: MAXIMUM_DAYS)
     end
   end

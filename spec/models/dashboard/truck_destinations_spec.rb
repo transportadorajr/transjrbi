@@ -63,12 +63,18 @@ RSpec.describe Dashboard::TruckDestinations do
       expect(destinations.undated_rows).to eq([])
     end
 
-    it 'uses the tracked arrival when it is later than the delivery date, and ignores an earlier one' do
-      tracked = create(:vehicle_position, tenant:, plate: trip.plate, estimated_arrival_at: Time.zone.local(2026, 12, 16, 18))
-      expect(destinations.rows.sole).to have_attributes(expected_on: Date.new(2026, 12, 16), arrival_at: tracked.estimated_arrival_at)
+    context 'with the truck tracked' do
+      let!(:tracked) { create(:vehicle_position, tenant:, plate: trip.plate, estimated_arrival_at: Time.zone.local(2026, 12, 16, 18)) }
 
-      tracked.update!(estimated_arrival_at: Time.zone.local(2026, 12, 14, 18))
-      expect(described_class.new(tenant:, period: destinations.period).rows.sole).to have_attributes(expected_on: Date.new(2026, 12, 15), arrival_at: nil)
+      it 'uses the tracked arrival when it is later than the delivery date' do
+        expect(destinations.rows.sole).to have_attributes(expected_on: Date.new(2026, 12, 16), arrival_at: tracked.estimated_arrival_at)
+      end
+
+      it 'ignores a tracked arrival earlier than the delivery date' do
+        tracked.update!(estimated_arrival_at: Time.zone.local(2026, 12, 14, 18))
+
+        expect(destinations.rows.sole).to have_attributes(expected_on: Date.new(2026, 12, 15), arrival_at: nil)
+      end
     end
 
     it 'shows today a delivery that is late' do
@@ -77,14 +83,19 @@ RSpec.describe Dashboard::TruckDestinations do
       expect(destinations.rows.sole).to have_attributes(expected_on: Date.new(2026, 12, 13), arrival_on: Date.new(2026, 12, 14), late?: true)
     end
 
-    it 'links the next shipment of the driver as the return' do
+    it 'has no return while the driver has no other shipment' do
       expect(destinations.rows.sole.return_shipment).to be_nil
+    end
 
-      back = create_shipment(employee: carioca, loading_on: Date.new(2026, 12, 15), destination_city: 'Maringá', destination_state: 'PR',
-                             delivery_on: Date.new(2026, 12, 17))
-      updated = described_class.new(tenant:, period: destinations.period)
+    context 'with a next shipment of the driver' do
+      let!(:back) do
+        create_shipment(employee: carioca, loading_on: Date.new(2026, 12, 15), destination_city: 'Maringá', destination_state: 'PR',
+                        delivery_on: Date.new(2026, 12, 17))
+      end
 
-      expect(updated.rows.map { |row| [row.shipment, row.return_shipment] }).to eq([[current, back], [back, nil]])
+      it 'links it as the return' do
+        expect(destinations.rows.map { |row| [row.shipment, row.return_shipment] }).to eq([[current, back], [back, nil]])
+      end
     end
   end
 
@@ -106,19 +117,49 @@ RSpec.describe Dashboard::TruckDestinations do
     let!(:third_party) { create_shipment(forwarding_note: 'AMARAL', delivery_on: Date.new(2026, 12, 16)) }
     let!(:canceled) { create_shipment(employee: carioca, canceled_at: Time.current, delivery_on: Date.new(2026, 12, 16)) }
     let!(:delivered) { create_shipment(employee: carioca, loading_on: Date.new(2026, 12, 10), delivery_on: Date.new(2026, 12, 13)) }
-    let!(:other_tenant) { create(:cargo_shipment, delivery_on: Date.new(2026, 12, 16)) }
+    let!(:other_tenant) { create(:tenant) }
+    let!(:stranger) do
+      create(:cargo_shipment, tenant: other_tenant, employee: create(:employee, tenant: other_tenant), delivery_on: Date.new(2026, 12, 16))
+    end
     let!(:third_party_trip) { create_fleet_trip(tenant, 777, city: 'Rio de Janeiro', state: 'RJ', started_on: Date.new(2026, 12, 13)) }
 
     it 'ignores third parties, canceled and delivered shipments and other tenants' do
-      other_tenant.update!(employee: create(:employee, tenant: other_tenant.tenant))
-
       expect(destinations.regions).to eq([])
     end
 
-    it 'keeps the trip of an own truck whose driver has no employee' do
-      create(:atua_vehicle, tenant:, plate: third_party_trip.plate, ownership: Atua::Vehicle::OWN_OWNERSHIP, category: Atua::Vehicle::TRACTOR_CATEGORY)
+    context 'when the truck of the trip is of the own fleet' do
+      let!(:vehicle) do
+        create(:atua_vehicle, tenant:, plate: third_party_trip.plate, ownership: Atua::Vehicle::OWN_OWNERSHIP, category: Atua::Vehicle::TRACTOR_CATEGORY)
+      end
 
-      expect(destinations.undated_rows.map(&:plate)).to eq([third_party_trip.plate])
+      it 'keeps the trip even without an employee for the driver' do
+        expect(destinations.undated_rows.map(&:plate)).to eq([vehicle.plate])
+      end
+    end
+  end
+
+  context 'when the destinations of the trips have no state' do
+    let!(:pato) { create_driver('PATO', 502) }
+    let!(:without_state) { create_fleet_trip(tenant, 501, city: 'Exterior', state: nil, started_on: Date.new(2026, 12, 13)) }
+    let!(:with_state) { create_fleet_trip(tenant, 502, city: 'Niterói', state: 'RJ', started_on: Date.new(2026, 12, 13)) }
+
+    it 'still orders the regions' do
+      expect(destinations.regions.map(&:key)).to eq(%w[-uncovered RJ-uncovered])
+    end
+  end
+
+  describe '.sorted' do
+    let!(:elcio) { create_driver('ÉLCIO', 502) }
+    let!(:shipments) do
+      [create_shipment(employee: elcio, delivery_on: Date.new(2026, 12, 15)), create_shipment(employee: carioca, delivery_on: Date.new(2026, 12, 16))]
+    end
+
+    it 'sorts by the driver or the arrival and keeps the order for an unknown column' do
+      names = ->(column, direction) { described_class.sorted(destinations.rows, column, direction).map(&:driver_name) }
+
+      expect(names.call('driver', 'asc')).to eq(%w[CARIOCA ÉLCIO])
+      expect(names.call('arrival', 'desc')).to eq(%w[CARIOCA ÉLCIO])
+      expect(names.call('other', 'asc')).to eq(%w[ÉLCIO CARIOCA])
     end
   end
 end

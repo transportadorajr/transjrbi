@@ -2,6 +2,10 @@ module Dashboard
   class TruckDestinations
     DAYS_LOADED_BEFORE_TRIP = 3.days
     DAYS_LOADED_AFTER_TRIP = 1.day
+    SORT_VALUES = {
+      'driver' => ->(row) { I18n.transliterate(row.driver_name.to_s).downcase },
+      'arrival' => ->(row) { row.expected_on || row.started_on },
+    }.freeze
 
     Row = Data.define(:driver_code, :driver_name, :employee, :plate, :truck_group, :city, :state, :macro_region, :started_on, :trip, :shipment,
                       :expected_on, :arrival_on, :arrival_at, :return_shipment) do
@@ -36,6 +40,16 @@ module Dashboard
 
     attr_reader :period
 
+    class << self
+      def sorted(rows, column, direction)
+        value = SORT_VALUES[column.to_s]
+        return rows if value.nil?
+
+        sorted = rows.sort_by.with_index { |row, index| [value.call(row), index] }
+        direction.to_s == 'desc' ? sorted.reverse : sorted
+      end
+    end
+
     def initialize(tenant:, period:, truck_group_id: nil, date: Date.current)
       @tenant = tenant
       @period = period
@@ -54,7 +68,7 @@ module Dashboard
 
     def regions
       @regions ||= (rows + undated_rows).group_by(&:region_key).map { |key, grouped| region_for(key, grouped) }
-        .sort_by { |region| [-region.rows.size, -region.undated_count, region.macro_region&.name || region.state] }
+        .sort_by { |region| [-region.rows.size, -region.undated_count, (region.macro_region&.name || region.state).to_s] }
     end
 
     private

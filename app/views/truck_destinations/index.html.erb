@@ -26,7 +26,7 @@
     </div>
     <div class="table-card-body">
       <% if @trucks.any? %>
-        <%= render 'table', collection: @trucks, param_name: :page %>
+        <%= render 'table', collection: @trucks, param_name: :page, anchor: 'truck_destinations' %>
       <% else %>
         <%= render 'shared/no_content', message: t('.no_trucks') %>
       <% end %>
@@ -42,7 +42,7 @@
     </div>
     <div class="table-card-body">
       <% if @undated_trucks.any? %>
-        <%= render 'table', collection: @undated_trucks, param_name: :undated_page %>
+        <%= render 'table', collection: @undated_trucks, param_name: :undated_page, anchor: 'undated_trucks', scope: :undated %>
       <% else %>
         <%= render 'shared/no_content' %>
       <% end %>

@@ -77,6 +77,19 @@ describe 'Truck destinations' do
       expect(page).to have_text('Chegada até não pode ser anterior à data inicial')
     end
 
+    scenario 'sorts the trucks by the header and keeps the sort in the filters' do
+      visit truck_destinations_path
+      within('#truck_destinations') { 2.times { click_link 'Previsão' } }
+
+      expect(page).to have_current_path(truck_destinations_path(sort: 'arrival', direction: 'desc'), ignore_query: false)
+      expect(html_table_to_rows(table: find('#truck_destinations table')).drop(1).map(&:third)).to eq(['Maringá - PR', 'Rio de Janeiro - RJ'])
+      expect(page).to have_field('sort', type: :hidden, with: 'arrival')
+
+      within('#undated_trucks') { click_link 'Motorista' }
+      expect(page).to have_css('#undated_trucks th[aria-sort="ascending"]', text: 'Motorista')
+      expect(page).to have_css('#truck_destinations th[aria-sort="descending"]', text: 'Previsão')
+    end
+
     scenario 'exports every truck, dated or not', :xlsx_service do
       visit truck_destinations_path(format: :xlsx)
 
@@ -103,6 +116,7 @@ describe 'Truck destinations' do
     scenario 'pages the trucks keeping the period' do
       visit truck_destinations_path(start_date: '2026-12-15', page: 2)
 
+      expect(CargoShipment.count).to eq(shipments.size)
       expect(page).to have_css('#truck_destinations tbody tr', count: 1)
       expect(page).to have_css('#truck_destinations .pagination a[href*="start_date=2026-12-15"]')
     end
