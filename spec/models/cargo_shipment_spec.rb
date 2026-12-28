@@ -19,14 +19,17 @@ RSpec.describe CargoShipment do
       expect(shipment.errors.attribute_names).to contain_exactly(:axles, :delivery_time, :plate)
     end
 
-    it 'does not accept employees or users of another tenant' do
-      other_tenant = create(:tenant)
-      employee = create(:employee, tenant: other_tenant)
-      shipment = build(:cargo_shipment, tenant:, origin_city: maringa, employee:, negotiator: employee, operator: employee,
-                                        created_by: create(:user, tenant: other_tenant))
+    context 'with employees and users of another tenant' do
+      let!(:other_tenant) { create(:tenant) }
+      let!(:employee) { create(:employee, tenant: other_tenant) }
+      let!(:user) { create(:user, tenant: other_tenant) }
 
-      expect(shipment).not_to be_valid
-      expect(shipment.errors.attribute_names).to contain_exactly(:employee, :negotiator, :operator, :created_by)
+      it 'does not accept them' do
+        shipment = build(:cargo_shipment, tenant:, origin_city: maringa, employee:, negotiator: employee, operator: employee, created_by: user)
+
+        expect(shipment).not_to be_valid
+        expect(shipment.errors.attribute_names).to contain_exactly(:employee, :negotiator, :operator, :created_by)
+      end
     end
 
     it 'does not accept a weight that is not positive' do
@@ -34,6 +37,20 @@ RSpec.describe CargoShipment do
 
       expect(shipment).not_to be_valid
       expect(shipment.errors.attribute_names).to eq([:weight_tons])
+    end
+  end
+
+  describe '.staff_of' do
+    let!(:office) { create(:job_position, tenant:, area_type: 'administrative') }
+    let!(:active) { create(:employee, tenant:, name: 'ANA', legal_id: nil, job_position: office) }
+    let!(:dismissed) { create(:employee, tenant:, name: 'BETO', legal_id: nil, job_position: office, dismissed_on: Date.yesterday) }
+    let!(:unlisted) { create(:employee, tenant:, name: 'CAIO', legal_id: nil, job_position: office, dismissed_on: Date.yesterday) }
+    let!(:driver) { create(:employee, tenant:, name: 'DAVI', legal_id: nil, job_position: create(:job_position, tenant:, area_type: 'driver')) }
+    let!(:shipment) { create(:cargo_shipment, tenant:, origin_city: maringa, negotiator: dismissed) }
+
+    it 'brings the active administrative employees and the ones already in a shipment' do
+      expect(tenant.employees.active_administrative).to eq([active])
+      expect(described_class.staff_of(tenant)).to eq([active, dismissed])
     end
   end
 

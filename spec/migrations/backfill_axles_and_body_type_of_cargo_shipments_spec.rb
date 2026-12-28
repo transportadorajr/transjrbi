@@ -13,23 +13,29 @@ RSpec.describe BackfillAxlesAndBodyTypeOfCargoShipments do
     end
   end
 
-  it 'converts every old vehicle type to axles and body types' do
-    expected = {
-      %w[rodotrem] => [[9], []], %w[fourth_axle_low_side] => [[7], %w[low_side]], %w[ls] => [[6], []], %w[sider] => [[], %w[sider]],
-      %w[sider_low_side] => [[], %w[sider low_side]], %w[sider rodotrem] => [[9], %w[sider]], [] => [[], []]
-    }
-    shipments = expected.keys.index_with { |types| shipment_with(*types) }
+  context 'with shipments of every old vehicle type' do
+    let(:expected) do
+      {
+        %w[rodotrem] => [[9], []], %w[fourth_axle_low_side] => [[7], %w[low_side]], %w[ls] => [[6], []], %w[sider] => [[], %w[sider]],
+        %w[sider_low_side] => [[], %w[sider low_side]], %w[sider rodotrem] => [[9], %w[sider]], [] => [[], []]
+      }
+    end
+    let!(:shipments) { expected.keys.index_with { |types| shipment_with(*types) } }
 
-    migration.up
+    it 'converts them to axles and body types' do
+      migration.up
 
-    expect(shipments.transform_values { |shipment| shipment.reload.values_at(:axles, :body_type) }).to eq(expected)
+      expect(shipments.transform_values { |shipment| shipment.reload.values_at(:axles, :body_type) }).to eq(expected)
+    end
   end
 
-  it 'keeps the axles of a shipment already converted' do
-    shipment = shipment_with('ls', axles: [5])
+  context 'with a shipment already converted' do
+    let!(:shipment) { shipment_with('ls', axles: [5]) }
 
-    migration.up
+    it 'keeps its axles' do
+      migration.up
 
-    expect(shipment.reload.axles).to eq([5])
+      expect(shipment.reload.axles).to eq([5])
+    end
   end
 end

@@ -669,13 +669,23 @@ describe 'Cargo shipments' do
       let!(:access) { create(:access, user: operator, resource:, reads: true, creates: true) }
       let!(:freight) { create(:resource, name: 'Valores do frete da carga', slug: 'cargo_shipment_freight') }
       let!(:freight_access) { create(:access, user: operator, resource: freight, reads: true, creates: true) }
+      let!(:customer) { create(:atua_customer, tenant:, code: 7502, document: '67.890.123/0001-45', document_digits: '67890123000145') }
+      let!(:priced) do
+        create(:cargo_shipment, tenant:, origin_city: maringa, customer:, weight_tons: 30, freight_rate_type: 'per_ton', freight_rate_cents: 100_00)
+      end
 
       scenario 'sees and edits the freight values' do
-        visit cargo_shipment_path(shipment)
-        expect(dl_to_hash('#cargo_shipment_data')).to include('Valor total do frete' => '-')
+        visit cargo_shipment_path(priced)
+        expect(dl_to_hash('#cargo_shipment_data')).to include('Valor por tonelada' => 'R$ 100,00', 'Valor total do frete' => 'R$ 3.000,00')
 
-        visit edit_cargo_shipment_path(shipment)
-        expect(page).to have_field('Modalidade do frete')
+        visit edit_cargo_shipment_path(priced)
+        select 'Frete cheio (R$)', from: 'Modalidade do frete'
+        fill_in 'Valor total do frete', with: '5.000,00'
+        expect { click_on 'Salvar Alterações' }.not_to change(CargoShipment, :count)
+
+        expect(page).to have_text('Carga atualizada com sucesso.')
+        expect(priced.reload).to have_attributes(freight_rate_type: 'full', freight_rate_cents: nil, freight_total_cents: 500_000)
+        expect(dl_to_hash('#cargo_shipment_data')).to include('Valor por tonelada' => '-', 'Valor total do frete' => 'R$ 5.000,00')
       end
     end
   end

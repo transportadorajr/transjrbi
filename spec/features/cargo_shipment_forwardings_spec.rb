@@ -48,7 +48,7 @@ describe 'Cargo shipment forwardings' do
         find('.select2-option', text: 'JOSÉ DA SILVA (CARIOCA)').click
       end
       fill_in 'Placa', with: 'rhj-4e07'
-      click_on 'Salvar encaminhamento'
+      expect { click_on 'Salvar encaminhamento' }.not_to change(CargoShipment, :count)
 
       expect(page).to have_text('Carga encaminhada com sucesso.')
       expect(gerdau.reload).to have_attributes(employee: carioca, plate: 'RHJ4E07', status: :forwarded, delivery_time: '07:00',
@@ -64,7 +64,7 @@ describe 'Cargo shipment forwardings' do
     scenario 'requires the plate for a driver of the fleet' do
       visit edit_cargo_shipment_forwarding_path(gerdau)
       find('input[name="cargo_shipment_assignment[employee_id]"]', visible: :hidden).set(carioca.id)
-      click_on 'Salvar encaminhamento'
+      expect { click_on 'Salvar encaminhamento' }.not_to change(CargoShipment, :count)
 
       expect(page).to have_text('Placa não pode ficar em branco')
       expect(gerdau.reload.employee).to be_nil
@@ -73,7 +73,7 @@ describe 'Cargo shipment forwardings' do
     scenario 'forwards to a third party without a plate' do
       visit edit_cargo_shipment_forwarding_path(gerdau)
       fill_in 'Terceiro ou outro encaminhamento', with: 'AMARAL BIGOLIN'
-      click_on 'Salvar encaminhamento'
+      expect { click_on 'Salvar encaminhamento' }.not_to change(CargoShipment, :count)
 
       expect(gerdau.reload).to have_attributes(forwarding_note: 'AMARAL BIGOLIN', plate: nil, status: :forwarded)
     end
@@ -82,7 +82,7 @@ describe 'Cargo shipment forwardings' do
       visit cargo_shipment_path(forwarded)
       click_on 'Alterar encaminhamento'
       fill_in 'Terceiro ou outro encaminhamento', with: ''
-      click_on 'Salvar encaminhamento'
+      expect { click_on 'Salvar encaminhamento' }.not_to change(CargoShipment, :count)
 
       expect(page).to have_text('Encaminhamento removido. A carga voltou a ficar aberta.')
       expect(forwarded.reload.status).to eq(:open)
