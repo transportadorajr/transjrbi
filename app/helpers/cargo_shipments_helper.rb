@@ -290,7 +290,16 @@ module CargoShipmentsHelper
     return if row.position.nil?
 
     remaining = t('cargo_shipments.supply.remaining_km', km: number_with_delimiter(row.position.remaining_km)) if row.position.remaining_km
-    safe_join([[remaining, row.position.address].compact.join(' · '), cargo_supply_position_recorded_at(row.position)].compact, ' ')
+    summary = safe_join([cargo_supply_position_place(row), remaining].compact, ' · ')
+    safe_join([summary, cargo_supply_position_recorded_at(row.position)].compact, ' ')
+  end
+
+  def cargo_supply_position_place(row)
+    city = row.position_city ? t('cargo_shipments.city_state', city: row.position_city, state: row.position.state) : row.position.address
+    place = [(t('cargo_shipments.supply.at_base') if row.position.at_base?), city].compact.join(' · ')
+    return if place.blank?
+
+    content_tag(:span, place, class: 'fw-semibold', title: row.position.address)
   end
 
   def cargo_supply_position_recorded_at(position)

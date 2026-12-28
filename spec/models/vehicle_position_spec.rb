@@ -28,4 +28,31 @@ RSpec.describe VehiclePosition do
       expect(build(:vehicle_position, remaining_distance_meters: nil).remaining_km).to be_nil
     end
   end
+
+  describe '#at_base?' do
+    it 'is true inside the base area of the tracker' do
+      expect(build(:vehicle_position, reference: 'em Base Transportadora Jr, Cascavel, Pr')).to be_at_base
+    end
+
+    it 'is false near the base, in another area and without a reference' do
+      references = ['2 km de Base Transportadora Jr, Cascavel, Pr', 'em Area Jr Foz do Iguacu - Porta Carona', 'em Basel', nil]
+
+      expect(references.map { |reference| build(:vehicle_position, reference:).at_base? }).to all(be(false))
+    end
+  end
+
+  describe '#city and #state' do
+    it 'reads them from the end of the address' do
+      addresses = ['BR-376, km 180, Mandaguari - PR', 'Prx Autopista Buenos Aires-Rosario, RICARDO ROJAS - BA', 'CASCAVEL - PR']
+
+      expect(addresses.map { |address| build(:vehicle_position, address:) }.map { |position| [position.city, position.state] })
+        .to eq([%w[Mandaguari PR], ['RICARDO ROJAS', 'BA'], %w[CASCAVEL PR]])
+    end
+
+    it 'is empty without an address in the expected format' do
+      positions = [nil, 'BR-376, km 180'].map { |address| build(:vehicle_position, address:) }
+
+      expect(positions.flat_map { |position| [position.city, position.state] }).to all(be_nil)
+    end
+  end
 end

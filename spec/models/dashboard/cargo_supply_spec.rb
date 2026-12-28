@@ -106,6 +106,25 @@ RSpec.describe Dashboard::CargoSupply do
       )
       expect(rows.map(&:position)).to eq([pato_position, carioca_position, nil])
     end
+
+    it 'restores the accents of the registered cities of the tenant' do
+      create(:city, tenant:, name: 'Céu Azul', state: 'PR')
+      create(:city, name: 'Catalão', state: 'GO')
+      pato_position.update!(address: 'BR-277, CU AZUL - PR')
+      carioca_position.update!(address: 'BR-050, CATALO - GO')
+
+      rows = described_class.new(tenant:).rows.select(&:arriving?)
+
+      expect(rows.map(&:position_city)).to eq(['Céu Azul', 'CATALO', nil])
+    end
+
+    it 'keeps the name of the tracker when two registered cities could match it' do
+      create(:city, tenant:, name: 'Céu Azul', state: 'PR')
+      create(:city, tenant:, name: 'Cêu Azul', state: 'PR')
+      pato_position.update!(address: 'BR-277, CU AZUL - PR')
+
+      expect(described_class.new(tenant:).rows.first.position_city).to eq('CU AZUL')
+    end
   end
 
   describe '#compatible_shipments' do
