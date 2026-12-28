@@ -19,6 +19,7 @@ describe 'Transport documents PDF report' do
       end
       let!(:other_freight) do
         create(:atua_transport_document, tenant:, number: '74135', sender_name: 'GERDAU', posted_on: Date.new(2026, 10, 3), plate: 'RHJ4E07',
+                                         issued_at: Time.zone.local(2026, 10, 4, 8),
                                          freight_cents: 120_000)
       end
       let!(:canceled) do
@@ -44,7 +45,7 @@ describe 'Transport documents PDF report' do
         expect(text).to include('Número', 'Tipo do documento', 'Remetente', 'Lançado em', 'Emitido em', 'Origem', 'Destino', 'Placa', 'Grupo de clientes', 'Motorista',
                                 'Frete bruto', 'Frete líquido')
         expect(text).to include('74130', 'CT-e', 'USIMINAS & CIA "MG"', '01/10/2026', 'Ipatinga/MG', 'Betim/MG', 'EXU0F72', 'R$ 555,04')
-        expect(text).to include('74135', 'GERDAU', '03/10/2026', 'RHJ4E07', 'R$ 1.200,00')
+        expect(text).to include('74135', 'GERDAU', '03/10/2026', '04/10/2026', 'RHJ4E07', 'R$ 1.200,00')
         expect(text).to include('2 registros listados.')
         expect(text).to include('Gerado em 06/11/2026 14:30.')
         expect(text).to include('Página 1')

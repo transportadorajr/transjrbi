@@ -223,35 +223,28 @@ RSpec.describe EmptyLeg do
     let!(:reissued_trip) { create(:atua_manifest, tenant:, code: 42_089, number: '42089', plate: 'RHJ5E00') }
     let!(:leg) { create(:empty_leg, tenant:, plate: 'RHJ5E00', next_manifest_code: 42_089) }
     let!(:first_document) { create(:atua_transport_document, **cargo, number: '76326', plate: 'RHJ5E00') }
+    let!(:reissued_document) { create(:atua_transport_document, **cargo, number: '76329', plate: 'RHJ5E00') }
 
-    before { create(:atua_manifest_document, tenant:, manifest_code: first_trip.code, transport_document_number: '76326') }
-
-    def reissue(**attributes)
-      create(:atua_transport_document, **cargo, number: '76329', plate: 'RHJ5E00', **attributes)
+    before do
+      create(:atua_manifest_document, tenant:, manifest_code: first_trip.code, transport_document_number: '76326')
       create(:atua_manifest_document, tenant:, manifest_code: reissued_trip.code, transport_document_number: '76329')
     end
 
     it 'marks the leg to check and names the manifest that carried the same invoice and weight on the plate' do
-      reissue
-
       expect(described_class.with_repeated_documents).to contain_exactly(leg)
       expect(leg.repeated_manifests).to eq([first_trip])
     end
 
     it 'does not mark the leg when the plate, the weight, the sender or the invoice is another one' do
-      reissue
-      document = Atua::TransportDocument.find_by!(tenant:, number: '76329')
-
       [{ plate: 'QWE1A23' }, { weight_kg: 20_000 }, { sender_code: 7200 }, { goods_invoice_numbers: %w[1] }].each do |difference|
-        original = document.slice(*difference.keys)
-        document.update!(difference)
+        original = reissued_document.slice(*difference.keys)
+        reissued_document.update!(difference)
         expect(described_class.with_repeated_documents).to be_empty
-        document.update!(original)
+        reissued_document.update!(original)
       end
     end
 
     it 'does not mark the leg when the first document is in disagreement, since its manifest is no longer a trip' do
-      reissue
       first_document.update!(disagreed_at: Time.current, removed_from_atua_at: Time.current)
 
       expect(described_class.with_repeated_documents).to be_empty

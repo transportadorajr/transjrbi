@@ -614,7 +614,13 @@ describe 'Transport documents' do
         click_on 'Aplicar Filtros'
 
         expect(Atua::TransportDocument.count).to eq(3)
-        expect(html_table_to_rows.drop(1).map { |row| row.values_at(2, 3) }).to eq([%w[10/10/2026 10/10/2026], %w[03/10/2026 15/10/2026]])
+        expect(html_table_to_rows).to eq(
+          [
+            ['Número', 'Placa', 'Lançado em', 'Emitido em', 'Motorista', 'Origem', 'Destino', 'Grupo de clientes', 'Frete bruto', 'Ações'],
+            ['74142 Tipo do documento CT-e Lançado em 10/10/2026 Emitido em 10/10/2026 Frete bruto R$ 555,04 Motorista - Grupo de clientes - Origem - Destino -', '-', '10/10/2026', '10/10/2026', '-', '-', '-', '-', 'R$ 555,04', ''],
+            ['74141 Tipo do documento CT-e Lançado em 03/10/2026 Emitido em 15/10/2026 Frete bruto R$ 555,04 Motorista - Grupo de clientes - Origem - Destino -', '-', '03/10/2026', '15/10/2026', '-', '-', '-', '-', 'R$ 555,04', ''],
+          ],
+        )
         expect(page).to have_select('Período por', selected: 'Data de emissão')
 
         click_on 'Sem. atual'
@@ -629,9 +635,15 @@ describe 'Transport documents' do
         end
 
         scenario 'finds it on each date only by the matching period type' do
+          expect(Atua::TransportDocument.count).to eq(4)
           { 'posted' => '2026-11-25', 'issued' => '2026-11-26' }.each do |period_type, date|
             visit transport_documents_path(period_type:, start_date: date, end_date: date)
-            expect(page).to have_link('75840 - BAO4A07')
+            expect(html_table_to_rows).to eq(
+              [
+                ['Número', 'Placa', 'Lançado em', 'Emitido em', 'Motorista', 'Origem', 'Destino', 'Grupo de clientes', 'Frete bruto', 'Ações'],
+                ['75840 - BAO4A07 Tipo do documento CT-e Lançado em 25/11/2026 Emitido em 26/11/2026 Frete bruto R$ 555,04 Motorista - Grupo de clientes - Origem - Destino -', 'BAO4A07', '25/11/2026', '26/11/2026', '-', '-', '-', '-', 'R$ 555,04', ''],
+              ],
+            )
           end
 
           { 'posted' => '2026-11-26', 'issued' => '2026-11-25' }.each do |period_type, date|
@@ -644,12 +656,10 @@ describe 'Transport documents' do
           visit transport_documents_path(number: launched_before.number)
           use_mobile_screen
 
-          within('.transport-document-mobile-details') do
-            expect(page).to have_text('Lançado em')
-            expect(page).to have_text('25/11/2026')
-            expect(page).to have_text('Emitido em')
-            expect(page).to have_text('26/11/2026')
-          end
+          expect(dl_to_hash('.transport-document-mobile-details')).to eq(
+            'Tipo do documento' => 'CT-e', 'Lançado em' => '25/11/2026', 'Emitido em' => '26/11/2026', 'Frete bruto' => 'R$ 555,04',
+            'Motorista' => '-', 'Grupo de clientes' => '-', 'Origem' => '-', 'Destino' => '-'
+          )
           expect(page.evaluate_script('document.documentElement.scrollWidth <= window.innerWidth')).to be(true)
         end
       end

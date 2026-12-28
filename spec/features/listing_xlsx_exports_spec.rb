@@ -325,6 +325,7 @@ describe 'Listing Excel exports' do
         scenario 'exports every manifest shown on the details of the transport document' do
           visit transport_documents_path(format: :xlsx)
 
+          expect(Atua::TransportDocument.count).to eq(3)
           expect(downloaded_xlsx_records.sole).to include('MDF-es' => '42146, 42149')
         end
       end

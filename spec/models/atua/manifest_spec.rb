@@ -485,12 +485,15 @@ RSpec.describe Atua::Manifest do
       expect(disagreed.missing_documents_freight).to eq(Money.zero)
     end
 
-    it 'keeps the trip while another of its documents is valid' do
-      document = create(:atua_transport_document, tenant:)
-      create(:atua_manifest_document, tenant:, manifest_code: disagreed.code, transport_document_number: document.number)
+    context 'when another document of the manifest is valid' do
+      let!(:valid_document) { create(:atua_transport_document, tenant:) }
 
-      expect(described_class.where(tenant:).trips).to contain_exactly(previous, disagreed, reissued)
-      expect(disagreed).to be_trip
+      before { create(:atua_manifest_document, tenant:, manifest_code: disagreed.code, transport_document_number: valid_document.number) }
+
+      it 'keeps the trip' do
+        expect(described_class.where(tenant:).trips).to contain_exactly(previous, disagreed, reissued)
+        expect(disagreed).to be_trip
+      end
     end
   end
 
