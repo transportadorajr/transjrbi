@@ -1,8 +1,31 @@
 require 'rails_helper'
 
 RSpec.describe Atua::TransportDocument do
-  let!(:tenant) { create(:tenant) }
   let!(:other_tenant) { create(:tenant) }
+  let!(:tenant) { create(:tenant) }
+
+  describe '#linked_manifest_numbers' do
+    let!(:document) { create(:atua_transport_document, tenant:, manifest_numbers: %w[42149]) }
+
+    it 'falls back to the numbers of the report while no manifest was imported' do
+      expect(document.linked_manifest_numbers).to eq(%w[42149])
+    end
+
+    context 'with a manifest and a link removed from Atua' do
+      before do
+        create(:atua_manifest, tenant:, code: 1, number: '42149')
+        create(:atua_manifest, tenant:, code: 2, number: '42150', removed_from_atua_at: Time.current)
+        create(:atua_manifest, tenant:, code: 3, number: '42151')
+        create(:atua_manifest_document, tenant:, manifest_code: 1, transport_document_number: document.number)
+        create(:atua_manifest_document, tenant:, manifest_code: 2, transport_document_number: document.number)
+        create(:atua_manifest_document, tenant:, manifest_code: 3, transport_document_number: document.number, removed_from_atua_at: Time.current)
+      end
+
+      it 'keeps only the active manifest with an active link' do
+        expect(document.linked_manifest_numbers).to eq(%w[42149])
+      end
+    end
+  end
 
   describe 'associations' do
     context 'with customers, vehicles, manifests and expenses of the same tenant' do

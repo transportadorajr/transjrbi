@@ -702,7 +702,7 @@ pt-BR:
         vehicle_sale: Venda de veículo
         access_key: Chave de acesso
         issued_at: Emitido em
-        posted_on: Dt Emissão
+        posted_on: Lançado em
         situation: Situação
         cte_status: Situação na SEFAZ
         canceled_at: Cancelado em
@@ -780,8 +780,8 @@ pt-BR:
         ciot: CIOT
         operational_unit: Unidade operacional
         shipment_number: Número do embarque
-        billing_number: Número da fatura
-        charged_at: Faturado em
+        billing_number: Movimento da cobrança
+        charged_at: Cobrança identificada no BI em
         nfse_pending_at: NFS-e pendente desde
         icms_st: ICMS ST
         federal_tax: Tributos federais
@@ -3172,8 +3172,12 @@ pt-BR:
       driver_code: Motorista
       customer_group_id: Grupo de clientes
       customer_code: Cliente
-      start_date: Lançados a partir de
-      end_date: Lançados até
+      period_type: Período por
+      start_date: Data inicial
+      end_date: Data final
+    period_types:
+      posted: Data de lançamento
+      issued: Data de emissão
     show:
       title: '%{kind} %{number}'
       back: Voltar para CT-es
@@ -3318,8 +3322,9 @@ pt-BR:
       badge: Conferir
       title: Viagem a conferir
       text: >-
-        O MDF-e desta viagem repete CT-e de outro MDF-e. Confira com a logística se houve uma nova coleta antes de considerar este KM
-        vazio. O valor continua no total até que a viagem seja desconsiderada. Outros MDF-es com os mesmos CT-es:
+        O MDF-e desta viagem repete o CT-e, ou a mesma nota fiscal com o mesmo peso, de outro MDF-e. Confira com a logística se houve
+        uma nova coleta antes de considerar este KM vazio. O valor continua no total até que a viagem seja desconsiderada. Outros
+        MDF-es com a mesma carga:
     review_values:
       'true': Sim
       'false': Não

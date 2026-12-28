@@ -1,7 +1,7 @@
 module Atua
   class ScheduleRecentDocumentsJob < ApplicationJob
     REPORT_TYPES = %i[transport_documents disagreed_transport_documents].freeze
-    PERIOD_DAYS = 30
+    PERIOD_DAYS = 90
 
     queue_with_priority 1
     queue_as :atua

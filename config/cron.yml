@@ -69,7 +69,7 @@ shared:
   atua_recent_documents:
     cron: '30 4 * * * America/Sao_Paulo'
     class: 'Atua::ScheduleRecentDocumentsJob'
-    description: 'Imports again the transport documents and the disagreed ones of the last 30 days of every enabled tenant, so a cancellation, a disagreement, a removal or a billing done in the Atua after the next day reaches the app'
+    description: 'Imports again the transport documents and the disagreed ones of the last 90 days of every enabled tenant, so a cancellation, a disagreement, a removal or a billing done in the Atua after the next day reaches the app'
   atua_registries:
     cron: '30 5 * * * America/Sao_Paulo'
     class: 'Atua::ScheduleRegistriesJob'

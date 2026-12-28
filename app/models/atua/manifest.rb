@@ -90,7 +90,14 @@ module Atua
         .where(documents[:tenant_id].eq(arel_table[:tenant_id]))
         .where(documents[:manifest_code].eq(arel_table[:code])).arel.exists)
     }
-    scope :trips, -> { active.not_canceled.not_rejected.not_superseded.with_transport_documents.where.not(plate: [nil, '']) }
+    scope :with_agreed_transport_documents, -> {
+      documents = ManifestDocument.arel_table
+
+      where(ManifestDocument.active.joins(:transport_document).merge(TransportDocument.not_disagreed)
+        .where(documents[:tenant_id].eq(arel_table[:tenant_id]))
+        .where(documents[:manifest_code].eq(arel_table[:code])).arel.exists)
+    }
+    scope :trips, -> { active.not_canceled.not_rejected.not_superseded.with_agreed_transport_documents.where.not(plate: [nil, '']) }
     scope :empty_leg_trips, -> { trips.not_empty_leg_disregarded }
     scope :by_transport_documents, ->(transport_documents) {
       documents = ManifestDocument.arel_table
@@ -168,7 +175,8 @@ module Atua
       def documents_without_active_transport_document
         documents = ManifestDocument.arel_table
         transport_documents = TransportDocument.arel_table
-        transport_document = TransportDocument.active.or(TransportDocument.canceled).where(transport_documents[:tenant_id].eq(documents[:tenant_id]))
+        transport_document = TransportDocument.active.or(TransportDocument.canceled).or(TransportDocument.disagreed)
+          .where(transport_documents[:tenant_id].eq(documents[:tenant_id]))
           .where(transport_documents[:number].eq(documents[:transport_document_number]))
           .where(transport_documents[:series].eq(documents[:transport_document_series]))
           .where(transport_documents[:branch_name].eq(documents[:branch_name]))
@@ -264,12 +272,18 @@ module Atua
       status == OPEN_STATUS && closed_at.nil? && self.class.superseded.exists?(id:)
     end
 
+    def disagreed?
+      linked = documents.active.joins(:transport_document)
+
+      linked.merge(TransportDocument.disagreed).exists? && !linked.merge(TransportDocument.not_disagreed).exists?
+    end
+
     def trip_on
       trip_started_at&.to_date || departure_on || issued_on
     end
 
     def trip?
-      active? && !canceled? && !rejected? && plate.present? && !superseded?
+      active? && !canceled? && !rejected? && plate.present? && !superseded? && !disagreed?
     end
 
     def empty_leg_trip?

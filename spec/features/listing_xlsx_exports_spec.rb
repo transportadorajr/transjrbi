@@ -308,8 +308,26 @@ describe 'Listing Excel exports' do
 
         expect_xlsx_download('ct-es')
         expect(Atua::TransportDocument.count).to eq(3)
-        expect(downloaded_xlsx_records.sole).to include('Número' => '74130', 'Placa' => 'EXU0F72', 'Frete' => 555.04, 'Dt Emissão' => Date.new(2026, 10, 1),
+        expect(downloaded_xlsx_records.sole).to include('Número' => '74130', 'Placa' => 'EXU0F72', 'Frete' => 555.04, 'Lançado em' => Date.new(2026, 10, 1),
                                                         'Macrorregião de origem' => 'VALE DO AÇO/MG', 'Frete líquido' => 500)
+        expect(downloaded_xlsx_rows.first).to include('Emitido em', 'Movimento da cobrança', 'Cobrança identificada no BI em')
+      end
+
+      context 'when a later manifest carries the transport document' do
+        before do
+          document.update!(manifest_numbers: %w[42149])
+          create(:atua_manifest, tenant:, number: '42149', code: 42_149, issued_on: Date.new(2026, 12, 12))
+          create(:atua_manifest, tenant:, number: '42146', code: 42_146, issued_on: Date.new(2026, 12, 12))
+          create(:atua_transport_document_manifest, tenant:, transport_document_code: document.code, manifest_number: '42149')
+          create(:atua_manifest_document, tenant:, manifest_code: 42_146, transport_document_number: '74130')
+        end
+
+        scenario 'exports every manifest shown on the details of the transport document' do
+          visit transport_documents_path(format: :xlsx)
+
+          expect(Atua::TransportDocument.count).to eq(3)
+          expect(downloaded_xlsx_records.sole).to include('MDF-es' => '42146, 42149')
+        end
       end
 
       context 'when an operator reads the transport documents but not the freight expenses' do
