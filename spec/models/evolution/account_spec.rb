@@ -58,4 +58,26 @@ RSpec.describe Evolution::Account do
       expect(account.reload).to have_attributes(api_key: 'global-api-key', instance_token: 'instance-token', webhook_token: 'webhook-token')
     end
   end
+
+  describe 'readiness of a tenant' do
+    let!(:ready_tenant) { create(:tenant) }
+    let!(:other_tenant) { create(:tenant) }
+    let!(:ready_account) { create(:evolution_account, tenant: ready_tenant, connection_status_type: 'connecting') }
+
+    it 'is ready only with the account and the instance token' do
+      expect(described_class.ready?(ready_tenant)).to be(true)
+      expect(described_class.ready?(other_tenant)).to be(false)
+
+      ready_account.update!(instance_token: nil)
+      expect(described_class.ready?(ready_tenant)).to be(false)
+    end
+
+    it 'is disconnected without an account or when the connection is closed' do
+      expect(described_class.disconnected?(ready_tenant)).to be(false)
+      expect(described_class.disconnected?(other_tenant)).to be(true)
+
+      ready_account.update!(connection_status_type: 'closed')
+      expect(described_class.disconnected?(ready_tenant)).to be(true)
+    end
+  end
 end

@@ -120,7 +120,7 @@ class CargoShipment < ApplicationRecord
   end
 
   def driver_unreachable?
-    employee.present? && !canceled? && in_progress? && !(Evolution::Account.ready?(tenant) && employee.whatsapp_contacts.any?)
+    employee.present? && in_progress? && (Evolution::Account.disconnected?(tenant) || employee.whatsapp_contacts.empty?)
   end
 
   def body_type_names

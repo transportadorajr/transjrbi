@@ -18,6 +18,10 @@ module Evolution
         account.present? && account.configured? && account.instance_token.present?
       end
 
+      def disconnected?(tenant)
+        !ready?(tenant) || find_by(tenant:).connection_closed?
+      end
+
       def for_webhook(token, instance_name:)
         return if token.blank? || instance_name.blank?
 

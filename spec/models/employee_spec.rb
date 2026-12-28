@@ -264,4 +264,25 @@ RSpec.describe Employee do
       expect(build(:employee, tenant:).driver_code).to be_nil
     end
   end
+
+  describe '#whatsapp_contacts' do
+    let!(:tenant) { create(:tenant) }
+    let!(:employee) { create(:employee, tenant:, legal_id: nil, driver: create(:driver, tenant:)) }
+    let!(:without_driver) { create(:employee, tenant:, legal_id: nil) }
+    let!(:by_employee) { create(:copilot_contact, tenant:, employee:) }
+    let!(:by_driver) { create(:copilot_contact, tenant:, profile_type: 'driver', driver: employee.driver) }
+    let!(:deactivated) { create(:copilot_contact, tenant:, employee:, activated_at: nil) }
+    let!(:unlinked) { create(:copilot_contact, tenant:) }
+
+    it 'brings only the active contacts linked to the employee or to the driver' do
+      expect(employee.whatsapp_contacts).to eq([by_employee, by_driver])
+      expect(without_driver.whatsapp_contacts).to eq([])
+    end
+
+    it 'brings nobody while the employee is deactivated' do
+      employee.update!(activated: false)
+
+      expect(employee.whatsapp_contacts).to eq([])
+    end
+  end
 end

@@ -12,4 +12,5 @@ O motorista da frota agora recebe no WhatsApp, pelo número do Copiloto JR, as m
 - O aviso sai quando a carga é encaminhada, muda de motorista, é alterada, cancelada ou reaberta.
 - A mensagem mostra o que mudou e os dados atuais da carga, sem o valor do frete.
 - As **Observações** vão na mensagem ao motorista: não escreva valores nelas.
-- Se o motorista não tem contato ativo no Copiloto JR, a página da carga mostra um alerta.
+- Se o motorista não tem contato ativo no Copiloto JR, ou o WhatsApp está desconectado, a página da
+  carga mostra um alerta.

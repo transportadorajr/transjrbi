@@ -71,9 +71,10 @@ describe 'Cargo shipment forwardings' do
         fill_in 'Placa', with: 'RHJ4E07'
 
         expect { click_on 'Salvar encaminhamento' }
-          .to have_enqueued_job(Whatsapp::SendMessageJob)
+          .to not_change(CargoShipment, :count)
+          .and have_enqueued_job(Whatsapp::SendMessageJob)
           .with(phone: '+5544999990001', text: a_string_including('uma carga foi programada para você', 'RHJ4E07'), tenant_id: tenant.id)
-        expect(gerdau.reload.employee).to eq(carioca)
+        expect(gerdau.reload).to have_attributes(employee: carioca, plate: 'RHJ4E07')
         expect(page).to have_no_css('#cargo_shipment_driver_alert')
 
         expect { page.driver.submit :patch, cancel_cargo_shipment_path(gerdau), {} }
@@ -86,10 +87,17 @@ describe 'Cargo shipment forwardings' do
       find('input[name="cargo_shipment_assignment[employee_id]"]', visible: :hidden).set(carioca.id)
       fill_in 'Placa', with: 'RHJ4E07'
 
-      expect { click_on 'Salvar encaminhamento' }.not_to have_enqueued_job(Whatsapp::SendMessageJob)
+      expect { click_on 'Salvar encaminhamento' }
+        .to not_change(CargoShipment, :count)
+        .and not_have_enqueued_job(Whatsapp::SendMessageJob)
 
-      expect(gerdau.reload.employee).to eq(carioca)
+      expect(gerdau.reload).to have_attributes(employee: carioca, plate: 'RHJ4E07')
       expect(page).to have_css('#cargo_shipment_driver_alert', text: 'JOSÉ DA SILVA não recebe os avisos desta carga por WhatsApp.')
+
+      page.driver.submit :patch, cancel_cargo_shipment_path(gerdau), {}
+
+      expect(gerdau.reload).to be_canceled
+      expect(page).to have_css('#cargo_shipment_driver_alert')
     end
 
     scenario 'requires the plate for a driver of the fleet' do

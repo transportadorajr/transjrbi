@@ -71,7 +71,8 @@ A mensagem mostra o que mudou e os dados atuais da carga. O valor do frete, quem
 responsável nunca são enviados. As **Observações** vão na mensagem, então não escreva valores nelas.
 
 Para receber, o motorista precisa de um contato ativo no **Copiloto JR**, ligado ao cadastro dele.
-Quando ele não tem como receber, a página da carga mostra um alerta: avise por outro meio. Terceiros
+Quando falta o contato ou o WhatsApp está desconectado, a página da carga mostra um alerta,
+inclusive se ela foi cancelada: avise por outro meio. Terceiros
 não recebem a mensagem. Uma carga já entregue também não gera aviso; sem data de entrega, os avisos
 param três dias depois do carregamento.
 

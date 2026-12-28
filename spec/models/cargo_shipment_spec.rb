@@ -188,4 +188,42 @@ RSpec.describe CargoShipment do
       end
     end
   end
+
+  describe '#in_progress?' do
+    before { travel_to Time.zone.local(2026, 12, 18, 9) }
+
+    it 'lasts until the delivery date, or three days after the loading when there is none' do
+      expect(build(:cargo_shipment, loading_on: Date.new(2026, 12, 10), delivery_on: Date.new(2026, 12, 18))).to be_in_progress
+      expect(build(:cargo_shipment, loading_on: Date.new(2026, 12, 10), delivery_on: Date.new(2026, 12, 17))).not_to be_in_progress
+      expect(build(:cargo_shipment, loading_on: Date.new(2026, 12, 15), delivery_on: nil)).to be_in_progress
+      expect(build(:cargo_shipment, loading_on: Date.new(2026, 12, 14), delivery_on: nil)).not_to be_in_progress
+    end
+  end
+
+  describe '#driver_unreachable?' do
+    let!(:account) { create(:evolution_account, tenant:, connection_status_type: 'open') }
+    let!(:driver) { create(:employee, tenant:, legal_id: nil, driver: create(:driver, tenant:)) }
+    let!(:contact) { create(:copilot_contact, tenant:, employee: driver) }
+    let!(:shipment) { create(:cargo_shipment, tenant:, origin_city: maringa, employee: driver, loading_on: Date.current) }
+
+    it 'is false while the WhatsApp is connected and the driver has a contact' do
+      expect(shipment).not_to be_driver_unreachable
+    end
+
+    it 'is true when the WhatsApp is disconnected or the contact is deactivated, even for a canceled shipment' do
+      account.update!(connection_status_type: 'closed')
+      expect(shipment).to be_driver_unreachable
+
+      account.update!(connection_status_type: 'open')
+      contact.update!(activated: false)
+      shipment.validate_cancel
+      expect(shipment).to be_driver_unreachable
+    end
+
+    it 'is false for a shipment without a driver of the fleet' do
+      shipment.update!(employee: nil, forwarding_note: 'GILSON')
+
+      expect(shipment).not_to be_driver_unreachable
+    end
+  end
 end
