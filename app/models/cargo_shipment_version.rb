@@ -7,6 +7,7 @@ class CargoShipmentVersion < ApplicationRecord
   belongs_to :user, foreign_key: :whodunnit, optional: true, inverse_of: false
 
   before_create :record_names
+  after_create_commit { CargoShipments::NotifyDriverCommand.call(self) }
 
   def reference_name(attribute, value)
     reference_names.dig(attribute, value.to_s)
