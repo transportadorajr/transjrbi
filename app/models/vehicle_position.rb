@@ -1,4 +1,7 @@
 class VehiclePosition < ApplicationRecord
+  BASE_REFERENCE = /\Aem base\b/i
+  CITY_AND_STATE = /(?:\A|, )(?<city>[^,]+) - (?<state>[A-Z]{2})\z/
+
   belongs_to :tenant
 
   validates :plate, :synced_at, presence: true
@@ -6,6 +9,24 @@ class VehiclePosition < ApplicationRecord
 
   def remaining_km
     (remaining_distance_meters / 1000.0).round if remaining_distance_meters
+  end
+
+  def at_base?
+    reference.to_s.match?(BASE_REFERENCE)
+  end
+
+  def city
+    city_and_state && city_and_state[:city]
+  end
+
+  def state
+    city_and_state && city_and_state[:state]
+  end
+
+  private
+
+  def city_and_state
+    address.to_s.match(CITY_AND_STATE)
   end
 end
 

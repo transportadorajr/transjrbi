@@ -6398,6 +6398,7 @@ pt-BR:
         kind: Situação
         shipment: Carga encaminhada
       no_estimate: Sem previsão
+      at_base: Na base
       remaining_km: faltam %{km} km
       position_recorded_at: Posição de %{time}
     forwarding:

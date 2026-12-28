@@ -92,11 +92,15 @@ para carregar:
 Para quem está chegando, a coluna **Previsão de chegada** mostra a data e a hora em que o
 caminhão deve chegar ao destino, calculadas pelo rastreamento (Gerensat), com a situação da
 viagem logo abaixo (por exemplo, "No prazo" ou "Atrasado"). Em telas maiores, como no
-computador, aparecem também quantos quilômetros faltam e a última posição do caminhão, com a
-data e a hora em que o rastreador enviou essa posição.
+computador, a coluna **Posição atual** mostra a cidade onde o caminhão está, quantos quilômetros
+faltam até o destino e a data e a hora em que o rastreador enviou essa posição.
 
+- Quando o caminhão está dentro da área da base cadastrada no rastreamento, a posição começa com
+  **Na base**.
+- Para ver o endereço completo, passe o mouse sobre a cidade.
 - Confira a hora da posição: quando o rastreador fica sem sinal, a posição pode ser de horas
   atrás.
+- A previsão vem pronta do rastreamento, não é calculada por um mapa do sistema.
 - A previsão só existe quando a viagem tem uma solicitação de monitoramento (SM) aberta no
   rastreamento. Sem ela, aparece **Sem previsão**.
 - A previsão e a posição são buscadas no rastreamento a cada 15 minutos.

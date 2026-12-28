@@ -530,13 +530,47 @@ describe 'Cargo shipments' do
             ['Motorista', 'Placa', 'Tipo de conjunto', 'Destino', 'Em viagem desde', 'Previsão de chegada', 'Posição atual', 'Situação',
              'Carga encaminhada', 'Ações'],
             ['CARIOCA', 'RHJ4E07', 'Rodotrem', 'Maringá - PR', '12/12/2026', '15/12/2026 08:30 No prazo',
-             'faltam 320 km · BR-376, km 180, Mandaguari - PR Posição de 14/12/2026 08:50', 'Chegando', '', ''],
+             'Mandaguari - PR · faltam 320 km Posição de 14/12/2026 08:50', 'Chegando', '', ''],
             ['AMARAL BIGOLIN', 'BBB2B22', '', 'Maringá - PR', '13/12/2026', 'Sem previsão', '', 'Chegando', '', ''],
           ],
         )
       end
       expect(VehiclePosition.count).to eq(1)
       expect(WebMock).not_to have_requested(:any, /gerensat/)
+    end
+
+    context 'when it is inside the base area' do
+      before { position.update!(address: 'Prx Rua Joo Rotta, MARING - PR', reference: 'em Base Transportadora Jr, Maringa, Pr') }
+
+      scenario 'shows that the truck is at the base' do
+        visit cargo_shipments_path
+
+        expect(Atua::Manifest.count).to eq(2)
+        expect(VehiclePosition.count).to eq(1)
+        within('#cargo_supply') do
+          expect(html_table_to_rows(table: find('table'))[1]).to eq(
+            ['CARIOCA', 'RHJ4E07', 'Rodotrem', 'Maringá - PR', '12/12/2026', '15/12/2026 08:30 No prazo',
+             'Na base · Maringá - PR · faltam 320 km Posição de 14/12/2026 08:50', 'Chegando', '', ''],
+          )
+        end
+      end
+    end
+
+    context 'when its address has no city' do
+      before { position.update!(address: 'BR-376, km 180', remaining_distance_meters: nil) }
+
+      scenario 'shows the whole address' do
+        visit cargo_shipments_path
+
+        expect(Atua::Manifest.count).to eq(2)
+        expect(VehiclePosition.count).to eq(1)
+        within('#cargo_supply') do
+          expect(html_table_to_rows(table: find('table'))[1]).to eq(
+            ['CARIOCA', 'RHJ4E07', 'Rodotrem', 'Maringá - PR', '12/12/2026', '15/12/2026 08:30 No prazo',
+             'BR-376, km 180 Posição de 14/12/2026 08:50', 'Chegando', '', ''],
+          )
+        end
+      end
     end
 
     scenario 'warns about the shipments loading before the estimated arrival', :js do
@@ -569,7 +603,8 @@ describe 'Cargo shipments' do
       expect(VehiclePosition.count).to eq(1)
       within('#cargo_supply') do
         expect(page).to have_css('th', text: 'POSIÇÃO ATUAL')
-        expect(page).to have_css('td', text: 'faltam 320 km · BR-376, km 180, Mandaguari - PR')
+        expect(page).to have_css('td', text: 'Mandaguari - PR · faltam 320 km')
+        expect(page).to have_css('td span[title="BR-376, km 180, Mandaguari - PR"]', text: 'Mandaguari - PR')
         expect(page).to have_css('td small', text: 'Posição de 14/12/2026 08:50')
       end
     end
