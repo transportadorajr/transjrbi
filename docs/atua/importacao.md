@@ -30,6 +30,10 @@ Um período maior que 31 dias é quebrado em meses (`Atua::Report#periods`), com
 - Proteção: se o arquivo vier com menos da metade dos registros que o banco tem para o período (inclusive vazio), nenhuma remoção é marcada e o motivo fica em `warning_message`.
 - Um arquivo de relatório com período importado sem datas não marca remoções (também registrado em `warning_message`).
 
+## Período sem registros
+
+Quando nenhum registro atende ao filtro, a Atua não devolve um `.xls`: responde uma página HTML com "Não há registros para o(s) filtro(s) informado(s)!". Isso é comum no dia atual, antes da primeira emissão. Nos relatórios com período, `Atua::Client` devolve um `Atua::Download` vazio (`empty?`), sem novo login nem nova tentativa, e o import termina como `succeeded` com 0 registros, seguindo as regras de remoção acima. Nos cadastros, que nunca deveriam vir vazios, a mesma página continua sendo uma falha.
+
 ## Falhas
 
 Qualquer erro (configuração, login, download, layout, conversão, banco) desfaz a gravação do arquivo e fica registrado no import: `status_type: failed`, `error_message` e `finished_at`. O arquivo baixado continua anexado para reprocessamento ou download no admin, até o `Atua::PurgeExpiredFilesJob` apagá-lo após 60 dias. Só o import com falha guarda o arquivo: com sucesso, ele é apagado assim que a gravação termina.

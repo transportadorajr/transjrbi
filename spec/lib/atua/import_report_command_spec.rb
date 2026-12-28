@@ -318,6 +318,36 @@ RSpec.describe Atua::ImportReportCommand do
       end
     end
 
+    context 'when the Atua has no records for the period' do
+      let(:client) { instance_double(Atua::Client, source_type: :production) }
+
+      before do
+        allow(client).to receive(:download) do |report_type, start_date:, end_date:|
+          [Atua::Download.new(report_type:, start_date:, end_date:, content: nil, content_type: nil, filename: nil)]
+        end
+      end
+
+      Atua::Report::MOVEMENT_TYPES.each do |report_type|
+        it "finishes the import of #{report_type} without rows instead of failing" do
+          import = described_class.call(tenant, report_type, **period, client:, raise_errors: true).sole
+
+          expect(import).to have_attributes(
+            status_type: 'succeeded', rows_read: 0, inserted_count: 0, updated_count: 0, removed_count: 0, error_message: nil, warning_message: nil,
+          )
+          expect(import.file).not_to be_attached
+        end
+      end
+
+      it 'does not mark the records of the period as removed' do
+        transport_document = create(:atua_transport_document, tenant:, issued_at: Time.zone.local(2026, 10, 5, 8))
+
+        import = described_class.call(tenant, :transport_documents, **period, client:).sole
+
+        expect(import.warning_message).to include('0 registro(s), menos da metade dos 1')
+        expect(transport_document.reload.removed_from_atua_at).to be_nil
+      end
+    end
+
     context 'when processing the downloaded file fails' do
       let(:client) { instance_double(Atua::Client, source_type: :mock) }
       let(:download) do

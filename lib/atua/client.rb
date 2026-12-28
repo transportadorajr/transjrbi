@@ -20,6 +20,7 @@ module Atua
     MASKED_EMAIL_PATTERN = /var\s+dsEmailProtegido\s*=\s*'([^']*)'/
     BUTTON_PATTERN = /name=["'](submete\d+)["']/
     DEVICE_COOKIE_PATTERN = /\Ac_ds_dispositivo_/
+    NO_RECORDS_PATTERN = /Não há registros para o\(s\) filtro\(s\) informado\(s\)/
     XLS_SIGNATURE = "\xD0\xCF\x11\xE0".b.freeze
     XLS_EXTENSION = '.xls'.freeze
     MAX_ATTEMPTS = 3
@@ -246,6 +247,8 @@ module Atua
     end
 
     def build_download(report, response, start_date, end_date)
+      return empty_download(report, start_date, end_date) if no_records?(report, response)
+
       body = response.body.to_s.b
 
       unless response.code == '200' && body.start_with?(XLS_SIGNATURE)
@@ -265,6 +268,17 @@ module Atua
         content_type: response['content-type'],
         filename: suggested_filename(report, response, start_date, end_date),
       )
+    end
+
+    def no_records?(report, response)
+      return false unless report.period? && response.code == '200'
+      return false if response.body.to_s.b.start_with?(XLS_SIGNATURE)
+
+      document(response.body).css('h4').any? { |heading| heading.text.match?(NO_RECORDS_PATTERN) }
+    end
+
+    def empty_download(report, start_date, end_date)
+      Download.new(report_type: report.type, start_date:, end_date:, content: nil, content_type: nil, filename: nil)
     end
 
     def request(method, path, form: nil, headers: {}, retryable: true, failure: DownloadError)

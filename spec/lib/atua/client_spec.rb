@@ -437,6 +437,45 @@ RSpec.describe Atua::Client do
       end
     end
 
+    context 'when no record matches the filters' do
+      let(:no_records) do
+        body = '<html><head><meta charset="UTF-8"></head><body><h4>Não há registros para o(s) filtro(s) informado(s)!</h4></body></html>'
+        { status: 200, body:, headers: { 'Content-Type' => 'text/html; charset=UTF-8' } }
+      end
+      let(:date) { Date.new(2026, 12, 28) }
+
+      before { stub_login }
+
+      it 'returns an empty download for a report with a period' do
+        stub_report('rel_ctrc_detalhado.php', no_records)
+
+        download = client.download(:transport_documents, start_date: date, end_date: date).sole
+
+        expect(download).to be_empty
+        expect(download).to have_attributes(start_date: date, end_date: date, size: 0)
+        expect(posted.size).to eq(1)
+      end
+
+      it 'keeps the stored session instead of logging in again' do
+        tenant = create(:tenant)
+        create(:atua_session, tenant:, base_url:, username: 'transjr')
+        stub_report('rel_ctrc_detalhado.php', no_records)
+        client = described_class.new(configuration, tenant:)
+        allow(client).to receive(:pause)
+
+        expect(client.download(:transport_documents, start_date: date, end_date: date).sole).to be_empty
+        expect(a_request(:post, "#{base_url}/login.php")).not_to have_been_made
+        expect(posted.size).to eq(1)
+      end
+
+      it 'still fails for a registry, which is never empty' do
+        stub_form('rel_cliente_detalhado.php')
+        stub_report('rel_cliente_detalhado.php', no_records)
+
+        expect { client.download(:customers) }.to raise_error(Atua::DownloadError, /Não há registros/)
+      end
+    end
+
     context 'when the response has no file name' do
       before do
         stub_login
