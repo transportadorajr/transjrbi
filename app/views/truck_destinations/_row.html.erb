@@ -1,0 +1,17 @@
+<%# locals: (item:) %>
+
+<tr>
+  <td>
+    <span class="d-block fw-semibold text-break"><%= item.driver_name %></span>
+    <small class="text-body-secondary"><%= item.plate %></small>
+    <small class="d-block d-md-none"><%= truck_destination_return(item) %></small>
+  </td>
+  <td class="d-none d-lg-table-cell text-nowrap"><%= truck_destination_group_name(item.truck_group) %></td>
+  <td class="text-break"><%= truck_destination_city(item) %></td>
+  <td>
+    <span class="d-block text-nowrap"><%= truck_destination_arrival(item) %></span>
+    <small class="d-block text-body-secondary"><%= truck_destination_situation(item) %></small>
+    <%= truck_destination_late_badge(item) %>
+  </td>
+  <td class="d-none d-md-table-cell text-break"><%= truck_destination_return(item) %></td>
+</tr>

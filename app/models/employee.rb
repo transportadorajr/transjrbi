@@ -139,6 +139,10 @@ class Employee < ApplicationRecord
     date > severance_due_on ? :overdue : :pending
   end
 
+  def display_name
+    nickname.presence || name
+  end
+
   def whatsapp_contacts
     contacts = tenant.copilot_contacts.activated
     linked = contacts.where(employee_id: id)
