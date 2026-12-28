@@ -1,7 +1,11 @@
 module Atua
   Download = Data.define(:report_type, :start_date, :end_date, :content, :content_type, :filename) do
+    def empty?
+      content.nil?
+    end
+
     def size
-      content.bytesize
+      content.to_s.bytesize
     end
 
     def inspect

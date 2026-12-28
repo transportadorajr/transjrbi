@@ -20,6 +20,22 @@ RSpec.describe Atua::ProcessImportCommand do
     expect(ActiveStorage::Blob.count).to eq(0)
   end
 
+  context 'without a file because the Atua had no records' do
+    let!(:empty_import) { create(:atua_import, tenant:, report_type: 'manifests', status_type: 'running', started_at: Time.current) }
+
+    it 'finishes the import without rows when it is told that the report is empty' do
+      described_class.call(empty_import, empty: true)
+
+      expect(empty_import.reload).to have_attributes(status_type: 'succeeded', rows_read: 0, inserted_count: 0, error_message: nil)
+    end
+
+    it 'fails the import when it is not told that the report is empty' do
+      described_class.call(empty_import)
+
+      expect(empty_import.reload).to have_attributes(status_type: 'failed', rows_read: 0)
+    end
+  end
+
   it 'calculates the empty legs from the start of the imported period' do
     expect { described_class.call(import) }.to have_enqueued_job(EmptyLegs::CalculateJob).with(tenant.id, '2026-10-01')
   end

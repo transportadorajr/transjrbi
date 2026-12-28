@@ -7,18 +7,19 @@ module Atua
     COMPONENT_CHANGE_REPORTS = %w[expenses vehicles].freeze
 
     class << self
-      def call(import, raise_errors: false)
-        new(import, raise_errors:).call
+      def call(import, empty: false, raise_errors: false)
+        new(import, empty:, raise_errors:).call
       end
     end
 
-    def initialize(import, raise_errors: false)
+    def initialize(import, empty: false, raise_errors: false)
       @import = import
+      @empty = empty
       @raise_errors = raise_errors
     end
 
     def call
-      spreadsheet = read_spreadsheet
+      spreadsheet = empty ? empty_spreadsheet : read_spreadsheet
       result = ActiveRecord::Base.transaction { SaveReportCommand.for(import.report_type).call(import, spreadsheet) }
 
       import.succeed!(
@@ -42,7 +43,7 @@ module Atua
 
     private
 
-    attr_reader :import, :raise_errors
+    attr_reader :import, :empty, :raise_errors
 
     def calculate_empty_legs
       return unless EMPTY_LEG_REPORTS.include?(import.report_type)
@@ -72,6 +73,10 @@ module Atua
       return unless COMMISSION_REPORTS.include?(import.report_type)
 
       FreightExpenses::CalculateJob.perform_later(import.tenant_id)
+    end
+
+    def empty_spreadsheet
+      ReadSpreadsheetCommand::Result.new(headers: SaveReportCommand.for(import.report_type)::MAPPER::REQUIRED_COLUMNS, rows: [])
     end
 
     def read_spreadsheet

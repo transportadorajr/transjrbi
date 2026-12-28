@@ -7,7 +7,7 @@ Todas as classes que capturam dados da Atua ficam em `lib/atua/` (specs em `spec
 | `Atua::ImportReportCommand.call(tenant, report_type, start_date: nil, end_date: nil, file: nil, client: nil)` | Cria um `Atua::Import` (`running`) por arquivo, baixa o relatório com `Atua::Client` (ou usa o `file` informado), anexa, lê e grava. Com sucesso, o arquivo é apagado. Devolve a lista de imports. |
 | `Atua::ImportAllCommand.call(tenant, start_date:, end_date:)` | Importa `customers → vehicles → manifests → transport_documents → expenses` com a mesma sessão do client. Para no primeiro login recusado, sem tentar logar de novo. |
 | `Atua::ReprocessImportCommand.call(import)` | Relê o arquivo já anexado ao import, sem baixar de novo. |
-| `Atua::ProcessImportCommand.call(import)` | Lê o arquivo anexado e grava numa transação; termina o import com `succeeded` (e apaga o arquivo) ou `failed` (e mantém o arquivo). |
+| `Atua::ProcessImportCommand.call(import, empty: false)` | Lê o arquivo anexado (ou, com `empty: true`, considera o relatório sem registros) e grava numa transação; termina o import com `succeeded` (e apaga o arquivo) ou `failed` (e mantém o arquivo). |
 | `Atua::Save<Relatório>Command` | Grava os registros mapeados de um relatório (uma subclasse de `Atua::SaveReportCommand` por relatório). |
 
 ## Períodos
@@ -29,6 +29,10 @@ Um período maior que 31 dias é quebrado em meses (`Atua::Report#periods`), com
 - As filhas de um registro removido também são marcadas.
 - Proteção: se o arquivo vier com menos da metade dos registros que o banco tem para o período (inclusive vazio), nenhuma remoção é marcada e o motivo fica em `warning_message`.
 - Um arquivo de relatório com período importado sem datas não marca remoções (também registrado em `warning_message`).
+
+## Período sem registros
+
+Quando nenhum registro atende ao filtro, a Atua não devolve um `.xls`: responde uma página HTML com "Não há registros para o(s) filtro(s) informado(s)!". Isso é comum no dia atual, antes da primeira emissão. Nos relatórios com período, `Atua::Client` devolve um `Atua::Download` vazio (`empty?`), sem novo login nem nova tentativa, e o import termina como `succeeded` com 0 registros, seguindo as regras de remoção acima. Nos cadastros, que nunca deveriam vir vazios, a mesma página continua sendo uma falha.
 
 ## Falhas
 

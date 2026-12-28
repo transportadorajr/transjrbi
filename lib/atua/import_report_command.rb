@@ -35,9 +35,10 @@ module Atua
         report_type: report.type, start_date: period_start, end_date: period_end, status_type: :running, started_at: Time.current,
         source_type: file ? :upload : nil
       )
-      import.file.attach(file ? uploaded_file : downloaded_file(import, period_start, period_end))
+      attachment = file ? uploaded_file : downloaded_file(import, period_start, period_end)
+      import.file.attach(attachment) if attachment
 
-      ProcessImportCommand.call(import, raise_errors:)
+      ProcessImportCommand.call(import, empty: attachment.nil?, raise_errors:)
     rescue StandardError => e
       raise unless import&.persisted?
 
@@ -57,6 +58,7 @@ module Atua
     def downloaded_file(import, period_start, period_end)
       import.update!(source_type: client.source_type)
       download = Current.set(atua_import: import) { client.download(report.type, start_date: period_start, end_date: period_end).sole }
+      return if download.empty?
 
       { io: StringIO.new(download.content), filename: download.filename, content_type: CONTENT_TYPE }
     end
