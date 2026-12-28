@@ -456,16 +456,19 @@ RSpec.describe Atua::Client do
         expect(posted.size).to eq(1)
       end
 
-      it 'keeps the stored session instead of logging in again' do
-        tenant = create(:tenant)
-        create(:atua_session, tenant:, base_url:, username: 'transjr')
-        stub_report('rel_ctrc_detalhado.php', no_records)
-        client = described_class.new(configuration, tenant:)
-        allow(client).to receive(:pause)
+      context 'with a stored session' do
+        let!(:tenant) { create(:tenant) }
+        let!(:session) { create(:atua_session, tenant:, base_url:, username: 'transjr') }
+        let(:client) { described_class.new(configuration, tenant:) }
 
-        expect(client.download(:transport_documents, start_date: date, end_date: date).sole).to be_empty
-        expect(a_request(:post, "#{base_url}/login.php")).not_to have_been_made
-        expect(posted.size).to eq(1)
+        it 'keeps the session instead of logging in again' do
+          stub_report('rel_ctrc_detalhado.php', no_records)
+
+          expect(client.download(:transport_documents, start_date: date, end_date: date).sole).to be_empty
+          expect(a_request(:post, "#{base_url}/login.php")).not_to have_been_made
+          expect(posted.size).to eq(1)
+          expect(Atua::Session.sole).to eq(session)
+        end
       end
 
       it 'still fails for a registry, which is never empty' do

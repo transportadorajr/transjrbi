@@ -7,7 +7,7 @@ Todas as classes que capturam dados da Atua ficam em `lib/atua/` (specs em `spec
 | `Atua::ImportReportCommand.call(tenant, report_type, start_date: nil, end_date: nil, file: nil, client: nil)` | Cria um `Atua::Import` (`running`) por arquivo, baixa o relatório com `Atua::Client` (ou usa o `file` informado), anexa, lê e grava. Com sucesso, o arquivo é apagado. Devolve a lista de imports. |
 | `Atua::ImportAllCommand.call(tenant, start_date:, end_date:)` | Importa `customers → vehicles → manifests → transport_documents → expenses` com a mesma sessão do client. Para no primeiro login recusado, sem tentar logar de novo. |
 | `Atua::ReprocessImportCommand.call(import)` | Relê o arquivo já anexado ao import, sem baixar de novo. |
-| `Atua::ProcessImportCommand.call(import)` | Lê o arquivo anexado e grava numa transação; termina o import com `succeeded` (e apaga o arquivo) ou `failed` (e mantém o arquivo). |
+| `Atua::ProcessImportCommand.call(import, empty: false)` | Lê o arquivo anexado (ou, com `empty: true`, considera o relatório sem registros) e grava numa transação; termina o import com `succeeded` (e apaga o arquivo) ou `failed` (e mantém o arquivo). |
 | `Atua::Save<Relatório>Command` | Grava os registros mapeados de um relatório (uma subclasse de `Atua::SaveReportCommand` por relatório). |
 
 ## Períodos
