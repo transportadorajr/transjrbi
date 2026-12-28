@@ -128,6 +128,21 @@ RSpec.describe CustomerGroupForm do
       expect(customer_group.reload.in_cargo_shipments_at).to be_nil
     end
 
+    it 'requires the order number of the group and stops requiring it' do
+      form = described_class.for_customer_group(customer_group)
+      form.assign_attributes(requires_order_number: '1')
+
+      expect(form.save).to be(true)
+      expect(customer_group.reload.requires_order_number_at).to be_present
+
+      form = described_class.for_customer_group(customer_group)
+      expect(form.requires_order_number).to be(true)
+      form.assign_attributes(requires_order_number: '0')
+
+      expect(form.save).to be(true)
+      expect(customer_group.reload.requires_order_number_at).to be_nil
+    end
+
     it 'updates the group keeping its own name available and the activation date' do
       form = described_class.for_customer_group(customer_group)
       form.assign_attributes(terms: "TERRAFEC\nTERRINHA ALIMENTOS", active: '1')

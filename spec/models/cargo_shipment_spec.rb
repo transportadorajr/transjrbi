@@ -138,6 +138,16 @@ RSpec.describe CargoShipment do
     end
   end
 
+  describe '.by_order_number' do
+    let!(:order) { create(:cargo_shipment, tenant:, origin_city: maringa, order_number: 'PED-4500') }
+    let!(:other) { create(:cargo_shipment, tenant:, origin_city: maringa, order_number: '9100') }
+
+    it 'finds the shipments by part of the number, without wildcards' do
+      expect(described_class.by_order_number(' ped-45 ')).to contain_exactly(order)
+      expect(described_class.by_order_number('%')).to be_empty
+    end
+  end
+
   describe '.by_origin_macro_region' do
     let(:north) { create(:macro_region, tenant:, name: 'NORTE DO PARANÁ', state: 'PR', city_names: ['Maringá']) }
     let(:northwest) { create(:macro_region, tenant:, name: 'NOROESTE DO PARANÁ', state: 'PR', city_names: ['Paranavaí']) }

@@ -57,6 +57,7 @@ class CargoShipment < ApplicationRecord
   validate :axles_must_be_known, :body_type_must_be_known
 
   scope :by_customer_name, ->(name) { where(arel_table[:customer_name].matches("%#{sanitize_sql_like(name)}%")) }
+  scope :by_order_number, ->(number) { where(arel_table[:order_number].matches("%#{sanitize_sql_like(number.squish)}%")) }
   scope :loading_from, ->(date) { (date = parse_date(date)) ? where(loading_on: date..) : all }
   scope :loading_until, ->(date) { (date = parse_date(date)) ? where(loading_on: ..date) : all }
   scope :by_origin_macro_region, ->(macro_region_id) { where(origin_city: City.by_macro_region(macro_region_id)) }
@@ -181,6 +182,7 @@ end
 #  freight_total_cents     :bigint
 #  loading_on              :date             not null
 #  notes                   :text
+#  order_number            :string
 #  plate                   :string
 #  prioritized_at          :datetime
 #  recipient_name          :string

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_28_172518) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_28_195041) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -733,6 +733,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_172518) do
     t.bigint "negotiator_id"
     t.bigint "operator_id"
     t.bigint "created_by_id"
+    t.string "order_number"
     t.index ["created_by_id"], name: "index_cargo_shipments_on_created_by_id"
     t.index ["employee_id"], name: "index_cargo_shipments_on_employee_id"
     t.index ["negotiator_id"], name: "index_cargo_shipments_on_negotiator_id"
@@ -843,6 +844,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_172518) do
     t.datetime "pays_advance_icms_at"
     t.datetime "in_export_summary_at"
     t.datetime "in_cargo_shipments_at"
+    t.datetime "requires_order_number_at"
     t.index ["tenant_id", "name"], name: "index_customer_groups_on_tenant_id_and_name", unique: true
     t.index ["tenant_id"], name: "index_customer_groups_on_tenant_id"
   end

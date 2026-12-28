@@ -126,6 +126,7 @@ describe 'Customer groups' do
           'Guia de ICMS antecipado' => 'Não paga pela JR',
           'Resumo da exportação' => 'Não, as exportações do grupo ficam de fora do resumo',
           'Programação de embarques' => 'Não, os clientes do grupo não aparecem no cadastro de carga',
+          'Número do pedido' => 'Opcional no cadastro de carga',
           'Clientes' => '2',
         )
         expect(html_table_to_rows).to eq(
@@ -258,6 +259,7 @@ describe 'Customer groups' do
         check 'JR paga a guia de ICMS antecipado'
         check 'Entra no resumo da exportação'
         check 'Principal tomador na programação de embarques'
+        check 'Exige número do pedido na programação de embarques'
 
         expect { click_on 'Salvar Alterações' }.not_to change(CustomerGroup, :count)
 
@@ -272,11 +274,13 @@ describe 'Customer groups' do
         expect(customer_group.pays_advance_icms_at).to be_present
         expect(customer_group.in_export_summary_at).to be_present
         expect(customer_group.in_cargo_shipments_at).to be_present
+        expect(customer_group.requires_order_number_at).to be_present
         expect(dl_to_hash('#customer_group_data')).to include(
           'Pedágio recobrado' => 'Sim, não descontado do frete líquido',
           'Guia de ICMS antecipado' => 'Paga pela JR, CT-e sem guia fica pendente',
           'Resumo da exportação' => 'Sim, as exportações do grupo entram no resumo',
           'Programação de embarques' => 'Sim, os clientes do grupo aparecem no cadastro de carga',
+          'Número do pedido' => 'Obrigatório no cadastro de carga',
         )
       end
 

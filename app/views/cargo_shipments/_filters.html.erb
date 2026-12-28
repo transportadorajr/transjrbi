@@ -10,6 +10,11 @@
                                          placeholder: t('cargo_shipments.filters.customer_name') %>
       </div>
 
+      <div class="col-12">
+        <%= f.label :order_number, CargoShipment.human_attribute_name(:order_number), class: 'form-label fw-medium' %>
+        <%= f.text_field :order_number, value: params[:order_number], class: 'form-control bg-light', autocomplete: :off %>
+      </div>
+
       <div class="col-12 col-lg-6">
         <%= f.label :loading_from, t('cargo_shipments.filters.loading_from'), class: 'form-label fw-medium' %>
         <%= f.date_field :loading_from, value: cargo_shipment_loading_from_filter, class: 'form-control bg-light' %>

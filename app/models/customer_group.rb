@@ -18,6 +18,7 @@ class CustomerGroup < ApplicationRecord
   time_based_flag :pays_advance_icms, scheduled: false
   time_based_flag :in_export_summary, scheduled: false
   time_based_flag :in_cargo_shipments, scheduled: false
+  time_based_flag :requires_order_number, scheduled: false
 
   validates :name, presence: true, uniqueness: { scope: :tenant_id }
 
@@ -59,17 +60,18 @@ end
 #
 # Table name: customer_groups
 #
-#  id                    :bigint           not null, primary key
-#  activated_at          :datetime
-#  in_cargo_shipments_at :datetime
-#  in_export_summary_at  :datetime
-#  name                  :string           not null
-#  pays_advance_icms_at  :datetime
-#  terms                 :string           default([]), not null, is an Array
-#  toll_reimbursed       :boolean          default(FALSE), not null
-#  created_at            :datetime         not null
-#  updated_at            :datetime         not null
-#  tenant_id             :bigint           not null
+#  id                       :bigint           not null, primary key
+#  activated_at             :datetime
+#  in_cargo_shipments_at    :datetime
+#  in_export_summary_at     :datetime
+#  name                     :string           not null
+#  pays_advance_icms_at     :datetime
+#  requires_order_number_at :datetime
+#  terms                    :string           default([]), not null, is an Array
+#  toll_reimbursed          :boolean          default(FALSE), not null
+#  created_at               :datetime         not null
+#  updated_at               :datetime         not null
+#  tenant_id                :bigint           not null
 #
 # Indexes
 #

@@ -32,6 +32,10 @@ module CustomerGroupsHelper
     t(customer_group.in_cargo_shipments? ? :listed : :not_listed, scope: 'customer_groups.show.cargo_shipments')
   end
 
+  def customer_group_requires_order_number(customer_group)
+    t(customer_group.requires_order_number? ? :required : :optional, scope: 'customer_groups.show.order_number')
+  end
+
   def customer_group_customers_count(customer_group, customer_counts)
     customer_counts.fetch(customer_group.id, 0)
   end

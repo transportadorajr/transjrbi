@@ -78,3 +78,6 @@ application.register('chat', ChatController);
 
 import CargoFreightController from './cargo_freight_controller';
 application.register('cargo-freight', CargoFreightController);
+
+import OrderNumberController from './order_number_controller';
+application.register('order-number', OrderNumberController);
