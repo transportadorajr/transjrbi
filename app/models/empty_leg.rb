@@ -13,6 +13,23 @@ class EmptyLeg < ApplicationRecord
     ORDER BY links.id
     LIMIT 1
   SQL
+  OTHER_DOCUMENTS = 'other_documents'.freeze
+  REISSUED_DOCUMENTS_JOIN = <<~SQL.squish.freeze
+    INNER JOIN atua_transport_documents reissued_documents ON reissued_documents.tenant_id = atua_transport_documents.tenant_id
+      AND reissued_documents.plate = atua_transport_documents.plate
+      AND reissued_documents.sender_code = atua_transport_documents.sender_code
+      AND reissued_documents.weight_kg = atua_transport_documents.weight_kg
+      AND reissued_documents.goods_invoice_numbers && atua_transport_documents.goods_invoice_numbers
+      AND reissued_documents.id <> atua_transport_documents.id
+      AND reissued_documents.removed_from_atua_at IS NULL
+      AND reissued_documents.canceled_at IS NULL
+    INNER JOIN atua_manifest_documents other_documents ON other_documents.tenant_id = reissued_documents.tenant_id
+      AND other_documents.branch_name = reissued_documents.branch_name
+      AND other_documents.transport_document_number = reissued_documents.number
+      AND other_documents.transport_document_series = reissued_documents.series
+      AND other_documents.manifest_code <> atua_manifest_documents.manifest_code
+      AND other_documents.removed_from_atua_at IS NULL
+  SQL
 
   belongs_to :tenant
   belongs_to :origin, class_name: 'Location', optional: true
@@ -76,11 +93,23 @@ class EmptyLeg < ApplicationRecord
   class << self
     def repeated_documents_exists
       own = Atua::ManifestDocument.arel_table
-      other = own.alias('other_documents')
 
-      Atua::ManifestDocument.active.joins(repeated_documents_join(own, other))
-        .where(own[:tenant_id].eq(arel_table[:tenant_id])).where(own[:manifest_code].eq(arel_table[:next_manifest_code]))
-        .where(valid_manifest_of(other)).arel.exists
+      [repeated_documents, reissued_documents].map do |documents|
+        documents.where(own[:tenant_id].eq(arel_table[:tenant_id])).where(own[:manifest_code].eq(arel_table[:next_manifest_code])).arel.exists
+      end.reduce(:or)
+    end
+
+    def repeated_documents
+      own = Atua::ManifestDocument.arel_table
+      other = own.alias(OTHER_DOCUMENTS)
+
+      Atua::ManifestDocument.active.joins(repeated_documents_join(own, other)).where(valid_manifest_of(other))
+    end
+
+    def reissued_documents
+      other = Atua::ManifestDocument.arel_table.alias(OTHER_DOCUMENTS)
+
+      Atua::ManifestDocument.active.joins(:transport_document).joins(REISSUED_DOCUMENTS_JOIN).where(valid_manifest_of(other))
     end
 
     def repeated_documents_join(own, other)
@@ -122,15 +151,11 @@ class EmptyLeg < ApplicationRecord
   end
 
   def repeated_manifests
-    documents = next_manifest&.documents&.active.to_a
-    return Atua::Manifest.none if documents.empty?
+    codes = [self.class.repeated_documents, self.class.reissued_documents].flat_map do |documents|
+      documents.where(tenant_id:, manifest_code: next_manifest_code).pluck(Atua::ManifestDocument.arel_table.alias(OTHER_DOCUMENTS)[:manifest_code])
+    end
 
-    keys = documents.map { |document| [document.transport_document_number, document.transport_document_series, document.branch_name] }
-    codes = Atua::ManifestDocument.active.where(tenant_id:, transport_document_number: keys.map(&:first)).where.not(manifest_code: next_manifest_code)
-      .select { |document| keys.include?([document.transport_document_number, document.transport_document_series, document.branch_name]) }
-      .map(&:manifest_code)
-
-    Atua::Manifest.trips.where(tenant_id:, code: codes).order(:issued_on, :number)
+    Atua::Manifest.trips.where(tenant_id:, code: codes.uniq).order(:issued_on, :number)
   end
 
   def next_trip_label

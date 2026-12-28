@@ -8,8 +8,10 @@ class TransportDocumentsController < BaseController
   has_scope :by_driver, as: :driver_code
   has_scope :by_customer_group, as: :customer_group_id
   has_scope :by_taker, as: :customer_code
-  has_scope :by_period_start, as: :start_date
-  has_scope :by_period_end, as: :end_date
+  has_scope :by_period_start, as: :start_date, unless: :issued_period?
+  has_scope :by_period_end, as: :end_date, unless: :issued_period?
+  has_scope :by_issued_start, as: :start_date, if: :issued_period?
+  has_scope :by_issued_end, as: :end_date, if: :issued_period?
 
   def index
     authorize!(:read, :transport_documents)
@@ -21,7 +23,7 @@ class TransportDocumentsController < BaseController
     @drivers = current_tenant.atua_transport_documents.drivers
     @customer_groups = current_tenant.customer_groups.activated.order(:name)
 
-    respond_with_listing(orientation: :landscape, xlsx: -> { Export::Sheet.for(@transport_documents, name: t('.title'), except: hidden_sort_columns) })
+    respond_with_listing(orientation: :landscape, xlsx: -> { transport_documents_sheet })
   end
 
   def customer_options
@@ -70,6 +72,14 @@ class TransportDocumentsController < BaseController
   end
 
   private
+
+  def issued_period?
+    params[:period_type] == Atua::TransportDocument::ISSUED_PERIOD
+  end
+
+  def transport_documents_sheet
+    Export::Sheet.for(@transport_documents.preload(*Atua::TransportDocument::MANIFEST_ASSOCIATIONS), name: t('.title'), except: hidden_sort_columns)
+  end
 
   def redirect_after_empty_leg_change(transport_document, changed)
     if changed

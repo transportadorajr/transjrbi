@@ -467,6 +467,33 @@ RSpec.describe Atua::Manifest do
     end
   end
 
+  describe 'manifests with transport documents in disagreement' do
+    let!(:previous) { create(:atua_manifest, :with_transport_document, tenant:, plate: 'RHJ5E00', trip_started_at: Time.zone.local(2026, 12, 7, 8)) }
+    let!(:disagreed) { create(:atua_manifest, :with_transport_document, tenant:, plate: 'RHJ5E00', trip_started_at: Time.zone.local(2026, 12, 10, 0, 36)) }
+    let!(:reissued) { create(:atua_manifest, :with_transport_document, tenant:, plate: 'RHJ5E00', trip_started_at: Time.zone.local(2026, 12, 10, 10, 37)) }
+
+    before { disagreed.transport_documents.sole.update!(disagreed_at: Time.current, removed_from_atua_at: Time.current) }
+
+    it 'leaves the manifest that only has disagreed documents out of the trips and of the previous trip' do
+      expect(described_class.where(tenant:).trips).to contain_exactly(previous, reissued)
+      expect(described_class.where(tenant:).with_transport_documents).to contain_exactly(previous, disagreed, reissued)
+      expect(disagreed).not_to be_trip
+      expect(reissued.previous_trip).to eq(previous)
+    end
+
+    it 'does not count the freight of the disagreed document as a missing one' do
+      expect(disagreed.missing_documents_freight).to eq(Money.zero)
+    end
+
+    it 'keeps the trip while another of its documents is valid' do
+      document = create(:atua_transport_document, tenant:)
+      create(:atua_manifest_document, tenant:, manifest_code: disagreed.code, transport_document_number: document.number)
+
+      expect(described_class.where(tenant:).trips).to contain_exactly(previous, disagreed, reissued)
+      expect(disagreed).to be_trip
+    end
+  end
+
   describe '#previous_trip' do
     let!(:first_trip) { create(:atua_manifest, :with_transport_document, tenant:, plate: 'RHJ4E07', trip_started_at: Time.zone.local(2026, 10, 1, 8)) }
     let!(:second_trip) { create(:atua_manifest, :with_transport_document, tenant:, plate: 'RHJ4E07', trip_started_at: Time.zone.local(2026, 10, 3, 8)) }

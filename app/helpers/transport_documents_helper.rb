@@ -65,6 +65,7 @@ module TransportDocumentsHelper
   def transport_document_mobile_details(transport_document)
     details = [[Atua::TransportDocument.human_attribute_name(:document_kind), transport_document_kind_name(transport_document)],
                [Atua::TransportDocument.human_attribute_name(:posted_on), tax_date(transport_document.posted_on)],
+               [Atua::TransportDocument.human_attribute_name(:issued_at), tax_date(transport_document.issued_at&.to_date)],
                [Atua::TransportDocument.human_attribute_name(:gross), tax_money(transport_document.freight)]]
     details << [Atua::TransportDocument.human_attribute_name(:net), freight_money(transport_document.net_cents)] if can?(:read, :freight_expenses)
 
@@ -190,7 +191,8 @@ module TransportDocumentsHelper
   def transport_documents_pdf_columns
     columns = [pdf_column(Atua::TransportDocument.human_attribute_name(:number)),
                pdf_column(Atua::TransportDocument.human_attribute_name(:document_kind)), pdf_column(Atua::TransportDocument.human_attribute_name(:sender), '2fr'),
-               pdf_column(Atua::TransportDocument.human_attribute_name(:posted_on)), pdf_column(Atua::TransportDocument.human_attribute_name(:origin), '1.5fr'),
+               pdf_column(Atua::TransportDocument.human_attribute_name(:posted_on)),
+               pdf_column(Atua::TransportDocument.human_attribute_name(:issued_at)), pdf_column(Atua::TransportDocument.human_attribute_name(:origin), '1.5fr'),
                pdf_column(Atua::TransportDocument.human_attribute_name(:destination), '1.5fr'),
                pdf_column(Atua::TransportDocument.human_attribute_name(:plate)), pdf_column(Atua::TransportDocument.human_attribute_name(:customer_group), '2fr'),
                pdf_column(Atua::TransportDocument.human_attribute_name(:driver_name), '2fr'),
@@ -202,7 +204,7 @@ module TransportDocumentsHelper
 
   def transport_document_pdf_row(transport_document)
     row = [transport_document.number, transport_document_kind_name(transport_document), tax_value(transport_document.sender_name), tax_date(transport_document.posted_on),
-           tax_city(transport_document.origin_city, transport_document.origin_state),
+           tax_date(transport_document.issued_at&.to_date), tax_city(transport_document.origin_city, transport_document.origin_state),
            tax_city(transport_document.destination_city, transport_document.destination_state), tax_value(transport_document.plate),
            tax_value(transport_document.customer_group_name), tax_value(transport_document.driver_display_name), tax_money(transport_document.freight)]
     row << freight_money(transport_document.net_cents) if can?(:read, :freight_expenses)

@@ -172,8 +172,8 @@ describe 'Empty legs' do
           within("#empty_leg_#{repeated_leg.id}") { click_on 'Visualizar', match: :first }
 
           expect(find_by_id('empty_leg_review').text.squish).to eq(
-            'Viagem a conferir O MDF-e desta viagem repete CT-e de outro MDF-e. Confira com a logística se houve uma nova coleta antes de ' \
-            'considerar este KM vazio. O valor continua no total até que a viagem seja desconsiderada. Outros MDF-es com os mesmos CT-es: 42121',
+            'Viagem a conferir O MDF-e desta viagem repete o CT-e, ou a mesma nota fiscal com o mesmo peso, de outro MDF-e. Confira com a logística se houve uma nova coleta antes de ' \
+            'considerar este KM vazio. O valor continua no total até que a viagem seja desconsiderada. Outros MDF-es com a mesma carga: 42121',
           )
           expect(dl_to_hash('#empty_leg_trip')).to eq(
             'Dt. Viagem' => '18/10/2026', 'Placa' => 'EXU0F72', 'Próxima viagem' => '50400',

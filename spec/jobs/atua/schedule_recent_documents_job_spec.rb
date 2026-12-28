@@ -7,12 +7,12 @@ RSpec.describe Atua::ScheduleRecentDocumentsJob do
   around { |example| travel_to(Time.zone.local(2026, 12, 21, 4, 30)) { example.run } }
 
   context 'with the flag on for one tenant', flipper: { atua_import: :enabled_tenant } do
-    it 'enqueues the transport documents and the disagreed ones of the last 30 days only for the enabled tenant' do
+    it 'enqueues the transport documents and the disagreed ones of the last 90 days only for the enabled tenant' do
       described_class.perform_now
 
       %w[transport_documents disagreed_transport_documents].each do |report_type|
         expect(Atua::ImportReportJob).to have_been_enqueued
-          .with(enabled_tenant.id, report_type, Date.new(2026, 11, 21), Date.new(2026, 12, 20))
+          .with(enabled_tenant.id, report_type, Date.new(2026, 9, 22), Date.new(2026, 12, 20))
       end
       expect(Atua::ImportReportJob).to have_been_enqueued.exactly(2).times
     end
