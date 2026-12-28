@@ -131,6 +131,7 @@ shared:
           controllers:
             - cargo_shipments
             - cargo_shipment_forwardings
+            - truck_destinations
     - name: registrations
       icon: card-list
       menus:

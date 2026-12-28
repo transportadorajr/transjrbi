@@ -265,6 +265,13 @@ RSpec.describe Employee do
     end
   end
 
+  describe '#display_name' do
+    it 'prefers the nickname' do
+      expect(build(:employee, name: 'JOSÉ', nickname: 'CARIOCA').display_name).to eq('CARIOCA')
+      expect(build(:employee, name: 'JOSÉ', nickname: '').display_name).to eq('JOSÉ')
+    end
+  end
+
   describe '#whatsapp_contacts' do
     let!(:tenant) { create(:tenant) }
     let!(:employee) { create(:employee, tenant:, legal_id: nil, driver: create(:driver, tenant:)) }

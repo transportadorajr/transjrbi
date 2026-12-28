@@ -1,0 +1,51 @@
+<% content_for :title, t('.title') %>
+
+<div class="page-shell">
+  <%= page_header_tag t('.title'), subtitle: t('.subtitle', start_date: l(@filter_form.start_date), end_date: l(@filter_form.end_date)) do %>
+    <%= link_to_filters('#filtersModal', class: 'btn btn-outline-secondary btn-round') %>
+    <%= xlsx_export_button %>
+  <% end %>
+
+  <%= cargo_shipment_tabs(:destinations) %>
+
+  <%= render 'filters' %>
+
+  <% if @destinations.regions.any? %>
+    <div class="row g-3 mb-4" id="truck_destination_regions">
+      <%= render partial: 'region', collection: @destinations.regions %>
+    </div>
+  <% end %>
+
+  <div class="card table-card" id="truck_destinations">
+    <div class="table-card-header">
+      <div class="table-card-heading">
+        <p class="table-card-title"><%= t('.trucks') %></p>
+        <p class="table-card-subtitle"><%= t('shared.total_records', count: @trucks.total_count) %></p>
+      </div>
+      <%= truck_destination_all_regions_link(@filter_form) %>
+    </div>
+    <div class="table-card-body">
+      <% if @trucks.any? %>
+        <%= render 'table', collection: @trucks, param_name: :page, anchor: 'truck_destinations' %>
+      <% else %>
+        <%= render 'shared/no_content', message: t('.no_trucks') %>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="card table-card mt-4" id="undated_trucks">
+    <div class="table-card-header">
+      <div class="table-card-heading">
+        <p class="table-card-title"><%= t('.undated_title') %></p>
+        <p class="table-card-subtitle"><%= t('.undated_text') %></p>
+      </div>
+    </div>
+    <div class="table-card-body">
+      <% if @undated_trucks.any? %>
+        <%= render 'table', collection: @undated_trucks, param_name: :undated_page, anchor: 'undated_trucks', scope: :undated %>
+      <% else %>
+        <%= render 'shared/no_content' %>
+      <% end %>
+    </div>
+  </div>
+</div>

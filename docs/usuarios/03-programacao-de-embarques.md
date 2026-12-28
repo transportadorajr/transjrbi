@@ -5,8 +5,9 @@ que precisam ser carregadas, a data de carregamento e o motorista encaminhado pa
 Ela fica no menu **Logística > Programação de embarques** e aparece para quem tem permissão de
 Programação de embarques.
 
-A tela tem duas abas: **Cargas**, com toda a programação, e **Encaminhamento**, com as cargas
-abertas que ainda precisam de motorista e veículo.
+A tela tem três abas: **Cargas**, com toda a programação, **Encaminhamento**, com as cargas
+abertas que ainda precisam de motorista e veículo, e **Onde estarão**, com as regiões onde os
+caminhões vão descarregar.
 
 ## Cadastrar uma carga
 
@@ -113,6 +114,36 @@ carga passa para **Encaminhada** e o motorista deixa de contar em **Caminhões a
 
 Motoristas em viagem que não têm cadastro de funcionário aparecem com o nome do CT-e, mas não
 podem ser encaminhados por este quadro.
+
+## Onde estarão os caminhões
+
+A aba **Onde estarão** mostra em quais regiões os caminhões da frota vão descarregar, para buscar
+carga de volta com antecedência. Por exemplo: 5 rodotrens chegando no Rio de Janeiro na quarta-feira.
+
+Cada região tem um cartão com:
+
+- a quantidade de caminhões que chegam no período, por tipo de conjunto e por dia;
+- quantos estão **sem carga de volta**;
+- quantos vão para a região, mas estão **sem previsão**;
+- as **cargas abertas** que saem da região. Toque nelas para abrir o Encaminhamento já filtrado.
+
+Toque no cartão para ver só os caminhões da região na lista abaixo. Para voltar, toque em **Ver todas
+as regiões**. O período começa em hoje e vai até seis dias à frente; no botão de filtros dá para
+escolher outro, de até 31 dias, a região e o tipo de conjunto. Toque em **Motorista** ou
+**Previsão**, no topo da lista, para mudar a ordem. A lista pode ser exportada em Excel.
+
+### De onde vêm os dados
+
+- Entram as cargas encaminhadas a um motorista da frota e as viagens abertas (MDF-e). Quando a carga
+  e a viagem são a mesma, o caminhão conta uma vez. Terceiros não entram.
+- A previsão é a **Data de entrega** da carga ou a chegada calculada pelo rastreamento. Quando existem
+  as duas, vale a mais tarde.
+- Uma entrega que já passou da data aparece no dia de hoje, marcada como **Atrasada**.
+- Sem nenhuma das duas datas, o caminhão vai para o quadro **Sem previsão**. Por isso, preencha a
+  **Data de entrega** ao cadastrar a carga.
+- A **carga de volta** é a próxima carga encaminhada ao mesmo motorista, com carregamento a partir da
+  entrega.
+- Uma carga só com a UF de destino aparece como **cidade não informada**.
 
 ## Situações
 

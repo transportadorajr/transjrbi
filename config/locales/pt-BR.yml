@@ -1253,6 +1253,11 @@ pt-BR:
         macro_region_id: Macro região de origem
         truck_group_id: Tipo de conjunto
         dimension: Agrupar por
+      truck_destination_filter_form:
+        start_date: Chegada de
+        end_date: Chegada até
+        region: Região
+        truck_group_id: Tipo de conjunto
       fleet_productivity_filter_form:
         start_date: Viagens a partir de
         end_date: Viagens até
@@ -1748,6 +1753,11 @@ pt-BR:
           attributes:
             end_date:
               before_start_date: não pode ser anterior à data inicial
+        truck_destination_filter_form:
+          attributes:
+            end_date:
+              before_start_date: não pode ser anterior à data inicial
+              period_too_long: deve ficar em até %{count} dias a partir da data inicial
         fleet_productivity_filter_form:
           attributes:
             end_date:
@@ -6309,6 +6319,7 @@ pt-BR:
     tabs:
       shipments: Cargas
       forwardings: Encaminhamento
+      destinations: Onde estarão
     history:
       created: Cadastro da carga
       columns:
@@ -6451,6 +6462,45 @@ pt-BR:
       driver_hint: Apenas um motorista por carga.
       plate_hint: Obrigatória para o motorista da frota.
       submit: Salvar encaminhamento
+  truck_destinations:
+    index:
+      title: Onde estarão os caminhões
+      subtitle: Caminhões da frota por região de entrega, de %{start_date} a %{end_date}.
+      trucks: Caminhões no período
+      all_regions: Ver todas as regiões
+      no_trucks: Nenhum caminhão com entrega prevista para este filtro.
+      undated_title: Sem previsão
+      undated_text: Em viagem ou a carregar, sem data de entrega na carga e sem previsão do rastreamento.
+      without_return:
+        zero: Todos com carga de volta
+        one: 1 sem carga de volta
+        other: '%{count} sem carga de volta'
+      undated:
+        one: 1 sem previsão
+        other: '%{count} sem previsão'
+      no_open_shipments: Nenhuma carga aberta na região
+      open_shipments:
+        one: Ver 1 carga aberta na região
+        other: Ver %{count} cargas abertas na região
+    regions:
+      unknown: '%{state}, cidade não informada'
+      uncovered: '%{state}, fora das regiões cadastradas'
+    columns:
+      driver: Motorista
+      plate: Placa
+      truck_group: Tipo de conjunto
+      region: Região
+      city: Destino
+      arrival: Previsão
+      late: Atrasada
+      situation: Situação
+      return_shipment: Carga de volta
+    unknown_group: Tipo não identificado
+    no_estimate: Sem previsão
+    no_return: Sem carga de volta
+    late: Atrasada
+    on_trip: Em viagem desde %{date}
+    to_load: Carregamento em %{date}
   driver_availabilities:
     index:
       sheet: Motoristas em %{date}
