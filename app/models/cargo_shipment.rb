@@ -8,6 +8,7 @@ class CargoShipment < ApplicationRecord
   BODY_TYPES = %w[sider low_side].freeze
   FREIGHT_RATE_TYPES = %i[per_ton full].freeze
   FREIGHT_COLUMNS = %w[freight_rate_type freight_rate_cents freight_total_cents].freeze
+  RESCHEDULABLE_ATTRIBUTES = %w[loading_on delivery_on].freeze
   UNTRACKED_COLUMNS = %w[id tenant_id created_by_id created_at updated_at].freeze
   DAYS_WITHOUT_DELIVERY_DATE = 3.days
   DELIVERY_TIME_FORMAT = /\A([01]\d|2[0-3]):[0-5]\d\z/
@@ -15,7 +16,10 @@ class CargoShipment < ApplicationRecord
 
   self.ignored_columns += %w[truck_group_id vehicle_type]
 
-  has_paper_trail versions: { class_name: 'CargoShipmentVersion' }, on: %i[create update], ignore: UNTRACKED_COLUMNS, meta: { tenant_id: :tenant_id }
+  has_paper_trail versions: { class_name: 'CargoShipmentVersion' }, on: %i[create update], ignore: UNTRACKED_COLUMNS,
+                  meta: { tenant_id: :tenant_id, change_reason_type: :change_reason_type, change_reason_note: :change_reason_note }
+
+  attr_reader :change_reason_type, :change_reason_note
 
   export_field(:origin_city) { |shipment| shipment.origin_city.name }
   export_field(:employee) { |shipment| shipment.employee&.name }
@@ -128,13 +132,23 @@ class CargoShipment < ApplicationRecord
     body_type.map { |type| self.class.body_type_name(type) }
   end
 
-  def validate_cancel
+  def update_with_reason!(attributes, reason_type:, reason_note: nil)
+    @change_reason_type = reason_type
+    @change_reason_note = reason_note
+
+    update!(attributes)
+  ensure
+    @change_reason_type = nil
+    @change_reason_note = nil
+  end
+
+  def validate_cancel(reason_type:, reason_note: nil)
     if canceled?
       errors.add(:base, :already_canceled, message: I18n.t('cargo_shipments.errors.already_canceled'))
       return
     end
 
-    update!(canceled: true)
+    update_with_reason!({ canceled: true }, reason_type:, reason_note:)
   end
 
   def validate_reopen

@@ -77,7 +77,7 @@ describe 'Cargo shipment forwardings' do
         expect(gerdau.reload).to have_attributes(employee: carioca, plate: 'RHJ4E07')
         expect(page).to have_no_css('#cargo_shipment_driver_alert')
 
-        expect { page.driver.submit :patch, cancel_cargo_shipment_path(gerdau), {} }
+        expect { page.driver.submit :patch, cancel_cargo_shipment_path(gerdau), { cargo_shipment_cancellation: { change_reason_type: 'no_vehicle' } } }
           .to have_enqueued_job(Whatsapp::SendMessageJob).with(hash_including(text: a_string_including('a sua carga foi cancelada')))
       end
     end
@@ -94,7 +94,7 @@ describe 'Cargo shipment forwardings' do
       expect(gerdau.reload).to have_attributes(employee: carioca, plate: 'RHJ4E07')
       expect(page).to have_css('#cargo_shipment_driver_alert', text: 'JOSÉ DA SILVA não recebe os avisos desta carga por WhatsApp.')
 
-      page.driver.submit :patch, cancel_cargo_shipment_path(gerdau), {}
+      page.driver.submit :patch, cancel_cargo_shipment_path(gerdau), { cargo_shipment_cancellation: { change_reason_type: 'no_vehicle' } }
 
       expect(gerdau.reload).to be_canceled
       expect(page).to have_css('#cargo_shipment_driver_alert')

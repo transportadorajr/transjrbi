@@ -553,6 +553,7 @@ pt-BR:
         prioritized_at: Prioridade desde
         canceled: Cancelada
         canceled_at: Cancelada em
+        cancellation_reason: Motivo do cancelamento
         status: Situação
         created_at: Cadastrada em
         updated_at: Alterada em
@@ -1447,6 +1448,11 @@ pt-BR:
         freight_total: Valor total do frete
         notes: Observações
         prioritized: Carga prioritária
+        change_reason_type: Motivo
+        change_reason_note: Detalhes do motivo
+      cargo_shipment_cancellation_form:
+        change_reason_type: Motivo
+        change_reason_note: Detalhes do motivo
       cargo_shipment_assignment_form:
         employee_id: Motorista
         plate: Placa
@@ -2192,6 +2198,11 @@ pt-BR:
       freight_rate_type:
         per_ton: Por tonelada (R$/t)
         full: Frete cheio (R$)
+    cargo_shipment_version:
+      change_reason_type:
+        customer_request: Solicitação do cliente
+        no_vehicle: Falta de veículo da JR
+        other: Outro motivo
     evolution/account:
       connection_status_type:
         connecting: Conectando
@@ -6339,6 +6350,20 @@ pt-BR:
         field: Campo
         before: De
         after: Para
+        reason: Motivo
+    rescheduled:
+      one: Remarcada 1x
+      other: Remarcada %{count}x
+    change_reason:
+      heading: Motivo da mudança de data
+      text: A data de carregamento ou de entrega mudou. O motivo fica registrado no histórico da carga.
+      note_hint: Obrigatório quando for outro motivo.
+      with_note: '%{reason}: %{note}'
+    cancellation:
+      heading: Cancelar carga
+      text: 'Informe o motivo do cancelamento da carga de %{customer}. Ele fica registrado no histórico.'
+      submit: Confirmar cancelamento
+      back: Voltar
     errors:
       already_canceled: Esta carga já está cancelada.
       not_canceled: Esta carga não está cancelada.
@@ -6346,7 +6371,6 @@ pt-BR:
       title: Programação de embarques
       subtitle: As cargas a carregar e o motorista encaminhado para cada uma.
       new_cargo_shipment: Nova Carga
-      confirm_cancel: Tem certeza que deseja cancelar esta carga?
       counters:
         total: Cargas
         open: Abertas

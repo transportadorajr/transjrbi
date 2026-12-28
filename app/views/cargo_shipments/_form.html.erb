@@ -17,15 +17,17 @@
                                      input_html: { class: 'form-control', autocomplete: 'off', maxlength: CargoShipmentForm::ORDER_NUMBER_LENGTH } %>
         </div>
         <div class="col-12 col-lg-4">
-          <%= f.input :loading_on, as: :string, required: true, input_html: { class: 'form-control', type: :date } %>
+          <%= f.input :loading_on, as: :string, required: true, input_html: cargo_shipment_date_input(cargo_shipment_form, :loading_on) %>
         </div>
         <div class="col-12 col-lg-4">
-          <%= f.input :delivery_on, as: :string, hint: t('cargo_shipments.form.delivery_on_hint'), input_html: { class: 'form-control', type: :date } %>
+          <%= f.input :delivery_on, as: :string, hint: t('cargo_shipments.form.delivery_on_hint'),
+                                    input_html: cargo_shipment_date_input(cargo_shipment_form, :delivery_on) %>
         </div>
         <div class="col-12 col-lg-4">
           <%= f.input :delivery_time, as: :string, hint: t('cargo_shipments.form.delivery_time_hint'),
                                       input_html: { class: 'form-control', type: :time } %>
         </div>
+        <%= cargo_shipment_reschedule_fields(cargo_shipment_form, f) %>
         <div class="col-12 col-lg-4">
           <%= f.input :origin_city_id, collection: cargo_shipment_form.origin_cities, label_method: ->(city) { cargo_shipment_origin_city_label(city) },
                                        value_method: :id, required: true, include_blank: t('helpers.select.prompt'),

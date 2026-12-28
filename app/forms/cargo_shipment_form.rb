@@ -1,4 +1,6 @@
 class CargoShipmentForm < BaseForm
+  include CargoShipmentChangeReason
+
   CARGO_ATTRIBUTES = %i[customer_code order_number origin_city_id destination_city destination_state loading_on delivery_on delivery_time axles
                         body_type recipient_name unloading_contact_name unloading_contact_phone negotiator_id operator_id notes prioritized].freeze
   ORDER_NUMBER_LENGTH = 60
@@ -72,6 +74,13 @@ class CargoShipmentForm < BaseForm
     @customer ||= customers.find_by(code: customer_code) if customer_code
   end
 
+  def change_reason_required?
+    CargoShipment::RESCHEDULABLE_ATTRIBUTES.any? do |name|
+      previous = cargo_shipment.public_send(name)
+      cargo_shipment.persisted? && previous.present? && previous != public_send(name)
+    end
+  end
+
   def order_number_required?
     customer&.customer_group&.requires_order_number? || false
   end
@@ -94,8 +103,9 @@ class CargoShipmentForm < BaseForm
   end
 
   def submit
-    cargo_shipment.update!(**attributes.symbolize_keys.slice(*CARGO_ATTRIBUTES), customer_name: customer_name_value, weight_tons: weight_tons_value,
-                                                                                 **freight_attributes)
+    cargo_shipment.update_with_reason!({ **attributes.symbolize_keys.slice(*CARGO_ATTRIBUTES), customer_name: customer_name_value,
+                                                                                               weight_tons: weight_tons_value, **freight_attributes },
+                                       **change_reason)
   end
 
   private

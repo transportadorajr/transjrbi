@@ -57,8 +57,9 @@ module CargoShipmentsHelper
   end
 
   def cargo_shipment_form_data(cargo_shipment_form)
-    { controller: 'cargo-freight order-number', order_number_customer_codes_value: cargo_shipment_form.order_number_customer_codes,
-      action: 'input->cargo-freight#update change->cargo-freight#update change->order-number#update' }
+    { controller: 'cargo-freight order-number change-reason', order_number_customer_codes_value: cargo_shipment_form.order_number_customer_codes,
+      action: 'input->cargo-freight#update change->cargo-freight#update change->order-number#update ' \
+              'input->change-reason#update change->change-reason#update' }
   end
 
   def cargo_shipment_forwarding(cargo_shipment)
@@ -121,11 +122,41 @@ module CargoShipmentsHelper
     }
   end
 
-  def cargo_shipment_detail_items(cargo_shipment)
+  def cargo_shipment_reschedules(cargo_shipment, traceability)
+    count = traceability.reschedules_count(cargo_shipment)
+    return if count.zero?
+
+    tag.small(t('cargo_shipments.rescheduled', count:), class: 'd-block text-warning-emphasis')
+  end
+
+  def cargo_shipment_cancellation_reason(cargo_shipment, traceability)
+    version = traceability.cancellation(cargo_shipment)
+    return if version&.change_reason_type.nil?
+
+    tag.small(version.change_reason_type_name, class: 'd-block text-body-secondary text-wrap')
+  end
+
+  def cargo_shipment_cancellation_items(cargo_shipment, traceability)
+    return {} unless cargo_shipment.canceled?
+
+    { cancellation_reason: traceability.cancellation(cargo_shipment)&.change_reason }
+  end
+
+  def cargo_shipment_date_input(cargo_shipment_form, name)
+    { class: 'form-control', type: :date,
+      data: { change_reason_target: 'date', original: cargo_shipment_form.cargo_shipment.public_send(name)&.iso8601 } }
+  end
+
+  def cargo_shipment_reschedule_fields(cargo_shipment_form, form)
+    render 'cargo_shipments/reschedule_fields', f: form if cargo_shipment_form.persisted?
+  end
+
+  def cargo_shipment_detail_items(cargo_shipment, traceability)
     {
       **cargo_shipment_cargo_items(cargo_shipment), **cargo_shipment_freight_items(cargo_shipment),
       negotiator: cargo_shipment.negotiator&.name, operator: cargo_shipment.operator&.name,
       forwarding: cargo_shipment_forwarding(cargo_shipment), status: cargo_shipment_status_badge(cargo_shipment),
+      **cargo_shipment_cancellation_items(cargo_shipment, traceability),
       created_by: cargo_shipment_created_by(cargo_shipment)
     }
   end
@@ -241,8 +272,7 @@ module CargoShipmentsHelper
         safe_join([icon(:'arrow-counterclockwise', class: 'me-2'), t('cargo_shipments.show.reopen')])
       end
     else
-      button_to cancel_cargo_shipment_path(cargo_shipment), method: :patch, class: 'btn btn-outline-danger btn-round', form_class: 'd-inline',
-                                                            form: { data: { turbo_confirm: t('cargo_shipments.index.confirm_cancel') } } do
+      link_to cancellation_cargo_shipment_path(cargo_shipment), class: 'btn btn-outline-danger btn-round', data: { turbo_stream: true } do
         safe_join([icon(:'slash-circle', class: 'me-2'), t('cargo_shipments.show.cancel')])
       end
     end
@@ -424,8 +454,8 @@ module CargoShipmentsHelper
       Menu.new(name: :reopen, record: cargo_shipment, url: reopen_cargo_shipment_path(cargo_shipment), icon: :'arrow-counterclockwise',
                data: { turbo_method: :patch })
     else
-      Menu.new(name: :cancel, record: cargo_shipment, url: cancel_cargo_shipment_path(cargo_shipment), icon: :'slash-circle',
-               data: { turbo_confirm: t('cargo_shipments.index.confirm_cancel'), turbo_method: :patch })
+      Menu.new(name: :cancel, record: cargo_shipment, url: cancellation_cargo_shipment_path(cargo_shipment), icon: :'slash-circle',
+               data: { turbo_stream: true })
     end
   end
 end

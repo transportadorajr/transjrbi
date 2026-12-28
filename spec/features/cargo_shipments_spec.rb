@@ -170,19 +170,61 @@ describe 'Cargo shipments' do
         expect(page.status_code).to eq(404)
       end
 
-      scenario 'cancels a shipment from its page and reopens it' do
+      scenario 'cancels a shipment from its page with the reason and reopens it', :js do
         visit cargo_shipment_path(coamo)
         click_on 'Cancelar carga'
 
-        expect(page).to have_current_path(cargo_shipment_path(coamo))
+        within('#cargo_shipment_cancellation_modal') do
+          expect(page).to have_text('Informe o motivo do cancelamento da carga de COAMO.')
+          select 'Outro motivo', from: 'Motivo'
+          click_on 'Confirmar cancelamento'
+          expect(page).to have_text('não pode ficar em branco')
+          expect(coamo.reload).not_to be_canceled
+
+          fill_in 'Detalhes do motivo', with: 'Pedido duplicado'
+          click_on 'Confirmar cancelamento'
+        end
+
         expect(page).to have_text('Carga cancelada com sucesso.')
+        expect(page).to have_current_path(cargo_shipment_path(coamo))
+        expect(dl_to_hash('#cargo_shipment_data')).to include('SITUAÇÃO' => 'Cancelada', 'MOTIVO DO CANCELAMENTO' => 'Outro motivo: Pedido duplicado')
         expect(coamo.reload).to be_canceled
+        expect(CargoShipmentVersion.last).to have_attributes(change_reason_type: 'other', change_reason_note: 'Pedido duplicado')
 
         click_on 'Reabrir carga'
 
         expect(page).to have_text('Carga reaberta com sucesso.')
+        expect(page).to have_no_css('dt', text: 'MOTIVO DO CANCELAMENTO')
+        expect(coamo.reload.status).to eq(:forwarded)
+      end
+
+      scenario 'cancels a shipment from the listing, which then shows the reason', :js do
+        visit cargo_shipments_path
+        within("#cargo_shipment_#{coamo.id}") { click_on 'Cancelar' }
+        within('#cargo_shipment_cancellation_modal') do
+          select 'Falta de veículo da JR', from: 'Motivo'
+          click_on 'Confirmar cancelamento'
+        end
+
+        expect(page).to have_text('Carga cancelada com sucesso.')
+        visit cargo_shipments_path
+
+        expect(find("#cargo_shipment_#{coamo.id}")).to have_text('Falta de veículo da JR')
+        expect(coamo.reload).to be_canceled
+      end
+
+      scenario 'opens the reason instead of canceling when the request brings none' do
+        page.driver.submit :patch, cancel_cargo_shipment_path(coamo), {}
+
+        expect(page.status_code).to eq(422)
+        expect(page.body).to include('turbo-stream action="update" target="remote-container"', 'cargo_shipment_cancellation_modal')
         expect(coamo.reload).not_to be_canceled
-        expect(coamo.status).to eq(:forwarded)
+      end
+
+      scenario 'does not open the cancellation of a shipment of another tenant' do
+        visit cancellation_cargo_shipment_path(stranger_shipment)
+
+        expect(page.status_code).to eq(404)
       end
 
       scenario 'does not cancel a shipment that is already canceled' do
@@ -193,10 +235,10 @@ describe 'Cargo shipments' do
         expect(terrafec.reload).to be_canceled
       end
 
-      scenario 'asks for confirmation before canceling a shipment and does not offer to remove it' do
+      scenario 'asks for the reason before canceling a shipment and does not offer to remove it' do
         visit cargo_shipments_path
 
-        expect(page).to have_css("#cargo_shipment_#{coamo.id} a[data-turbo-confirm='Tem certeza que deseja cancelar esta carga?']")
+        expect(page).to have_css("#cargo_shipment_#{coamo.id} a[data-turbo-stream][href='#{cancellation_cargo_shipment_path(coamo)}']")
         expect(page).to have_no_css("#cargo_shipment_#{coamo.id} a[data-turbo-method='delete']")
         expect { page.driver.submit :delete, cargo_shipment_path(coamo), {} }.not_to change(CargoShipment, :count)
         expect(page.status_code).to eq(404)
@@ -351,11 +393,53 @@ describe 'Cargo shipments' do
                                                    axles: [6, 9], body_type: %w[sider])
         expect(html_table_to_rows(table: find('#cargo_shipment_history table'))).to eq(
           [
-            ['Data e hora', 'Usuário', 'Campo', 'De', 'Para'],
-            ['14/12/2026 09:00 Bruna Dona', 'Bruna Dona', 'Toneladas', '30', '35'],
-            ['14/12/2026 09:00', '', 'Cadastro da carga', '', ''],
+            ['Data e hora', 'Usuário', 'Campo', 'De', 'Para', 'Motivo'],
+            ['14/12/2026 09:00 Bruna Dona', 'Bruna Dona', 'Toneladas', '30', '35', ''],
+            ['14/12/2026 09:00', '', 'Cadastro da carga', '', '', ''],
           ],
         )
+      end
+    end
+
+    context 'when the dates of a shipment change' do
+      let!(:customer) { create(:atua_customer, tenant:, code: 7601, name: 'GERDAU', document: '56.789.012/0001-34', document_digits: '56789012000134') }
+      let!(:shipment) do
+        create(:cargo_shipment, tenant:, origin_city: maringa, customer:, customer_name: 'GERDAU', loading_on: Date.new(2026, 12, 14),
+                                delivery_on: Date.new(2026, 12, 16))
+      end
+
+      scenario 'does not save the new date without the reason' do
+        visit edit_cargo_shipment_path(shipment)
+        fill_in 'Data de carregamento', with: '2026-12-15'
+        click_on 'Salvar Alterações'
+
+        expect(page).to have_text('Motivo não pode ficar em branco')
+        expect(shipment.reload.loading_on).to eq(Date.new(2026, 12, 14))
+      end
+
+      scenario 'asks for the reason on a phone and shows it in the history and in the listing', :js do
+        visit edit_cargo_shipment_path(shipment)
+        use_mobile_screen
+        expect(page).to have_no_css('#cargo_shipment_change_reason')
+
+        page.execute_script(<<~JS)
+          const input = document.querySelector('[name="cargo_shipment[delivery_on]"]');
+          input.value = '2026-12-17';
+          input.dispatchEvent(new Event('input', { bubbles: true }));
+        JS
+
+        select 'Solicitação do cliente', from: 'Motivo'
+        fill_in 'Detalhes do motivo', with: 'Recebimento só na quinta'
+        expect(page.evaluate_script('document.documentElement.scrollWidth <= window.innerWidth')).to be(true)
+        click_on 'Salvar Alterações'
+
+        expect(page).to have_text('Carga atualizada com sucesso.')
+        expect(CargoShipment.sole.delivery_on).to eq(Date.new(2026, 12, 17))
+        expect(CargoShipmentVersion.last).to have_attributes(change_reason_type: 'customer_request', change_reason_note: 'Recebimento só na quinta')
+        within('#cargo_shipment_history') { expect(page).to have_text('Solicitação do cliente: Recebimento só na quinta') }
+
+        visit cargo_shipments_path
+        expect(find("#cargo_shipment_#{shipment.id}")).to have_text('Remarcada 1x')
       end
     end
 
@@ -423,7 +507,7 @@ describe 'Cargo shipments' do
 
           expect(old.reload.order_number).to eq('4500123')
           expect(dl_to_hash('#cargo_shipment_data')).to include('Número do pedido' => '4500123')
-          expect(html_table_to_rows(table: find('#cargo_shipment_history table')).second[2..]).to eq(['Número do pedido', '', '4500123'])
+          expect(html_table_to_rows(table: find('#cargo_shipment_history table')).second[2..]).to eq(['Número do pedido', '', '4500123', ''])
         end
 
         scenario 'still forwards and cancels an old shipment without the number' do
@@ -432,7 +516,7 @@ describe 'Cargo shipments' do
           click_on 'Salvar encaminhamento'
           expect(old.reload).to have_attributes(status: :forwarded, order_number: nil)
 
-          click_on 'Cancelar carga'
+          page.driver.submit :patch, cancel_cargo_shipment_path(old), { cargo_shipment_cancellation: { change_reason_type: 'no_vehicle' } }
           expect(old.reload).to be_canceled
         end
 

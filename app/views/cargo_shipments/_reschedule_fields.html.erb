@@ -1,0 +1,9 @@
+<%# locals: (f:) %>
+
+<div class="col-12" id="cargo_shipment_change_reason" data-change-reason-target="fields">
+  <p class="fw-semibold mb-1"><%= t('cargo_shipments.change_reason.heading') %></p>
+  <p class="text-body-secondary small"><%= t('cargo_shipments.change_reason.text') %></p>
+  <div class="row g-3">
+    <%= render 'cargo_shipments/change_reason_fields', f: %>
+  </div>
+</div>

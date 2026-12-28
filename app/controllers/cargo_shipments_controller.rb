@@ -1,7 +1,8 @@
 class CargoShipmentsController < BaseController
   LISTED_ASSOCIATIONS = %i[origin_city employee customer negotiator operator created_by].freeze
   PERMITTED_ATTRIBUTES = %i[customer_code order_number origin_city_id destination_city destination_state loading_on delivery_on delivery_time
-                            weight_tons recipient_name unloading_contact_name unloading_contact_phone negotiator_id operator_id notes prioritized].freeze
+                            weight_tons recipient_name unloading_contact_name unloading_contact_phone negotiator_id operator_id notes prioritized
+                            change_reason_type change_reason_note].freeze
 
   has_scope :by_customer_name, as: :customer_name
   has_scope :by_order_number, as: :order_number
@@ -13,7 +14,7 @@ class CargoShipmentsController < BaseController
   has_scope :by_status, as: :status
 
   before_action :set_paper_trail_whodunnit
-  before_action :set_cargo_shipment, only: %i[show edit update cancel reopen]
+  before_action :set_cargo_shipment, only: %i[show edit update cancellation cancel reopen]
 
   def index
     authorize!(:read, :cargo_shipments)
@@ -27,6 +28,8 @@ class CargoShipmentsController < BaseController
     @counts = { total: counted.count, open: counted.open.count, forwarded: counted.forwarded.count, canceled: counted.canceled.count }
     @supply = Dashboard::CargoSupply.new(tenant: current_tenant, macro_region_id: params[:macro_region_id])
     @trucks = listing_page(@supply.rows, param_name: :trucks_page)
+
+    @traceability = CargoShipmentTraceability.new(@cargo_shipments)
 
     respond_with_listing(orientation: :landscape, xlsx: -> { helpers.cargo_shipments_xlsx_sheets(@cargo_shipments, @trucks) })
   end
@@ -59,6 +62,7 @@ class CargoShipmentsController < BaseController
 
     history = CargoShipmentHistory.new(@cargo_shipment, freight: can?(:read, :cargo_shipment_freight))
     @history = listing_page(history.rows)
+    @traceability = CargoShipmentTraceability.new([@cargo_shipment])
   end
 
   def new
@@ -100,13 +104,25 @@ class CargoShipmentsController < BaseController
     end
   end
 
+  def cancellation
+    authorize!(:update, :cargo_shipments)
+
+    @cancellation_form = CargoShipmentCancellationForm.new(cargo_shipment: @cargo_shipment)
+
+    render formats: :turbo_stream
+  end
+
   def cancel
     authorize!(:update, :cargo_shipments)
 
-    if @cargo_shipment.validate_cancel
+    @cancellation_form = CargoShipmentCancellationForm.new(cargo_shipment: @cargo_shipment, **cancellation_params)
+
+    if @cancellation_form.save
       redirect_to cargo_shipment_path(@cargo_shipment), notice: t('.success')
+    elsif @cargo_shipment.canceled?
+      redirect_to cargo_shipment_path(@cargo_shipment), alert: @cancellation_form.errors.full_messages.to_sentence
     else
-      redirect_to cargo_shipment_path(@cargo_shipment), alert: @cargo_shipment.errors.full_messages.to_sentence
+      render cancellation_params.empty? ? :cancellation : :cancel, formats: :turbo_stream, status: :unprocessable_content
     end
   end
 
@@ -128,6 +144,12 @@ class CargoShipmentsController < BaseController
 
   def forwarding_params
     params.expect(cargo_shipment_forwarding: %i[employee_id cargo_shipment_id macro_region_id plate])
+  end
+
+  def cancellation_params
+    return {} unless params.key?(:cargo_shipment_cancellation)
+
+    params.expect(cargo_shipment_cancellation: %i[change_reason_type change_reason_note])
   end
 
   def cargo_shipment_params

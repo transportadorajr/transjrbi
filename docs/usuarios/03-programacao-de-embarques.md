@@ -53,6 +53,20 @@ Escolha a modalidade:
 
 Quem não tem a permissão não vê os valores na tela, no histórico nem no Excel.
 
+## Mudar a data ou cancelar uma carga
+
+Para mudar a **Data de carregamento** ou a **Data de entrega**, abra a carga e toque em **Alterar**.
+Quando uma data já preenchida muda ou é apagada, aparece o quadro **Motivo da mudança de data**, e a
+carga só é salva com o motivo. Preencher uma data de entrega que estava em branco não pede motivo.
+
+Para cancelar, toque em **Cancelar carga**, escolha o motivo e toque em **Confirmar cancelamento**.
+
+Os motivos são **Solicitação do cliente**, **Falta de veículo da JR** e **Outro motivo**. O campo
+**Detalhes do motivo** é obrigatório só em **Outro motivo**. O motivo não vai na mensagem ao motorista.
+
+Na lista, a carga que mudou de data mostra quantas vezes foi remarcada, por exemplo **Remarcada 2x**,
+e a carga cancelada mostra o motivo abaixo da situação.
+
 ## Encaminhar uma carga
 
 1. Abra a aba **Encaminhamento** e toque no ícone de caminhão (**Encaminhar carga**) na linha da
@@ -167,7 +181,8 @@ escolher outro, de até 31 dias, a região e o tipo de conjunto. Toque em **Moto
 
 A página da carga mostra quem a cadastrou e, no quadro **Histórico**, cada alteração com data,
 hora, usuário, campo, valor anterior e valor novo. Encaminhamentos, cancelamentos e reaberturas
-também ficam registrados. O histórico começa em 28/12/2026: alterações anteriores não aparecem.
+também ficam registrados. A coluna **Motivo** mostra por que a data mudou ou a carga foi cancelada; as
+mudanças feitas antes de o motivo existir aparecem sem ele. O histórico começa em 28/12/2026: alterações anteriores não aparecem.
 
 ## Filtros e exportação
 

@@ -81,3 +81,6 @@ application.register('cargo-freight', CargoFreightController);
 
 import OrderNumberController from './order_number_controller';
 application.register('order-number', OrderNumberController);
+
+import ChangeReasonController from './change_reason_controller';
+application.register('change-reason', ChangeReasonController);

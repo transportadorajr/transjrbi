@@ -16,6 +16,51 @@ RSpec.describe CargoShipmentForm do
                         loading_on: Date.new(2026, 12, 14), **attributes)
   end
 
+  describe 'the reason of a date change' do
+    let!(:shipment) do
+      create(:cargo_shipment, tenant:, origin_city: maringa, customer: consolata, loading_on: Date.new(2026, 12, 14), delivery_on: Date.new(2026, 12, 16))
+    end
+
+    def edit_with(**attributes)
+      described_class.for_cargo_shipment(shipment).tap { |form| form.assign_attributes(attributes) }
+    end
+
+    it 'is required when a stored date is changed or erased' do
+      [{ loading_on: '2026-12-15' }, { delivery_on: '2026-12-17' }, { delivery_on: '' }].each do |change|
+        form = edit_with(**change)
+
+        expect(form).not_to be_valid
+        expect(form.errors.full_messages).to eq(['Motivo não pode ficar em branco'])
+        expect(edit_with(**change, change_reason_type: 'no_vehicle')).to be_valid
+      end
+    end
+
+    it 'requires the details of another reason' do
+      form = edit_with(loading_on: '2026-12-15', change_reason_type: 'other')
+
+      expect(form).not_to be_valid
+      expect(form.errors.attribute_names).to eq([:change_reason_note])
+    end
+
+    it 'is not required to fill in a blank delivery date nor to register a shipment' do
+      shipment.update!(delivery_on: nil)
+
+      expect(edit_with(delivery_on: '2026-12-16')).to be_valid
+      expect(form_with).to be_valid
+    end
+
+    it 'is not recorded when no date changed' do
+      expect(edit_with(weight_tons: '30', change_reason_type: 'other', change_reason_note: 'Peso').save).to be(true)
+      expect(CargoShipmentVersion.last).to have_attributes(change_reason_type: nil, change_reason_note: nil)
+    end
+
+    it 'is recorded with the change' do
+      expect(edit_with(loading_on: '2026-12-15', change_reason_type: 'customer_request').save).to be(true)
+      expect(shipment.reload.loading_on).to eq(Date.new(2026, 12, 15))
+      expect(CargoShipmentVersion.last).to have_attributes(change_reason_type: 'customer_request', change_reason_note: nil)
+    end
+  end
+
   describe 'validations' do
     it 'requires the customer, the origin, the destination state and the loading date' do
       form = described_class.new(tenant:)
