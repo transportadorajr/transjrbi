@@ -1,0 +1,29 @@
+<% content_for :title, t('.title') %>
+
+<div class="page-shell">
+  <%= page_header_tag t('.title'), subtitle: t('.subtitle') do %>
+    <%= link_to_filters('#filtersModal', class: 'btn btn-outline-secondary btn-round') %>
+  <% end %>
+
+  <%= cargo_shipment_tabs(:forwardings) %>
+
+  <%= render 'filters' %>
+
+  <div class="card table-card" id="cargo_shipment_forwardings">
+    <div class="table-card-header">
+      <div class="table-card-heading">
+        <p class="table-card-title"><%= t('.available') %></p>
+        <p class="table-card-subtitle"><%= t('shared.total_records', count: @cargo_shipments.total_count) %></p>
+      </div>
+      <%= sort_menu([[CargoShipment.human_attribute_name(:loading_on), :loading_on],
+                     [CargoShipment.human_attribute_name(:customer_name), :customer_name]]) %>
+    </div>
+    <div class="table-card-body">
+      <% if @cargo_shipments.any? %>
+        <%= render 'table', collection: @cargo_shipments %>
+      <% else %>
+        <%= render 'shared/no_content', message: t('.no_shipments') %>
+      <% end %>
+    </div>
+  </div>
+</div>

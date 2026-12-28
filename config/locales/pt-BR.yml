@@ -517,11 +517,26 @@ pt-BR:
         activated_at: Ativada em
         freight_expenses: CT-es com comissão
       cargo_shipment:
-        customer_name: Cliente
+        customer_name: Cliente tomador
         customer_code: CNPJ do cliente
         customer_document: CNPJ do cliente
+        delivery: Entrega
         delivery_on: Data de entrega
-        vehicle_type: Tipos de veículo solicitados
+        delivery_time: Horário de entrega
+        recipient_name: Cliente de destino
+        unloading_contact: Contato na descarga
+        unloading_contact_name: Contato na descarga
+        unloading_contact_phone: Telefone do contato na descarga
+        vehicle: Veículo
+        axles: Eixos
+        body_type: Carroceria
+        plate: Placa
+        freight_rate_type: Modalidade do frete
+        freight_rate: Valor por tonelada
+        freight_total: Valor total do frete
+        negotiator: Quem fechou a carga
+        operator: Responsável pela carga
+        created_by: Cadastrada por
         origin_city: Origem
         destination: Destino
         destination_city: Cidade de destino
@@ -535,6 +550,7 @@ pt-BR:
         notes: Observações
         prioritized: Prioridade
         prioritized_at: Prioridade desde
+        canceled: Cancelada
         canceled_at: Cancelada em
         status: Situação
         created_at: Cadastrada em
@@ -641,6 +657,8 @@ pt-BR:
         pays_advance_icms_at: Paga guia de ICMS antecipado desde
         in_export_summary: Resumo da exportação
         in_export_summary_at: Entra no resumo da exportação desde
+        in_cargo_shipments: Programação de embarques
+        in_cargo_shipments_at: Principal tomador da programação desde
       product_group:
         name: Nome
         parent: Grupo
@@ -1383,6 +1401,7 @@ pt-BR:
         toll_reimbursed: Pedágio recobrado do cliente
         pays_advance_icms: JR paga a guia de ICMS antecipado
         in_export_summary: Entra no resumo da exportação
+        in_cargo_shipments: Principal tomador na programação de embarques
       product_group_form:
         name: Nome
         parent_id: Grupo
@@ -1398,21 +1417,34 @@ pt-BR:
         recipient_terms: Clientes de destino
         active: Ativa
       cargo_shipment_form:
-        customer_code: Cliente
+        customer_code: Cliente tomador
         origin_city_id: Cidade de origem
         destination_city: Cidade de destino
         destination_state: UF de destino
         loading_on: Data de carregamento
         delivery_on: Data de entrega
-        vehicle_type: Tipos de veículo solicitados
+        delivery_time: Horário de entrega
         weight_tons: Toneladas
-        employee_id: Motorista
-        forwarding_note: Terceiro ou outro encaminhamento
+        axles: Eixos
+        body_type: Carroceria
+        recipient_name: Cliente de destino
+        unloading_contact_name: Nome do contato na descarga
+        unloading_contact_phone: Telefone/WhatsApp do contato
+        negotiator_id: Quem fechou a carga
+        operator_id: Responsável pela carga
+        freight_rate_type: Modalidade do frete
+        freight_rate: Valor por tonelada
+        freight_total: Valor total do frete
         notes: Observações
         prioritized: Carga prioritária
+      cargo_shipment_assignment_form:
+        employee_id: Motorista
+        plate: Placa
+        forwarding_note: Terceiro ou outro encaminhamento
       cargo_shipment_forwarding_form:
         employee_id: Motorista
         cargo_shipment_id: Carga
+        plate: Placa
       freight_split_rule_form:
         customer_group_id: Grupo do pagador
         name: Nome
@@ -1786,20 +1818,36 @@ pt-BR:
               invalid: não é um motorista ativo
             cargo_shipment_id:
               invalid: não está aberta ou não aceita este caminhão
+            plate:
+              invalid: não é uma placa válida
+        cargo_shipment_assignment_form:
+          attributes:
+            base:
+              blank_forwarding: Escolha um motorista da frota ou escreva o terceiro que vai carregar.
+            employee_id:
+              invalid: não é um motorista ativo
+            plate:
+              invalid: não é uma placa válida
         cargo_shipment_form:
           attributes:
             customer_code:
-              invalid: não é um cliente com CNPJ desta empresa
+              invalid: não é um dos principais tomadores com CNPJ desta empresa
             delivery_on:
               before_loading_on: não pode ser antes da data de carregamento
-            vehicle_type:
-              inclusion: contém um tipo de veículo desconhecido
+            delivery_time:
+              invalid: deve estar no formato 07:00
+            axles:
+              inclusion: contém uma quantidade desconhecida
+            body_type:
+              inclusion: contém uma carroceria desconhecida
+            unloading_contact_phone:
+              invalid: deve ter DDD e 8 ou 9 dígitos
+            negotiator_id:
+              invalid: não é um funcionário ativo da área administrativa
+            operator_id:
+              invalid: não é um funcionário ativo da área administrativa
             origin_city_id:
               invalid: não pertence a esta empresa
-            truck_group_id:
-              invalid: não pertence a esta empresa
-            employee_id:
-              invalid: não é um motorista ativo
         freight_split_rule_form:
           attributes:
             customer_group_id:
@@ -2123,12 +2171,12 @@ pt-BR:
   enums:
   enums:
     cargo_shipment:
-      vehicle_type:
-        sider: SÓ SIDER
-        sider_low_side: SIDER / GRADE BAIXA
-        fourth_axle_low_side: QUARTO EIXO GRADE BAIXA
-        rodotrem: RODOTREM
-        ls: LS
+      body_type:
+        sider: Sider
+        low_side: Grade baixa
+      freight_rate_type:
+        per_ton: Por tonelada (R$/t)
+        full: Frete cheio (R$)
     evolution/account:
       connection_status_type:
         connecting: Conectando
@@ -2661,7 +2709,7 @@ pt-BR:
         edit: Alterar
         cancel: Cancelar
         reopen: Reabrir
-        destroy: Excluir
+        forward_cargo: Encaminhar carga
       freight_split_rule:
         show: Visualizar
         edit: Alterar
@@ -3009,6 +3057,7 @@ pt-BR:
         description: Seu usuário ainda não tem acesso às telas da manutenção. Peça a liberação ao responsável pela sua empresa.
   resource_names:
     cargo_shipments: Programação de embarques
+    cargo_shipment_freight: Valores do frete da carga
     time_cards: Cartão ponto
     component_change_alerts: Alertas de troca
     vehicle_component_changes: Trocas na estrada
@@ -3360,6 +3409,9 @@ pt-BR:
       export_summary:
         counted: Sim, as exportações do grupo entram no resumo
         not_counted: Não, as exportações do grupo ficam de fora do resumo
+      cargo_shipments:
+        listed: Sim, os clientes do grupo aparecem no cadastro de carga
+        not_listed: Não, os clientes do grupo não aparecem no cadastro de carga
     new:
       title: Novo Grupo
       back: Voltar para grupos de clientes
@@ -3393,6 +3445,9 @@ pt-BR:
       in_export_summary_hint: >-
         Marque para contar as exportações deste grupo no Resumo da Exportação. Os CT-es de exportação dos grupos
         desmarcados ficam de fora das toneladas, dos gráficos e dos atalhos.
+      in_cargo_shipments_hint: >-
+        Marque para os clientes deste grupo aparecerem como Cliente tomador no cadastro de carga da Programação de
+        embarques.
   product_groups:
     unclassified_alert:
       title:
@@ -6248,6 +6303,20 @@ pt-BR:
     city_state: '%{city} - %{state}'
     weight: '%{weight} t'
     driver_with_nickname: '%{name} (%{nickname})'
+    axles: '%{axles} eixos'
+    or: ' ou '
+    created_by: '%{user} em %{time}'
+    tabs:
+      shipments: Cargas
+      forwardings: Encaminhamento
+    history:
+      created: Cadastro da carga
+      columns:
+        recorded_at: Data e hora
+        user: Usuário
+        field: Campo
+        before: De
+        after: Para
     errors:
       already_canceled: Esta carga já está cancelada.
       not_canceled: Esta carga não está cancelada.
@@ -6255,7 +6324,6 @@ pt-BR:
       title: Programação de embarques
       subtitle: As cargas a carregar e o motorista encaminhado para cada uma.
       new_cargo_shipment: Nova Carga
-      confirm_destroy: Tem certeza que deseja excluir esta carga da programação?
       confirm_cancel: Tem certeza que deseja cancelar esta carga?
       counters:
         total: Cargas
@@ -6267,7 +6335,7 @@ pt-BR:
         header: Relatório da Programação de embarques
         filename: programacao_de_embarques_%{time}.pdf
     filters:
-      customer_name: Cliente
+      customer_name: Cliente tomador
       macro_region: Região de origem
       loading_from: Carregamento de
       loading_until: Carregamento até
@@ -6278,6 +6346,10 @@ pt-BR:
       edit: Alterar
       cancel: Cancelar carga
       reopen: Reabrir carga
+      forward: Encaminhar
+      change_forwarding: Alterar encaminhamento
+      history: Histórico
+      history_text: Quem cadastrou e cada alteração da carga, da mais recente para a mais antiga.
     new:
       title: Nova Carga
       back: Voltar para a programação
@@ -6288,8 +6360,6 @@ pt-BR:
       back: Voltar para a programação
     update:
       success: Carga atualizada com sucesso.
-    destroy:
-      success: Carga excluída com sucesso.
     cancel:
       success: Carga cancelada com sucesso.
     reopen:
@@ -6321,24 +6391,51 @@ pt-BR:
       title: 'Caminhão: %{truck}'
       submit: Encaminhar
       before_arrival: antes da chegada
+      plate_hint: Placa do caminhão que vai carregar.
       no_compatible_shipments: >-
         Nenhuma carga aberta da região aceita este caminhão. Cadastre a carga ou confira o tipo de conjunto exigido.
     form:
       cargo_data: Dados da Carga
-      cargo_data_text: Cliente, origem, destino, datas de carregamento e entrega e os veículos aceitos, como na planilha de programação.
+      cargo_data_text: Cadastre a carga sem motorista nem placa. Ela fica disponível na aba Encaminhamento.
       customer_placeholder: Busque pelo nome ou CNPJ
-      customer_hint: Clientes do Atua com CNPJ. Digite o CNPJ, com ou sem pontuação, para achar a empresa certa.
+      customer_hint: Principais tomadores, marcados em Grupos de clientes. Digite o CNPJ, com ou sem pontuação, para achar a empresa certa.
       delivery_on_hint: Opcional. Quando a carga precisa chegar ao destino.
-      vehicle_type_placeholder: Selecione os veículos aceitos
-      vehicle_type_hint: Opcional. Escolha um ou mais tipos de veículo que o cliente aceita.
-      driver_placeholder: Selecione o motorista
-      driver_hint: Apenas um motorista por carga.
-      forwarding_data: Encaminhamento
-      forwarding_data_text: Escolha o motorista da frota que vai carregar. Para terceiros, escreva no campo de texto.
+      delivery_time_hint: 'Opcional. Ex.: 07:00.'
+      axles_placeholder: Selecione os eixos aceitos
+      axles_hint: Opcional. Escolha uma ou mais quantidades de eixos.
+      body_type_placeholder: Selecione as carrocerias aceitas
+      body_type_hint: Opcional. Escolha uma ou mais carrocerias.
+      freight_data: Valor do frete
+      freight_data_text: Por tonelada, o total é calculado pelo peso. No frete cheio, vale o total digitado.
+      freight_blank: Não informado
+      freight_total_hint: No frete por tonelada, é o peso vezes o valor por tonelada.
+      unloading_data: Descarga
+      unloading_data_text: Opcional. Quem recebe a carga e com quem falar na descarga.
+      staff_data: Responsáveis
+      staff_data_text: Opcional. Funcionários ativos da área administrativa, cadastrados no RH.
       destination_city_hint: Deixe em branco quando só o estado for conhecido.
       destination_state_hint: 'Sigla com 2 letras. Ex.: SP.'
       weight_tons_hint: 'Ex.: 38 ou 37,5.'
       prioritized_hint: Destaca a carga na programação.
+  cargo_shipment_forwardings:
+    index:
+      title: Encaminhamento
+      subtitle: Escolha uma carga aberta para vincular o motorista e o veículo.
+      available: Cargas a encaminhar
+      no_shipments: Nenhuma carga aberta no período. Confira os filtros ou cadastre uma nova carga.
+    edit:
+      title: Encaminhar carga
+      back: Voltar para o encaminhamento
+    update:
+      success: Carga encaminhada com sucesso.
+      opened: Encaminhamento removido. A carga voltou a ficar aberta.
+    form:
+      forwarding_data: Motorista e veículo
+      forwarding_data_text: Escolha o motorista da frota e a placa. Para terceiros, escreva no campo de texto; a placa é opcional.
+      driver_placeholder: Selecione o motorista
+      driver_hint: Apenas um motorista por carga.
+      plate_hint: Obrigatória para o motorista da frota.
+      submit: Salvar encaminhamento
   driver_availabilities:
     index:
       sheet: Motoristas em %{date}

@@ -1,0 +1,24 @@
+<%# locals: (cargo_shipment_form:, f:) %>
+
+<div class="card form-card mb-4" id="cargo_shipment_freight">
+  <div class="form-card-header">
+    <p class="form-card-title"><%= t('cargo_shipments.form.freight_data') %></p>
+    <p class="form-card-subtitle"><%= t('cargo_shipments.form.freight_data_text') %></p>
+  </div>
+  <div class="form-card-body">
+    <div class="row g-3">
+      <div class="col-12 col-lg-4">
+        <%= f.input :freight_rate_type, collection: CargoShipment.enum_options_for_select(:freight_rate_type),
+                                        include_blank: t('cargo_shipments.form.freight_blank'),
+                                        input_html: { class: 'form-select', data: { cargo_freight_target: 'type' } } %>
+      </div>
+      <%= tag.div class: 'col-12 col-lg-4', data: { cargo_freight_target: 'rateFields' } do %>
+        <%= f.input :freight_rate, as: :money, input_html: { class: 'form-control', data: { cargo_freight_target: 'rate' } } %>
+      <% end %>
+      <%= tag.div class: 'col-12 col-lg-4', data: { cargo_freight_target: 'totalFields' } do %>
+        <%= f.input :freight_total, as: :money, hint: t('cargo_shipments.form.freight_total_hint'),
+                                    input_html: { class: 'form-control', data: { cargo_freight_target: 'total' } } %>
+      <% end %>
+    </div>
+  </div>
+</div>

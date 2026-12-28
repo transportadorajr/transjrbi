@@ -7,6 +7,7 @@ class User < ApplicationRecord
   belongs_to :tenant
 
   has_many :accesses, dependent: :destroy
+  has_many :created_cargo_shipments, class_name: 'CargoShipment', foreign_key: :created_by_id, inverse_of: :created_by, dependent: :nullify
   has_one :whatsapp_device, class_name: 'Whatsapp::Device', dependent: :destroy
 
   # Módulos do Devise em uso.

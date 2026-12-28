@@ -1,4 +1,5 @@
-<%= simple_form_for(cargo_shipment_form, url: cargo_shipment_form_url(cargo_shipment_form)) do |f| %>
+<%= simple_form_for(cargo_shipment_form, url: cargo_shipment_form_url(cargo_shipment_form),
+                                         data: { controller: 'cargo-freight', action: 'input->cargo-freight#update change->cargo-freight#update' }) do |f| %>
   <div class="card form-card mb-4">
     <div class="form-card-header">
       <p class="form-card-title"><%= t('cargo_shipments.form.cargo_data') %></p>
@@ -11,11 +12,15 @@
           <%= cargo_shipment_customer_field(cargo_shipment_form, f) %>
           <%= tag.div t('cargo_shipments.form.customer_hint'), class: 'form-text' %>
         </div>
-        <div class="col-12 col-lg-6">
+        <div class="col-12 col-lg-4">
           <%= f.input :loading_on, as: :string, required: true, input_html: { class: 'form-control', type: :date } %>
         </div>
-        <div class="col-12 col-lg-6">
+        <div class="col-12 col-lg-4">
           <%= f.input :delivery_on, as: :string, hint: t('cargo_shipments.form.delivery_on_hint'), input_html: { class: 'form-control', type: :date } %>
+        </div>
+        <div class="col-12 col-lg-4">
+          <%= f.input :delivery_time, as: :string, hint: t('cargo_shipments.form.delivery_time_hint'),
+                                      input_html: { class: 'form-control', type: :time } %>
         </div>
         <div class="col-12 col-lg-4">
           <%= f.input :origin_city_id, collection: cargo_shipment_form.origin_cities, label_method: ->(city) { cargo_shipment_origin_city_label(city) },
@@ -32,16 +37,22 @@
         </div>
         <div class="col-12 col-lg-6">
           <%= f.input :weight_tons, hint: t('cargo_shipments.form.weight_tons_hint'),
-                                    input_html: { class: 'form-control', inputmode: 'decimal', autocomplete: 'off' } %>
+                                    input_html: { class: 'form-control', inputmode: 'decimal', autocomplete: 'off',
+                                                  data: { cargo_freight_target: 'weight' } } %>
         </div>
         <div class="col-12 col-lg-6">
           <%= f.input :prioritized, as: :boolean, hint: t('cargo_shipments.form.prioritized_hint'),
                                     input_html: { class: 'form-check-input me-2' } %>
         </div>
-        <div class="col-12">
-          <%= f.label :vehicle_type, for: nil, id: 'cargo_shipment_vehicle_type_select_label', class: 'form-label' %>
-          <%= cargo_shipment_vehicle_type_field(cargo_shipment_form, f) %>
-          <%= tag.div t('cargo_shipments.form.vehicle_type_hint'), class: 'form-text' %>
+        <div class="col-12 col-lg-6">
+          <%= f.label :axles, for: nil, id: 'cargo_shipment_axles_select_label', class: 'form-label' %>
+          <%= cargo_shipment_axles_field(cargo_shipment_form, f) %>
+          <%= tag.div t('cargo_shipments.form.axles_hint'), class: 'form-text' %>
+        </div>
+        <div class="col-12 col-lg-6">
+          <%= f.label :body_type, for: nil, id: 'cargo_shipment_body_type_select_label', class: 'form-label' %>
+          <%= cargo_shipment_body_type_field(cargo_shipment_form, f) %>
+          <%= tag.div t('cargo_shipments.form.body_type_hint'), class: 'form-text' %>
         </div>
         <div class="col-12">
           <%= f.input :notes, as: :text, input_html: { class: 'form-control', rows: 2 } %>
@@ -50,20 +61,43 @@
     </div>
   </div>
 
+  <%= cargo_shipment_freight_card(cargo_shipment_form, f) %>
+
+  <div class="card form-card mb-4">
+    <div class="form-card-header">
+      <p class="form-card-title"><%= t('cargo_shipments.form.unloading_data') %></p>
+      <p class="form-card-subtitle"><%= t('cargo_shipments.form.unloading_data_text') %></p>
+    </div>
+    <div class="form-card-body">
+      <div class="row g-3">
+        <div class="col-12 col-lg-4">
+          <%= f.input :recipient_name, input_html: { class: 'form-control', autocomplete: 'off' } %>
+        </div>
+        <div class="col-12 col-lg-4">
+          <%= f.input :unloading_contact_name, input_html: { class: 'form-control', autocomplete: 'off' } %>
+        </div>
+        <div class="col-12 col-lg-4">
+          <%= f.input :unloading_contact_phone, as: :tel, input_html: { class: 'form-control', autocomplete: 'off',
+                                                                        data: { controller: 'mask', mask_pattern_value: ['(00) 00000-0000'] } } %>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="card form-card">
     <div class="form-card-header">
-      <p class="form-card-title"><%= t('cargo_shipments.form.forwarding_data') %></p>
-      <p class="form-card-subtitle"><%= t('cargo_shipments.form.forwarding_data_text') %></p>
+      <p class="form-card-title"><%= t('cargo_shipments.form.staff_data') %></p>
+      <p class="form-card-subtitle"><%= t('cargo_shipments.form.staff_data_text') %></p>
     </div>
     <div class="form-card-body">
       <div class="row g-3">
         <div class="col-12 col-lg-6">
-          <%= f.label :employee_id, for: nil, id: 'cargo_shipment_employee_select_label', class: 'form-label' %>
-          <%= cargo_shipment_driver_field(cargo_shipment_form, f) %>
-          <%= tag.div t('cargo_shipments.form.driver_hint'), class: 'form-text' %>
+          <%= f.input :negotiator_id, collection: cargo_shipment_form.staff, label_method: :name, value_method: :id,
+                                      include_blank: t('helpers.select.prompt'), input_html: { class: 'form-select' } %>
         </div>
         <div class="col-12 col-lg-6">
-          <%= f.input :forwarding_note, input_html: { class: 'form-control', autocomplete: 'off' } %>
+          <%= f.input :operator_id, collection: cargo_shipment_form.staff, label_method: :name, value_method: :id,
+                                    include_blank: t('helpers.select.prompt'), input_html: { class: 'form-select' } %>
         </div>
       </div>
     </div>

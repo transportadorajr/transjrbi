@@ -28,6 +28,10 @@ module CustomerGroupsHelper
     t(customer_group.in_export_summary? ? :counted : :not_counted, scope: 'customer_groups.show.export_summary')
   end
 
+  def customer_group_in_cargo_shipments(customer_group)
+    t(customer_group.in_cargo_shipments? ? :listed : :not_listed, scope: 'customer_groups.show.cargo_shipments')
+  end
+
   def customer_group_customers_count(customer_group, customer_counts)
     customer_counts.fetch(customer_group.id, 0)
   end

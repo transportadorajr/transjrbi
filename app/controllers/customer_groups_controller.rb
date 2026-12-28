@@ -99,6 +99,6 @@ class CustomerGroupsController < BaseController
   end
 
   def customer_group_params
-    params.expect(customer_group: %i[name terms active toll_reimbursed pays_advance_icms in_export_summary])
+    params.expect(customer_group: %i[name terms active toll_reimbursed pays_advance_icms in_export_summary in_cargo_shipments])
   end
 end

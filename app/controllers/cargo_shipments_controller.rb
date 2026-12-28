@@ -1,11 +1,18 @@
 class CargoShipmentsController < BaseController
+  LISTED_ASSOCIATIONS = %i[origin_city employee customer negotiator operator created_by].freeze
+  PERMITTED_ATTRIBUTES = %i[customer_code origin_city_id destination_city destination_state loading_on delivery_on delivery_time weight_tons
+                            recipient_name unloading_contact_name unloading_contact_phone negotiator_id operator_id notes prioritized].freeze
+
   has_scope :by_customer_name, as: :customer_name
   has_scope :by_origin_macro_region, as: :macro_region_id
   has_scope :loading_from, as: :loading_from, default: -> { Date.current.iso8601 }
   has_scope :loading_until, as: :loading_until
+  has_scope :by_negotiator, as: :negotiator_id
+  has_scope :by_operator, as: :operator_id
   has_scope :by_status, as: :status
 
-  before_action :set_cargo_shipment, only: %i[show edit update destroy cancel reopen]
+  before_action :set_paper_trail_whodunnit
+  before_action :set_cargo_shipment, only: %i[show edit update cancel reopen]
 
   def index
     authorize!(:read, :cargo_shipments)
@@ -13,8 +20,9 @@ class CargoShipmentsController < BaseController
     shipments = current_tenant.cargo_shipments
     counted = apply_scopes(shipments, params.except(:status))
 
-    @cargo_shipments = listing_page(apply_sort(apply_scopes(shipments).preload(:origin_city, :employee, :customer), :loading_on, :id))
+    @cargo_shipments = listing_page(apply_sort(apply_scopes(shipments).preload(*LISTED_ASSOCIATIONS), :loading_on, :id))
     @macro_regions = current_tenant.macro_regions.where(id: current_tenant.cities.select(:macro_region_id)).order(:name)
+    @staff = CargoShipment.staff_of(current_tenant)
     @counts = { total: counted.count, open: counted.open.count, forwarded: counted.forwarded.count, canceled: counted.canceled.count }
     @supply = Dashboard::CargoSupply.new(tenant: current_tenant, macro_region_id: params[:macro_region_id])
     @trucks = listing_page(@supply.rows, param_name: :trucks_page)
@@ -27,6 +35,7 @@ class CargoShipmentsController < BaseController
 
     @forwarding_form = CargoShipmentForwardingForm.new(tenant: current_tenant, employee_id: params[:employee_id],
                                                        macro_region_id: params[:macro_region_id])
+    @forwarding_form.plate = @forwarding_form.supply_row&.plate
     raise ActiveRecord::RecordNotFound if @forwarding_form.supply_row.nil?
 
     render formats: :turbo_stream
@@ -46,6 +55,9 @@ class CargoShipmentsController < BaseController
 
   def show
     authorize!(:read, :cargo_shipments)
+
+    history = CargoShipmentHistory.new(@cargo_shipment, freight: can?(:read, :cargo_shipment_freight))
+    @history = listing_page(history.rows)
   end
 
   def new
@@ -63,7 +75,7 @@ class CargoShipmentsController < BaseController
   def create
     authorize!(:create, :cargo_shipments)
 
-    @cargo_shipment_form = CargoShipmentForm.new(tenant: current_tenant, **cargo_shipment_params)
+    @cargo_shipment_form = CargoShipmentForm.new(tenant: current_tenant, user: current_user, **cargo_shipment_params)
 
     if @cargo_shipment_form.save
       redirect_to cargo_shipment_path(@cargo_shipment_form.cargo_shipment), notice: t('.success')
@@ -85,13 +97,6 @@ class CargoShipmentsController < BaseController
       flash.now[:alert] = @cargo_shipment_form.errors.full_messages.to_sentence
       render :edit, status: :unprocessable_content
     end
-  end
-
-  def destroy
-    authorize!(:destroy, :cargo_shipments)
-
-    @cargo_shipment.destroy!
-    redirect_to cargo_shipments_path, notice: t('.success')
   end
 
   def cancel
@@ -121,11 +126,14 @@ class CargoShipmentsController < BaseController
   end
 
   def forwarding_params
-    params.expect(cargo_shipment_forwarding: %i[employee_id cargo_shipment_id macro_region_id])
+    params.expect(cargo_shipment_forwarding: %i[employee_id cargo_shipment_id macro_region_id plate])
   end
 
   def cargo_shipment_params
-    params.expect(cargo_shipment: [:customer_code, :origin_city_id, :destination_city, :destination_state, :loading_on, :delivery_on, :weight_tons,
-                                   :employee_id, :forwarding_note, :notes, :prioritized, { vehicle_type: [] }])
+    params.expect(cargo_shipment: [*PERMITTED_ATTRIBUTES, *freight_attributes, { axles: [], body_type: [] }])
+  end
+
+  def freight_attributes
+    can?(:update, :cargo_shipment_freight) ? %i[freight_rate_type freight_rate freight_total] : []
   end
 end

@@ -8,6 +8,11 @@
                                     value_method: :id, include_blank: t('helpers.select.prompt'), required: true,
                                     input_html: { class: 'form-select bg-light' } %>
   </div>
+  <div class="col-12">
+    <%= f.input :plate, required: true, hint: t('cargo_shipments.forwarding.plate_hint'),
+                        input_html: { class: 'form-control bg-light text-uppercase', autocomplete: 'off', list: 'forwarding_plates' } %>
+    <%= cargo_shipment_plate_datalist(forwarding_form.vehicles, id: 'forwarding_plates') %>
+  </div>
 </div>
 
 <div class="d-flex flex-column gap-2 mt-4">

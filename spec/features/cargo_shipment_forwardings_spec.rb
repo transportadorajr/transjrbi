@@ -1,0 +1,126 @@
+require 'rails_helper'
+
+describe 'Cargo shipment forwardings' do
+  before do
+    travel_to Time.zone.local(2026, 12, 14, 9)
+    login_as(owner, scope: :user)
+  end
+
+  let!(:tenant) { create(:tenant) }
+  let!(:other_tenant) { create(:tenant, name: 'Outra Transportadora Ltda', trade_name: 'Outra') }
+  let!(:resource) { create(:resource, name: 'Programação de embarques', slug: 'cargo_shipments') }
+  let!(:owner) { create(:user, tenant:, name: 'Bruna Dona', user_type: :owner) }
+  let!(:maringa) { create(:city, tenant:, name: 'Maringá', state: 'PR') }
+  let!(:driver_position) { create(:job_position, tenant:, area_type: 'driver') }
+  let!(:carioca) { create(:employee, tenant:, name: 'JOSÉ DA SILVA', nickname: 'CARIOCA', job_position: driver_position) }
+
+  context 'when there are open and forwarded shipments' do
+    let!(:gerdau) do
+      create(:cargo_shipment, tenant:, origin_city: maringa, customer_name: 'GERDAU', destination_city: nil, destination_state: 'SP', weight_tons: 30,
+                              delivery_on: Date.new(2026, 12, 16), delivery_time: '07:00', axles: [5, 6], body_type: %w[low_side],
+                              unloading_contact_name: 'Paulo', unloading_contact_phone: '44999990000')
+    end
+    let!(:forwarded) { create(:cargo_shipment, tenant:, origin_city: maringa, customer_name: 'USIMINAS', forwarding_note: 'GILSON') }
+    let!(:canceled) { create(:cargo_shipment, tenant:, origin_city: maringa, customer_name: 'UNIDAS', canceled_at: Time.current) }
+    let!(:stranger) { create(:cargo_shipment, tenant: other_tenant, customer_name: 'CARGA DE OUTRA') }
+
+    scenario 'lists only the open shipments with the schedule and the unloading contact' do
+      visit cargo_shipments_path
+      within('#cargo_shipment_tabs') { click_on 'Encaminhamento' }
+
+      expect(page).to have_current_path(cargo_shipment_forwardings_path)
+      expect(CargoShipment.count).to eq(4)
+      expect(html_table_to_rows).to eq(
+        [
+          ['Data de carregamento', 'Entrega', 'Cliente tomador', 'Origem', 'Destino', 'Toneladas', 'Veículo', 'Contato na descarga', 'Ações'],
+          ['14/12/2026', '16/12/2026 07h00', 'GERDAU 14/12/2026 · SP', 'Maringá - PR', 'SP', '30 t', '5 ou 6 eixos · Grade baixa', 'Paulo · (44) 99999-0000', ''],
+        ],
+      )
+    end
+
+    scenario 'links the driver and the plate and keeps the data of the shipment', :js do
+      visit cargo_shipment_forwardings_path
+      click_link 'Encaminhar carga'
+
+      expect(dl_to_hash('#cargo_shipment_data')).to include('ENTREGA' => '16/12/2026 07h00', 'CONTATO NA DESCARGA' => 'Paulo · (44) 99999-0000')
+      within('#cargo_shipment_employee_select') do
+        find('.select2-trigger').click
+        find('.select2-option', text: 'JOSÉ DA SILVA (CARIOCA)').click
+      end
+      fill_in 'Placa', with: 'rhj-4e07'
+      expect { click_on 'Salvar encaminhamento' }.not_to change(CargoShipment, :count)
+
+      expect(page).to have_text('Carga encaminhada com sucesso.')
+      expect(gerdau.reload).to have_attributes(employee: carioca, plate: 'RHJ4E07', status: :forwarded, delivery_time: '07:00',
+                                               unloading_contact_name: 'Paulo', unloading_contact_phone: '44999990000',
+                                               weight_tons: BigDecimal('30'), axles: [5, 6])
+      within('#cargo_shipment_history') do
+        expect(page).to have_text('Motorista')
+        expect(page).to have_text('JOSÉ DA SILVA')
+        expect(page).to have_text('RHJ4E07')
+      end
+    end
+
+    scenario 'requires the plate for a driver of the fleet' do
+      visit edit_cargo_shipment_forwarding_path(gerdau)
+      find('input[name="cargo_shipment_assignment[employee_id]"]', visible: :hidden).set(carioca.id)
+      expect { click_on 'Salvar encaminhamento' }.not_to change(CargoShipment, :count)
+
+      expect(page).to have_text('Placa não pode ficar em branco')
+      expect(gerdau.reload.employee).to be_nil
+    end
+
+    scenario 'forwards to a third party without a plate' do
+      visit edit_cargo_shipment_forwarding_path(gerdau)
+      fill_in 'Terceiro ou outro encaminhamento', with: 'AMARAL BIGOLIN'
+      expect { click_on 'Salvar encaminhamento' }.not_to change(CargoShipment, :count)
+
+      expect(gerdau.reload).to have_attributes(forwarding_note: 'AMARAL BIGOLIN', plate: nil, status: :forwarded)
+    end
+
+    scenario 'opens the shipment again when the forwarding is cleared' do
+      visit cargo_shipment_path(forwarded)
+      click_on 'Alterar encaminhamento'
+      fill_in 'Terceiro ou outro encaminhamento', with: ''
+      expect { click_on 'Salvar encaminhamento' }.not_to change(CargoShipment, :count)
+
+      expect(page).to have_text('Encaminhamento removido. A carga voltou a ficar aberta.')
+      expect(forwarded.reload.status).to eq(:open)
+    end
+
+    scenario 'does not open a canceled shipment' do
+      visit edit_cargo_shipment_forwarding_path(canceled)
+
+      expect(page.status_code).to eq(404)
+    end
+
+    scenario 'does not open a shipment of another tenant' do
+      visit edit_cargo_shipment_forwarding_path(stranger)
+
+      expect(page.status_code).to eq(404)
+    end
+
+    scenario 'does not forward a shipment of another tenant through a forged request' do
+      page.driver.submit :patch, cargo_shipment_forwarding_path(stranger), { cargo_shipment_assignment: { forwarding_note: 'GILSON' } }
+
+      expect(page.status_code).to eq(404)
+      expect(stranger.reload.forwarding_note).to be_nil
+    end
+
+    scenario 'fits a phone', :js do
+      visit cargo_shipment_forwardings_path
+      use_mobile_screen
+
+      expect(page).to have_css('th', text: 'CLIENTE TOMADOR')
+      expect(page).to have_no_css('th', text: 'CONTATO NA DESCARGA')
+      expect(page).to have_text('14/12/2026 · SP')
+      expect(find_link('Encaminhar carga').evaluate_script('this.getBoundingClientRect().right <= window.innerWidth')).to be(true)
+      expect(page.evaluate_script('document.documentElement.scrollWidth <= window.innerWidth')).to be(true)
+
+      click_link 'Encaminhar carga'
+
+      expect(page).to have_field('Placa')
+      expect(page.evaluate_script('document.documentElement.scrollWidth <= window.innerWidth')).to be(true)
+    end
+  end
+end

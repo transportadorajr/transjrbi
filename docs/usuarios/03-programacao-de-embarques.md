@@ -5,25 +5,58 @@ que precisam ser carregadas, a data de carregamento e o motorista encaminhado pa
 Ela fica no menu **Logística > Programação de embarques** e aparece para quem tem permissão de
 Programação de embarques.
 
+A tela tem duas abas: **Cargas**, com toda a programação, e **Encaminhamento**, com as cargas
+abertas que ainda precisam de motorista e veículo.
+
 ## Cadastrar uma carga
 
 1. Abra **Logística > Programação de embarques** e toque em **Nova Carga**.
-2. Preencha o **Cliente**, a **Data de carregamento**, a **Cidade de origem** e o destino.
-   Quando só o estado do destino for conhecido (por exemplo, "SP"), deixe a cidade em branco e
-   preencha apenas a **UF de destino**.
-3. Se quiser, informe as **Toneladas**, os **Tipos de veículo solicitados** que o cliente aceita
-   (Rodotrem, Quarto eixo grade baixa, LS…) e as **Observações**.
-4. Marque **Carga prioritária** para destacar a carga em amarelo na lista, como era feito na
-   planilha.
-5. Toque em **Cadastrar Carga**.
+2. Escolha o **Cliente tomador**, buscando pelo nome ou pelo CNPJ, e preencha a **Data de
+   carregamento**, a **Cidade de origem** e a **UF de destino**. A **Cidade de destino** é
+   opcional: deixe em branco quando só o estado for conhecido.
+3. Se quiser, preencha os campos opcionais:
+   - **Data de entrega** e **Horário de entrega**.
+   - **Toneladas**, **Eixos** (5, 6, 7 ou 9) e **Carroceria** (sider ou grade baixa). Dá para
+     marcar mais de uma opção, por exemplo 5 ou 6 eixos com grade baixa.
+   - **Cliente de destino** e o nome e o telefone/WhatsApp do **contato na descarga**.
+   - **Quem fechou a carga** e **Responsável pela carga**.
+   - **Observações**, inclusive o local de retirada.
+4. Marque **Carga prioritária** para destacar a carga em amarelo na lista.
+5. Toque em **Cadastrar Carga**. Não é preciso informar motorista nem placa: a carga fica
+   disponível na aba **Encaminhamento**.
 
 A cidade de origem é escolhida entre as cidades cadastradas em **Cadastros > Cidades**.
 
+O **Cliente tomador** mostra os clientes dos grupos marcados como **Principal tomador na
+programação de embarques**, no cadastro do grupo de clientes. Para incluir outro cliente, marque
+o grupo dele.
+
+**Quem fechou a carga** e **Responsável pela carga** mostram os funcionários ativos da área
+administrativa. Se faltar alguém, cadastre a pessoa no RH.
+
+### Valor do frete
+
+O quadro **Valor do frete** aparece para quem tem a permissão **Valores do frete da carga**.
+Escolha a modalidade:
+
+- **Por tonelada (R$/t):** digite o valor por tonelada e o total é calculado pelo peso. Por
+  exemplo, 30 t a R$ 100,00 por tonelada dão R$ 3.000,00. Se o peso mudar, o total muda junto.
+- **Frete cheio (R$):** digite o valor total. Ele não muda quando o peso é alterado.
+
+Quem não tem a permissão não vê os valores na tela, no histórico nem no Excel.
+
 ## Encaminhar uma carga
 
-Ao alterar a carga, escolha o **Motorista** da frota que vai carregá-la. Para um terceiro ou
-outro encaminhamento, escreva no campo **Terceiro ou outro encaminhamento**. Assim que um dos
-dois é preenchido, a carga passa de **Aberta** para **Encaminhada**.
+1. Abra a aba **Encaminhamento** e toque no ícone de caminhão (**Encaminhar carga**) na linha da
+   carga.
+2. Confira os dados da carga, o horário de entrega e o contato na descarga.
+3. Escolha o **Motorista** da frota e a **Placa**. Para um terceiro, escreva no campo **Terceiro
+   ou outro encaminhamento**; nesse caso a placa é opcional.
+4. Toque em **Salvar encaminhamento**. A carga passa de **Aberta** para **Encaminhada** e os
+   dados do cadastro são mantidos.
+
+Para trocar o motorista ou a placa, abra a carga e toque em **Alterar encaminhamento**. Se os
+três campos ficarem em branco, a carga volta a ficar **Aberta**.
 
 ## Caminhões a alocar
 
@@ -57,7 +90,7 @@ A região é a escolhida no filtro **Região de origem**. Sem filtro, o quadro u
 cidades marcadas como base em **Cadastros > Cidades**.
 
 Para dar uma carga a um caminhão, toque no ícone de caminhão (**Encaminhar carga**) na linha do
-motorista. Aparecem só as cargas abertas da região, com carregamento de hoje em diante. Escolha a carga e toque em **Encaminhar**: a
+motorista. Aparecem só as cargas abertas da região, com carregamento de hoje em diante. Escolha a carga, confira a **Placa** e toque em **Encaminhar**: a
 carga passa para **Encaminhada** e o motorista deixa de contar em **Caminhões a alocar**.
 
 Motoristas em viagem que não têm cadastro de funcionário aparecem com o nome do CT-e, mas não
@@ -67,13 +100,19 @@ podem ser encaminhados por este quadro.
 
 - **Aberta:** a carga ainda não tem motorista encaminhado.
 - **Encaminhada:** a carga já tem um motorista ou um terceiro definido.
-- **Cancelada:** a carga não vai mais ser carregada. Use **Cancelar carga** em vez de excluir,
-  para manter o histórico. Uma carga cancelada pode ser reaberta.
+- **Cancelada:** a carga não vai mais ser carregada. Uma carga não é excluída, para manter
+  o histórico, e uma carga cancelada pode ser reaberta.
+
+## Histórico da carga
+
+A página da carga mostra quem a cadastrou e, no quadro **Histórico**, cada alteração com data,
+hora, usuário, campo, valor anterior e valor novo. Encaminhamentos, cancelamentos e reaberturas
+também ficam registrados. O histórico começa em 28/12/2026: alterações anteriores não aparecem.
 
 ## Filtros e exportação
 
 A lista mostra, de início, as cargas com carregamento de hoje em diante, ordenadas pela data.
-No botão de filtros é possível escolher outro período, o cliente, a região de origem e a
-situação. Os quadros no topo contam as cargas abertas, encaminhadas e canceladas do filtro
+No botão de filtros é possível escolher outro período, o cliente, a região de origem, quem
+fechou a carga, o responsável e a situação. Os quadros no topo contam as cargas abertas, encaminhadas e canceladas do filtro
 escolhido. A lista pode ser exportada em PDF e em Excel; o Excel traz também uma aba com os
 caminhões a alocar.

@@ -1,0 +1,32 @@
+<%# locals: (assignment_form:) %>
+
+<%= simple_form_for(assignment_form, url: cargo_shipment_forwarding_path(assignment_form.cargo_shipment), method: :patch) do |f| %>
+  <div class="card form-card">
+    <div class="form-card-header">
+      <p class="form-card-title"><%= t('cargo_shipment_forwardings.form.forwarding_data') %></p>
+      <p class="form-card-subtitle"><%= t('cargo_shipment_forwardings.form.forwarding_data_text') %></p>
+    </div>
+    <div class="form-card-body">
+      <div class="row g-3">
+        <div class="col-12 col-lg-5">
+          <%= f.label :employee_id, for: nil, id: 'cargo_shipment_employee_select_label', class: 'form-label' %>
+          <%= cargo_shipment_driver_field(assignment_form, f) %>
+          <%= tag.div t('cargo_shipment_forwardings.form.driver_hint'), class: 'form-text' %>
+        </div>
+        <div class="col-12 col-lg-3">
+          <%= f.input :plate, hint: t('cargo_shipment_forwardings.form.plate_hint'),
+                              input_html: { class: 'form-control text-uppercase', autocomplete: 'off', list: 'assignment_plates' } %>
+          <%= cargo_shipment_plate_datalist(assignment_form.vehicles, id: 'assignment_plates') %>
+        </div>
+        <div class="col-12 col-lg-4">
+          <%= f.input :forwarding_note, input_html: { class: 'form-control', autocomplete: 'off' } %>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-card-footer">
+      <%= f.button :submit, t('cargo_shipment_forwardings.form.submit'), class: 'btn btn-primary btn-primary-action px-4 btn-round' %>
+      <%= link_to t('helpers.links.cancel'), cargo_shipment_forwardings_path, class: 'btn btn-outline-secondary px-4 btn-round' %>
+    </div>
+  </div>
+<% end %>

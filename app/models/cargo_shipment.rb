@@ -1,17 +1,30 @@
 class CargoShipment < ApplicationRecord
   include Sortable
   include Exportable
+  include SameTenant
 
   STATUSES = %i[open forwarded canceled].freeze
-  VEHICLE_TYPES = %w[sider sider_low_side fourth_axle_low_side rodotrem ls].freeze
+  AXLE_OPTIONS = [5, 6, 7, 9].freeze
+  BODY_TYPES = %w[sider low_side].freeze
+  FREIGHT_RATE_TYPES = %i[per_ton full].freeze
+  FREIGHT_COLUMNS = %w[freight_rate_type freight_rate_cents freight_total_cents].freeze
+  UNTRACKED_COLUMNS = %w[id tenant_id created_by_id created_at updated_at].freeze
+  DELIVERY_TIME_FORMAT = /\A([01]\d|2[0-3]):[0-5]\d\z/
+  PLATE_FORMAT = /\A[A-Z]{3}\d[A-Z\d]\d{2}\z/
 
-  self.ignored_columns += %w[truck_group_id]
+  self.ignored_columns += %w[truck_group_id vehicle_type]
+
+  has_paper_trail versions: { class_name: 'CargoShipmentVersion' }, on: %i[create update], ignore: UNTRACKED_COLUMNS, meta: { tenant_id: :tenant_id }
 
   export_field(:origin_city) { |shipment| shipment.origin_city.name }
   export_field(:employee) { |shipment| shipment.employee&.name }
   export_field(:status) { |shipment| I18n.t(shipment.status, scope: 'cargo_shipments.statuses') }
   export_field(:customer_code) { |shipment| shipment.customer&.document }
-  export_field(:vehicle_type) { |shipment| shipment.vehicle_type_names.join(', ') }
+  export_field(:axles) { |shipment| shipment.axles.join(', ') }
+  export_field(:body_type) { |shipment| shipment.body_type_names.join(', ') }
+  export_field(:negotiator) { |shipment| shipment.negotiator&.name }
+  export_field(:operator) { |shipment| shipment.operator&.name }
+  export_field(:created_by) { |shipment| shipment.created_by&.name }
 
   sortable :loading_on
   sortable :customer_name
@@ -19,21 +32,35 @@ class CargoShipment < ApplicationRecord
   belongs_to :tenant
   belongs_to :origin_city, class_name: 'City', inverse_of: :cargo_shipments
   belongs_to :employee, optional: true, inverse_of: :cargo_shipments
+  belongs_to :negotiator, class_name: 'Employee', optional: true, inverse_of: :negotiated_cargo_shipments
+  belongs_to :operator, class_name: 'Employee', optional: true, inverse_of: :operated_cargo_shipments
+  belongs_to :created_by, class_name: 'User', optional: true, inverse_of: :created_cargo_shipments
   belongs_to :customer, class_name: 'Atua::Customer', foreign_key: %i[tenant_id customer_code], primary_key: %i[tenant_id code],
                         optional: true, inverse_of: false
 
   time_based_flag :prioritized, scheduled: false
   time_based_flag :canceled, scheduled: false
 
+  enum :freight_rate_type, FREIGHT_RATE_TYPES.index_with(&:to_s), prefix: :freight, validate: { allow_nil: true }
+
+  monetize :freight_rate_cents, :freight_total_cents, allow_nil: true
+
+  before_validation :calculate_freight_total, if: :freight_per_ton?
+
   validates :customer_name, :loading_on, presence: true
   validates :destination_state, format: { with: /\A[A-Z]{2}\z/ }
   validates :weight_tons, numericality: { greater_than: 0 }, allow_nil: true
-  validate :vehicle_type_must_be_known
+  validates :delivery_time, format: { with: DELIVERY_TIME_FORMAT }, allow_nil: true
+  validates :plate, format: { with: PLATE_FORMAT }, allow_nil: true
+  validates_same_tenant :employee, :negotiator, :operator, :created_by
+  validate :axles_must_be_known, :body_type_must_be_known
 
   scope :by_customer_name, ->(name) { where(arel_table[:customer_name].matches("%#{sanitize_sql_like(name)}%")) }
   scope :loading_from, ->(date) { (date = parse_date(date)) ? where(loading_on: date..) : all }
   scope :loading_until, ->(date) { (date = parse_date(date)) ? where(loading_on: ..date) : all }
   scope :by_origin_macro_region, ->(macro_region_id) { where(origin_city: City.by_macro_region(macro_region_id)) }
+  scope :by_negotiator, ->(employee_id) { where(negotiator_id: employee_id) }
+  scope :by_operator, ->(employee_id) { where(operator_id: employee_id) }
   scope :forwarded, -> { not_canceled.where.not(employee_id: nil).or(not_canceled.where.not(forwarding_note: nil)) }
   scope :open, -> { not_canceled.where(employee_id: nil, forwarding_note: nil) }
   scope :by_status, ->(status) {
@@ -50,12 +77,23 @@ class CargoShipment < ApplicationRecord
       STATUSES.index_by { |status| I18n.t(status, scope: 'cargo_shipments.statuses') }
     end
 
-    def vehicle_type_options
-      VEHICLE_TYPES.map { |type| [vehicle_type_name(type), type] }
+    def body_type_options
+      BODY_TYPES.map { |type| [body_type_name(type), type] }
     end
 
-    def vehicle_type_name(type)
-      I18n.t(type, scope: 'enums.cargo_shipment.vehicle_type')
+    def body_type_name(type)
+      I18n.t(type, scope: 'enums.cargo_shipment.body_type')
+    end
+
+    def delivery_time_label(value)
+      value&.tr(':', 'h')
+    end
+
+    def staff_of(tenant)
+      shipments = tenant.cargo_shipments
+      listed = tenant.employees.where(id: shipments.select(:negotiator_id)).or(tenant.employees.where(id: shipments.select(:operator_id)))
+
+      tenant.employees.active_administrative.or(listed).order(:name, :id)
     end
 
     def parse_date(value)
@@ -76,8 +114,8 @@ class CargoShipment < ApplicationRecord
     employee_id.present? || forwarding_note.present?
   end
 
-  def vehicle_type_names
-    vehicle_type.map { |type| self.class.vehicle_type_name(type) }
+  def body_type_names
+    body_type.map { |type| self.class.body_type_name(type) }
   end
 
   def validate_cancel
@@ -100,10 +138,17 @@ class CargoShipment < ApplicationRecord
 
   private
 
-  def vehicle_type_must_be_known
-    return if (vehicle_type - VEHICLE_TYPES).empty?
+  def calculate_freight_total
+    self.freight_total_cents = weight_tons && freight_rate_cents &&
+      (weight_tons * freight_rate_cents).round(0, BigDecimal::ROUND_HALF_UP).to_i
+  end
 
-    errors.add(:vehicle_type, :inclusion)
+  def axles_must_be_known
+    errors.add(:axles, :inclusion) unless (axles - AXLE_OPTIONS).empty?
+  end
+
+  def body_type_must_be_known
+    errors.add(:body_type, :inclusion) unless (body_type - BODY_TYPES).empty?
   end
 end
 
@@ -111,29 +156,43 @@ end
 #
 # Table name: cargo_shipments
 #
-#  id                :bigint           not null, primary key
-#  canceled_at       :datetime
-#  customer_code     :bigint
-#  customer_name     :string           not null
-#  delivery_on       :date
-#  destination_city  :string
-#  destination_state :string           not null
-#  forwarding_note   :string
-#  loading_on        :date             not null
-#  notes             :text
-#  prioritized_at    :datetime
-#  vehicle_type      :enum             default([]), not null, is an Array
-#  weight_tons       :decimal(10, 3)
-#  created_at        :datetime         not null
-#  updated_at        :datetime         not null
-#  employee_id       :bigint
-#  origin_city_id    :bigint           not null
-#  tenant_id         :bigint           not null
-#  truck_group_id    :bigint
+#  id                      :bigint           not null, primary key
+#  axles                   :integer          default([]), not null, is an Array
+#  body_type               :enum             default([]), not null, is an Array
+#  canceled_at             :datetime
+#  customer_code           :bigint
+#  customer_name           :string           not null
+#  delivery_on             :date
+#  delivery_time           :string
+#  destination_city        :string
+#  destination_state       :string           not null
+#  forwarding_note         :string
+#  freight_rate_cents      :bigint
+#  freight_rate_type       :enum
+#  freight_total_cents     :bigint
+#  loading_on              :date             not null
+#  notes                   :text
+#  plate                   :string
+#  prioritized_at          :datetime
+#  recipient_name          :string
+#  unloading_contact_name  :string
+#  unloading_contact_phone :string
+#  weight_tons             :decimal(10, 3)
+#  created_at              :datetime         not null
+#  updated_at              :datetime         not null
+#  created_by_id           :bigint
+#  employee_id             :bigint
+#  negotiator_id           :bigint
+#  operator_id             :bigint
+#  origin_city_id          :bigint           not null
+#  tenant_id               :bigint           not null
 #
 # Indexes
 #
+#  index_cargo_shipments_on_created_by_id                (created_by_id)
 #  index_cargo_shipments_on_employee_id                  (employee_id)
+#  index_cargo_shipments_on_negotiator_id                (negotiator_id)
+#  index_cargo_shipments_on_operator_id                  (operator_id)
 #  index_cargo_shipments_on_origin_city_id               (origin_city_id)
 #  index_cargo_shipments_on_tenant_id                    (tenant_id)
 #  index_cargo_shipments_on_tenant_id_and_customer_code  (tenant_id,customer_code)
@@ -142,7 +201,10 @@ end
 #
 # Foreign Keys
 #
+#  fk_rails_...  (created_by_id => users.id)
 #  fk_rails_...  (employee_id => employees.id)
+#  fk_rails_...  (negotiator_id => employees.id)
+#  fk_rails_...  (operator_id => employees.id)
 #  fk_rails_...  (origin_city_id => cities.id)
 #  fk_rails_...  (tenant_id => tenants.id)
 #  fk_rails_...  (truck_group_id => truck_groups.id)

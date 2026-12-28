@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_24_132605) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_28_172518) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -25,6 +25,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_132605) do
   create_enum "atua_import_source_type", ["mock", "production", "upload"]
   create_enum "atua_import_status_type", ["pending", "running", "succeeded", "failed"]
   create_enum "atua_transport_document_cargo_destination_type", ["national", "export", "import"]
+  create_enum "cargo_shipment_body_type", ["sider", "low_side"]
+  create_enum "cargo_shipment_freight_rate_type", ["per_ton", "full"]
   create_enum "cargo_shipment_vehicle_type", ["sider", "sider_low_side", "fourth_axle_low_side", "rodotrem", "ls"]
   create_enum "commission_rule_base_type", ["freight", "freight_without_icms"]
   create_enum "commission_rule_destination_type", ["national", "foreign"]
@@ -684,6 +686,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_132605) do
     t.index ["tenant_id", "status"], name: "index_atua_vehicles_on_tenant_id_and_status"
   end
 
+  create_table "cargo_shipment_versions", force: :cascade do |t|
+    t.bigint "tenant_id", null: false
+    t.string "item_type", null: false
+    t.bigint "item_id", null: false
+    t.string "event", null: false
+    t.bigint "whodunnit"
+    t.string "user_name"
+    t.jsonb "object_changes", default: {}, null: false
+    t.jsonb "reference_names", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.index ["item_type", "item_id"], name: "index_cargo_shipment_versions_on_item_type_and_item_id"
+    t.index ["tenant_id"], name: "index_cargo_shipment_versions_on_tenant_id"
+    t.index ["whodunnit"], name: "index_cargo_shipment_versions_on_whodunnit"
+  end
+
   create_table "cargo_shipments", force: :cascade do |t|
     t.bigint "tenant_id", null: false
     t.string "customer_name", null: false
@@ -703,7 +720,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_132605) do
     t.bigint "customer_code"
     t.date "delivery_on"
     t.enum "vehicle_type", default: [], null: false, array: true, enum_type: "cargo_shipment_vehicle_type"
+    t.string "delivery_time"
+    t.string "recipient_name"
+    t.string "unloading_contact_name"
+    t.string "unloading_contact_phone"
+    t.integer "axles", default: [], null: false, array: true
+    t.enum "body_type", default: [], null: false, array: true, enum_type: "cargo_shipment_body_type"
+    t.enum "freight_rate_type", enum_type: "cargo_shipment_freight_rate_type"
+    t.bigint "freight_rate_cents"
+    t.bigint "freight_total_cents"
+    t.string "plate"
+    t.bigint "negotiator_id"
+    t.bigint "operator_id"
+    t.bigint "created_by_id"
+    t.index ["created_by_id"], name: "index_cargo_shipments_on_created_by_id"
     t.index ["employee_id"], name: "index_cargo_shipments_on_employee_id"
+    t.index ["negotiator_id"], name: "index_cargo_shipments_on_negotiator_id"
+    t.index ["operator_id"], name: "index_cargo_shipments_on_operator_id"
     t.index ["origin_city_id"], name: "index_cargo_shipments_on_origin_city_id"
     t.index ["tenant_id", "customer_code"], name: "index_cargo_shipments_on_tenant_id_and_customer_code"
     t.index ["tenant_id", "loading_on"], name: "index_cargo_shipments_on_tenant_id_and_loading_on"
@@ -809,6 +842,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_132605) do
     t.boolean "toll_reimbursed", default: false, null: false
     t.datetime "pays_advance_icms_at"
     t.datetime "in_export_summary_at"
+    t.datetime "in_cargo_shipments_at"
     t.index ["tenant_id", "name"], name: "index_customer_groups_on_tenant_id_and_name", unique: true
     t.index ["tenant_id"], name: "index_customer_groups_on_tenant_id"
   end
@@ -2051,10 +2085,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_132605) do
   add_foreign_key "atua_transport_documents", "users", column: "empty_leg_disregarded_by_id"
   add_foreign_key "atua_vehicles", "atua_imports", on_delete: :nullify
   add_foreign_key "atua_vehicles", "tenants"
+  add_foreign_key "cargo_shipment_versions", "tenants", on_delete: :cascade
+  add_foreign_key "cargo_shipment_versions", "users", column: "whodunnit", on_delete: :nullify
   add_foreign_key "cargo_shipments", "cities", column: "origin_city_id"
   add_foreign_key "cargo_shipments", "employees"
+  add_foreign_key "cargo_shipments", "employees", column: "negotiator_id"
+  add_foreign_key "cargo_shipments", "employees", column: "operator_id"
   add_foreign_key "cargo_shipments", "tenants"
   add_foreign_key "cargo_shipments", "truck_groups"
+  add_foreign_key "cargo_shipments", "users", column: "created_by_id"
   add_foreign_key "cities", "macro_regions", on_delete: :nullify
   add_foreign_key "cities", "tenants"
   add_foreign_key "commission_rules", "customer_groups"

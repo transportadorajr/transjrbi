@@ -27,6 +27,18 @@
                                 { class: 'form-select bg-light' } %>
       </div>
 
+      <div class="col-12 col-lg-6">
+        <%= f.label :negotiator_id, CargoShipment.human_attribute_name(:negotiator), class: 'form-label fw-medium' %>
+        <%= f.collection_select :negotiator_id, @staff, :id, :name, { include_blank: t('shared.all'), selected: params[:negotiator_id] },
+                                { class: 'form-select bg-light' } %>
+      </div>
+
+      <div class="col-12 col-lg-6">
+        <%= f.label :operator_id, CargoShipment.human_attribute_name(:operator), class: 'form-label fw-medium' %>
+        <%= f.collection_select :operator_id, @staff, :id, :name, { include_blank: t('shared.all'), selected: params[:operator_id] },
+                                { class: 'form-select bg-light' } %>
+      </div>
+
       <div class="col-12">
         <%= f.label :status, t('cargo_shipments.filters.status'), class: 'form-label fw-medium' %>
         <%= f.select :status, CargoShipment.statuses, { include_blank: t('shared.all'), selected: params[:status] },

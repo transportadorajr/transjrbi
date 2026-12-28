@@ -75,3 +75,6 @@ application.register('attachment-carousel', AttachmentCarouselController);
 
 import ChatController from './chat_controller';
 application.register('chat', ChatController);
+
+import CargoFreightController from './cargo_freight_controller';
+application.register('cargo-freight', CargoFreightController);

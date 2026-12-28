@@ -13,7 +13,7 @@ RSpec.describe CargoShipmentForwardingForm do
   around { |example| travel_to(Time.zone.local(2026, 12, 14, 10)) { example.run } }
 
   before do
-    manifest = create(:atua_manifest, tenant:, trip_started_at: Time.zone.local(2026, 12, 12, 8), closed_at: nil)
+    manifest = create(:atua_manifest, tenant:, plate: 'RHJ4E07', trip_started_at: Time.zone.local(2026, 12, 12, 8), closed_at: nil)
     document = create(:atua_transport_document, tenant:, driver_code: 501, axles: 9)
     create(:atua_manifest_document, tenant:, manifest_code: manifest.code, transport_document_number: document.number,
                                     destination_city: 'Maringá', destination_state: 'PR')
@@ -26,9 +26,15 @@ RSpec.describe CargoShipmentForwardingForm do
   context 'with an open shipment that accepts the truck' do
     let!(:shipment) { create(:cargo_shipment, tenant:, origin_city: maringa) }
 
-    it 'forwards the shipment to the driver' do
+    it 'forwards the shipment to the driver with the plate of the trip' do
       expect(form_with(cargo_shipment_id: shipment.id).save).to be(true)
-      expect(shipment.reload).to have_attributes(employee: carioca, status: :forwarded)
+      expect(shipment.reload).to have_attributes(employee: carioca, plate: 'RHJ4E07', status: :forwarded)
+    end
+
+    it 'accepts another plate and refuses an invalid one' do
+      expect(form_with(cargo_shipment_id: shipment.id, plate: 'ABC').save).to be_falsey
+      expect(form_with(cargo_shipment_id: shipment.id, plate: 'bbb-2b22').save).to be(true)
+      expect(shipment.reload.plate).to eq('BBB2B22')
     end
   end
 

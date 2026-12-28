@@ -130,6 +130,7 @@ shared:
           url: /cargo_shipments
           controllers:
             - cargo_shipments
+            - cargo_shipment_forwardings
     - name: registrations
       icon: card-list
       menus:

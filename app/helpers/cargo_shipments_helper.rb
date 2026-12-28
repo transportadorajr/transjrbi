@@ -8,8 +8,8 @@ module CargoShipmentsHelper
 
     menus << cargo_shipment_show_menu(cargo_shipment) if can?(:read, :cargo_shipments)
     menus << cargo_shipment_edit_menu(cargo_shipment) if can?(:update, :cargo_shipments)
+    menus << cargo_shipment_forward_menu(cargo_shipment) if can?(:update, :cargo_shipments) && !cargo_shipment.canceled?
     menus << cargo_shipment_status_menu(cargo_shipment) if can?(:update, :cargo_shipments)
-    menus << cargo_shipment_destroy_menu(cargo_shipment) if can?(:destroy, :cargo_shipments)
 
     menus
   end
@@ -53,7 +53,7 @@ module CargoShipmentsHelper
   def cargo_shipment_forwarding(cargo_shipment)
     driver = cargo_shipment.employee && (cargo_shipment.employee.nickname.presence || cargo_shipment.employee.name)
 
-    [driver, cargo_shipment.forwarding_note].compact.join(' · ')
+    [driver, cargo_shipment.forwarding_note, cargo_shipment.plate].compact.join(' · ')
   end
 
   def cargo_shipment_origin_city_label(city)
@@ -66,12 +66,96 @@ module CargoShipmentsHelper
     t('cargo_shipments.driver_with_nickname', name: employee.name, nickname: employee.nickname)
   end
 
-  def cargo_shipment_delivery_on(cargo_shipment)
-    l(cargo_shipment.delivery_on) if cargo_shipment.delivery_on
+  def cargo_shipment_delivery(cargo_shipment)
+    [(l(cargo_shipment.delivery_on) if cargo_shipment.delivery_on), CargoShipment.delivery_time_label(cargo_shipment.delivery_time)].compact.join(' ')
   end
 
-  def cargo_shipment_vehicle_type(cargo_shipment)
-    cargo_shipment.vehicle_type_names.join(', ')
+  def cargo_shipment_axles(cargo_shipment)
+    return if cargo_shipment.axles.empty?
+
+    t('cargo_shipments.axles', axles: cargo_shipment.axles.to_sentence(two_words_connector: t('cargo_shipments.or'),
+                                                                       last_word_connector: t('cargo_shipments.or')))
+  end
+
+  def cargo_shipment_body_type(cargo_shipment)
+    cargo_shipment.body_type_names.join(', ')
+  end
+
+  def cargo_shipment_vehicle(cargo_shipment)
+    [cargo_shipment_axles(cargo_shipment), cargo_shipment_body_type(cargo_shipment)].compact_blank.join(' · ')
+  end
+
+  def cargo_shipment_unloading_contact(cargo_shipment)
+    phone = cargo_shipment.unloading_contact_phone
+    parts = [cargo_shipment.unloading_contact_name, (emergency_contact_phone_link(phone) if phone.present?)]
+
+    safe_join(parts.compact_blank, ' · ')
+  end
+
+  def cargo_shipment_created_by(cargo_shipment)
+    recorded_at = l(cargo_shipment.created_at, format: :date_time)
+    return recorded_at if cargo_shipment.created_by.nil?
+
+    t('cargo_shipments.created_by', user: cargo_shipment.created_by.name, time: recorded_at)
+  end
+
+  def cargo_shipment_cargo_items(cargo_shipment)
+    {
+      customer_name: cargo_shipment.customer_name, customer_document: cargo_shipment_customer_document(cargo_shipment),
+      loading_on: l(cargo_shipment.loading_on), delivery: cargo_shipment_delivery(cargo_shipment), origin_city: cargo_shipment_origin(cargo_shipment),
+      destination: cargo_shipment_destination(cargo_shipment), recipient_name: cargo_shipment.recipient_name,
+      unloading_contact: cargo_shipment_unloading_contact(cargo_shipment), weight_tons: cargo_shipment_weight(cargo_shipment),
+      axles: cargo_shipment_axles(cargo_shipment), body_type: cargo_shipment_body_type(cargo_shipment),
+      prioritized: cargo_shipment_priority_label(cargo_shipment), notes: cargo_shipment.notes
+    }
+  end
+
+  def cargo_shipment_detail_items(cargo_shipment)
+    {
+      **cargo_shipment_cargo_items(cargo_shipment), **cargo_shipment_freight_items(cargo_shipment),
+      negotiator: cargo_shipment.negotiator&.name, operator: cargo_shipment.operator&.name,
+      forwarding: cargo_shipment_forwarding(cargo_shipment), status: cargo_shipment_status_badge(cargo_shipment),
+      created_by: cargo_shipment_created_by(cargo_shipment)
+    }
+  end
+
+  def cargo_shipment_freight_items(cargo_shipment)
+    return {} unless can?(:read, :cargo_shipment_freight)
+
+    type = cargo_shipment.freight_rate_type
+    { freight_rate_type: type && t(type, scope: 'enums.cargo_shipment.freight_rate_type'),
+      freight_rate: cargo_shipment.freight_rate&.format, freight_total: cargo_shipment.freight_total&.format }
+  end
+
+  def cargo_shipment_freight_card(cargo_shipment_form, form)
+    return unless can?(:update, :cargo_shipment_freight)
+
+    render 'cargo_shipments/freight_fields', cargo_shipment_form:, f: form
+  end
+
+  def cargo_shipment_tabs(active)
+    tabs = { shipments: cargo_shipments_path, forwardings: cargo_shipment_forwardings_path }
+
+    tag.ul(class: 'nav nav-pills screen-tabs mb-3', id: 'cargo_shipment_tabs') do
+      safe_join(tabs.map do |tab, path|
+        tag.li(class: 'nav-item') do
+          link_to t(tab, scope: 'cargo_shipments.tabs'), path, class: ['nav-link', { active: tab == active }],
+                                                               aria: { current: ('page' if tab == active) }
+        end
+      end)
+    end
+  end
+
+  def cargo_shipment_forwarding_summary(cargo_shipment)
+    [l(cargo_shipment.loading_on), cargo_shipment_destination(cargo_shipment)].join(' · ')
+  end
+
+  def cargo_shipment_forwardings_menu(cargo_shipment)
+    can?(:update, :cargo_shipments) ? [cargo_shipment_forward_menu(cargo_shipment)] : []
+  end
+
+  def cargo_shipment_plate_datalist(vehicles, id:)
+    tag.datalist(options_for_select(vehicles.pluck(:plate)), id:)
   end
 
   def cargo_shipment_customer_document(cargo_shipment)
@@ -84,16 +168,22 @@ module CargoShipmentsHelper
                                  placeholder: t('cargo_shipments.form.customer_placeholder')
   end
 
-  def cargo_shipment_vehicle_type_field(cargo_shipment_form, form)
-    render 'components/select2', id: 'cargo_shipment_vehicle_type_select', name: "#{form.object_name}[vehicle_type][]", multiple: true,
-                                 options: CargoShipment.vehicle_type_options, selected: cargo_shipment_form.vehicle_type,
-                                 placeholder: t('cargo_shipments.form.vehicle_type_placeholder')
+  def cargo_shipment_axles_field(cargo_shipment_form, form)
+    render 'components/select2', id: 'cargo_shipment_axles_select', name: "#{form.object_name}[axles][]", multiple: true,
+                                 options: CargoShipment::AXLE_OPTIONS.map { |axles| [t('cargo_shipments.axles', axles:), axles.to_s] },
+                                 selected: cargo_shipment_form.axles, placeholder: t('cargo_shipments.form.axles_placeholder')
   end
 
-  def cargo_shipment_driver_field(cargo_shipment_form, form)
+  def cargo_shipment_body_type_field(cargo_shipment_form, form)
+    render 'components/select2', id: 'cargo_shipment_body_type_select', name: "#{form.object_name}[body_type][]", multiple: true,
+                                 options: CargoShipment.body_type_options, selected: cargo_shipment_form.body_type,
+                                 placeholder: t('cargo_shipments.form.body_type_placeholder')
+  end
+
+  def cargo_shipment_driver_field(assignment_form, form)
     render 'components/select2', id: 'cargo_shipment_employee_select', name: "#{form.object_name}[employee_id]",
-                                 options: cargo_shipment_form.drivers.map { |employee| [cargo_shipment_driver_label(employee), employee.id.to_s] },
-                                 selected: cargo_shipment_form.employee_id, placeholder: t('cargo_shipments.form.driver_placeholder')
+                                 options: assignment_form.drivers.map { |employee| [cargo_shipment_driver_label(employee), employee.id.to_s] },
+                                 selected: assignment_form.employee_id, placeholder: t('cargo_shipment_forwardings.form.driver_placeholder')
   end
 
   def cargo_shipment_form_url(cargo_shipment_form)
@@ -114,6 +204,14 @@ module CargoShipmentsHelper
     link_to edit_cargo_shipment_path(cargo_shipment), class: 'btn btn-outline-secondary btn-round' do
       concat icon(:pencil, class: 'me-2')
       concat t('cargo_shipments.show.edit')
+    end
+  end
+
+  def cargo_shipment_forward_button(cargo_shipment)
+    return if cargo_shipment.canceled? || cannot?(:update, :cargo_shipments)
+
+    link_to edit_cargo_shipment_forwarding_path(cargo_shipment), class: 'btn btn-primary btn-primary-action btn-round' do
+      safe_join([icon(:truck, class: 'me-2'), t(cargo_shipment.forwarded? ? :change_forwarding : :forward, scope: 'cargo_shipments.show')])
     end
   end
 
@@ -138,9 +236,9 @@ module CargoShipmentsHelper
       columns: cargo_shipments_pdf_columns,
       text_size: PDF_TEXT_SIZE,
       rows: cargo_shipments.map do |shipment|
-        [l(shipment.loading_on), cargo_shipment_delivery_on(shipment).to_s, shipment.customer_name, cargo_shipment_origin(shipment),
+        [l(shipment.loading_on), cargo_shipment_delivery(shipment), shipment.customer_name, cargo_shipment_origin(shipment),
          cargo_shipment_destination(shipment), cargo_shipment_weight(shipment).to_s,
-         cargo_shipment_vehicle_type(shipment), cargo_shipment_forwarding(shipment), cargo_shipment_status_label(shipment)]
+         cargo_shipment_vehicle(shipment), cargo_shipment_forwarding(shipment), cargo_shipment_status_label(shipment)]
       end,
     )
   end
@@ -233,7 +331,9 @@ module CargoShipmentsHelper
   end
 
   def cargo_shipments_xlsx_sheets(cargo_shipments, trucks)
-    [Export::Sheet.for(cargo_shipments, name: t('cargo_shipments.index.title')), cargo_supply_xlsx_sheet(trucks)]
+    except = can?(:read, :cargo_shipment_freight) ? [] : CargoShipment::FREIGHT_COLUMNS
+
+    [Export::Sheet.for(cargo_shipments, name: t('cargo_shipments.index.title'), except:), cargo_supply_xlsx_sheet(trucks)]
   end
 
   private
@@ -270,11 +370,11 @@ module CargoShipmentsHelper
 
   def cargo_shipments_pdf_columns
     [
-      pdf_column(CargoShipment.human_attribute_name(:loading_on), '1.2fr'), pdf_column(CargoShipment.human_attribute_name(:delivery_on), '1.2fr'),
+      pdf_column(CargoShipment.human_attribute_name(:loading_on), '1.2fr'), pdf_column(CargoShipment.human_attribute_name(:delivery), '1.2fr'),
       pdf_column(CargoShipment.human_attribute_name(:customer_name), '2fr'),
       pdf_column(CargoShipment.human_attribute_name(:origin_city), '1.6fr'), pdf_column(CargoShipment.human_attribute_name(:destination), '1.6fr'),
       pdf_column(CargoShipment.human_attribute_name(:weight_tons), '1fr', align: :right),
-      pdf_column(CargoShipment.human_attribute_name(:vehicle_type), '1.6fr'),
+      pdf_column(CargoShipment.human_attribute_name(:vehicle), '1.6fr'),
       pdf_column(CargoShipment.human_attribute_name(:forwarding), '2fr'),
       pdf_column(CargoShipment.human_attribute_name(:status), '1.1fr')
     ]
@@ -288,6 +388,10 @@ module CargoShipmentsHelper
     Menu.new(name: :edit, record: cargo_shipment, url: edit_cargo_shipment_path(cargo_shipment), icon: :pencil)
   end
 
+  def cargo_shipment_forward_menu(cargo_shipment)
+    Menu.new(name: :forward_cargo, record: cargo_shipment, url: edit_cargo_shipment_forwarding_path(cargo_shipment), icon: :truck)
+  end
+
   def cargo_shipment_status_menu(cargo_shipment)
     if cargo_shipment.canceled?
       Menu.new(name: :reopen, record: cargo_shipment, url: reopen_cargo_shipment_path(cargo_shipment), icon: :'arrow-counterclockwise',
@@ -296,18 +400,5 @@ module CargoShipmentsHelper
       Menu.new(name: :cancel, record: cargo_shipment, url: cancel_cargo_shipment_path(cargo_shipment), icon: :'slash-circle',
                data: { turbo_confirm: t('cargo_shipments.index.confirm_cancel'), turbo_method: :patch })
     end
-  end
-
-  def cargo_shipment_destroy_menu(cargo_shipment)
-    Menu.new(
-      name: :destroy,
-      record: cargo_shipment,
-      url: cargo_shipment_path(cargo_shipment),
-      icon: :'x-circle',
-      data: {
-        turbo_confirm: t('cargo_shipments.index.confirm_destroy'),
-        turbo_method: :delete,
-      },
-    )
   end
 end
