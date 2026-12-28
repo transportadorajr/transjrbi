@@ -58,6 +58,23 @@ Quem não tem a permissão não vê os valores na tela, no histórico nem no Exc
 Para trocar o motorista ou a placa, abra a carga e toque em **Alterar encaminhamento**. Se os
 três campos ficarem em branco, a carga volta a ficar **Aberta**.
 
+## Aviso ao motorista
+
+O motorista da frota recebe uma mensagem no WhatsApp, enviada pelo número do Copiloto JR, quando:
+
+- a carga é encaminhada para ele, ou passa para outro motorista;
+- muda um dado da carga: cliente, datas, horário, origem, destino, cliente de destino, contato na
+  descarga, toneladas, placa ou observações;
+- a carga é cancelada ou reaberta.
+
+A mensagem mostra o que mudou e os dados atuais da carga. O valor do frete, quem fechou a carga e o
+responsável nunca são enviados. As **Observações** vão na mensagem, então não escreva valores nelas.
+
+Para receber, o motorista precisa de um contato ativo no **Copiloto JR**, ligado ao cadastro dele.
+Quando ele não tem como receber, a página da carga mostra um alerta: avise por outro meio. Terceiros
+não recebem a mensagem. Uma carga já entregue também não gera aviso; sem data de entrega, os avisos
+param três dias depois do carregamento.
+
 ## Caminhões a alocar
 
 Abaixo das cargas, o quadro **Caminhões a alocar** mostra os caminhões que vão ficar livres

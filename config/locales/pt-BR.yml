@@ -6350,6 +6350,9 @@ pt-BR:
       change_forwarding: Alterar encaminhamento
       history: Histórico
       history_text: Quem cadastrou e cada alteração da carga, da mais recente para a mais antiga.
+      driver_unreachable: >-
+        %{driver} não recebe os avisos desta carga por WhatsApp. Confira o contato do motorista e a conexão no Copiloto JR,
+        e avise por outro meio.
     new:
       title: Nova Carga
       back: Voltar para a programação
@@ -6417,6 +6420,18 @@ pt-BR:
       destination_state_hint: 'Sigla com 2 letras. Ex.: SP.'
       weight_tons_hint: 'Ex.: 38 ou 37,5.'
       prioritized_hint: Destaca a carga na programação.
+      notes_hint: O motorista da frota recebe este texto por WhatsApp. Não escreva valores de frete aqui.
+    driver_notices:
+      titles:
+        assigned: '*%{tenant}*: uma carga foi programada para você.'
+        changed: '*%{tenant}*: a sua carga mudou.'
+        removed: '*%{tenant}*: esta carga não está mais programada para você.'
+        canceled: '*%{tenant}*: a sua carga foi cancelada.'
+        reopened: '*%{tenant}*: a sua carga foi reaberta e continua programada para você.'
+      change: '%{field}: de %{before} para %{after}'
+      line: '*%{label}:* %{value}'
+      blank: não informado
+      footer: Em caso de dúvida, fale com a programação.
   cargo_shipment_forwardings:
     index:
       title: Encaminhamento

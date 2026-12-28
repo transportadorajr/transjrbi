@@ -9,6 +9,7 @@ class CargoShipment < ApplicationRecord
   FREIGHT_RATE_TYPES = %i[per_ton full].freeze
   FREIGHT_COLUMNS = %w[freight_rate_type freight_rate_cents freight_total_cents].freeze
   UNTRACKED_COLUMNS = %w[id tenant_id created_by_id created_at updated_at].freeze
+  DAYS_WITHOUT_DELIVERY_DATE = 3.days
   DELIVERY_TIME_FORMAT = /\A([01]\d|2[0-3]):[0-5]\d\z/
   PLATE_FORMAT = /\A[A-Z]{3}\d[A-Z\d]\d{2}\z/
 
@@ -112,6 +113,14 @@ class CargoShipment < ApplicationRecord
 
   def forwarded?
     employee_id.present? || forwarding_note.present?
+  end
+
+  def in_progress?
+    (delivery_on || (loading_on + DAYS_WITHOUT_DELIVERY_DATE)) >= Date.current
+  end
+
+  def driver_unreachable?
+    employee.present? && !canceled? && in_progress? && !(Evolution::Account.ready?(tenant) && employee.whatsapp_contacts.any?)
   end
 
   def body_type_names

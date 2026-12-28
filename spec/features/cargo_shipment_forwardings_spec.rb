@@ -61,6 +61,37 @@ describe 'Cargo shipment forwardings' do
       end
     end
 
+    context 'when the driver has a contact of the Copiloto' do
+      let!(:account) { create(:evolution_account, tenant:) }
+      let!(:contact) { create(:copilot_contact, tenant:, employee: carioca, phone: '44999990001') }
+
+      scenario 'warns the driver by WhatsApp when the shipment is forwarded and when it is canceled' do
+        visit edit_cargo_shipment_forwarding_path(gerdau)
+        find('input[name="cargo_shipment_assignment[employee_id]"]', visible: :hidden).set(carioca.id)
+        fill_in 'Placa', with: 'RHJ4E07'
+
+        expect { click_on 'Salvar encaminhamento' }
+          .to have_enqueued_job(Whatsapp::SendMessageJob)
+          .with(phone: '+5544999990001', text: a_string_including('uma carga foi programada para você', 'RHJ4E07'), tenant_id: tenant.id)
+        expect(gerdau.reload.employee).to eq(carioca)
+        expect(page).to have_no_css('#cargo_shipment_driver_alert')
+
+        expect { page.driver.submit :patch, cancel_cargo_shipment_path(gerdau), {} }
+          .to have_enqueued_job(Whatsapp::SendMessageJob).with(hash_including(text: a_string_including('a sua carga foi cancelada')))
+      end
+    end
+
+    scenario 'alerts that the driver without a contact does not receive the notices' do
+      visit edit_cargo_shipment_forwarding_path(gerdau)
+      find('input[name="cargo_shipment_assignment[employee_id]"]', visible: :hidden).set(carioca.id)
+      fill_in 'Placa', with: 'RHJ4E07'
+
+      expect { click_on 'Salvar encaminhamento' }.not_to have_enqueued_job(Whatsapp::SendMessageJob)
+
+      expect(gerdau.reload.employee).to eq(carioca)
+      expect(page).to have_css('#cargo_shipment_driver_alert', text: 'JOSÉ DA SILVA não recebe os avisos desta carga por WhatsApp.')
+    end
+
     scenario 'requires the plate for a driver of the fleet' do
       visit edit_cargo_shipment_forwarding_path(gerdau)
       find('input[name="cargo_shipment_assignment[employee_id]"]', visible: :hidden).set(carioca.id)

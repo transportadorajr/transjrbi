@@ -12,6 +12,12 @@ module Evolution
     validates :url, format: { with: URI::RFC2396_PARSER.make_regexp(%w[http https]) }, allow_blank: true
 
     class << self
+      def ready?(tenant)
+        account = find_by(tenant:)
+
+        account.present? && account.configured? && account.instance_token.present?
+      end
+
       def for_webhook(token, instance_name:)
         return if token.blank? || instance_name.blank?
 

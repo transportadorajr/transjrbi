@@ -16,6 +16,16 @@ class CargoShipmentHistory
     @rows ||= cargo_shipment.versions.reorder(created_at: :desc, id: :desc).flat_map { |version| rows_of(version) }
   end
 
+  def changes_of(version, only: nil)
+    changes = visible_changes(version)
+    changes = changes.slice(*only) if only
+
+    changes.map do |name, values|
+      before, after = values.map { |value| display(version, name, value) }
+      row(version, CargoShipment.human_attribute_name(name.sub(LABEL_SUFFIX, '')), before, after)
+    end
+  end
+
   private
 
   attr_reader :cargo_shipment, :freight
@@ -23,10 +33,7 @@ class CargoShipmentHistory
   def rows_of(version)
     return [row(version, I18n.t('cargo_shipments.history.created'))] if version.event == 'create'
 
-    visible_changes(version).map do |name, values|
-      before, after = values.map { |value| display(version, name, value) }
-      row(version, CargoShipment.human_attribute_name(name.sub(LABEL_SUFFIX, '')), before, after)
-    end
+    changes_of(version)
   end
 
   def row(version, field, before = nil, after = nil)

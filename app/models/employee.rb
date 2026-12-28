@@ -138,6 +138,14 @@ class Employee < ApplicationRecord
 
     date > severance_due_on ? :overdue : :pending
   end
+
+  def whatsapp_contacts
+    contacts = tenant.copilot_contacts.activated
+    linked = contacts.where(employee_id: id)
+    linked = linked.or(contacts.where(driver_id:)) if driver_id
+
+    linked.preload(:employee, driver: :employee).order(:id).select(&:data_access?)
+  end
 end
 
 # == Schema Information

@@ -133,6 +133,13 @@ module CargoShipmentsHelper
     render 'cargo_shipments/freight_fields', cargo_shipment_form:, f: form
   end
 
+  def cargo_shipment_driver_alert(cargo_shipment)
+    return unless cargo_shipment.driver_unreachable?
+
+    tag.div(t('cargo_shipments.show.driver_unreachable', driver: cargo_shipment.employee.name), class: 'alert alert-warning mt-4 mb-0',
+                                                                                                id: 'cargo_shipment_driver_alert', role: 'alert')
+  end
+
   def cargo_shipment_tabs(active)
     tabs = { shipments: cargo_shipments_path, forwardings: cargo_shipment_forwardings_path }
 
