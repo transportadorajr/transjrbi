@@ -209,8 +209,11 @@ describe 'Cargo shipments' do
         expect(page).to have_text('Carga cancelada com sucesso.')
         visit cargo_shipments_path
 
-        expect(find("#cargo_shipment_#{coamo.id}")).to have_text('Falta de veículo da JR')
+        expect(CargoShipment.count).to eq(6)
+        expect(html_table_to_rows.last).to eq(['15/12/2026', '', 'COAMO', 'Maringá - PR', 'PANVIP - RJ', '', '', 'AMARAL BIGOLIN',
+                                               'Cancelada Falta de veículo da JR', ''])
         expect(coamo.reload).to be_canceled
+        expect(CargoShipmentVersion.last).to have_attributes(change_reason_type: 'no_vehicle', change_reason_note: nil)
       end
 
       scenario 'opens the reason instead of canceling when the request brings none' do
@@ -411,13 +414,13 @@ describe 'Cargo shipments' do
       scenario 'does not save the new date without the reason' do
         visit edit_cargo_shipment_path(shipment)
         fill_in 'Data de carregamento', with: '2026-12-15'
-        click_on 'Salvar Alterações'
+        expect { click_on 'Salvar Alterações' }.not_to change(CargoShipmentVersion, :count)
 
         expect(page).to have_text('Motivo não pode ficar em branco')
         expect(shipment.reload.loading_on).to eq(Date.new(2026, 12, 14))
       end
 
-      scenario 'asks for the reason on a phone and shows it in the history and in the listing', :js do
+      scenario 'asks for the reason on a phone and shows it in the history', :js do
         visit edit_cargo_shipment_path(shipment)
         use_mobile_screen
         expect(page).to have_no_css('#cargo_shipment_change_reason')
@@ -434,12 +437,38 @@ describe 'Cargo shipments' do
         click_on 'Salvar Alterações'
 
         expect(page).to have_text('Carga atualizada com sucesso.')
-        expect(CargoShipment.sole.delivery_on).to eq(Date.new(2026, 12, 17))
+        expect(CargoShipment.count).to eq(1)
+        expect(shipment.reload.delivery_on).to eq(Date.new(2026, 12, 17))
         expect(CargoShipmentVersion.last).to have_attributes(change_reason_type: 'customer_request', change_reason_note: 'Recebimento só na quinta')
-        within('#cargo_shipment_history') { expect(page).to have_text('Solicitação do cliente: Recebimento só na quinta') }
+        expect(html_table_to_rows(table: find('#cargo_shipment_history table')).second)
+          .to eq(['14/12/2026 09:00 Bruna Dona', 'Data de entrega Solicitação do cliente: Recebimento só na quinta', '17/12/2026'])
+      end
 
-        visit cargo_shipments_path
-        expect(find("#cargo_shipment_#{shipment.id}")).to have_text('Remarcada 1x')
+      context 'when the shipment was rescheduled twice and canceled' do
+        before do
+          shipment.update_with_reason!({ loading_on: Date.new(2026, 12, 15) }, reason_type: 'no_vehicle')
+          shipment.update_with_reason!({ delivery_on: Date.new(2026, 12, 18) }, reason_type: 'customer_request')
+          shipment.validate_cancel(reason_type: 'other', reason_note: 'Pedido duplicado')
+        end
+
+        scenario 'lists how many times it was rescheduled and the reason of the cancellation' do
+          visit cargo_shipments_path
+
+          expect(CargoShipment.count).to eq(1)
+          expect(html_table_to_rows.drop(1)).to eq(
+            [['15/12/2026 Remarcada 2x', '18/12/2026', 'GERDAU', 'Maringá - PR', 'São Paulo - SP', '', '', '', 'Cancelada Outro motivo',
+              'Opções Visualizar Alterar Reabrir']],
+          )
+        end
+
+        scenario 'shows the reason of each change in the history' do
+          visit cargo_shipment_path(shipment)
+
+          expect(html_table_to_rows(table: find('#cargo_shipment_history table')).drop(1).map { |row| [*row[3..4], row.last] }).to eq(
+            [['Não', 'Sim', 'Outro motivo: Pedido duplicado'], ['16/12/2026', '18/12/2026', 'Solicitação do cliente'],
+             ['14/12/2026', '15/12/2026', 'Falta de veículo da JR'], ['', '', '']],
+          )
+        end
       end
     end
 
@@ -829,6 +858,16 @@ describe 'Cargo shipments' do
 
         expect(page).to have_text('Você não possui acesso a esta funcionalidade.')
         expect(shipment.reload.forwarding_note).to be_nil
+      end
+
+      scenario 'cannot open the cancellation of a shipment' do
+        visit cargo_shipment_path(shipment)
+        expect(page).to have_css('h1.page-title', text: 'TERRAFEC')
+        expect(page).to have_no_link('Cancelar carga')
+
+        visit cancellation_cargo_shipment_path(shipment)
+
+        expect(page).to have_text('Você não possui acesso a esta funcionalidade.')
       end
 
       scenario 'cannot cancel a shipment through a forged request' do
