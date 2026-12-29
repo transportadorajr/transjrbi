@@ -1,0 +1,21 @@
+<div class="table-responsive">
+  <table class="table app-table align-middle mb-0" id="truck_group_plates">
+    <thead>
+      <tr>
+        <th><%= TruckGroupPlate.human_attribute_name(:plate) %></th>
+        <th><%= TruckGroupPlate.human_attribute_name(:started_on) %></th>
+        <th><%= TruckGroupPlate.human_attribute_name(:ended_on) %></th>
+        <th class="d-none d-md-table-cell"><%= TruckGroupPlate.human_attribute_name(:status) %></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% collection.each do |item| %>
+        <%= render 'truck_groups/plate_row', item: %>
+      <% end %>
+    </tbody>
+  </table>
+</div>
+
+<div class="table-pagination">
+  <%= paginate collection, param_name: :plates_page %>
+</div>

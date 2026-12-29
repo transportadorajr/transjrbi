@@ -84,3 +84,6 @@ application.register('order-number', OrderNumberController);
 
 import ChangeReasonController from './change_reason_controller';
 application.register('change-reason', ChangeReasonController);
+
+import NestedRowsController from './nested_rows_controller';
+application.register('nested-rows', NestedRowsController);

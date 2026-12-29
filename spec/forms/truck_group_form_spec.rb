@@ -31,7 +31,7 @@ RSpec.describe TruckGroupForm do
 
     it 'creates a group of plates normalizing them and calculates the fuel by the plate' do
       truck = create(:atua_transport_document, tenant:, plate: 'BAV5A04', axles: 6, freight_cents: 1_000_000)
-      form = described_class.new(tenant:, name: 'Utinga', axles: [''], plates: "bav-5a04\nEVO8C24, BAV5A04", fuel_percentage: '28', active: '1')
+      form = described_class.new(tenant:, name: 'Utinga', axles: [''], plate_periods_attributes: [{ plate: 'bav-5a04' }, { plate: 'EVO8C24' }, { plate: '' }], fuel_percentage: '28', active: '1')
 
       expect { expect(form.save).to be(true) }.to change(TruckGroup, :count).by(1).and change(FreightExpense, :count).by(1)
 
@@ -41,17 +41,90 @@ RSpec.describe TruckGroupForm do
     end
 
     it 'rejects a plate with an invalid format' do
-      form = described_class.new(tenant:, name: 'Utinga', plates: "BAV5A04\nEVO", fuel_percentage: '28')
+      form = described_class.new(tenant:, name: 'Utinga', plate_periods_attributes: [{ plate: 'BAV5A04' }, { plate: 'EVO' }], fuel_percentage: '28')
 
       expect { expect(form.save).to be_falsey }.not_to change(TruckGroup, :count)
-      expect(form.errors.full_messages).to eq(['Placas EVO não são placas válidas'])
+      expect(form.errors.full_messages).to eq(['Placa 2 (EVO): Placa não é válida'])
     end
 
     it 'ignores the plates of the group of the remaining axles' do
-      form = described_class.new(tenant:, name: 'Outros', plates: 'BAV5A04', remaining_axles: '1', fuel_percentage: '33')
+      form = described_class.new(tenant:, name: 'Outros', plate_periods_attributes: [{ plate: 'BAV5A04' }], remaining_axles: '1', fuel_percentage: '33')
 
       expect(form.save).to be(true)
       expect(TruckGroup.last.plates).to eq([])
+      expect(TruckGroupPlate.count).to eq(0)
+    end
+
+    context 'when a truck leaves a group of plates' do
+      let!(:rodotrem) { create(:truck_group, tenant:) }
+      let!(:utinga) { create(:truck_group, :utinga, tenant:) }
+      let!(:before_leaving) { create(:atua_transport_document, tenant:, plate: 'BAV5A04', axles: 9, freight_cents: 1_000_000, issued_at: 10.days.ago) }
+      let!(:after_leaving) { create(:atua_transport_document, tenant:, plate: 'BAV5A04', axles: 9, freight_cents: 1_000_000, issued_at: 2.days.ago) }
+      let(:period) { utinga.plate_periods.find_by!(plate: 'BAV5A04') }
+      let(:kept) { utinga.plate_periods.find_by!(plate: 'EVO8C24') }
+      let(:form) { described_class.for_truck_group(utinga) }
+
+      def fuel_groups
+        [before_leaving, after_leaving].map { |document| FreightExpense.fuel.find_by!(transport_document: document).truck_group }
+      end
+
+      def rows(*plate_periods)
+        form.assign_attributes(plate_periods_attributes: plate_periods)
+        form.save
+      end
+
+      it 'keeps the group and the fuel of what was issued before it left' do
+        expect { expect(rows({ id: period.id, plate: 'BAV5A04', ended_on: 5.days.ago.to_date }, { id: kept.id, plate: 'EVO8C24' })).to be(true) }
+          .not_to change(TruckGroupPlate, :count)
+
+        expect(period.reload).to have_attributes(started_on: nil, ended_on: 5.days.ago.to_date)
+        expect(utinga.reload.plates).to eq(%w[EVO8C24])
+        expect(fuel_groups).to eq([utinga, rodotrem])
+      end
+
+      it 'accepts the truck back in another period' do
+        expect(rows({ id: period.id, plate: 'BAV5A04', ended_on: 5.days.ago.to_date }, { plate: 'BAV5A04', started_on: 3.days.ago.to_date })).to be(true)
+
+        expect(utinga.reload.plate_periods.pluck(:plate, :started_on, :ended_on))
+          .to contain_exactly(['BAV5A04', nil, 5.days.ago.to_date], ['BAV5A04', 3.days.ago.to_date, nil])
+        expect(utinga.plates).to eq(%w[BAV5A04])
+        expect(fuel_groups).to eq([utinga, utinga])
+      end
+
+      it 'accepts the truck in another group after it left' do
+        rows({ id: period.id, plate: 'BAV5A04', ended_on: 5.days.ago.to_date })
+        other = described_class.new(tenant:, name: 'Sider', fuel_percentage: '30',
+                                    plate_periods_attributes: [{ plate: 'BAV5A04', started_on: 5.days.ago.to_date }])
+
+        expect(other.save).to be_falsey
+        other.assign_attributes(plate_periods_attributes: [{ plate: 'BAV5A04', started_on: 4.days.ago.to_date }])
+        expect(other.save).to be(true)
+      end
+
+      it 'keeps the group when every truck has left it' do
+        expect(rows({ id: period.id, plate: 'BAV5A04', ended_on: 5.days.ago.to_date })).to be(true)
+        expect(utinga.reload).to have_attributes(plates: [], axles: [])
+      end
+
+      it 'rejects overlapping periods, an end before the start and future dates' do
+        today = Date.current
+
+        expect(rows({ id: period.id, plate: 'BAV5A04', ended_on: today }, { plate: 'BAV5A04', started_on: today },
+                    { plate: 'EVO8C24', started_on: today, ended_on: today.yesterday }, { plate: 'EVU4D57', ended_on: today.tomorrow })).to be_falsey
+        expect(form.errors.full_messages).to eq(
+          ['Placa 2 (BAV5A04): Placa está repetida neste grupo com períodos que se sobrepõem',
+           'Placa 3 (EVO8C24): Até não pode ser antes de "Desde"', 'Placa 4 (EVU4D57): Até não pode ser uma data futura'],
+        )
+        expect(period.reload.ended_on).to be_nil
+      end
+
+      it 'does not change a period of another group through its id' do
+        stranger = create(:truck_group, :utinga, tenant: create(:tenant)).plate_periods.first
+
+        expect(rows({ id: stranger.id, plate: 'EVU4D57' })).to be(true)
+        expect(stranger.reload.plate).not_to eq('EVU4D57')
+        expect(utinga.reload.plates).to eq(%w[EVU4D57])
+      end
     end
 
     it 'rejects a group without the required fields' do
@@ -110,16 +183,16 @@ RSpec.describe TruckGroupForm do
 
       it 'rejects a plate already in another active group' do
         create(:truck_group, :utinga, tenant:)
-        form = described_class.new(tenant:, name: 'Santo Andre', plates: 'BAV5A04', fuel_percentage: '30')
+        form = described_class.new(tenant:, name: 'Santo Andre', plate_periods_attributes: [{ plate: 'BAV5A04' }], fuel_percentage: '30')
 
         expect(form.save).to be_falsey
-        expect(form.errors.full_messages).to eq(['Placas BAV5A04 já estão em outro grupo ativo'])
+        expect(form.errors.full_messages).to eq(['Placa 1 (BAV5A04): Placa já está em outro grupo ativo neste período'])
       end
 
       it 'loads the plates when editing a group of plates' do
         form = described_class.for_truck_group(create(:truck_group, :utinga, tenant:))
 
-        expect(form.plates).to eq("BAV5A04\nEVO8C24")
+        expect(form.plate_periods.map(&:plate)).to eq(%w[BAV5A04 EVO8C24])
         expect(form).to be_valid
       end
 

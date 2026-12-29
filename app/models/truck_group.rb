@@ -9,14 +9,16 @@ class TruckGroup < ApplicationRecord
   belongs_to :tenant
   has_many :freight_expenses, inverse_of: :truck_group, dependent: :restrict_with_error
   has_many :fuel_rates, class_name: 'TruckGroupFuelRate', inverse_of: :truck_group, dependent: :destroy
+  has_many :plate_periods, class_name: 'TruckGroupPlate', inverse_of: :truck_group, autosave: true, dependent: :destroy
   has_many :revenue_goals, inverse_of: :truck_group, dependent: :delete_all
 
   time_based_flag :activated
 
   validates :name, presence: true, uniqueness: { scope: :tenant_id }
-  validates :axles, presence: true, unless: -> { remaining_axles? || plates.any? }
+  validates :axles, presence: true, unless: -> { remaining_axles? || plate_periods.any? }
   validates :fuel_percentage, numericality: { greater_than_or_equal_to: 0, less_than_or_equal_to: 100 }
 
+  before_validation :build_initial_plate_periods, on: :create
   after_create :record_initial_fuel_rate
 
   scope :by_name, ->(name) { where(arel_table[:name].matches("%#{sanitize_sql_like(name)}%")) }
@@ -30,8 +32,12 @@ class TruckGroup < ApplicationRecord
       }
     end
 
-    def for_document(truck_groups, plate:, axles:)
-      truck_groups.find { |truck_group| truck_group.plates.include?(plate) } ||
+    def for_plate(truck_groups, plate:, date:)
+      truck_groups.find { |truck_group| truck_group.plate_on?(plate, date) }
+    end
+
+    def for_document(truck_groups, plate:, axles:, date:)
+      for_plate(truck_groups, plate:, date:) ||
         truck_groups.find { |truck_group| truck_group.axles.include?(axles) } ||
         truck_groups.find(&:remaining_axles?)
     end
@@ -39,6 +45,10 @@ class TruckGroup < ApplicationRecord
 
   def fuel_cents(freight_cents, percentage = fuel_percentage)
     (freight_cents.to_d * percentage / 100).round(0, BigDecimal::ROUND_HALF_UP).to_i
+  end
+
+  def plate_on?(plate, date)
+    plate_periods.any? { |plate_period| plate_period.plate == plate && plate_period.covers?(date) }
   end
 
   def utinga?
@@ -65,6 +75,12 @@ class TruckGroup < ApplicationRecord
   end
 
   private
+
+  def build_initial_plate_periods
+    return if plate_periods.any?
+
+    plates.uniq.each { |plate| plate_periods.build(plate:) }
+  end
 
   def record_initial_fuel_rate
     fuel_rates.create!(valid_month: Date.current.beginning_of_month, percentage: fuel_percentage)

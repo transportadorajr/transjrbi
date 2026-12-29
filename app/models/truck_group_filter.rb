@@ -21,8 +21,8 @@ class TruckGroupFilter
     return relation if value.blank?
     return relation.none unless truck_group
 
-    grouped_plates = truck_groups.flat_map(&:plates)
-    except? ? relation.without_truck_group(truck_group, grouped_plates) : relation.by_truck_group(truck_group, grouped_plates)
+    grouped_periods = truck_groups.preload(:plate_periods).flat_map(&:plate_periods)
+    except? ? relation.without_truck_group(truck_group, grouped_periods) : relation.by_truck_group(truck_group, grouped_periods)
   end
 
   def name

@@ -507,17 +507,39 @@ RSpec.describe Atua::TransportDocument do
     let!(:utinga_ls) { create(:atua_transport_document, tenant:, plate: 'EVO8C24', axles: 6) }
     let!(:ls) { create(:atua_transport_document, tenant:, plate: 'LSS6C66', axles: 6) }
     let!(:without_axles) { create(:atua_transport_document, tenant:, plate: nil, axles: nil) }
-    let(:grouped_plates) { utinga_group.plates }
+    let(:grouped_periods) { utinga_group.plate_periods }
 
     it 'keeps the transport documents of the plates of the group or of its axle count outside the grouped plates' do
       expect(described_class.count).to eq(5)
-      expect(described_class.by_truck_group(utinga_group, grouped_plates)).to contain_exactly(utinga_rodotrem, utinga_ls)
-      expect(described_class.by_truck_group(rodotrem_group, grouped_plates)).to eq([rodotrem])
+      expect(described_class.by_truck_group(utinga_group, grouped_periods)).to contain_exactly(utinga_rodotrem, utinga_ls)
+      expect(described_class.by_truck_group(rodotrem_group, grouped_periods)).to eq([rodotrem])
     end
 
     it 'keeps every other transport document, even without plate or axle count' do
-      expect(described_class.without_truck_group(utinga_group, grouped_plates)).to contain_exactly(rodotrem, ls, without_axles)
-      expect(described_class.without_truck_group(rodotrem_group, grouped_plates)).to contain_exactly(utinga_rodotrem, utinga_ls, ls, without_axles)
+      expect(described_class.without_truck_group(utinga_group, grouped_periods)).to contain_exactly(rodotrem, ls, without_axles)
+      expect(described_class.without_truck_group(rodotrem_group, grouped_periods)).to contain_exactly(utinga_rodotrem, utinga_ls, ls, without_axles)
+    end
+
+    context 'when a truck has left the group' do
+      let!(:last_day) { create(:atua_transport_document, tenant:, plate: 'BAV5A04', axles: 9, issued_at: Time.zone.local(2026, 11, 20, 23, 30)) }
+      let!(:next_day) { create(:atua_transport_document, tenant:, plate: 'BAV5A04', axles: 9, issued_at: Time.zone.local(2026, 11, 21, 0, 10)) }
+      let!(:without_date) { create(:atua_transport_document, tenant:, plate: 'BAV5A04', axles: 9, issued_at: nil) }
+
+      before do
+        utinga_rodotrem.update!(issued_at: Time.zone.local(2026, 10, 5, 8))
+        utinga_group.plate_periods.find_by!(plate: 'BAV5A04').update!(ended_on: Date.new(2026, 11, 20))
+        utinga_group.reload
+      end
+
+      it 'keeps in the group what was issued until its last day and moves the rest to the group of the axles' do
+        travel_to(Date.new(2026, 12, 1)) do
+          expect(described_class.count).to eq(8)
+          expect(described_class.by_truck_group(utinga_group, grouped_periods)).to contain_exactly(utinga_rodotrem, utinga_ls, last_day)
+          expect(described_class.by_truck_group(rodotrem_group, grouped_periods)).to contain_exactly(rodotrem, next_day, without_date)
+          expect(described_class.without_truck_group(utinga_group, grouped_periods))
+            .to contain_exactly(rodotrem, ls, without_axles, next_day, without_date)
+        end
+      end
     end
   end
 

@@ -242,15 +242,15 @@ describe 'Truck groups' do
 
         visit new_truck_group_path
         fill_in 'Nome', with: 'Utinga'
-        fill_in 'Placas', with: "bav5a04\nEVO8C24"
+        within('#truck_group_plate_fields .order-item-row') { fill_in 'Placa', with: 'bav5a04' }
         fill_in 'Combustível sobre o frete (%)', with: '28'
 
         expect { click_on 'Cadastrar Grupo' }.to change(TruckGroup, :count).by(1).and change(FreightExpense, :count).by(1)
 
         truck_group = TruckGroup.last
         expect(page).to have_current_path(truck_group_path(truck_group))
-        expect(truck_group).to have_attributes(name: 'Utinga', axles: [], plates: %w[BAV5A04 EVO8C24], fuel_percentage: BigDecimal('28'))
-        expect(dl_to_hash('#truck_group_data')).to include('Quantidades de eixos' => '-', 'Placas' => 'BAV5A04 e EVO8C24')
+        expect(truck_group).to have_attributes(name: 'Utinga', axles: [], plates: %w[BAV5A04], fuel_percentage: BigDecimal('28'))
+        expect(dl_to_hash('#truck_group_data')).to include('Quantidades de eixos' => '-', 'Placas' => 'BAV5A04')
         expect(FreightExpense.fuel.sole).to have_attributes(transport_document: truck, truck_group:, amount_cents: 280_000)
       end
 
@@ -358,6 +358,43 @@ describe 'Truck groups' do
       end
     end
 
+    context 'when a truck leaves the Utinga group' do
+      let!(:rodotrem) { create(:truck_group, tenant:) }
+      let!(:utinga) { create(:truck_group, :utinga, tenant:, plates: %w[BAV5A04]) }
+      let!(:old_document) { create(:atua_transport_document, tenant:, plate: 'BAV5A04', axles: 9, freight_cents: 1_000_000, issued_at: 10.days.ago) }
+      let!(:document) { create(:atua_transport_document, tenant:, plate: 'BAV5A04', axles: 9, freight_cents: 1_000_000, issued_at: 2.days.ago) }
+
+      before { FreightExpenses::CalculateFuelCommand.call(tenant) }
+
+      scenario 'records its last day and keeps the previous transport documents in the group' do
+        visit edit_truck_group_path(utinga)
+        expect(page).to have_field('Placa', with: 'BAV5A04')
+        fill_in 'Até', with: 5.days.ago.to_date.iso8601
+
+        expect { click_on 'Salvar Alterações' }.not_to change(TruckGroupPlate, :count)
+
+        expect(page).to have_text('Grupo atualizado com sucesso.')
+        expect(TruckGroupPlate.sole).to have_attributes(truck_group: utinga, plate: 'BAV5A04', started_on: nil, ended_on: 5.days.ago.to_date)
+        expect(html_table_to_rows(table: find_by_id('truck_group_plates'))).to eq(
+          [%w[Placa Desde Até Situação], ['BAV5A04', '-', I18n.l(5.days.ago.to_date), 'Encerrada']],
+        )
+        expect(dl_to_hash('#truck_group_data')).to include('Placas' => '-')
+        expect(FreightExpense.fuel.find_by!(transport_document: old_document)).to have_attributes(truck_group: utinga, amount_cents: 280_000)
+        expect(FreightExpense.fuel.find_by!(transport_document: document)).to have_attributes(truck_group: rodotrem, amount_cents: 350_000)
+      end
+
+      scenario 'shows why a period is invalid and keeps what was typed' do
+        visit edit_truck_group_path(utinga)
+        fill_in 'Desde', with: Date.current.iso8601
+        fill_in 'Até', with: Date.yesterday.iso8601
+        click_on 'Salvar Alterações'
+
+        expect(page).to have_text('não pode ser antes de "Desde"')
+        expect(page).to have_field('Até', with: Date.yesterday.iso8601)
+        expect(TruckGroupPlate.sole).to have_attributes(started_on: nil, ended_on: nil)
+      end
+    end
+
     context 'when removing a group without fuel' do
       let!(:truck_group) { create(:truck_group, tenant:, fuel_percentage: 0) }
 
@@ -439,6 +476,44 @@ describe 'Truck groups' do
 
       expect(page).to have_current_path(edit_truck_group_path(truck_group))
       expect(page.evaluate_script('document.documentElement.scrollWidth <= window.innerWidth')).to be(true)
+    end
+
+    context 'with a group of plates' do
+      let!(:utinga) { create(:truck_group, :utinga, tenant:) }
+
+      scenario 'adds and removes plates with stacked fields' do
+        visit edit_truck_group_path(utinga)
+        use_mobile_screen
+
+        expect(page).to have_css('#truck_group_plate_fields .order-item-row', count: 2)
+        first('#truck_group_plate_fields .order-item-row').click_button('Remover placa')
+        click_on 'Adicionar placa'
+        expect(page).to have_css('#truck_group_plate_fields .order-item-row', count: 2)
+        within(all('#truck_group_plate_fields .order-item-row').last) { fill_in 'Placa', with: 'EVU4D57' }
+        expect(page.evaluate_script('document.documentElement.scrollWidth <= window.innerWidth')).to be(true)
+
+        expect do
+          click_on 'Salvar Alterações'
+          expect(page).to have_text('Grupo atualizado com sucesso.')
+        end.not_to change(TruckGroupPlate, :count)
+
+        expect(utinga.reload.plate_periods.pluck(:plate)).to contain_exactly('EVO8C24', 'EVU4D57')
+        expect(utinga.plates).to eq(%w[EVO8C24 EVU4D57])
+      end
+
+      scenario 'removes every plate of a group that also has axles' do
+        utinga.update!(axles: [5])
+        visit edit_truck_group_path(utinga)
+
+        2.times { first('#truck_group_plate_fields .order-item-row').click_button('Remover placa') }
+
+        expect do
+          click_on 'Salvar Alterações'
+          expect(page).to have_text('Grupo atualizado com sucesso.')
+        end.to change(TruckGroupPlate, :count).from(2).to(0)
+
+        expect(utinga.reload.plates).to eq([])
+      end
     end
   end
 end

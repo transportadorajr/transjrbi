@@ -43,6 +43,23 @@ RSpec.describe Dashboard::TruckGroupAverages do
     expect(averages_of([dashboard.total_row])).to eq([['Total geral', 3, 0, 500_000, 13_000_000, 1_333_333, nil]])
   end
 
+  context 'when a truck leaves its group in the middle of a month' do
+    let(:october) { Date.new(2026, 10, 1) }
+
+    def october_of(ended_on)
+      sider.plate_periods.sole.update!(ended_on:)
+      dashboard.rows.to_h { |row| [row.label, row.average_cents(october)] }
+    end
+
+    it 'counts the truck in the group where it stayed more days' do
+      expect(october_of(Date.new(2026, 10, 20))).to eq('9 EIXO NACIONAL' => 15_000_000, 'SIDER' => 9_000_000)
+    end
+
+    it 'moves the truck to the group of its axles when it left early in the month' do
+      expect(october_of(Date.new(2026, 10, 10))).to eq('9 EIXO NACIONAL' => 13_000_000, 'SIDER' => nil)
+    end
+  end
+
   it 'tells whether the average of the month reached the goal' do
     row = dashboard.rows.first
 

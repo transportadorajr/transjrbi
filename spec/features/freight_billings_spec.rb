@@ -1742,6 +1742,20 @@ describe 'Freight billing' do
             expect(first('.counter-card').text.squish).to eq('Frete bruto R$ 15.000,00')
           end
 
+          scenario 'leaves the truck out of the group after its last day' do
+            utinga.plate_periods.sole.update!(ended_on: Date.new(2026, 9, 30))
+
+            visit freight_billing_path(october_by_truck.merge(truck_group_id: utinga.id))
+
+            expect(TruckGroup.count).to eq(6)
+            expect(TruckGroupPlate.count).to eq(1)
+            expect(page).to have_text('Nenhum registro encontrado')
+
+            visit freight_billing_path(october_by_truck.merge(truck_group_id: "except-#{utinga.id}"))
+
+            expect(html_table_to_rows.map(&:first)).to eq(%w[Veículo RVR2C34 RVR8J90 Total])
+          end
+
           scenario 'filters every truck group except Utinga' do
             visit freight_billing_path(october_by_truck)
 

@@ -10,4 +10,11 @@ RSpec.describe Dashboard::PlateTruckGroups do
   it 'uses the plate of the group and then the axles of the last document' do
     expect(['RHJ4E07', 'BBB1B01', 'CCC1C01', nil].map { |plate| groups.for(plate) }).to eq([ls, rodotrem, nil, nil])
   end
+
+  it 'uses the axles when the truck has already left the group of its plate' do
+    create(:atua_transport_document, tenant:, plate: 'RHJ4E07', axles: 9)
+    ls.plate_periods.sole.update!(ended_on: Date.yesterday)
+
+    expect(groups.for('RHJ4E07')).to eq(rodotrem)
+  end
 end

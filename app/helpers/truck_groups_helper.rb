@@ -27,6 +27,20 @@ module TruckGroupsHelper
     truck_group.plates.any? ? truck_group.plates.to_sentence : t('tax.blank')
   end
 
+  def truck_group_plate_periods(plate_periods)
+    render('truck_groups/plates_card', plate_periods:) if plate_periods.any?
+  end
+
+  def truck_group_plate_date(date)
+    date ? l(date) : t('tax.blank')
+  end
+
+  def truck_group_plate_badge(plate_period)
+    return status_badge(t('truck_groups.plates.ended'), kind: :danger) if plate_period.ended_on
+
+    status_badge(t('truck_groups.plates.current'), kind: :success)
+  end
+
   def truck_group_fuel_percentage(percentage)
     number_to_percentage(percentage, precision: 4, strip_insignificant_zeros: true)
   end

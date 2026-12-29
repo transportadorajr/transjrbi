@@ -111,11 +111,11 @@ module Atua
     scope :by_taker, ->(code) { by_transport_documents(TransportDocument.by_taker(code)) }
     scope :by_product_group, ->(product_group_id) { by_transport_documents(TransportDocument.by_product_group(product_group_id)) }
     scope :by_product, ->(product_id) { by_transport_documents(TransportDocument.by_product(product_id)) }
-    scope :by_truck_group, ->(truck_group, grouped_plates) {
-      by_transport_documents(TransportDocument.by_truck_group(truck_group, grouped_plates))
+    scope :by_truck_group, ->(truck_group, grouped_periods) {
+      by_transport_documents(TransportDocument.by_truck_group(truck_group, grouped_periods))
     }
-    scope :without_truck_group, ->(truck_group, grouped_plates) {
-      by_transport_documents(TransportDocument.without_truck_group(truck_group, grouped_plates))
+    scope :without_truck_group, ->(truck_group, grouped_periods) {
+      by_transport_documents(TransportDocument.without_truck_group(truck_group, grouped_periods))
     }
 
     scope :with_freight_totals, -> {

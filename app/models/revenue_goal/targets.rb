@@ -80,7 +80,7 @@ class RevenueGoal
     end
 
     def active_truck_groups
-      @active_truck_groups ||= tenant.truck_groups.activated.to_a
+      @active_truck_groups ||= tenant.truck_groups.activated.preload(:plate_periods).to_a
     end
 
     def latest_axles(plates, column)
@@ -98,9 +98,25 @@ class RevenueGoal
     end
 
     def truck_group_for(truck_groups, plate, axles)
-      return truck_groups.find { |truck_group| truck_group.plates.include?(plate) } if axles.nil?
+      return daily_truck_group(truck_groups, plate, axles, month_days.last) if grouped_plates.exclude?(plate)
 
-      TruckGroup.for_document(truck_groups, plate:, axles:)
+      daily_groups = month_days.map { |date| daily_truck_group(truck_groups, plate, axles, date) }
+      days = daily_groups.tally
+      daily_groups.reverse.max_by { |truck_group| days[truck_group] }
+    end
+
+    def daily_truck_group(truck_groups, plate, axles, date)
+      return TruckGroup.for_plate(truck_groups, plate:, date:) if axles.nil?
+
+      TruckGroup.for_document(truck_groups, plate:, axles:, date:)
+    end
+
+    def grouped_plates
+      @grouped_plates ||= active_truck_groups.flat_map(&:plate_periods).to_set(&:plate)
+    end
+
+    def month_days
+      @month_days ||= month > Date.current ? [Date.current] : (month..[month.end_of_month, Date.current].min).to_a
     end
 
     def truck_groups_options

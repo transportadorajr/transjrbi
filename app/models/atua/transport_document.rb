@@ -150,13 +150,13 @@ module Atua
     scope :by_axles, ->(axles) { where(axles:) }
     scope :without_axles, ->(axles) { where(arel_table[:axles].not_in(axles).or(arel_table[:axles].eq(nil))) }
     scope :without_plates, ->(plates) { where(arel_table[:plate].not_in(plates).or(arel_table[:plate].eq(nil))) }
-    scope :by_truck_group, ->(truck_group, grouped_plates) {
-      outside_plates = arel_table[:plate].not_in(grouped_plates).or(arel_table[:plate].eq(nil))
+    scope :by_truck_group, ->(truck_group, grouped_periods) {
+      outside_periods = TruckGroupPlate.issued_condition(arel_table, grouped_periods).not.or(arel_table[:plate].eq(nil))
 
-      where(arel_table[:plate].in(truck_group.plates).or(arel_table[:axles].in(truck_group.axles).and(outside_plates)))
+      where(TruckGroupPlate.issued_condition(arel_table, truck_group.plate_periods).or(arel_table[:axles].in(truck_group.axles).and(outside_periods)))
     }
-    scope :without_truck_group, ->(truck_group, grouped_plates) {
-      where.not(id: TransportDocument.unscoped.by_truck_group(truck_group, grouped_plates).select(:id))
+    scope :without_truck_group, ->(truck_group, grouped_periods) {
+      where.not(id: TransportDocument.unscoped.by_truck_group(truck_group, grouped_periods).select(:id))
     }
 
     scope :with_freight_totals, -> { select(arel_table[Arel.star], net_freight.as('net_cents')) }

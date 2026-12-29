@@ -129,6 +129,18 @@ RSpec.describe FreightExpenses::CalculateFuelCommand do
         .to eq([[listed, utinga, 280_000], [five_axles, utinga, 280_000], [other_truck, ls, 330_000]])
     end
 
+    it 'charges the fuel of the group the truck was in when each document was issued' do
+      later = create(:atua_transport_document, tenant:, number: '80005', plate: 'BAV5A04', axles: 6, freight_cents: 1_000_000,
+                                               issued_at: Time.zone.local(2026, 11, 21, 8))
+      listed.update!(issued_at: Time.zone.local(2026, 11, 20, 22))
+      utinga.plate_periods.find_by!(plate: 'BAV5A04').update!(ended_on: Date.new(2026, 11, 20))
+
+      described_class.call(tenant)
+
+      expect(FreightExpense.find_by!(transport_document: listed)).to have_attributes(truck_group: utinga, amount_cents: 280_000)
+      expect(FreightExpense.find_by!(transport_document: later)).to have_attributes(truck_group: ls, amount_cents: 330_000)
+    end
+
     it 'moves the documents back to the axle count group when the plate group is deactivated' do
       described_class.call(tenant)
       utinga.update!(activated_at: nil)

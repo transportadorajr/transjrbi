@@ -1,0 +1,6 @@
+<tr id="<%= dom_id(item) %>">
+  <td class="fw-semibold text-nowrap"><%= item.plate %></td>
+  <td class="text-nowrap"><%= truck_group_plate_date(item.started_on) %></td>
+  <td class="text-nowrap"><%= truck_group_plate_date(item.ended_on) %></td>
+  <td class="d-none d-md-table-cell"><%= truck_group_plate_badge(item) %></td>
+</tr>
