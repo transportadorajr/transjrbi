@@ -60,6 +60,19 @@ RSpec.describe NetFreight do
     expect(net_freight.net).to eq(Money.from_cents(976_018))
   end
 
+  context 'with the bank anticipation of a transport document' do
+    before { create(:freight_expense, :anticipation, tenant:, transport_document: document, amount_cents: 12_361) }
+
+    it 'subtracts it once, with the same net freight in the card and in the listings' do
+      documents = tenant.atua_transport_documents.where(id: document.id)
+      net_freight = described_class.for(documents)
+
+      expect(net_freight.anticipation).to eq(Money.from_cents(12_361))
+      expect(net_freight.net).to eq(Money.from_cents(538_552))
+      expect(documents.with_freight_totals.first[:net_cents]).to eq(538_552)
+    end
+  end
+
   context 'with an Atua expense apportioned between a transport document of the trip and another one' do
     let!(:toll) { create(:atua_expense, tenant:, total_cents: 60_000, transport_document_codes: [1, 2]) }
 

@@ -18,7 +18,7 @@ class TripExpenses
 
     def freight_expense_items(documents)
       FreightExpense.where(transport_document_id: documents.select(:id))
-        .preload(:transport_document, :commission_rule, :tonnage_rate, :insurance_rate, :truck_group)
+        .preload(:transport_document, :commission_rule, :tonnage_rate, :insurance_rate, :anticipation_rate, :truck_group)
         .order(:kind_type, :id).map do |freight_expense|
           Item.new(kind: :freight_expense, record: freight_expense, transport_document: freight_expense.transport_document,
                    posted_on: nil, amount: freight_expense.amount)

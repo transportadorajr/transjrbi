@@ -57,6 +57,16 @@ FactoryBot.define do
       amount_cents { 113_067 }
     end
 
+    trait :anticipation do
+      commission_rule { nil }
+      anticipation_rate { AnticipationRate.find_by(tenant:) || association(:anticipation_rate, tenant:) }
+      kind_type { 'anticipation' }
+      base_cents { 1_000_000 }
+      percentage { nil }
+      anticipation_percentage { BigDecimal('1.23608') }
+      amount_cents { 12_361 }
+    end
+
     trait :fuel do
       commission_rule { nil }
       truck_group { tenant.truck_groups.first || association(:truck_group, tenant:) }

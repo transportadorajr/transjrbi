@@ -1,0 +1,42 @@
+<% content_for :title, anticipation_rate_label(@anticipation_rate) %>
+
+<div class="page-shell">
+  <div class="mb-3 page-breadcrumb">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><%= link_to t('anticipation_rates.index.title'), anticipation_rates_path %></li>
+        <li class="breadcrumb-item active" aria-current="page"><%= anticipation_rate_label(@anticipation_rate) %></li>
+      </ol>
+    </nav>
+    <%= page_header_tag anticipation_rate_label(@anticipation_rate), back_path: anticipation_rates_path, back_title: t('.back'), wrapper_class: 'mb-0' do %>
+      <%= anticipation_rate_edit_button(@anticipation_rate) %>
+    <% end %>
+  </div>
+
+  <div class="card detail-card">
+    <div class="detail-card-header">
+      <p class="detail-card-title"><%= t('.anticipation_rate_data') %></p>
+    </div>
+    <div class="detail-card-body">
+      <dl class="row detail-list mb-0" id="anticipation_rate_data">
+        <dt class="col-12 col-md-3"><%= AnticipationRate.human_attribute_name(:customer_group) %></dt>
+        <dd class="col-12 col-md-9"><%= @anticipation_rate.customer_group.name %></dd>
+
+        <dt class="col-12 col-md-3"><%= AnticipationRate.human_attribute_name(:valid_from) %></dt>
+        <dd class="col-12 col-md-9"><%= l(@anticipation_rate.valid_from) %></dd>
+
+        <dt class="col-12 col-md-3"><%= AnticipationRate.human_attribute_name(:percentage) %></dt>
+        <dd class="col-12 col-md-9"><%= anticipation_percentage(@anticipation_rate.percentage) %></dd>
+
+        <dt class="col-12 col-md-3"><%= AnticipationRate.human_attribute_name(:status) %></dt>
+        <dd class="col-12 col-md-9"><%= anticipation_rate_status_badge(@anticipation_rate, @current_anticipation_rate_ids) %></dd>
+
+        <dt class="col-12 col-md-3"><%= AnticipationRate.human_attribute_name(:freight_expenses) %></dt>
+        <dd class="col-12 col-md-9"><%= @expenses_count %></dd>
+
+        <dt class="col-12 col-md-3"><%= t('.expenses_total') %></dt>
+        <dd class="col-12 col-md-9"><%= tax_money(@expenses_total) %></dd>
+      </dl>
+    </div>
+  </div>
+</div>

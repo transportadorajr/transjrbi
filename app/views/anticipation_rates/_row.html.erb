@@ -1,0 +1,11 @@
+<tr id="<%= dom_id(item) %>">
+  <td>
+    <%= link_to item.customer_group.name, anticipation_rate_path(item), class: 'fw-semibold text-decoration-none text-body' %>
+  </td>
+  <td class="text-nowrap"><%= l(item.valid_from) %></td>
+  <td class="d-none d-md-table-cell text-end text-nowrap"><%= anticipation_percentage(item.percentage) %></td>
+  <td><%= anticipation_rate_status_badge(item, current_ids) %></td>
+  <td class="text-end text-nowrap">
+    <%= responsive_actions_menu(anticipation_rates_menu(item)) %>
+  </td>
+</tr>

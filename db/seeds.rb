@@ -35,6 +35,7 @@ end
   'tonnage_rates' => { name: 'Custos por tonelada', writable: true },
   'company' => { name: 'Dados da empresa', writable: true },
   'insurance_rates' => { name: 'Alíquotas de seguro', writable: true },
+  'anticipation_rates' => { name: 'Taxas de antecipação', writable: true },
   'freight_billing' => { name: 'Faturamento', writable: false },
   'trips' => { name: 'Viagens', writable: false },
   'export_summary' => { name: 'Resumo da exportação', writable: false },

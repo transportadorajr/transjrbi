@@ -1,0 +1,22 @@
+<div class="table-responsive">
+  <table class="table app-table align-middle mb-0">
+    <thead>
+      <tr>
+        <%= sortable_header(AnticipationRate.human_attribute_name(:customer_group), :customer_group) %>
+        <%= sortable_header(AnticipationRate.human_attribute_name(:valid_from), :valid_from, first_direction: :desc) %>
+        <th class="d-none d-md-table-cell text-end"><%= AnticipationRate.human_attribute_name(:percentage) %></th>
+        <th><%= AnticipationRate.human_attribute_name(:status) %></th>
+        <th class="text-end"><%= t('shared.actions') %></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% collection.each do |item| %>
+        <%= render 'row', item:, current_ids: %>
+      <% end %>
+    </tbody>
+  </table>
+</div>
+
+<div class="table-pagination">
+  <%= paginate collection %>
+</div>

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_29_121908) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_29_142541) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -39,7 +39,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_121908) do
   create_enum "employee_work_schedule_type", ["five_two", "not_scheduled"]
   create_enum "empty_leg_status_type", ["calculated", "unlocated", "unrouted"]
   create_enum "evolution_account_connection_status_type", ["connecting", "open", "closed"]
-  create_enum "freight_expense_kind_type", ["commission", "tonnage", "insurance", "tarp_lining", "fuel", "advance_icms", "third_party_freight"]
+  create_enum "freight_expense_kind_type", ["commission", "tonnage", "insurance", "tarp_lining", "fuel", "advance_icms", "third_party_freight", "anticipation"]
   create_enum "holiday_kind_type", ["holiday", "bridge_day", "optional"]
   create_enum "holiday_scope_type", ["national", "state", "municipal"]
   create_enum "job_position_area_type", ["driver", "mechanic", "administrative"]
@@ -179,6 +179,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_121908) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["email"], name: "index_admin_users_on_email", unique: true
+  end
+
+  create_table "anticipation_rates", force: :cascade do |t|
+    t.bigint "tenant_id", null: false
+    t.bigint "customer_group_id", null: false
+    t.date "valid_from", null: false
+    t.decimal "percentage", precision: 8, scale: 5, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["customer_group_id"], name: "index_anticipation_rates_on_customer_group_id"
+    t.index ["tenant_id", "customer_group_id", "valid_from"], name: "index_anticipation_rates_on_validity", unique: true
   end
 
   create_table "atua_accounts", force: :cascade do |t|
@@ -1078,6 +1089,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_121908) do
     t.bigint "international_insurance_cents", default: 0, null: false
     t.decimal "national_iof_percentage", precision: 7, scale: 4
     t.bigint "national_iof_cents", default: 0, null: false
+    t.bigint "anticipation_rate_id"
+    t.decimal "anticipation_percentage", precision: 8, scale: 5
+    t.index ["anticipation_rate_id"], name: "index_freight_expenses_on_anticipation_rate_id"
     t.index ["commission_rule_id"], name: "index_freight_expenses_on_commission_rule_id"
     t.index ["insurance_rate_id"], name: "index_freight_expenses_on_insurance_rate_id"
     t.index ["tenant_id"], name: "index_freight_expenses_on_tenant_id"
@@ -2099,6 +2113,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_121908) do
   add_foreign_key "admin_http_requests", "atua_imports", on_delete: :nullify
   add_foreign_key "admin_http_requests", "tenants", on_delete: :nullify
   add_foreign_key "admin_sessions", "admin_users", column: "user_id"
+  add_foreign_key "anticipation_rates", "customer_groups"
+  add_foreign_key "anticipation_rates", "tenants"
   add_foreign_key "atua_accounts", "tenants"
   add_foreign_key "atua_customers", "atua_imports", on_delete: :nullify
   add_foreign_key "atua_customers", "customer_groups"
@@ -2175,6 +2191,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_121908) do
   add_foreign_key "export_plants", "tenants"
   add_foreign_key "export_shortcuts", "customer_groups"
   add_foreign_key "export_shortcuts", "tenants"
+  add_foreign_key "freight_expenses", "anticipation_rates"
   add_foreign_key "freight_expenses", "atua_transport_documents", column: "transport_document_id"
   add_foreign_key "freight_expenses", "commission_rules"
   add_foreign_key "freight_expenses", "insurance_rates"

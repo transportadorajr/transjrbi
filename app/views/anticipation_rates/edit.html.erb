@@ -1,0 +1,16 @@
+<% content_for :title, t('.title') %>
+
+<div class="page-shell">
+  <div class="mb-3 page-breadcrumb">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><%= link_to t('anticipation_rates.index.title'), anticipation_rates_path %></li>
+        <li class="breadcrumb-item"><%= link_to anticipation_rate_label(@anticipation_rate), anticipation_rate_path(@anticipation_rate) %></li>
+        <li class="breadcrumb-item active" aria-current="page"><%= t('.title') %></li>
+      </ol>
+    </nav>
+    <%= page_header_tag t('.title'), back_path: anticipation_rate_path(@anticipation_rate), back_title: t('.back'), wrapper_class: 'mb-0' %>
+  </div>
+
+  <%= render 'form', anticipation_rate_form: @anticipation_rate_form %>
+</div>

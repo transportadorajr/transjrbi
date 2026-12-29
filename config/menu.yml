@@ -214,6 +214,11 @@ shared:
           url: /insurance_rates
           controllers:
             - insurance_rates
+        - name: anticipation_rates
+          resource: anticipation_rates
+          url: /anticipation_rates
+          controllers:
+            - anticipation_rates
         - name: freight_expenses
           resource: freight_expenses
           url: /freight_expenses
