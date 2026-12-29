@@ -421,7 +421,12 @@ describe 'Employees', :hr do
 
         expect(page).to have_text('Funcionário atualizado com sucesso.')
         expect(jose.reload).to be_in_cargo_shipments
-        expect(dl_to_hash('#employee_data')).to include('Programação de embarques' => 'Responsável por cargas')
+        expect(dl_to_hash('#employee_data')).to eq(
+          'Nome' => 'JOSE SILVA', 'Apelido' => '-', 'CPF' => '529.982.247-25', 'Sexo' => 'Masculino', 'Data de nascimento' => '-',
+          'Empresa' => 'TransJR', 'Matrícula' => '-', 'Data de admissão' => '-', 'Cargo' => 'MOTORISTA', 'Centro de custo' => '-',
+          'Escala' => 'Escala 5x2', 'Folga fixa' => 'Sem folga fixa', 'Motorista no Atua' => 'Não vinculado',
+          'Funcionário da oficina' => 'Não vinculado', 'Programação de embarques' => 'Responsável por cargas', 'Situação' => 'Ativo'
+        )
       end
 
       scenario 'deactivates an employee from the listing' do

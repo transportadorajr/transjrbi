@@ -6690,7 +6690,9 @@ pt-BR:
       unloading_data: Descarga
       unloading_data_text: Opcional. Com quem falar na descarga.
       staff_data: Responsáveis
-      staff_data_text: Opcional. Funcionários marcados como responsáveis por cargas no cadastro do RH.
+      staff_data_text: >-
+        Opcional. Funcionários marcados como responsáveis por cargas no RH ou, se ninguém estiver marcado, os ativos da área
+        administrativa.
       sender_name_hint: Opcional. Empresa onde o caminhão carrega.
       recipient_name_hint: Opcional. Empresa onde o caminhão descarrega.
       destination_city_hint: Deixe em branco quando só o estado for conhecido.
