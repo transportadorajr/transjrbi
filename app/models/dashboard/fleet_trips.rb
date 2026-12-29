@@ -45,7 +45,7 @@ module Dashboard
     end
 
     def truck_groups
-      @truck_groups ||= tenant.truck_groups.activated.order(:id).to_a
+      @truck_groups ||= tenant.truck_groups.activated.preload(:plate_periods).order(:id).to_a
     end
 
     def route_document_for(manifest, driver_code)
@@ -57,7 +57,7 @@ module Dashboard
     def truck_group_for(manifest, document)
       return if document&.axles.nil?
 
-      TruckGroup.for_document(truck_groups, plate: manifest.plate || document.plate, axles: document.axles)
+      TruckGroup.for_document(truck_groups, plate: manifest.plate || document.plate, axles: document.axles, date:)
     end
 
     def started_on(manifest)

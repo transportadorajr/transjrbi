@@ -51,23 +51,58 @@ RSpec.describe TruckGroup do
     let(:quarto_eixo) { build(:truck_group, name: 'Quarto eixo', axles: [7, 8]) }
 
     it 'finds the group that contains the axle count' do
-      expect(described_class.for_document([rodotrem, quarto_eixo], plate: 'RVR2C34', axles: 8)).to eq(quarto_eixo)
-      expect(described_class.for_document([rodotrem, quarto_eixo], plate: 'RVR2C34', axles: 6)).to be_nil
+      expect(described_class.for_document([rodotrem, quarto_eixo], plate: 'RVR2C34', axles: 8, date: Date.current)).to eq(quarto_eixo)
+      expect(described_class.for_document([rodotrem, quarto_eixo], plate: 'RVR2C34', axles: 6, date: Date.current)).to be_nil
     end
 
     it 'falls back to the group of the remaining axles' do
       others = build(:truck_group, :others)
 
-      expect(described_class.for_document([others, rodotrem, quarto_eixo], plate: 'RVR2C34', axles: 9)).to eq(rodotrem)
-      expect(described_class.for_document([others, rodotrem, quarto_eixo], plate: 'RVR2C34', axles: 4)).to eq(others)
-      expect(described_class.for_document([others, rodotrem, quarto_eixo], plate: nil, axles: nil)).to eq(others)
+      expect(described_class.for_document([others, rodotrem, quarto_eixo], plate: 'RVR2C34', axles: 9, date: Date.current)).to eq(rodotrem)
+      expect(described_class.for_document([others, rodotrem, quarto_eixo], plate: 'RVR2C34', axles: 4, date: Date.current)).to eq(others)
+      expect(described_class.for_document([others, rodotrem, quarto_eixo], plate: nil, axles: nil, date: Date.current)).to eq(others)
     end
 
     it 'prefers the group of the plate over the group of the axle count' do
-      utinga = build(:truck_group, :utinga)
+      utinga = create(:truck_group, :utinga)
 
-      expect(described_class.for_document([rodotrem, utinga], plate: 'BAV5A04', axles: 9)).to eq(utinga)
-      expect(described_class.for_document([rodotrem, utinga], plate: 'RVR2C34', axles: 9)).to eq(rodotrem)
+      expect(described_class.for_document([rodotrem, utinga], plate: 'BAV5A04', axles: 9, date: Date.current)).to eq(utinga)
+      expect(described_class.for_document([rodotrem, utinga], plate: 'RVR2C34', axles: 9, date: Date.current)).to eq(rodotrem)
+    end
+
+    it 'keeps the plate in its group only during its period' do
+      utinga = create(:truck_group, :utinga, plates: %w[EVO8C24])
+      create(:truck_group_plate, truck_group: utinga, plate: 'BAV5A04', started_on: Date.new(2026, 11, 1), ended_on: Date.new(2026, 11, 20))
+      create(:truck_group_plate, truck_group: utinga, plate: 'BAV5A04', started_on: Date.new(2026, 12, 5))
+      groups = [rodotrem, utinga.reload]
+      dates = [[2026, 10, 31], [2026, 11, 1], [2026, 11, 20], [2026, 11, 21], [2026, 12, 4], [2026, 12, 5]].map { |date| Date.new(*date) }
+
+      expect(dates.map { |date| described_class.for_document(groups, plate: 'BAV5A04', axles: 9, date:) })
+        .to eq([rodotrem, utinga, utinga, rodotrem, rodotrem, utinga])
+    end
+
+    it 'uses the current period when the document has no date' do
+      utinga = create(:truck_group, :utinga)
+      utinga.plate_periods.find_by!(plate: 'BAV5A04').update!(ended_on: Date.yesterday)
+
+      expect(described_class.for_document([rodotrem, utinga.reload], plate: 'BAV5A04', axles: 9, date: nil)).to eq(rodotrem)
+      expect(described_class.for_document([rodotrem, utinga], plate: 'EVO8C24', axles: 9, date: nil)).to eq(utinga)
+    end
+  end
+
+  describe 'plate periods' do
+    it 'creates an unlimited period for each plate of a new group' do
+      truck_group = create(:truck_group, :utinga, tenant:)
+
+      expect(TruckGroupPlate.order(:plate).pluck(:truck_group_id, :plate, :started_on, :ended_on))
+        .to eq([[truck_group.id, 'BAV5A04', nil, nil], [truck_group.id, 'EVO8C24', nil, nil]])
+    end
+
+    it 'stays valid when every plate has left the group' do
+      truck_group = create(:truck_group, :utinga, tenant:)
+      truck_group.plate_periods.each { |period| period.ended_on = Date.current }
+
+      expect(truck_group.update(plates: [])).to be(true)
     end
   end
 

@@ -1,0 +1,22 @@
+<%= tag.div class: 'col-12', id: 'truck_group_plate_fields', data: { controller: 'nested-rows' } do %>
+  <p class="form-label mb-1"><%= t('truck_groups.form.plates') %></p>
+  <p class="form-text mt-0"><%= t('truck_groups.form.plates_hint') %></p>
+  <%= hidden_field_tag "#{f.object_name}[plate_periods_attributes][-1][plate]", '', id: nil %>
+
+  <%= tag.template data: { nested_rows_target: 'template' } do %>
+    <%= f.simple_fields_for :plate_periods, truck_group_form.new_plate_period, child_index: 'NEW_RECORD', include_id: false do |plate_fields| %>
+      <%= render 'plate_row_fields', f: plate_fields %>
+    <% end %>
+  <% end %>
+
+  <%= tag.div class: 'd-flex flex-column gap-3', data: { nested_rows_target: 'list' } do %>
+    <%= f.simple_fields_for :plate_periods, truck_group_form.plate_period_rows, include_id: false do |plate_fields| %>
+      <%= render 'plate_row_fields', f: plate_fields %>
+    <% end %>
+  <% end %>
+
+  <%= button_tag type: :button, class: 'btn btn-sm btn-outline-primary btn-round mt-3', data: { action: 'nested-rows#add' } do %>
+    <%= icon(:'plus-circle', class: 'me-1') %>
+    <%= t('truck_groups.form.add_plate') %>
+  <% end %>
+<% end %>

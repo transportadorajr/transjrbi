@@ -259,6 +259,15 @@ describe 'Manifests' do
           Atua::TransportDocument.find_by!(tenant:, number: '1').update!(plate: 'BAV5A04')
         end
 
+        scenario 'moves the manifests issued after the truck left Utinga to the group of the axles' do
+          Atua::TransportDocument.find_by!(tenant:, number: '1').update!(issued_at: Time.zone.local(2026, 10, 1, 8))
+          TruckGroupPlate.find_by!(plate: 'BAV5A04').update!(ended_on: Date.new(2026, 9, 30))
+
+          visit manifests_path(truck_group_id: rodotrem.id)
+
+          expect(html_table_to_rows).to eq([table_header, jose_row])
+        end
+
         scenario 'filters the manifests outside Utinga' do
           visit manifests_path
 

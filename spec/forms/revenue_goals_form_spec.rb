@@ -109,7 +109,7 @@ RSpec.describe RevenueGoalsForm do
       before do
         tenant.own_fleet.update!(plates: %w[RHJ5A50 AJR4391 BRA2E19 KLM3F45 QWE1A24 ZXC2B35 POI8U76])
         %w[QWE1A24 ZXC2B35 POI8U76].each { |plate| create(:atua_vehicle, tenant:, plate:, category: 'Carreta') }
-        sider.update!(plates: %w[RHJ5A50 ZXC2B35])
+        create(:truck_group_plate, truck_group: sider, plate: 'ZXC2B35')
         create(:atua_transport_document, tenant:, plate: 'KLM3F45', trailer_plate: 'QWE1A24', axles: 6, freight_cents: 400_000,
                                          issued_at: Time.zone.local(2026, 10, 3, 10))
         create(:atua_transport_document, tenant:, plate: 'KLM3F45', trailer_plate: 'QWE1A24', axles: 9, freight_cents: 200_000,

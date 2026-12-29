@@ -8,8 +8,8 @@ module Dashboard
     def for(plate)
       return if plate.blank?
 
-      by_plate = truck_groups.find { |truck_group| truck_group.plates.include?(plate) }
-      by_plate || (TruckGroup.for_document(truck_groups, plate:, axles: axles_by_plate[plate]) if axles_by_plate[plate])
+      by_plate = TruckGroup.for_plate(truck_groups, plate:, date: Date.current)
+      by_plate || (TruckGroup.for_document(truck_groups, plate:, axles: axles_by_plate[plate], date: Date.current) if axles_by_plate[plate])
     end
 
     private
@@ -17,7 +17,7 @@ module Dashboard
     attr_reader :tenant, :plates
 
     def truck_groups
-      @truck_groups ||= tenant.truck_groups.activated.order(:id).to_a
+      @truck_groups ||= tenant.truck_groups.activated.preload(:plate_periods).order(:id).to_a
     end
 
     def axles_by_plate

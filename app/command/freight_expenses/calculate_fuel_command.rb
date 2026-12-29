@@ -37,14 +37,14 @@ module FreightExpenses
     end
 
     def expected_expenses
-      truck_groups = tenant.truck_groups.activated.preload(:fuel_rates).to_a
+      truck_groups = tenant.truck_groups.activated.preload(:fuel_rates, :plate_periods).to_a
       fueled_groups = truck_groups.select(&:fueled?)
       return {} if fueled_groups.empty?
 
       documents(fueled_groups).each_with_object({}) do |(document_id, plate, axles, freight_cents, issued_at, ownership), expenses|
         next if vehicle_ownership.third_party?(plate, ownership)
 
-        truck_group = TruckGroup.for_document(truck_groups, plate:, axles:)
+        truck_group = TruckGroup.for_document(truck_groups, plate:, axles:, date: issued_at&.to_date)
         next if truck_group.nil?
 
         percentage = truck_group.fuel_percentage_for(issued_at&.to_date&.beginning_of_month)
@@ -66,7 +66,7 @@ module FreightExpenses
     end
 
     def of_groups(documents, truck_groups)
-      documents.where(axles: truck_groups.flat_map(&:axles)).or(documents.where(plate: truck_groups.flat_map(&:plates)))
+      documents.where(axles: truck_groups.flat_map(&:axles)).or(documents.where(plate: truck_groups.flat_map(&:plate_periods).map(&:plate)))
     end
 
     def unchanged?(expense, attributes)

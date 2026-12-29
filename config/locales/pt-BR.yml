@@ -483,6 +483,11 @@ pt-BR:
         customer_name: Nome do cliente
         status: Status
         activated_at: Ativado em
+      truck_group_plate:
+        plate: Placa
+        started_on: Desde
+        ended_on: Até
+        status: Situação
       truck_group:
         name: Nome
         axles: Quantidades de eixos
@@ -1747,10 +1752,13 @@ pt-BR:
         customer_group_id: Grupo
       driver_form:
         display_name: Nome de exibição
+      truck_group_plate_form:
+        plate: Placa
+        started_on: Desde
+        ended_on: Até
       truck_group_form:
         name: Nome
         axles: Quantidades de eixos
-        plates: Placas
         fuel_percentage: Combustível sobre o frete (%)
         fuel_valid_month: Vigência do percentual
         remaining_axles: Abrange os demais eixos
@@ -2178,11 +2186,21 @@ pt-BR:
               taken: já está em uso por outro grupo
             axles:
               taken: '%{axles} já estão em outro grupo ativo'
-            plates:
-              invalid: '%{plates} não são placas válidas'
-              taken: '%{plates} já estão em outro grupo ativo'
+            base:
+              invalid_plate_period: 'Placa %{position} (%{plate}): %{messages}'
             remaining_axles:
               taken: já está em outro grupo ativo
+        truck_group_plate_form:
+          attributes:
+            plate:
+              invalid: não é válida
+              overlapping: está repetida neste grupo com períodos que se sobrepõem
+              taken: já está em outro grupo ativo neste período
+            started_on:
+              future: não pode ser uma data futura
+            ended_on:
+              before_start: não pode ser antes de "Desde"
+              future: não pode ser uma data futura
         product_group_form:
           attributes:
             name:
@@ -4024,6 +4042,11 @@ pt-BR:
     filters:
       name: Nome do grupo
       status: Status
+    plates:
+      title: Histórico de placas
+      subtitle: Período em que cada caminhão ficou no grupo. A data "Até" é o último dia nele.
+      current: Atual
+      ended: Encerrada
     show:
       back: Voltar para grupos de caminhões
       truck_group_data: Dados do grupo
@@ -4056,9 +4079,13 @@ pt-BR:
         Mês de emissão dos CT-es a partir do qual o novo percentual vale, até a vigência seguinte. Os meses anteriores
         mantêm o percentual que já tinham.
       axles_hint: Cada quantidade de eixos só pode estar em um grupo ativo. Opcional quando o grupo tem placas.
+      plates: Placas
       plates_hint: >-
-        Placas dos cavalos, uma por linha. Elas têm prioridade sobre a quantidade de eixos do CT-e e cada placa só pode
-        estar em um grupo ativo.
+        Placas dos cavalos e o período em que ficaram no grupo. Elas têm prioridade sobre a quantidade de eixos do CT-e,
+        pela data de emissão. Sem "Desde", vale desde o início. Quando o caminhão sair do grupo, preencha "Até" com o
+        último dia dele em vez de remover a linha: remover apaga também o passado.
+      add_plate: Adicionar placa
+      remove_plate: Remover placa
       remaining_axles_hint: >-
         Marque para incluir todas as quantidades de eixos que não estão em outro grupo ativo, inclusive CT-es sem eixos
         informados. Nesse caso as quantidades de eixos marcadas são ignoradas.
