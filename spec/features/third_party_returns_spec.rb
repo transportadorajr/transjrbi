@@ -221,6 +221,23 @@ describe 'Third party return' do
       expect(table_overflows).to all(be(false))
     end
 
+    scenario 'sorts by a cost whose column is hidden through the sort menu, from the highest', :js do
+      use_mobile_screen(width: 1280)
+      visit third_party_return_path
+
+      within('#third_party_return_vehicles') do
+        click_on 'Ordenar por'
+        click_on 'INSS'
+      end
+
+      expect(page).to have_current_path(third_party_return_path(sort: 'employer_inss', direction: 'desc'))
+      expect(page).to have_css('#third_party_return_vehicles tbody tr:first-child', text: 'MAM5101')
+
+      use_mobile_screen(width: 1440)
+
+      expect(page).to have_no_text('Ordenar por')
+    end
+
     def table_overflows
       page.evaluate_script("Array.from(document.querySelectorAll('.table-responsive')).map((table) => table.scrollWidth > table.clientWidth)")
     end

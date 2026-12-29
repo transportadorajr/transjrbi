@@ -1,5 +1,5 @@
 module ThirdPartyReturnsHelper
-  PHONE_HIDDEN_SORT_COLUMNS = %i[documents_count gross paid icms employer_inss anticipation margin].freeze
+  HIDDEN_SORT_COLUMNS = %i[documents_count gross paid icms employer_inss anticipation margin].freeze
 
   def third_party_return_period_label(filter_form)
     t('third_party_returns.show.period', from: l(filter_form.start_date), to: l(filter_form.end_date))
@@ -67,7 +67,7 @@ module ThirdPartyReturnsHelper
   end
 
   def third_party_return_sort_columns
-    PHONE_HIDDEN_SORT_COLUMNS.map { |column| [t(column, scope: 'third_party_returns.columns'), column] }
+    HIDDEN_SORT_COLUMNS.map { |column| [t(column, scope: 'third_party_returns.columns'), column, :desc] }
   end
 
   def third_party_return_xlsx_sheets(rows, documents)

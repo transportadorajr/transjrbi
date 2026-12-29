@@ -31,4 +31,14 @@ RSpec.describe SortingHelper do
     expect(header).to have_no_css('th[aria-sort]')
     expect(Rack::Utils.parse_query(URI(header.find('a')[:href]).query)).to include('freights_sort' => 'net', 'freights_direction' => 'desc')
   end
+
+  it 'shows the sort menu only on a phone, unless the columns stay hidden on larger screens' do
+    phone_menu = Capybara.string(helper.sort_menu([['Frete líquido', :net, :desc]]))
+    wide_menu = Capybara.string(helper.sort_menu([['Frete líquido', :net, :desc]], hidden_from: :xxl))
+
+    expect(phone_menu).to have_css('.dropdown.d-md-none')
+    expect(wide_menu).to have_css('.dropdown.d-xxl-none')
+    expect(wide_menu).to have_no_css('.d-md-none')
+    expect(Rack::Utils.parse_query(URI(wide_menu.find('a.dropdown-item')[:href]).query)).to include('sort' => 'net', 'direction' => 'desc')
+  end
 end

@@ -525,8 +525,9 @@ describe 'Freight expenses' do
       visit freight_expenses_path(kind: 'employer_inss')
 
       expect(tenant.freight_expenses.employer_inss.count).to eq(1)
-      expect(html_table_to_rows.drop(1)).to eq(
-        [['76197', '16/12/2026 10:00', 'GERDAU ACOS LONGOS', 'INSS patronal do terceiro',
+      expect(html_table_to_rows).to eq(
+        [['CT-e', 'Emitido em', 'Tomador', 'Tipo', 'Regra ou custo', 'Base de cálculo', 'Taxa', 'Valor', 'Ações'],
+         ['76197', '16/12/2026 10:00', 'GERDAU ACOS LONGOS', 'INSS patronal do terceiro',
           'Gerdau — INSS patronal do contrato de frete do motorista terceiro, informado na Atua', 'R$ 216,78', '-', 'R$ 216,78', '']],
       )
     end

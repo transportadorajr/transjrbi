@@ -40,7 +40,7 @@
         <p class="table-card-title"><%= t('.vehicles_title') %></p>
         <p class="table-card-subtitle"><%= t('.vehicles_subtitle') %></p>
       </div>
-      <%= sort_menu(third_party_return_sort_columns) %>
+      <%= sort_menu(third_party_return_sort_columns, hidden_from: :xxl) %>
     </div>
     <div class="table-card-body">
       <% if @rows.any? %>
