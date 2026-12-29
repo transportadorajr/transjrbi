@@ -1,7 +1,6 @@
 module AnticipationRates
   class BackfillCommand
-    GROUP_NAME = 'USIMINAS'.freeze
-    PERCENTAGE = BigDecimal('1.23608')
+    PERCENTAGES = { 'USIMINAS' => BigDecimal('1.23608'), 'GERDAU' => BigDecimal('1.3') }.freeze
 
     class << self
       def call(tenant)
@@ -14,16 +13,13 @@ module AnticipationRates
     end
 
     def call
-      group = tenant.customer_groups.find_by(name: GROUP_NAME)
-      return unless group
+      groups = tenant.customer_groups.where(name: PERCENTAGES.keys).where.not(id: tenant.anticipation_rates.select(:customer_group_id))
+      created = groups.order(:name).map do |customer_group|
+        tenant.anticipation_rates.create!(customer_group:, valid_from: first_issue_date, percentage: PERCENTAGES.fetch(customer_group.name))
+      end
+      FreightExpenses::CalculateAnticipationCommand.call(tenant) if created.any?
 
-      existing = tenant.anticipation_rates.by_customer_group(group.id).order(:valid_from).first
-      return existing if existing
-
-      rate = tenant.anticipation_rates.create!(customer_group: group, valid_from: first_issue_date, percentage: PERCENTAGE)
-      FreightExpenses::CalculateAnticipationCommand.call(tenant)
-
-      rate
+      created
     end
 
     private
@@ -31,7 +27,7 @@ module AnticipationRates
     attr_reader :tenant
 
     def first_issue_date
-      tenant.atua_transport_documents.minimum(:issued_at)&.in_time_zone&.to_date || Date.current
+      @first_issue_date ||= tenant.atua_transport_documents.minimum(:issued_at)&.in_time_zone&.to_date || Date.current
     end
   end
 end

@@ -57,6 +57,14 @@ FactoryBot.define do
       amount_cents { 113_067 }
     end
 
+    trait :employer_inss do
+      commission_rule { nil }
+      kind_type { 'employer_inss' }
+      base_cents { 9_508 }
+      percentage { nil }
+      amount_cents { 9_508 }
+    end
+
     trait :anticipation do
       commission_rule { nil }
       anticipation_rate { AnticipationRate.find_by(tenant:) || association(:anticipation_rate, tenant:) }

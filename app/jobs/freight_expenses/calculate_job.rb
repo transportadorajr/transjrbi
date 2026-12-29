@@ -19,6 +19,7 @@ module FreightExpenses
       CalculateAdvanceIcmsCommand.call(tenant)
       CalculateThirdPartyFreightCommand.call(tenant)
       CalculateAnticipationCommand.call(tenant)
+      CalculateEmployerInssCommand.call(tenant)
       FreightSplits::CalculateCommand.call(tenant)
     end
   end

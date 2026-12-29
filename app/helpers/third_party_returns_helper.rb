@@ -1,5 +1,5 @@
 module ThirdPartyReturnsHelper
-  PHONE_HIDDEN_SORT_COLUMNS = %i[documents_count gross paid margin].freeze
+  HIDDEN_SORT_COLUMNS = %i[documents_count gross paid icms employer_inss anticipation margin].freeze
 
   def third_party_return_period_label(filter_form)
     t('third_party_returns.show.period', from: l(filter_form.start_date), to: l(filter_form.end_date))
@@ -54,13 +54,20 @@ module ThirdPartyReturnsHelper
     third_party_return_alert(t('third_party_returns.show.pending_notice', count: pending_count)) if pending_count.positive?
   end
 
+  def third_party_return_icms_notice(dashboard)
+    return unless dashboard.total.pending_icms.positive?
+
+    tag.div(t('third_party_returns.show.pending_icms_notice', amount: tax_money(dashboard.total.pending_icms)),
+            class: 'alert alert-info small mb-4', id: 'third_party_return_icms_notice')
+  end
+
   def third_party_return_sortable_header(column, **)
     sortable_header(t(column, scope: 'third_party_returns.columns'), column, first_direction: column == :plate ? :asc : :desc,
                                                                              anchor: 'third_party_return_vehicles', **)
   end
 
   def third_party_return_sort_columns
-    PHONE_HIDDEN_SORT_COLUMNS.map { |column| [t(column, scope: 'third_party_returns.columns'), column] }
+    HIDDEN_SORT_COLUMNS.map { |column| [t(column, scope: 'third_party_returns.columns'), column, :desc] }
   end
 
   def third_party_return_xlsx_sheets(rows, documents)
@@ -73,13 +80,17 @@ module ThirdPartyReturnsHelper
     tag.div(message, class: 'alert alert-warning small mb-4', id: 'third_party_return_notice')
   end
 
+  def third_party_return_money_fields
+    [:gross, *Dashboard::ThirdPartyReturn::COSTS, :profit].map do |column|
+      xlsx_field(t(column, scope: 'third_party_returns.columns'), :money, &column)
+    end
+  end
+
   def third_party_return_vehicles_sheet(rows)
     columns = [xlsx_field(t('third_party_returns.columns.plate'), &:plate),
                xlsx_field(t('third_party_returns.columns.drivers')) { |row| row.driver_names.join(', ') },
                xlsx_field(t('third_party_returns.columns.documents_count'), :integer, &:documents_count),
-               xlsx_field(t('third_party_returns.columns.gross'), :money, &:gross),
-               xlsx_field(t('third_party_returns.columns.paid'), :money, &:paid),
-               xlsx_field(t('third_party_returns.columns.profit'), :money, &:profit),
+               *third_party_return_money_fields,
                xlsx_field(t('third_party_returns.columns.margin'), :percentage, &:margin)]
 
     Export::Sheet.new(name: t('third_party_returns.show.vehicles_title'), columns:, rows:)
@@ -90,9 +101,7 @@ module ThirdPartyReturnsHelper
                xlsx_field(t('third_party_returns.columns.number'), &:number),
                xlsx_field(t('third_party_returns.columns.plate'), &:plate),
                xlsx_field(t('third_party_returns.columns.driver'), &:driver_name),
-               xlsx_field(t('third_party_returns.columns.gross'), :money, &:gross),
-               xlsx_field(t('third_party_returns.columns.paid'), :money, &:paid),
-               xlsx_field(t('third_party_returns.columns.profit'), :money, &:profit)]
+               *third_party_return_money_fields]
 
     Export::Sheet.new(name: t('third_party_returns.show.documents_title'), columns:, rows: documents)
   end

@@ -20,10 +20,12 @@ RSpec.describe FreightExpenses::CalculateJob do
       .and_return(FreightExpenses::CalculateThirdPartyFreightCommand::Result.new(saved: 0, removed: 0))
     allow(FreightExpenses::CalculateAnticipationCommand).to receive(:call)
       .and_return(FreightExpenses::CalculateAnticipationCommand::Result.new(saved: 0, removed: 0))
+    allow(FreightExpenses::CalculateEmployerInssCommand).to receive(:call)
+      .and_return(FreightExpenses::CalculateEmployerInssCommand::Result.new(saved: 0, removed: 0))
     allow(FreightSplits::CalculateCommand).to receive(:call).and_return(FreightSplits::CalculateCommand::Result.new(saved: 0, removed: 0))
   end
 
-  it 'calculates the commissions, the tonnage costs, the cargo insurance, the tarp lining, the fuel, the advance ICMS, the third party freight, the bank anticipation and the export splits of the tenant' do
+  it 'calculates the commissions, the tonnage costs, the cargo insurance, the tarp lining, the fuel, the advance ICMS, the third party freight, the bank anticipation, the employer INSS and the export splits of the tenant' do
     described_class.perform_now(tenant.id)
 
     expect(FreightExpenses::CalculateCommissionsCommand).to have_received(:call).with(tenant)
@@ -34,6 +36,7 @@ RSpec.describe FreightExpenses::CalculateJob do
     expect(FreightExpenses::CalculateAdvanceIcmsCommand).to have_received(:call).with(tenant)
     expect(FreightExpenses::CalculateThirdPartyFreightCommand).to have_received(:call).with(tenant)
     expect(FreightExpenses::CalculateAnticipationCommand).to have_received(:call).with(tenant)
+    expect(FreightExpenses::CalculateEmployerInssCommand).to have_received(:call).with(tenant)
     expect(FreightSplits::CalculateCommand).to have_received(:call).with(tenant)
   end
 

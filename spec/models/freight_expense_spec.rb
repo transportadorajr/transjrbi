@@ -43,6 +43,13 @@ RSpec.describe FreightExpense do
       expect(expense.errors.attribute_names).to contain_exactly(:anticipation_rate, :base_cents, :anticipation_percentage)
     end
 
+    it 'requires the base of an employer INSS' do
+      expense = build(:freight_expense, :employer_inss, tenant:, base_cents: nil)
+
+      expect(expense).not_to be_valid
+      expect(expense.errors.attribute_names).to contain_exactly(:base_cents)
+    end
+
     it 'keeps the five decimal places of the anticipation percentage' do
       expense = create(:freight_expense, :anticipation, tenant:)
 

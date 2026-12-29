@@ -2,8 +2,8 @@ class FreightExpense < ApplicationRecord
   include Sortable
   include Exportable
 
-  KINDS = %i[commission tonnage insurance tarp_lining fuel advance_icms third_party_freight anticipation].freeze
-  TAKER_GROUP_KINDS = %w[insurance fuel tarp_lining advance_icms third_party_freight anticipation].freeze
+  KINDS = %i[commission tonnage insurance tarp_lining fuel advance_icms third_party_freight anticipation employer_inss].freeze
+  TAKER_GROUP_KINDS = %w[insurance fuel tarp_lining advance_icms third_party_freight anticipation employer_inss].freeze
 
   export_field(:transport_document) { |expense| expense.transport_document.number }
   export_field(:commission_rule) { |expense| expense.commission_rule&.name }
@@ -38,6 +38,7 @@ class FreightExpense < ApplicationRecord
   validates :base_cents, presence: true, if: :advance_icms?
   validates :base_cents, presence: true, if: :third_party_freight?
   validates :anticipation_rate, :base_cents, :anticipation_percentage, presence: true, if: :anticipation?
+  validates :base_cents, presence: true, if: :employer_inss?
   validates :kind_type, uniqueness: { scope: :transport_document_id }
 
   scope :by_period, ->(start_date, end_date) {

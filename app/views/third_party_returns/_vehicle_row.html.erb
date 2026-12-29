@@ -8,6 +8,9 @@
   <td class="d-none d-lg-table-cell text-end text-nowrap"><%= row.documents_count %></td>
   <td class="d-none d-md-table-cell text-end text-nowrap"><%= tax_money(row.gross) %></td>
   <td class="d-none d-md-table-cell text-end text-nowrap"><%= tax_money(row.paid) %></td>
+  <td class="d-none d-xxl-table-cell text-end text-nowrap"><%= tax_money(row.icms) %></td>
+  <td class="d-none d-xxl-table-cell text-end text-nowrap"><%= tax_money(row.employer_inss) %></td>
+  <td class="d-none d-xxl-table-cell text-end text-nowrap"><%= tax_money(row.anticipation) %></td>
   <td class="text-end text-nowrap fw-semibold"><%= tax_money(row.profit) %></td>
   <td class="d-none d-lg-table-cell text-end text-nowrap"><%= third_party_return_percentage(row.margin) %></td>
 </tr>

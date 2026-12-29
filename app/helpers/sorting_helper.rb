@@ -13,10 +13,10 @@ module SortingHelper
     end
   end
 
-  def sort_menu(columns, scope: nil, frame: nil)
+  def sort_menu(columns, scope: nil, frame: nil, hidden_from: :md)
     return if columns.empty?
 
-    content_tag :div, class: 'dropdown d-md-none' do
+    content_tag :div, class: "dropdown d-#{hidden_from}-none" do
       safe_join([sort_menu_toggle, sort_menu_items(columns, scope, frame)])
     end
   end
