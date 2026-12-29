@@ -33,7 +33,7 @@ RSpec.describe 'db/seeds.rb' do
   end
 
   it 'creates every access resource' do
-    expect { run_seeds }.to change(Resource, :count).by(67)
+    expect { run_seeds }.to change(Resource, :count).by(68)
 
     expect(Resource.find_by!(slug: 'cargo_shipment_freight')).to have_attributes(name: 'Valores do frete da carga', writable: true)
     expect(Resource.find_by!(slug: 'users')).to have_attributes(name: 'Usuários', writable: true)
@@ -115,7 +115,7 @@ RSpec.describe 'db/seeds.rb' do
     let!(:resource) { create(:resource, slug: 'users', name: 'Usuários do sistema', writable: false) }
 
     it 'keeps the registered resource unchanged' do
-      expect { run_seeds }.to change(Resource, :count).by(66)
+      expect { run_seeds }.to change(Resource, :count).by(67)
 
       expect(resource.reload).to have_attributes(name: 'Usuários do sistema', writable: false)
     end

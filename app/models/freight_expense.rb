@@ -2,13 +2,14 @@ class FreightExpense < ApplicationRecord
   include Sortable
   include Exportable
 
-  KINDS = %i[commission tonnage insurance tarp_lining fuel advance_icms third_party_freight].freeze
-  TAKER_GROUP_KINDS = %w[insurance fuel tarp_lining advance_icms third_party_freight].freeze
+  KINDS = %i[commission tonnage insurance tarp_lining fuel advance_icms third_party_freight anticipation].freeze
+  TAKER_GROUP_KINDS = %w[insurance fuel tarp_lining advance_icms third_party_freight anticipation].freeze
 
   export_field(:transport_document) { |expense| expense.transport_document.number }
   export_field(:commission_rule) { |expense| expense.commission_rule&.name }
   export_field(:tonnage_rate) { |expense| expense.tonnage_rate&.name }
   export_field(:insurance_rate, :percentage) { |expense| expense.insurance_rate&.insurance_percentage }
+  export_field(:anticipation_rate, :date) { |expense| expense.anticipation_rate&.valid_from }
   export_field(:truck_group) { |expense| expense.truck_group&.name }
   export_field(:transport_document_issued_at, :datetime) { |expense| expense.transport_document.issued_at }
   export_field(:taker_name) { |expense| expense.transport_document.taker_name }
@@ -20,6 +21,7 @@ class FreightExpense < ApplicationRecord
   belongs_to :commission_rule, optional: true, inverse_of: :freight_expenses
   belongs_to :tonnage_rate, optional: true, inverse_of: :freight_expenses
   belongs_to :insurance_rate, optional: true, inverse_of: :freight_expenses
+  belongs_to :anticipation_rate, optional: true, inverse_of: :freight_expenses
   belongs_to :truck_group, optional: true, inverse_of: :freight_expenses
 
   enum :kind_type, KINDS.index_with(&:to_s), validate: true
@@ -35,6 +37,7 @@ class FreightExpense < ApplicationRecord
   validates :truck_group, :base_cents, :percentage, presence: true, if: :fuel?
   validates :base_cents, presence: true, if: :advance_icms?
   validates :base_cents, presence: true, if: :third_party_freight?
+  validates :anticipation_rate, :base_cents, :anticipation_percentage, presence: true, if: :anticipation?
   validates :kind_type, uniqueness: { scope: :transport_document_id }
 
   scope :by_period, ->(start_date, end_date) {
@@ -81,6 +84,7 @@ end
 #
 #  id                            :bigint           not null, primary key
 #  amount_cents                  :bigint           not null
+#  anticipation_percentage       :decimal(8, 5)
 #  base_cents                    :bigint
 #  calculated_at                 :datetime         not null
 #  icms_cents                    :bigint           default(0), not null
@@ -96,6 +100,7 @@ end
 #  weight_tons                   :decimal(14, 3)
 #  created_at                    :datetime         not null
 #  updated_at                    :datetime         not null
+#  anticipation_rate_id          :bigint
 #  commission_rule_id            :bigint
 #  insurance_rate_id             :bigint
 #  tenant_id                     :bigint           not null
@@ -105,6 +110,7 @@ end
 #
 # Indexes
 #
+#  index_freight_expenses_on_anticipation_rate_id                 (anticipation_rate_id)
 #  index_freight_expenses_on_commission_rule_id                   (commission_rule_id)
 #  index_freight_expenses_on_insurance_rate_id                    (insurance_rate_id)
 #  index_freight_expenses_on_tenant_id                            (tenant_id)
@@ -114,6 +120,7 @@ end
 #
 # Foreign Keys
 #
+#  fk_rails_...  (anticipation_rate_id => anticipation_rates.id)
 #  fk_rails_...  (commission_rule_id => commission_rules.id)
 #  fk_rails_...  (insurance_rate_id => insurance_rates.id)
 #  fk_rails_...  (tenant_id => tenants.id)

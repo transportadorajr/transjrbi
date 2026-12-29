@@ -36,6 +36,19 @@ RSpec.describe FreightExpense do
       expect(expense.errors.attribute_names).to contain_exactly(:insurance_rate, :base_cents, :percentage, :iof_percentage)
     end
 
+    it 'requires the rate, the base and the percentage of an anticipation' do
+      expense = build(:freight_expense, :anticipation, tenant:, anticipation_rate: nil, base_cents: nil, anticipation_percentage: nil)
+
+      expect(expense).not_to be_valid
+      expect(expense.errors.attribute_names).to contain_exactly(:anticipation_rate, :base_cents, :anticipation_percentage)
+    end
+
+    it 'keeps the five decimal places of the anticipation percentage' do
+      expense = create(:freight_expense, :anticipation, tenant:)
+
+      expect(expense.reload.anticipation_percentage).to eq(BigDecimal('1.23608'))
+    end
+
     it 'accepts a cargo insurance without commission rule' do
       expect(build(:freight_expense, :insurance, tenant:)).to be_valid
     end

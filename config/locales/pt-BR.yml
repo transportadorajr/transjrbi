@@ -112,6 +112,9 @@ pt-BR:
       insurance_rate:
         one: Alíquota de seguro
         other: Alíquotas de seguro
+      anticipation_rate:
+        one: Taxa de antecipação
+        other: Taxas de antecipação
       own_fleet:
         one: Frota própria
         other: Frotas próprias
@@ -616,6 +619,8 @@ pt-BR:
         commission_rule: Regra
         tonnage_rate: Custo por tonelada
         insurance_rate: Alíquota de seguro
+        anticipation_rate: Taxa de antecipação vigente desde
+        anticipation_percentage: Taxa de antecipação
         detail: Regra ou custo
         kind_type: Tipo
         base: Base de cálculo
@@ -658,6 +663,12 @@ pt-BR:
         international_insurance_percentage: Alíquota do seguro internacional
         iof_percentage: IOF do seguro internacional
         freight_expenses: CT-es com o seguro
+        status: Situação
+      anticipation_rate:
+        customer_group: Grupo de clientes
+        valid_from: Vigente a partir de
+        percentage: Taxa por CT-e
+        freight_expenses: CT-es com o desconto
         status: Situação
       own_fleet:
         plates: Placas
@@ -1221,7 +1232,7 @@ pt-BR:
             has_many: Não é possível excluir um recurso com permissões vinculadas a usuários.
         customer_group:
           restrict_dependent_destroy:
-            has_many: Não é possível excluir um grupo com clientes, regras de comissão, custos por tonelada, plantas ou atalhos de exportação vinculados. Desative o grupo para deixar de usá-lo.
+            has_many: Não é possível excluir um grupo com clientes, regras de comissão, custos por tonelada, taxas de antecipação, plantas ou atalhos de exportação vinculados. Desative o grupo para deixar de usá-lo.
         product_group:
           restrict_dependent_destroy:
             has_many: Não é possível excluir um grupo com subgrupos. Exclua os subgrupos ou desative o grupo para deixar de usá-lo.
@@ -1530,6 +1541,10 @@ pt-BR:
         national_iof_percentage: IOF do seguro nacional (%)
         international_insurance_percentage: Alíquota do seguro internacional (%)
         iof_percentage: IOF do seguro internacional (%)
+      anticipation_rate_form:
+        customer_group_id: Grupo de clientes
+        valid_from: Vigente a partir de
+        percentage: Taxa por CT-e (%)
       own_fleet_form:
         plates: Placas da frota própria
       revenue_goals_form:
@@ -1947,6 +1962,14 @@ pt-BR:
             international_insurance_percentage:
               out_of_range: deve ser maior que 0 e menor que 100
             iof_percentage:
+              out_of_range: deve ser maior ou igual a 0 e menor que 100
+        anticipation_rate_form:
+          attributes:
+            customer_group_id:
+              invalid: não pertence a esta empresa
+            valid_from:
+              taken: já tem outra taxa deste grupo com esta vigência
+            percentage:
               out_of_range: deve ser maior ou igual a 0 e menor que 100
         macro_region_form:
           attributes:
@@ -2486,6 +2509,7 @@ pt-BR:
         fuel: Combustível
         advance_icms: Provisão de ICMS antecipado
         third_party_freight: Frete do terceiro
+        anticipation: Antecipação bancária
     location:
       precision_type:
         address: Endereço
@@ -2700,6 +2724,9 @@ pt-BR:
       insurance_rate:
         create: Cadastrar Alíquota
         update: Salvar Alterações
+      anticipation_rate:
+        create: Cadastrar Taxa
+        update: Salvar Alterações
       own_fleet:
         update: Salvar Alterações
       revenue_goals:
@@ -2826,6 +2853,10 @@ pt-BR:
         deactivate: Inativar
         destroy: Excluir
       insurance_rate:
+        show: Visualizar
+        edit: Alterar
+        destroy: Excluir
+      anticipation_rate:
         show: Visualizar
         edit: Alterar
         destroy: Excluir
@@ -3185,6 +3216,7 @@ pt-BR:
     export_shortcuts: Atalhos da exportação
     tonnage_rates: Custos por tonelada
     insurance_rates: Alíquotas de seguro
+    anticipation_rates: Taxas de antecipação
     own_fleet: Frota própria
     empty_legs: Deslocamento vazio
     freight_expenses: Despesas de frete
@@ -5538,6 +5570,49 @@ pt-BR:
       international_insurance_percentage_hint: 'Apólice de viagem internacional (RCTR-VI). Ex.: 0,065.'
       national_iof_percentage_hint: 'Incide sobre o seguro nacional. Use 0 quando não houver IOF. Ex.: 7,38.'
       iof_percentage_hint: 'Incide só sobre o seguro internacional. Ex.: 7,38.'
+  anticipation_rates:
+    label: Taxa de antecipação de %{date}
+    statuses:
+      current: Vigente
+      scheduled: Agendada
+      expired: Encerrada
+    filters:
+      customer_group: Grupo de clientes
+    index:
+      title: Taxas de antecipação
+      subtitle: >-
+        Taxa que o banco cobra para antecipar os títulos do cliente. Ela é descontada uma única vez do frete bruto de cada CT-e,
+        com a taxa vigente na data da emissão.
+      new_anticipation_rate: Nova Taxa
+      expenses_total: Total de antecipação calculado
+      confirm_destroy: >-
+        Tem certeza que deseja excluir esta taxa? Os CT-es desta vigência passam a usar a taxa anterior do grupo ou, se não
+        houver, ficam sem o desconto.
+    show:
+      back: Voltar para taxas de antecipação
+      anticipation_rate_data: Dados da taxa
+      expenses_total: Total de antecipação calculado
+      edit: Alterar
+    new:
+      title: Nova Taxa
+      back: Voltar para taxas de antecipação
+    create:
+      success: Taxa cadastrada com sucesso. A antecipação dos CT-es será recalculada em segundo plano.
+    edit:
+      title: Alterar Taxa
+      back: Voltar para a taxa
+    update:
+      success: Taxa atualizada com sucesso. A antecipação dos CT-es será recalculada em segundo plano.
+    destroy:
+      success: Taxa excluída com sucesso. A antecipação dos CT-es será recalculada em segundo plano.
+    form:
+      anticipation_rate_data: Dados da Taxa
+      anticipation_rate_data_text: >-
+        O desconto é o frete bruto do CT-e × a taxa, uma única vez, sem considerar o prazo de pagamento. CEs, complementos de
+        valores e CT-es cancelados ficam sem o desconto.
+      valid_from_hint: >-
+        Os CT-es emitidos a partir desta data usam esta taxa, até a próxima vigência do grupo.
+      percentage_hint: 'Ex.: 1,23608. Use 0 para encerrar o desconto a partir da vigência.'
   goals:
     no_goal: Sem meta
     days:
@@ -6299,7 +6374,7 @@ pt-BR:
         filename: despesas_de_frete_%{time}.pdf
         total: Total
       subtitle: >-
-        Comissões, custos por tonelada, seguro da carga e provisão do ICMS antecipado com guia pendente calculados pelo sistema e
+        Comissões, custos por tonelada, seguro da carga, antecipação bancária e provisão do ICMS antecipado com guia pendente calculados pelo sistema e
         descontados do frete. Somente consulta.
       recalculate: Recalcular despesas
       confirm_recalculate: Recalcular as despesas de todos os CT-es? O recálculo roda em segundo plano.
@@ -6351,6 +6426,7 @@ pt-BR:
       fuel: (−) Combustível
       advance_icms: (−) ICMS antecipado com guia pendente
       third_party_freight: (−) Frete do terceiro
+      anticipation: (−) Antecipação bancária
       expenses: (−) Despesas do frete na Atua
       complement_credit: (+) Complementos de valores
       complement_transfer: (−) Complemento repassado ao CT-e original
@@ -6997,6 +7073,7 @@ pt-BR:
     export_shortcuts: Atalhos da exportação
     tonnage_rates: Custos por tonelada
     insurance_rates: Alíquotas de seguro
+    anticipation_rates: Taxas de antecipação
     freight_expenses: Despesas de frete
     company: Empresa
     users: Usuários

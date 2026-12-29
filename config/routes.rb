@@ -240,6 +240,7 @@ Rails.application.routes.draw do
     resources :tonnage_rates, concerns: :activatable
     resources :insurance_rates
     get 'insurance_rate', to: redirect('/insurance_rates')
+    resources :anticipation_rates
     resource :freight_billing, only: :show do
       get :detail
       get :freights

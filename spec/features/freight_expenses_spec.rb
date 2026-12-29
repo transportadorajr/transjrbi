@@ -512,6 +512,58 @@ describe 'Freight expenses' do
     end
   end
 
+  context 'with the bank anticipation of the Usiminas freights' do
+    let!(:owner) { create(:user, tenant:, user_type: :owner) }
+    let!(:transport_documents_resource) { create(:resource, name: 'CT-es', slug: 'transport_documents') }
+    let!(:rate) { create(:anticipation_rate, tenant:, customer_group: usiminas, valid_from: Date.new(2026, 9, 1)) }
+    let!(:document) do
+      create(:atua_transport_document, tenant:, number: '78001', taker_code: 501, taker_name: 'USIMINAS CUBATAO', freight_cents: 1_000_000,
+                                       weight_freight_cents: 1_000_000, toll_cents: 0, icms_cents: 0, issued_at: Time.zone.local(2026, 12, 1, 10))
+    end
+
+    before do
+      FreightExpenses::CalculateAnticipationCommand.call(tenant)
+      login_as(owner, scope: :user)
+    end
+
+    scenario 'lists the rate discounted once and subtracts it from the net freight' do
+      visit freight_expenses_path(kind: 'anticipation', customer_group_id: usiminas.id)
+
+      expect(tenant.freight_expenses.anticipation.count).to eq(1)
+      expect(html_table_to_rows).to eq(
+        [
+          ['CT-e', 'Emitido em', 'Tomador', 'Tipo', 'Regra ou custo', 'Base de cálculo', 'Taxa', 'Valor', 'Ações'],
+          ['78001', '01/12/2026 10:00', 'USIMINAS CUBATAO', 'Antecipação bancária', 'Taxa de antecipação de 01/09/2026', 'R$ 10.000,00',
+           '1,23608%', 'R$ 123,61', ''],
+        ],
+      )
+
+      click_on '78001'
+
+      expect(dl_to_hash('#transport_document_net_freight')).to include(
+        'Frete bruto' => 'R$ 10.000,00',
+        '(−) Antecipação bancária' => 'R$ 123,61',
+        '(=) Frete líquido' => 'R$ 9.876,39',
+      )
+    end
+
+    scenario 'exports the anticipation to PDF' do
+      visit freight_expenses_path(format: :pdf, kind: 'anticipation')
+
+      text = PDF::Inspector::Text.analyze(page.body).strings.join
+      expect(text).to include('1,23608%').and include('123,61')
+    end
+
+    scenario 'exports the anticipation to Excel with its percentage', :xlsx_service do
+      visit freight_expenses_path(format: :xlsx, kind: 'anticipation')
+
+      record = downloaded_xlsx_records.sole
+      expect(record).to include('CT-e' => '78001', 'Tipo' => 'Antecipação bancária')
+      expect(record['Taxa de antecipação'].to_d).to eq(BigDecimal('0.0123608'))
+      expect(record).to have_key('Taxa de antecipação vigente desde')
+    end
+  end
+
   context 'when an operator is signed in' do
     let!(:operator) { create(:user, tenant:, name: 'Carla Operadora') }
 
