@@ -42,6 +42,21 @@ RSpec.describe EmployeeForm do
       expect(Employee.last.fixed_day_off_type).to be_nil
     end
 
+    it 'lists the employee for the shipments, keeps it when the activation changes and removes it' do
+      expect(described_class.new(**attributes, in_cargo_shipments: '1').save).to be(true)
+      employee = Employee.last
+      expect(employee).to be_in_cargo_shipments
+
+      expect(described_class.for_employee(employee).save_activation(false)).to be(true)
+      expect(described_class.for_employee(employee).save_activation(true)).to be(true)
+      expect(employee.reload).to be_in_cargo_shipments
+
+      form = described_class.for_employee(employee)
+      form.assign_attributes(in_cargo_shipments: '0')
+      expect(form.save).to be(true)
+      expect(employee.reload).not_to be_in_cargo_shipments
+    end
+
     it 'rejects Sunday as the fixed day off' do
       form = described_class.new(**attributes, fixed_day_off_type: 'sunday')
 

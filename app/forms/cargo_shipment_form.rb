@@ -99,7 +99,7 @@ class CargoShipmentForm < BaseForm
   end
 
   def staff
-    tenant.employees.active_administrative.or(tenant.employees.where(id: [cargo_shipment.negotiator_id, cargo_shipment.operator_id].compact))
+    tenant.employees.cargo_shipment_staff.or(tenant.employees.where(id: [cargo_shipment.negotiator_id, cargo_shipment.operator_id].compact))
       .order(:name, :id)
   end
 

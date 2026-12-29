@@ -338,6 +338,18 @@ describe 'Cargo shipments' do
         expect(html_table_to_rows(table: find('#cargo_shipment_history table')).last[1..2]).to eq(['Bruna Dona', 'Cadastro da carga'])
       end
 
+      context 'when an employee is listed for the shipments' do
+        before { operator.update!(in_cargo_shipments: true) }
+
+        scenario 'offers only the listed employee as who closed and who is responsible' do
+          visit new_cargo_shipment_path
+
+          ['Quem fechou a carga', 'Responsável pela carga'].each do |field|
+            expect(find_field(field).all('option').map(&:text)).to eq(['Selecione', 'DANIEL OPERADOR'])
+          end
+        end
+      end
+
       scenario 'saves with the state only and offers the shipment for forwarding' do
         visit new_cargo_shipment_path
         find('input[name="cargo_shipment[customer_code]"]', visible: :hidden).set('7301')

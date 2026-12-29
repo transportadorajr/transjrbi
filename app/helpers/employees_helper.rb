@@ -48,6 +48,10 @@ module EmployeesHelper
     employee.workshop_employee&.name || t('employees.show.no_workshop_employee')
   end
 
+  def employee_in_cargo_shipments(employee)
+    t(employee.in_cargo_shipments? ? :listed : :not_listed, scope: 'employees.show.cargo_shipments')
+  end
+
   def employee_company_type_options
     options_for_select(Employee.enum_options_for_select(:company_type), params[:company_type])
   end

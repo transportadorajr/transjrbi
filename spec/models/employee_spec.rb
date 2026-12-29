@@ -87,6 +87,34 @@ RSpec.describe Employee do
     end
   end
 
+  describe '.cargo_shipment_staff' do
+    let!(:office) { create(:job_position, tenant:, area_type: 'administrative') }
+    let!(:clerk) { create(:employee, tenant:, name: 'ANA', legal_id: nil, job_position: office) }
+    let!(:driver) do
+      create(:employee, tenant:, name: 'BETO', legal_id: nil, job_position: create(:job_position, tenant:, area_type: 'driver'))
+    end
+
+    context 'when only another tenant has a listed employee' do
+      before { create(:employee, legal_id: nil, in_cargo_shipments: true) }
+
+      it 'brings every active administrative employee' do
+        expect(tenant.employees.cargo_shipment_staff).to eq([clerk])
+      end
+    end
+
+    context 'when the tenant has listed employees' do
+      before do
+        driver.update!(in_cargo_shipments: true)
+        create(:employee, tenant:, legal_id: nil, job_position: office, in_cargo_shipments: true, activated: false)
+        create(:employee, tenant:, legal_id: nil, job_position: office, in_cargo_shipments: true, dismissed_on: Date.yesterday)
+      end
+
+      it 'brings only the active listed ones, of any area' do
+        expect(tenant.employees.cargo_shipment_staff).to eq([driver])
+      end
+    end
+  end
+
   describe '.scheduled_in' do
     let(:week) { Date.new(2026, 11, 22)..Date.new(2026, 11, 28) }
     let!(:scheduled) { create(:employee, tenant:, legal_id: '52998224725', admitted_on: Date.new(2020, 1, 6)) }

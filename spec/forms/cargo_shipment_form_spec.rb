@@ -225,6 +225,26 @@ RSpec.describe CargoShipmentForm do
           expect(form.errors.attribute_names).to eq(%i[negotiator_id operator_id])
         end
       end
+
+      context 'when an employee is listed for the shipments' do
+        let!(:listed) { create(:employee, tenant:, legal_id: nil, job_position: office, in_cargo_shipments: true) }
+        let!(:shipment) { create(:cargo_shipment, tenant:, origin_city: maringa, customer: consolata, negotiator: jonas) }
+
+        it 'only accepts the listed employee in a new shipment' do
+          expect(form_with(negotiator_id: listed.id, operator_id: listed.id)).to be_valid
+
+          form = form_with(negotiator_id: jonas.id, operator_id: jonas.id)
+          expect(form).not_to be_valid
+          expect(form.errors.attribute_names).to eq(%i[negotiator_id operator_id])
+        end
+
+        it 'keeps the employee already stored in the shipment' do
+          form = described_class.for_cargo_shipment(shipment)
+
+          expect(form.staff).to contain_exactly(jonas, listed)
+          expect(form).to be_valid
+        end
+      end
     end
   end
 

@@ -15,6 +15,8 @@ class Employee < ApplicationRecord
 
   sortable :name
 
+  time_based_flag :in_cargo_shipments, scheduled: false
+
   belongs_to :tenant
   belongs_to :driver, optional: true
   belongs_to :workshop_employee, optional: true
@@ -50,6 +52,11 @@ class Employee < ApplicationRecord
   scope :by_area_type, ->(area_type) { where(job_position: JobPosition.by_area_type(area_type)) }
   scope :active_drivers, -> { activated.where(dismissed_on: nil).by_area_type(JobPosition.area_types[:driver]) }
   scope :active_administrative, -> { activated.where(dismissed_on: nil).by_area_type(JobPosition.area_types[:administrative]) }
+  scope :cargo_shipment_staff, -> {
+    listed = activated.where(dismissed_on: nil).in_cargo_shipments
+
+    listed.exists? ? listed : active_administrative
+  }
   scope :with_fixed_sunday_off, -> { where(job_position: JobPosition.by_area_type(JobPosition::FIXED_SUNDAY_OFF_AREAS)) }
   scope :with_fixed_day_off, -> {
     where.not(fixed_day_off_type: nil).or(where(job_position_id: JobPosition.where.not(fixed_day_off_type: nil).select(:id)))
@@ -167,6 +174,7 @@ end
 #  first_experience_days :integer          default(45), not null
 #  fixed_day_off_type    :enum
 #  gender_type           :enum             not null
+#  in_cargo_shipments_at :datetime
 #  name                  :string           not null
 #  nickname              :string
 #  registration          :string
