@@ -446,9 +446,7 @@ module CargoShipmentsHelper
   private
 
   def cargo_shipment_customer_options(cargo_shipment_form)
-    cargo_shipment_form.customers.map do |customer|
-      [[customer.name.presence || customer.trade_name, customer.document].compact_blank.join(' - '), customer.code.to_s]
-    end
+    cargo_shipment_form.customer_options.map { |option| [option.label, option.code.to_s] }
   end
 
   def cargo_shipment_party(name, place)

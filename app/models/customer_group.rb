@@ -20,6 +20,7 @@ class CustomerGroup < ApplicationRecord
   time_based_flag :in_export_summary, scheduled: false
   time_based_flag :in_cargo_shipments, scheduled: false
   time_based_flag :requires_order_number, scheduled: false
+  time_based_flag :classified_by_city, scheduled: false
 
   validates :name, presence: true, uniqueness: { scope: :tenant_id }
 
@@ -63,6 +64,7 @@ end
 #
 #  id                       :bigint           not null, primary key
 #  activated_at             :datetime
+#  classified_by_city_at    :datetime
 #  in_cargo_shipments_at    :datetime
 #  in_export_summary_at     :datetime
 #  name                     :string           not null

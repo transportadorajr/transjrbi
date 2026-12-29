@@ -476,6 +476,46 @@ describe 'Cargo shipments' do
       end
     end
 
+    context 'when the customer group is classified by city' do
+      let!(:group) do
+        create(:customer_group, tenant:, name: 'ARCELOR', in_cargo_shipments_at: Time.current, classified_by_city_at: Time.current)
+      end
+      let!(:juiz_de_fora) do
+        create(:atua_customer, tenant:, code: 7611, name: 'ARCELORMITTAL BRASIL S.A.', city: 'JUIZ DE FORA', state: 'MG',
+                               document: '17.469.701/0034-35', document_digits: '17469701003435', customer_group: group)
+      end
+      let!(:sabara) do
+        create(:atua_customer, tenant:, code: 7877, name: 'ARCELORMITTAL BRASIL S.A.', city: 'SABARA', state: 'MG',
+                               document: '17.469.701/0032-73', document_digits: '17469701003273', customer_group: group)
+      end
+
+      [false, true].each do |mobile|
+        scenario "finds the customer by its city and lists the shipment with it on a #{mobile ? 'phone' : 'desktop'}", :js do
+          visit new_cargo_shipment_path
+          use_mobile_screen if mobile
+
+          within('#cargo_shipment_customer_select') do
+            find('.select2-trigger').click
+            expect(all('.select2-option').map(&:text)).to eq(['ARCELOR - JUIZ DE FORA/MG', 'ARCELOR - SABARA/MG'])
+            find('.select2-search').fill_in(with: 'sabará')
+            expect(page).to have_css('.select2-option', count: 1)
+            find('.select2-option', text: 'SABARA').click
+          end
+          select 'Maringá - PR', from: 'Cidade de origem'
+          fill_in 'UF de destino', with: 'SP'
+
+          expect do
+            click_on 'Cadastrar Carga'
+            expect(page).to have_text('Carga cadastrada com sucesso.')
+          end.to change(CargoShipment, :count).by(1)
+
+          expect(CargoShipment.last).to have_attributes(customer_code: 7877, customer_name: 'ARCELOR - SABARA/MG')
+          visit cargo_shipments_path
+          expect(page).to have_link('ARCELOR - SABARA/MG')
+        end
+      end
+    end
+
     context 'when the customer requires the order number' do
       let!(:group) do
         create(:customer_group, tenant:, name: 'INDEMIL', in_cargo_shipments_at: Time.current, requires_order_number_at: Time.current)

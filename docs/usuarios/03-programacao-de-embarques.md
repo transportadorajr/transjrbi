@@ -48,7 +48,7 @@ estar em uma região cadastrada; sem viagem, o motorista não pode estar de folg
 ## Cadastrar uma carga
 
 1. Abra **Logística > Programação de embarques** e toque em **Nova Carga**.
-2. Escolha o **Cliente tomador**, buscando pelo nome ou pelo CNPJ, e preencha a **Data de
+2. Escolha o **Cliente tomador**, buscando pelo nome, pela cidade ou pelo CNPJ, e preencha a **Data de
    carregamento**, a **Cidade de origem** e a **UF de destino**. A **Cidade de destino** é
    opcional: deixe em branco quando só o estado for conhecido.
 3. Preencha o **Número do pedido** quando o cliente exigir, como a Indemil: sem ele a carga não é
@@ -70,6 +70,11 @@ A cidade de origem é escolhida entre as cidades cadastradas em **Cadastros > Ci
 O **Cliente tomador** mostra os clientes dos grupos marcados como **Principal tomador na
 programação de embarques**, no cadastro do grupo de clientes. Para incluir outro cliente, marque
 o grupo dele.
+
+Arcelor, Gerdau e Usiminas aparecem **por cidade**, como **GERDAU - LONDRINA/PR**, e não por CNPJ. Quando
+o cliente tem mais de um CNPJ na mesma cidade, aparece uma opção só, e a carga fica com o CNPJ que tem mais
+CT-es. A carga é salva com esse nome. Para mostrar outro cliente assim, marque **Classificar por cidade na
+programação de embarques** no cadastro do grupo.
 
 O **Número do pedido** é obrigatório para os clientes dos grupos marcados como **Exige número do
 pedido na programação de embarques**, também no cadastro do grupo. Ele aparece abaixo do nome do

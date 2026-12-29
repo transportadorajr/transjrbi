@@ -128,6 +128,21 @@ RSpec.describe CustomerGroupForm do
       expect(customer_group.reload.in_cargo_shipments_at).to be_nil
     end
 
+    it 'classifies the group by city and stops classifying it' do
+      form = described_class.for_customer_group(customer_group)
+      form.assign_attributes(classified_by_city: '1')
+
+      expect(form.save).to be(true)
+      expect(customer_group.reload.classified_by_city_at).to be_present
+
+      form = described_class.for_customer_group(customer_group)
+      expect(form.classified_by_city).to be(true)
+      form.assign_attributes(classified_by_city: '0')
+
+      expect(form.save).to be(true)
+      expect(customer_group.reload.classified_by_city_at).to be_nil
+    end
+
     it 'requires the order number of the group and stops requiring it' do
       form = described_class.for_customer_group(customer_group)
       form.assign_attributes(requires_order_number: '1')

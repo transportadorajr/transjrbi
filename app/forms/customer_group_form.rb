@@ -7,6 +7,7 @@ class CustomerGroupForm < BaseForm
   attribute :in_export_summary, :boolean, default: false
   attribute :in_cargo_shipments, :boolean, default: false
   attribute :requires_order_number, :boolean, default: false
+  attribute :classified_by_city, :boolean, default: false
 
   before_validation :normalize_fields
 
@@ -24,7 +25,8 @@ class CustomerGroupForm < BaseForm
       form = new(name: customer_group.name, terms: customer_group.terms.join("\n"), active: customer_group.activated?,
                  toll_reimbursed: customer_group.toll_reimbursed, pays_advance_icms: customer_group.pays_advance_icms?,
                  in_export_summary: customer_group.in_export_summary?, in_cargo_shipments: customer_group.in_cargo_shipments?,
-                 requires_order_number: customer_group.requires_order_number?, tenant: customer_group.tenant)
+                 requires_order_number: customer_group.requires_order_number?, classified_by_city: customer_group.classified_by_city?,
+                 tenant: customer_group.tenant)
       form.customer_group = customer_group
       form
     end
@@ -40,7 +42,7 @@ class CustomerGroupForm < BaseForm
 
   def submit
     customer_group.update!(name:, terms: term_list, activated: active, toll_reimbursed:, pays_advance_icms:,
-                           in_export_summary:, in_cargo_shipments:, requires_order_number:)
+                           in_export_summary:, in_cargo_shipments:, requires_order_number:, classified_by_city:)
   end
 
   private

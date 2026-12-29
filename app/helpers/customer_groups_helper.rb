@@ -36,6 +36,10 @@ module CustomerGroupsHelper
     t(customer_group.requires_order_number? ? :required : :optional, scope: 'customer_groups.show.order_number')
   end
 
+  def customer_group_classified_by_city(customer_group)
+    t(customer_group.classified_by_city? ? :by_city : :by_document, scope: 'customer_groups.show.classification')
+  end
+
   def customer_group_customers_count(customer_group, customer_counts)
     customer_counts.fetch(customer_group.id, 0)
   end

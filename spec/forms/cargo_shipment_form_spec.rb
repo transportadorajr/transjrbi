@@ -124,6 +124,38 @@ RSpec.describe CargoShipmentForm do
       end
     end
 
+    context 'with a group classified by city' do
+      let!(:group) { create(:customer_group, tenant:, name: 'GERDAU', in_cargo_shipments_at: Time.current, classified_by_city_at: Time.current) }
+      let!(:londrina) do
+        create(:atua_customer, tenant:, code: 6738, name: 'GERDAU ACOS LONGOS SA', city: 'LONDRINA', state: 'PR', document_digits: '07358761026478',
+                               customer_group: group)
+      end
+      let!(:cascavel) do
+        create(:atua_customer, tenant:, code: 6519, name: 'GERDAU ACOS LONGOS S.A', city: 'CASCAVEL', state: 'PR', document_digits: '07358761024262',
+                               customer_group: group)
+      end
+      let!(:shipment) { create(:cargo_shipment, tenant:, origin_city: maringa, customer: londrina, customer_name: 'GERDAU ACOS LONGOS SA') }
+
+      it 'saves the group and the city as the name of the customer' do
+        form = form_with(customer_code: londrina.code)
+
+        expect { form.save }.to change(CargoShipment, :count).by(1)
+        expect(CargoShipment.last).to have_attributes(customer_code: 6738, customer_name: 'GERDAU - LONDRINA/PR')
+      end
+
+      it 'renames an existing shipment only when its customer changes' do
+        form = described_class.for_cargo_shipment(shipment)
+        form.assign_attributes(notes: 'Retirar no pátio 2')
+        expect(form.save).to be(true)
+        expect(shipment.reload).to have_attributes(customer_name: 'GERDAU ACOS LONGOS SA', notes: 'Retirar no pátio 2')
+
+        form = described_class.for_cargo_shipment(shipment)
+        form.assign_attributes(customer_code: cascavel.code)
+        expect(form.save).to be(true)
+        expect(shipment.reload).to have_attributes(customer_code: 6519, customer_name: 'GERDAU - CASCAVEL/PR')
+      end
+    end
+
     context 'with a group that requires the order number' do
       let!(:group) { create(:customer_group, tenant:, name: 'INDEMIL', requires_order_number_at: Time.current) }
       let!(:indemil) { create(:atua_customer, tenant:, code: 341, name: 'INDEMIL', document_digits: '61887899000109', customer_group: group) }

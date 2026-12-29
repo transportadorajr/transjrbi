@@ -51,6 +51,7 @@ RSpec.describe CustomerGroups::BackfillCommand do
       expect(tenant.customer_groups.in_cargo_shipments.pluck(:name))
         .to contain_exactly('VIRGINIA', 'ALAMEDA', 'UNIDAS', 'USIMINAS', 'ARCELOR', 'GERDAU', 'RIO AZUL', 'INDEMIL')
       expect(tenant.customer_groups.requires_order_number.pluck(:name)).to contain_exactly('INDEMIL')
+      expect(tenant.customer_groups.classified_by_city.pluck(:name)).to contain_exactly('ARCELOR', 'GERDAU', 'USIMINAS')
       expect(jm.reload.customer_group.name).to eq('TERRAFEC')
       expect(terrinha.reload.customer_group.name).to eq('TERRAFEC')
       expect(steel.reload.customer_group.name).to eq('ARCELOR')

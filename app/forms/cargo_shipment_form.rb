@@ -71,6 +71,10 @@ class CargoShipmentForm < BaseForm
     selectable_customers.or(tenant.atua_customers.where(code: cargo_shipment.customer_code)).order(:name, :code)
   end
 
+  def customer_options
+    CargoShipmentCustomerOptions.new(customers, selected_code: customer_code).rows
+  end
+
   def customer
     @customer ||= customers.find_by(code: customer_code) if customer_code
   end
@@ -146,7 +150,9 @@ class CargoShipmentForm < BaseForm
   end
 
   def customer_name_value
-    (customer.name.presence || customer.trade_name.presence || customer.code.to_s).squish.upcase
+    return cargo_shipment.customer_name if cargo_shipment.persisted? && cargo_shipment.customer_code == customer_code
+
+    CargoShipmentCustomerOptions.name_of(customer).squish.upcase
   end
 
   def delivery_on_must_not_precede_loading_on
