@@ -2,7 +2,7 @@
 
 <tr id="<%= dom_id(item, :forwarding) %>" class="<%= cargo_shipment_row_class(item) %>">
   <td class="d-none d-md-table-cell text-nowrap"><%= l(item.loading_on) %></td>
-  <td class="d-none d-md-table-cell text-nowrap"><%= cargo_shipment_delivery(item) %></td>
+  <td class="d-none d-md-table-cell"><%= cargo_shipment_delivery(item) %></td>
   <td>
     <%= link_to item.customer_name, cargo_shipment_path(item), class: 'fw-semibold text-decoration-none text-body text-break' %>
     <small class="d-block d-md-none text-body-secondary"><%= cargo_shipment_forwarding_summary(item) %></small>
