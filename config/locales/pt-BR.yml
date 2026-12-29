@@ -142,6 +142,9 @@ pt-BR:
       job_position:
         one: Cargo
         other: Cargos
+      medical_certificate:
+        one: Atestado
+        other: Atestados
       work_schedule_day:
         one: Dia da escala
         other: Dias da escala
@@ -243,9 +246,13 @@ pt-BR:
         typical: Valor típico do dia da semana
         factor: Ajuste aplicado
         forecast: Previsão do dia
+      medical_certificate:
+        employee: Funcionário
+        attachments: Arquivos
       work_schedule_day:
         employee: Funcionário
         date: Data
+        medical_certificate: Atestado
         kind_type: Tipo
         leave_reason_type: Motivo do afastamento
         city: Cidade
@@ -1590,7 +1597,10 @@ pt-BR:
         end_on: Até
         city_id: Cidade da folga
         leave_reason_type: Motivo do afastamento
+        certificate_files: Atestado (PDF ou JPG)
         notes: Observações
+      medical_certificate_attachment_form:
+        files: Atestado (PDF ou JPG)
       life_insurance_form:
         employee: Funcionário
         employee_id: Funcionário
@@ -2001,6 +2011,8 @@ pt-BR:
               future: não pode ser um dia que ainda não terminou
         work_schedule_day_form:
           attributes:
+            certificate_files:
+              not_attachable: só pode ser anexado a um afastamento por atestado médico
             start_on:
               taken: 'já tem lançamento em: %{dates}'
               on_trip: 'cai em dia de viagem do motorista: %{dates}'
@@ -2103,6 +2115,14 @@ pt-BR:
               inclusion: contém funcionário que não está ativo na oficina
             estimated_completion_at:
               before_opening: não pode ser antes da abertura da OS
+        medical_certificate_attachment_form:
+          attributes:
+            base:
+              not_attachable: Só é possível anexar arquivos a um afastamento por atestado médico.
+              content_type: O arquivo %{filename} não é um PDF ou JPG.
+              too_large: O arquivo %{filename} passa de %{size} MB.
+            files:
+              too_many: 'deve ter no máximo %{count} arquivos'
         maintenance_order_attachment_form:
           attributes:
             base:
@@ -4807,6 +4827,7 @@ pt-BR:
       open: Ver o lançamento de %{date}
       destroy: Excluir lançamento
       confirm_destroy: Tem certeza que deseja excluir este lançamento da escala?
+      confirm_destroy_with_files: Este é o último dia do atestado. Tem certeza que deseja excluir o lançamento e os arquivos anexados?
     create:
       success: Lançamento salvo na escala.
     destroy:
@@ -5349,10 +5370,25 @@ pt-BR:
       document_unavailable: Não foi possível exibir o PDF nesta tela.
     destroy:
       success: Arquivo excluído com sucesso.
+  medical_certificates:
+    title: Atestado
+    attached: Atestado anexado
+    empty: Nenhum arquivo anexado.
+    hint: PDF ou JPG, até %{count} arquivos de %{size} MB por atestado. Vale para todos os dias do período.
+    storage_not_configured: O armazenamento de arquivos (Cloudflare R2) não está configurado. Peça ao administrador para configurá-lo no menu Integrações.
+    attach: Anexar
+    confirm_destroy: Tem certeza que deseja excluir o arquivo %{filename}?
+  work_schedule_day_attachments:
+    create:
+      success: Atestado anexado com sucesso.
+    destroy:
+      success: Arquivo excluído com sucesso.
   gallery:
     roots:
       maintenance: Manutenção
+      medical_certificates: Atestados
     folders:
+      medical_certificate: Atestado %{number}
       maintenance_order: OS %{number}
   maintenance_order_items:
     part:

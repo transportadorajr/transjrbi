@@ -25,6 +25,15 @@ RSpec.describe WorkScheduleDay do
       expect(day.errors.full_messages).to eq(['Tipo não está incluído na lista'])
     end
 
+    it 'rejects a certificate on another kind of entry or of another tenant' do
+      day_off = build(:work_schedule_day, employee:, medical_certificate: create(:medical_certificate, employee:))
+      stranger = build(:work_schedule_day, :leave, employee:, medical_certificate: create(:medical_certificate))
+
+      expect([day_off, stranger].map(&:valid?)).to eq([false, false])
+      expect(day_off.errors).to be_of_kind(:medical_certificate, :present)
+      expect(stranger.errors).to be_of_kind(:medical_certificate, :other_tenant)
+    end
+
     it 'accepts a leave with its reason' do
       expect(build(:work_schedule_day, :leave, employee:)).to be_valid
     end

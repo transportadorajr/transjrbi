@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_29_161139) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_29_170727) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -1591,6 +1591,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_161139) do
     t.index ["tenant_id"], name: "index_maintenance_services_on_tenant_id"
   end
 
+  create_table "medical_certificates", force: :cascade do |t|
+    t.bigint "tenant_id", null: false
+    t.bigint "employee_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["employee_id"], name: "index_medical_certificates_on_employee_id"
+    t.index ["tenant_id"], name: "index_medical_certificates_on_tenant_id"
+  end
+
   create_table "open_ai_accounts", force: :cascade do |t|
     t.bigint "tenant_id", null: false
     t.text "api_key"
@@ -2088,8 +2097,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_161139) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.datetime "fixed_at"
+    t.bigint "medical_certificate_id"
     t.index ["city_id"], name: "index_work_schedule_days_on_city_id"
     t.index ["employee_id", "date"], name: "index_work_schedule_days_on_employee_id_and_date", unique: true
+    t.index ["medical_certificate_id"], name: "index_work_schedule_days_on_medical_certificate_id"
     t.index ["tenant_id", "date"], name: "index_work_schedule_days_on_tenant_id_and_date"
     t.index ["tenant_id"], name: "index_work_schedule_days_on_tenant_id"
   end
@@ -2248,6 +2259,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_161139) do
   add_foreign_key "maintenance_part_movements", "users", column: "created_by_id"
   add_foreign_key "maintenance_parts", "tenants"
   add_foreign_key "maintenance_services", "tenants"
+  add_foreign_key "medical_certificates", "employees"
+  add_foreign_key "medical_certificates", "tenants"
   add_foreign_key "open_ai_accounts", "tenants"
   add_foreign_key "own_fleets", "tenants"
   add_foreign_key "product_groups", "product_groups", column: "parent_id"
@@ -2298,6 +2311,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_161139) do
   add_foreign_key "whatsapp_messages", "whatsapp_devices", column: "device_id"
   add_foreign_key "work_schedule_days", "cities", on_delete: :nullify
   add_foreign_key "work_schedule_days", "employees"
+  add_foreign_key "work_schedule_days", "medical_certificates", on_delete: :nullify
   add_foreign_key "work_schedule_days", "tenants"
   add_foreign_key "workshop_employees", "tenants"
 end

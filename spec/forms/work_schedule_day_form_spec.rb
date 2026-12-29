@@ -32,6 +32,42 @@ RSpec.describe WorkScheduleDayForm do
       )
     end
 
+    context 'when the certificate comes with the entry' do
+      let(:document) { fixture_file_upload('gallery/invoice.pdf', 'application/pdf') }
+
+      def build_form(**)
+        described_class.new(tenant:, employee_id: employee.id, kind_type: 'leave', start_on: '2026-11-23', end_on: '2026-11-25',
+                            leave_reason_type: 'medical_certificate', certificate_files: ['', document], **)
+      end
+
+      it 'saves one file for every day of the period' do
+        expect { expect(build_form.save).to be(true) }.to change(WorkScheduleDay, :count).by(3).and change(Gallery::Item, :count).by(1)
+
+        certificate = MedicalCertificate.sole
+        expect(certificate).to have_attributes(tenant:, employee:)
+        expect(certificate.work_schedule_days.count).to eq(3)
+        expect(certificate.attachments.pluck(:filename)).to eq(['invoice.pdf'])
+      end
+
+      it 'refuses the file on an entry that is not a medical certificate' do
+        form = build_form(leave_reason_type: 'medical_appointment')
+
+        expect { expect(form.save).to be_falsey }.not_to change(WorkScheduleDay, :count)
+        expect(form.errors.full_messages)
+          .to eq(['Atestado (PDF ou JPG) só pode ser anexado a um afastamento por atestado médico'])
+      end
+
+      it 'enters nothing when the storage fails' do
+        client = R2::Client.for(tenant)
+        allow(R2::Client).to receive(:for).with(tenant).and_return(client)
+        allow(client).to receive(:upload).and_raise(R2::RequestError, 'Falha no R2.')
+        form = build_form
+
+        expect { expect(form.save).to be(false) }.to not_change(WorkScheduleDay, :count).and not_change(MedicalCertificate, :count)
+        expect(form.errors.full_messages).to eq(['Falha no R2.'])
+      end
+    end
+
     it 'requires the city of a day off and the reason of a leave' do
       day_off = described_class.new(tenant:, employee_id: employee.id, kind_type: 'day_off', start_on: '2026-11-25')
       leave = described_class.new(tenant:, employee_id: employee.id, kind_type: 'leave', start_on: '2026-11-25')

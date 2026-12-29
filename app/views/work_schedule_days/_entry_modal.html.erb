@@ -1,4 +1,4 @@
-<%# locals: (work_schedule_day:) %>
+<%# locals: (work_schedule_day:, attachments:, attachment_form:) %>
 
 <%= render layout: 'components/new_modal',
            locals: { id: 'work_schedule_day_entry_modal', title: work_schedule_day.employee.name, title_icon: :'calendar-check',
@@ -16,6 +16,8 @@
     <dt class="col-12 col-md-4"><%= WorkScheduleDay.human_attribute_name(:notes) %></dt>
     <dd class="col-12 col-md-8 text-break"><%= tax_value(work_schedule_day.notes) %></dd>
   </dl>
+
+  <%= medical_certificate_section(work_schedule_day, attachments, attachment_form) %>
 
   <div class="d-flex flex-column flex-md-row-reverse gap-2 mt-4">
     <%= work_schedule_day_destroy_button(work_schedule_day) %>

@@ -25,12 +25,18 @@ module WorkScheduleDaysHelper
 
     link_to work_schedule_day_path(work_schedule_day), class: 'btn btn-outline-danger btn-round px-4',
                                                        data: { turbo_method: :delete,
-                                                               turbo_confirm: t('work_schedule_days.entry.confirm_destroy') } do
+                                                               turbo_confirm: work_schedule_day_confirm_destroy(work_schedule_day) } do
       safe_join([icon(:'x-circle', class: 'me-2'), t('work_schedule_days.entry.destroy')])
     end
   end
 
   private
+
+  def work_schedule_day_confirm_destroy(work_schedule_day)
+    return t('work_schedule_days.entry.confirm_destroy') unless work_schedule_day.last_of_certificate? && work_schedule_day.certificate_attachments.any?
+
+    t('work_schedule_days.entry.confirm_destroy_with_files')
+  end
 
   def work_schedule_day_city_label(city)
     t("work_schedule_days.city.#{city.base? ? :base : :not_base}", city: tax_city(city.name, city.state))

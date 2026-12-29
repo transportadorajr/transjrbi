@@ -1,1 +1,3 @@
-<%= turbo_stream.update 'remote-container', partial: 'work_schedule_days/entry_modal', locals: { work_schedule_day: @work_schedule_day } %>
+<%= turbo_stream.update 'remote-container', partial: 'work_schedule_days/entry_modal',
+                                            locals: { work_schedule_day: @work_schedule_day, attachments: @attachments,
+                                                      attachment_form: @attachment_form } %>

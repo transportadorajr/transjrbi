@@ -1,0 +1,8 @@
+<%# locals: (work_schedule_day:, attachment_form:) %>
+
+<%= simple_form_for(attachment_form, url: work_schedule_day_attachments_path(work_schedule_day),
+                                     html: { id: 'medical_certificate_attachment_form', class: 'mt-3' }) do |f| %>
+  <%= f.error :base, class: 'alert alert-danger small' %>
+  <%= medical_certificate_files_input(f, :files) %>
+  <%= medical_certificate_attachment_submit(f) %>
+<% end %>

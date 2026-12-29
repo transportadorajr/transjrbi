@@ -1,8 +1,11 @@
 <%# locals: (day_form:) %>
 
-<%= simple_form_for(day_form, url: work_schedule_days_path, html: { id: 'work_schedule_day_form', data: { controller: 'date-range' } }) do |f| %>
+<%= simple_form_for(day_form, url: work_schedule_days_path,
+                              html: { id: 'work_schedule_day_form',
+                                      data: { controller: 'date-range toggle-fields', toggle_fields_match_value: 'medical_certificate' } }) do |f| %>
   <%= f.hidden_field :employee_id %>
   <%= f.error :employee, class: 'alert alert-danger small' %>
+  <%= f.error :base, class: 'alert alert-danger small' %>
   <div class="row g-3">
     <div class="col-12">
       <%= f.input :kind_type, collection: WorkScheduleDayForm.enum_options_for_select(:kind_type), include_blank: false,
@@ -28,7 +31,11 @@
     <div class="col-12">
       <%= f.input :leave_reason_type, collection: WorkScheduleDayForm.enum_options_for_select(:leave_reason_type),
                                       include_blank: t('helpers.select.prompt'), hint: t('work_schedule_days.form.leave_reason_hint'),
-                                      input_html: { class: 'form-select bg-light' } %>
+                                      input_html: { class: 'form-select bg-light',
+                                                    data: { toggle_fields_target: 'source', action: 'toggle-fields#toggle' } } %>
+    </div>
+    <div class="<%= medical_certificate_fields_class(day_form) %>" data-toggle-fields-target="fields">
+      <%= medical_certificate_files_input(f, :certificate_files) %>
     </div>
     <div class="col-12">
       <%= f.input :notes, as: :text, input_html: { class: 'form-control bg-light', rows: 2 } %>
