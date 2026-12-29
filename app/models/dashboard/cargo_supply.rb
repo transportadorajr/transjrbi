@@ -61,7 +61,7 @@ module Dashboard
         Row.new(kind: :arriving, driver_code: trip.driver_code, driver_name: trip.driver_name, employee: trip.employee, plate: trip.plate,
                 truck_group: trip.truck_group, destination_city: trip.destination_city, destination_state: trip.destination_state,
                 macro_region: trip.macro_region, trip_started_on: trip.started_on, shipment: shipments_by_employee[trip.employee&.id],
-                position: trip.position, position_city: position_city_for(trip.position))
+                position: trip.position, position_city: position_cities.for(trip.position))
       end
     end
 
@@ -81,20 +81,8 @@ module Dashboard
       end
     end
 
-    def position_city_for(position)
-      return if position&.city.nil?
-
-      names = city_names_by_tracker_key.fetch([tracker_key(position.city), position.state], [])
-      names.one? ? names.first : position.city
-    end
-
-    def city_names_by_tracker_key
-      @city_names_by_tracker_key ||= tenant.cities.pluck(:name, :state).group_by { |name, state| [tracker_key(name), state] }
-        .transform_values { |cities| cities.map(&:first) }
-    end
-
-    def tracker_key(name)
-      name.upcase.gsub(/[^A-Z]/, '')
+    def position_cities
+      @position_cities ||= PositionCities.new(tenant)
     end
 
     def arrival_order(row)

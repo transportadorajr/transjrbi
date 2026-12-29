@@ -1257,6 +1257,12 @@ pt-BR:
         macro_region_id: Macro região de origem
         truck_group_id: Tipo de conjunto
         dimension: Agrupar por
+      fleet_position_filter_form:
+        search: Motorista ou placa
+        shipment: Próxima carga
+        situation: Situação
+        macro_region_id: Região
+        truck_group_id: Tipo de conjunto
       truck_destination_filter_form:
         start_date: Chegada de
         end_date: Chegada até
@@ -6344,6 +6350,7 @@ pt-BR:
     or: ' ou '
     created_by: '%{user} em %{time}'
     tabs:
+      fleet: Frota agora
       shipments: Cargas
       forwardings: Encaminhamento
       destinations: Onde estarão
@@ -6504,6 +6511,48 @@ pt-BR:
       driver_hint: Apenas um motorista por carga.
       plate_hint: Obrigatória para o motorista da frota.
       submit: Salvar encaminhamento
+  fleet_positions:
+    index:
+      title: Frota agora
+      subtitle: Onde está cada caminhão da frota e se já tem a próxima carga encaminhada.
+      trucks: Caminhões
+      no_trucks: Nenhum caminhão encontrado para este filtro.
+    counters:
+      total: Caminhões
+      without_shipment: Sem carga
+      with_shipment: Com carga
+      on_trip: Em viagem
+      at_base: Na base
+    situations:
+      on_trip: Em viagem
+      at_base: Na base
+      away: Sem viagem
+    shipments:
+      without: Sem próxima carga
+      with: Com próxima carga
+    columns:
+      driver: Motorista
+      plate: Placa
+      truck_group: Tipo de conjunto
+      position: Posição atual
+      recorded_at: Hora da posição
+      movement: Movimento
+      destination: Destino
+      arrival: Previsão
+      region: Região
+      situation: Situação
+      maintenance: Em manutenção
+      next_shipment: Próxima carga
+      next_loading_on: Carregamento da próxima carga
+    no_driver: Sem motorista
+    no_shipment: Sem carga
+    no_tracker: Sem rastreador
+    outdated: Sinal atrasado
+    moving: Andando
+    stopped: Parado
+    maintenance: Em manutenção
+    late: Atrasada
+    search_placeholder: Nome ou placa
   truck_destinations:
     index:
       title: Onde estarão os caminhões

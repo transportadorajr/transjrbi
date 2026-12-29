@@ -132,6 +132,7 @@ shared:
             - cargo_shipments
             - cargo_shipment_forwardings
             - truck_destinations
+            - fleet_positions
     - name: registrations
       icon: card-list
       menus:

@@ -1,0 +1,19 @@
+<%# locals: (item:) %>
+
+<tr id="<%= fleet_position_row_id(item) %>">
+  <td>
+    <span class="d-block fw-semibold text-break"><%= fleet_position_driver(item) %></span>
+    <small class="d-block text-body-secondary"><%= fleet_position_vehicle(item) %></small>
+    <div class="d-lg-none mt-1"><%= fleet_position_badges(item) %></div>
+  </td>
+  <td class="text-break">
+    <%= fleet_position_place(item) %>
+    <div class="d-md-none mt-1"><%= fleet_position_next_shipment(item) %></div>
+  </td>
+  <td class="d-none d-md-table-cell"><%= fleet_position_destination(item) %></td>
+  <td class="d-none d-lg-table-cell"><%= fleet_position_badges(item) %></td>
+  <td class="d-none d-md-table-cell text-break"><%= fleet_position_next_shipment(item) %></td>
+  <td class="text-end text-nowrap">
+    <%= responsive_actions_menu(fleet_position_menu(item)) %>
+  </td>
+</tr>

@@ -211,6 +211,7 @@ Rails.application.routes.draw do
     resources :vehicle_availability_orders, only: :show, path: 'vehicle_availabilities/maintenance_orders'
     resources :cargo_shipment_forwardings, only: %i[index edit update]
     resources :truck_destinations, only: :index
+    resources :fleet_positions, only: :index
     resources :cargo_shipments, except: :destroy do
       collection do
         get :forwarding

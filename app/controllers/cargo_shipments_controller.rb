@@ -39,7 +39,7 @@ class CargoShipmentsController < BaseController
 
     @forwarding_form = CargoShipmentForwardingForm.new(tenant: current_tenant, employee_id: params[:employee_id],
                                                        macro_region_id: params[:macro_region_id])
-    @forwarding_form.plate = @forwarding_form.supply_row&.plate
+    @forwarding_form.plate = @forwarding_form.supply_row&.plate || params[:plate].presence
     raise ActiveRecord::RecordNotFound if @forwarding_form.supply_row.nil?
 
     render formats: :turbo_stream

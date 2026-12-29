@@ -41,6 +41,20 @@ RSpec.describe VehiclePosition do
     end
   end
 
+  describe '#moving?' do
+    it 'reads the movement of the tracker' do
+      expect(%w[M P].map { |movement_status| build(:vehicle_position, movement_status:).moving? }).to eq([true, false])
+    end
+  end
+
+  describe '#outdated?' do
+    it 'is true after two hours without a signal, or without its time' do
+      freeze_time
+
+      expect([2.hours.ago, 121.minutes.ago, nil].map { |recorded_at| build(:vehicle_position, recorded_at:).outdated? }).to eq([false, true, true])
+    end
+  end
+
   describe '#city and #state' do
     it 'reads them from the end of the address' do
       addresses = ['BR-376, km 180, Mandaguari - PR', 'Prx Autopista Buenos Aires-Rosario, RICARDO ROJAS - BA', 'CASCAVEL - PR']

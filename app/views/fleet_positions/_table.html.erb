@@ -1,0 +1,25 @@
+<%# locals: (collection:) %>
+
+<div class="table-responsive">
+  <table class="table app-table align-middle mb-0">
+    <thead>
+      <tr>
+        <%= sortable_header(t('fleet_positions.columns.driver'), :driver) %>
+        <th><%= t('fleet_positions.columns.position') %></th>
+        <%= sortable_header(t('fleet_positions.columns.arrival'), :arrival, class: 'd-none d-md-table-cell') %>
+        <th class="d-none d-lg-table-cell"><%= t('fleet_positions.columns.situation') %></th>
+        <th class="d-none d-md-table-cell"><%= t('fleet_positions.columns.next_shipment') %></th>
+        <th class="text-end"><%= t('shared.actions') %></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% collection.each do |item| %>
+        <%= render 'row', item: %>
+      <% end %>
+    </tbody>
+  </table>
+</div>
+
+<div class="table-pagination">
+  <%= paginate collection %>
+</div>
