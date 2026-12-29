@@ -1,8 +1,8 @@
 module FleetPositionsHelper
   FLEET_SITUATION_KINDS = { on_trip: :info, at_base: :success, away: :secondary }.freeze
   FLEET_COUNTERS = {
-    total: [:dark, 'truck'], without_shipment: [:danger, 'exclamation-circle'], with_shipment: [:success, 'check-circle'],
-    on_trip: [:primary, 'signpost-split'], at_base: [:warning, 'house']
+    total: [:dark, 'truck'], without_shipment: [:warning, 'exclamation-circle'], with_shipment: [:success, 'check-circle'],
+    on_trip: [:cyan, 'signpost-split'], at_base: [:teal, 'house']
   }.freeze
 
   def fleet_position_counters(counts)
@@ -37,10 +37,11 @@ module FleetPositionsHelper
   end
 
   def fleet_position_destination(row)
-    return if row.destination_state.nil?
+    destination = cargo_supply_destination(row)
+    return if destination.nil?
 
-    destination = [t('cargo_shipments.city_state', city: row.destination_city, state: row.destination_state), truck_destination_arrival(row)]
-    safe_join([tag.span(destination.first, class: 'd-block text-break'), tag.small(destination.last, class: 'd-block text-body-secondary'),
+    safe_join([tag.span(destination, class: 'd-block text-break'),
+               tag.small(truck_destination_arrival(row), class: 'd-block text-body-secondary'),
                (status_badge(t('fleet_positions.late'), kind: :danger) if row.late)].compact, ' ')
   end
 

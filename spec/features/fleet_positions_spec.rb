@@ -131,6 +131,19 @@ describe 'Fleet positions' do
     end
   end
 
+  context 'when the destination of the trip has no state' do
+    let!(:trip) { create_fleet_trip(tenant, 501, city: 'Rio de Janeiro', state: nil, started_on: Date.new(2026, 12, 12), driver_name: 'CARIOCA') }
+    let!(:truck) { create(:atua_vehicle, tenant:, plate: 'AAA1A01') }
+    let!(:position) { create(:vehicle_position, tenant:, plate: 'AAA1A01', estimated_arrival_at: Time.zone.local(2026, 12, 15, 18)) }
+
+    scenario 'still shows the city and the expected arrival' do
+      visit fleet_positions_path
+
+      expect(Atua::Manifest.count).to eq(1)
+      expect(html_table_to_rows(table: find('#fleet_positions table')).last[2]).to eq('Rio de Janeiro - 15/12/2026 18:00')
+    end
+  end
+
   context 'when a free driver has the last truck parked' do
     let!(:carioca) { create(:employee, tenant:, name: 'CARIOCA', legal_id: nil, job_position:, driver: create(:driver, tenant:, code: 501)) }
     let!(:truck) { create(:atua_vehicle, tenant:, plate: 'PAR1A11') }
