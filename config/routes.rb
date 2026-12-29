@@ -217,6 +217,7 @@ Rails.application.routes.draw do
         post :forward
       end
       member do
+        get :cancellation
         patch :cancel
         patch :reopen
       end

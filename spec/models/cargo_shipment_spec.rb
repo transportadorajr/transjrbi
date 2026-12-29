@@ -164,7 +164,7 @@ RSpec.describe CargoShipment do
       let!(:shipment) { create(:cargo_shipment, tenant:, origin_city: maringa) }
 
       it 'cancels the shipment' do
-        expect(shipment.validate_cancel).to be(true)
+        expect(shipment.validate_cancel(reason_type: 'customer_request')).to be(true)
         expect(shipment.reload).to be_canceled
       end
     end
@@ -173,9 +173,21 @@ RSpec.describe CargoShipment do
       let!(:shipment) { create(:cargo_shipment, tenant:, origin_city: maringa, canceled_at: Time.current) }
 
       it 'adds an error' do
-        expect(shipment.validate_cancel).to be_nil
+        expect(shipment.validate_cancel(reason_type: 'customer_request')).to be_nil
         expect(shipment.errors.full_messages).to eq(['Esta carga já está cancelada.'])
       end
+    end
+  end
+
+  describe '#update_with_reason!' do
+    let!(:shipment) { create(:cargo_shipment, tenant:, origin_city: maringa) }
+
+    it 'records the reason only in the version of that change' do
+      shipment.update_with_reason!({ loading_on: Date.current + 1 }, reason_type: 'other', reason_note: 'Feriado')
+      shipment.update!(weight_tons: 20)
+
+      expect(shipment.versions.reorder(:id).last(2).map { |version| [version.change_reason_type, version.change_reason_note] })
+        .to eq([%w[other Feriado], [nil, nil]])
     end
   end
 
@@ -226,7 +238,7 @@ RSpec.describe CargoShipment do
 
       account.update!(connection_status_type: 'open')
       contact.update!(activated: false)
-      shipment.validate_cancel
+      shipment.validate_cancel(reason_type: 'customer_request')
       expect(shipment).to be_driver_unreachable
     end
 

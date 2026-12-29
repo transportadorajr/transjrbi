@@ -68,6 +68,14 @@ RSpec.describe CargoShipments::NotifyDriverCommand do
       expect(messages { shipment.update!(weight_tons: 32) }.sole.second).not_to match(/frete|R\$/i)
     end
 
+    it 'never tells the driver the reason of the change or of the cancellation' do
+      reason = { reason_type: 'no_vehicle', reason_note: 'Sem sider' }
+      sent = messages { shipment.update_with_reason!({ loading_on: Date.new(2026, 12, 17) }, **reason) } + messages { shipment.validate_cancel(**reason) }
+
+      expect(sent.size).to eq(2)
+      expect(sent.map(&:second).join).not_to match(/sider|veículo da JR|motivo/i)
+    end
+
     it 'warns both drivers when the driver is replaced' do
       sent = messages { shipment.update!(employee: gilson, plate: 'BBB2B22') }
 
@@ -78,7 +86,7 @@ RSpec.describe CargoShipments::NotifyDriverCommand do
     end
 
     it 'warns the driver of the cancellation and of the reopening, but not of the changes in between' do
-      expect(messages { shipment.validate_cancel }.sole.second).to start_with('*TransJR*: a sua carga foi cancelada.')
+      expect(messages { shipment.validate_cancel(reason_type: 'customer_request') }.sole.second).to start_with('*TransJR*: a sua carga foi cancelada.')
       expect(messages { shipment.update!(weight_tons: 10) }).to eq([])
       expect(messages { shipment.validate_reopen }.sole.second).to start_with('*TransJR*: a sua carga foi reaberta')
     end

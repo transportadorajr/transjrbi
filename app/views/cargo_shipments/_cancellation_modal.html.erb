@@ -1,0 +1,7 @@
+<%# locals: (cancellation_form:) %>
+
+<%= render layout: 'components/new_modal',
+           locals: { id: 'cargo_shipment_cancellation_modal', title: t('cargo_shipments.cancellation.heading'), title_icon: :'slash-circle',
+                     auto_show: true, show_footer: false } do %>
+  <%= render 'cargo_shipments/cancellation_form', cancellation_form: %>
+<% end %>

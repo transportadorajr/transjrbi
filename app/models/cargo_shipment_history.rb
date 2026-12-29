@@ -5,7 +5,7 @@ class CargoShipmentHistory
   REFERENCE_ATTRIBUTES = [*CargoShipmentVersion::EMPLOYEE_ATTRIBUTES, 'origin_city_id', 'customer_code'].freeze
   LABEL_SUFFIX = /_(id|at|cents)\z/
 
-  Row = Data.define(:recorded_at, :user_name, :field, :before, :after)
+  Row = Data.define(:recorded_at, :user_name, :field, :before, :after, :reason)
 
   def initialize(cargo_shipment, freight: false)
     @cargo_shipment = cargo_shipment
@@ -22,7 +22,7 @@ class CargoShipmentHistory
 
     changes.map do |name, values|
       before, after = values.map { |value| display(version, name, value) }
-      row(version, CargoShipment.human_attribute_name(name.sub(LABEL_SUFFIX, '')), before, after)
+      row(version, CargoShipment.human_attribute_name(name.sub(LABEL_SUFFIX, '')), before, after, version.change_reason_for(name))
     end
   end
 
@@ -36,8 +36,8 @@ class CargoShipmentHistory
     changes_of(version)
   end
 
-  def row(version, field, before = nil, after = nil)
-    Row.new(recorded_at: version.created_at, user_name: version.user_name, field:, before:, after:)
+  def row(version, field, before = nil, after = nil, reason = nil)
+    Row.new(recorded_at: version.created_at, user_name: version.user_name, field:, before:, after:, reason:)
   end
 
   def visible_changes(version)

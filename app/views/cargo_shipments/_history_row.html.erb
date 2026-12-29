@@ -6,7 +6,11 @@
     <small class="d-md-none text-body-secondary"><%= row.user_name %></small>
   </td>
   <td class="d-none d-md-table-cell text-break"><%= row.user_name %></td>
-  <td class="text-break"><%= row.field %></td>
+  <td class="text-break">
+    <%= row.field %>
+    <small class="d-block d-md-none text-body-secondary"><%= row.reason %></small>
+  </td>
   <td class="d-none d-md-table-cell text-break"><%= row.before %></td>
   <td class="text-break"><%= row.after %></td>
+  <td class="d-none d-md-table-cell text-break"><%= row.reason %></td>
 </tr>

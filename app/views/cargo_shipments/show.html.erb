@@ -20,7 +20,7 @@
       <p class="detail-card-title"><%= t('.cargo_shipment_data') %></p>
     </div>
     <div class="detail-card-body">
-      <%= render 'cargo_shipments/details', id: 'cargo_shipment_data', items: cargo_shipment_detail_items(@cargo_shipment) %>
+      <%= render 'cargo_shipments/details', id: 'cargo_shipment_data', items: cargo_shipment_detail_items(@cargo_shipment, @traceability) %>
     </div>
   </div>
 

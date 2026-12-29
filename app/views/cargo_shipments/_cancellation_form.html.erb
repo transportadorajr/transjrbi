@@ -1,0 +1,14 @@
+<%# locals: (cancellation_form:) %>
+
+<%= simple_form_for(cancellation_form, url: cancel_cargo_shipment_path(cancellation_form.cargo_shipment), method: :patch,
+                                       html: { id: 'cargo_shipment_cancellation_form' }) do |f| %>
+  <p class="text-body-secondary mb-3"><%= t('cargo_shipments.cancellation.text', customer: cancellation_form.cargo_shipment.customer_name) %></p>
+  <div class="row g-3">
+    <%= render 'cargo_shipments/change_reason_fields', f: %>
+  </div>
+
+  <div class="d-flex flex-column gap-2 mt-4">
+    <%= f.button :submit, t('cargo_shipments.cancellation.submit'), class: 'btn btn-danger w-100 btn-round' %>
+    <%= button_tag t('cargo_shipments.cancellation.back'), type: :button, class: 'btn btn-light w-100 btn-round', data: { bs_dismiss: 'modal' } %>
+  </div>
+<% end %>

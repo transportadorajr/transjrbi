@@ -29,7 +29,7 @@
     </div>
     <div class="table-card-body">
       <% if @cargo_shipments.any? %>
-        <%= render 'table', collection: @cargo_shipments %>
+        <%= render 'table', collection: @cargo_shipments, traceability: @traceability %>
       <% else %>
         <%= render 'shared/no_content' %>
       <% end %>

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_28_195041) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_28_204925) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -26,6 +26,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_195041) do
   create_enum "atua_import_status_type", ["pending", "running", "succeeded", "failed"]
   create_enum "atua_transport_document_cargo_destination_type", ["national", "export", "import"]
   create_enum "cargo_shipment_body_type", ["sider", "low_side"]
+  create_enum "cargo_shipment_change_reason_type", ["customer_request", "no_vehicle", "other"]
   create_enum "cargo_shipment_freight_rate_type", ["per_ton", "full"]
   create_enum "cargo_shipment_vehicle_type", ["sider", "sider_low_side", "fourth_axle_low_side", "rodotrem", "ls"]
   create_enum "commission_rule_base_type", ["freight", "freight_without_icms"]
@@ -696,6 +697,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_195041) do
     t.jsonb "object_changes", default: {}, null: false
     t.jsonb "reference_names", default: {}, null: false
     t.datetime "created_at", null: false
+    t.enum "change_reason_type", enum_type: "cargo_shipment_change_reason_type"
+    t.string "change_reason_note"
     t.index ["item_type", "item_id"], name: "index_cargo_shipment_versions_on_item_type_and_item_id"
     t.index ["tenant_id"], name: "index_cargo_shipment_versions_on_tenant_id"
     t.index ["whodunnit"], name: "index_cargo_shipment_versions_on_whodunnit"
