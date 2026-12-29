@@ -1,0 +1,26 @@
+<%# locals: (collection:) %>
+
+<div class="table-responsive">
+  <table class="table app-table align-middle mb-0">
+    <thead>
+      <tr>
+        <%= sortable_header(VehicleStop.human_attribute_name(:customer_name), :customer_name) %>
+        <%= sortable_header(VehicleStop.human_attribute_name(:plate), :plate, class: 'd-none d-md-table-cell') %>
+        <%= sortable_header(VehicleStop.human_attribute_name(:arrived_at), :arrived_at, first_direction: :desc, class: 'd-none d-md-table-cell') %>
+        <th class="d-none d-md-table-cell"><%= VehicleStop.human_attribute_name(:left_at) %></th>
+        <%= sortable_header(VehicleStop.human_attribute_name(:duration), :duration, first_direction: :desc) %>
+        <th class="d-none d-lg-table-cell"><%= VehicleStop.human_attribute_name(:precision_type) %></th>
+        <th class="text-end"><%= t('shared.actions') %></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% collection.each do |item| %>
+        <%= render 'row', item: %>
+      <% end %>
+    </tbody>
+  </table>
+</div>
+
+<div class="table-pagination">
+  <%= paginate collection %>
+</div>

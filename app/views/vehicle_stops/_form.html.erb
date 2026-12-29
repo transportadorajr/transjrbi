@@ -1,0 +1,35 @@
+<%# locals: (vehicle_stop_form:) %>
+
+<div class="card form-card">
+  <div class="form-card-header">
+    <p class="form-card-title"><%= t('vehicle_stops.form.title') %></p>
+    <p class="form-card-subtitle"><%= t('vehicle_stops.form.subtitle') %></p>
+  </div>
+  <%= simple_form_for(vehicle_stop_form, url: vehicle_stop_form_url(vehicle_stop_form)) do |f| %>
+    <div class="form-card-body">
+      <div class="row g-3">
+        <div class="col-12 col-lg-6">
+          <%= f.input :plate, as: :select, collection: vehicle_stop_form.available_plates, required: true, input_html: { class: 'form-select' } %>
+        </div>
+        <div class="col-12 col-lg-6">
+          <%= f.input :kind_type, as: :select, collection: VehicleStop.enum_options_for_select(:kind_type), required: true,
+                                  input_html: { class: 'form-select' } %>
+        </div>
+        <div class="col-12">
+          <%= f.input :customer_name, as: :string, required: true, input_html: { class: 'form-control', autocomplete: :off } %>
+        </div>
+        <div class="col-12 col-lg-6">
+          <%= f.input :arrived_at, as: :datetime, html5: true, required: true, input_html: { class: 'form-control' } %>
+        </div>
+        <div class="col-12 col-lg-6">
+          <%= f.input :left_at, as: :datetime, html5: true, required: true, input_html: { class: 'form-control' } %>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-card-footer">
+      <%= f.button :submit, vehicle_stop_form_submit_label(vehicle_stop_form), class: 'btn btn-primary btn-primary-action px-4 btn-round' %>
+      <%= link_to t('helpers.links.cancel'), vehicle_stops_path, class: 'btn btn-outline-secondary px-4 btn-round' %>
+    </div>
+  <% end %>
+</div>

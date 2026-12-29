@@ -5,9 +5,10 @@ que precisam ser carregadas, a data de carregamento e o motorista encaminhado pa
 Ela fica no menu **Logística > Programação de embarques** e aparece para quem tem permissão de
 Programação de embarques.
 
-A tela tem quatro abas: **Frota agora**, com a posição de cada caminhão e se ele já tem carga,
+A tela tem cinco abas: **Frota agora**, com a posição de cada caminhão e se ele já tem carga,
 **Cargas**, com toda a programação, **Encaminhamento**, com as cargas abertas que ainda precisam de
-motorista e veículo, e **Onde estarão**, com as regiões onde os caminhões vão descarregar.
+motorista e veículo, **Onde estarão**, com as regiões onde os caminhões vão descarregar, e **Tempos**,
+com quanto tempo cada caminhão ficou no embarque e na descarga.
 
 ## Frota agora
 
@@ -23,6 +24,8 @@ Para cada caminhão aparecem:
 - a situação: **Em viagem**, **Na base** ou **Sem viagem**, e o aviso **Em manutenção** quando há ordem
   de serviço aberta;
 - a **Próxima carga**, com o cliente e a data de carregamento, ou **Sem carga** em vermelho.
+
+Quando o caminhão está no cliente, a posição mostra também há quanto tempo, como **Na descarga há 3h20**.
 
 No celular, a próxima carga aparece abaixo da posição, e o destino e a previsão não aparecem.
 
@@ -224,3 +227,30 @@ No botão de filtros é possível escolher outro período, o cliente, o número 
 fechou a carga, o responsável e a situação. Os quadros no topo contam as cargas abertas, encaminhadas e canceladas do filtro
 escolhido. A lista pode ser exportada em PDF e em Excel; o Excel traz também uma aba com os
 caminhões a alocar.
+
+## Tempos
+
+A aba **Tempos** mostra quanto tempo cada caminhão ficou no **Embarque** e na **Descarga**, da chegada à
+saída, contando fila e pernoite no local. Os quadros no topo mostram o tempo médio de cada um, só com as
+paradas já encerradas.
+
+O sistema acompanha o rastreador e descobre o cliente pelo remetente e pelo destinatário do CT-e. A
+coluna **Precisão** diz quanto confiar em cada tempo:
+
+- **No endereço**: o caminhão parou a até 2 km do endereço do cliente.
+- **Aproximado (cidade)**: ele não foi visto no endereço, e o tempo é o da parada mais longa na cidade.
+- **Ajuste manual**: alguém da equipe incluiu ou corrigiu o tempo. O nome da pessoa aparece junto.
+
+A lista abre com os últimos 30 dias. No botão de filtros dá para mudar o período e escolher cliente, placa
+e tipo, e a lista pode ser exportada em Excel.
+
+Para corrigir um tempo já encerrado, toque no lápis (**Ajustar**). Para incluir um que não apareceu, toque
+em **Incluir tempo**. O rastreador não altera o que foi ajustado.
+
+- A posição chega a cada 15 minutos, então a chegada e a saída podem variar cerca de 15 minutos.
+- Paradas com menos de 30 minutos e as feitas na base não contam.
+- Quando o caminhão muda de lugar dentro do mesmo cliente, da fila para a doca por exemplo, o tempo é um só,
+  se ele voltar a parar em até 2 horas. Em paradas aproximadas pela cidade, isso não acontece.
+- No embarque, o CT-e costuma sair só depois da carga. Até lá, o sistema usa a cidade de origem da carga
+  encaminhada.
+- Só entram os cavalos próprios com rastreador, a partir da data em que a aba foi lançada.

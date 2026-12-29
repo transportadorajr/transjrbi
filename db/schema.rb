@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_28_204925) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_29_013928) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -63,6 +63,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_204925) do
   create_enum "time_card_day_status_type", ["worked", "absence", "day_off", "holiday", "medical_certificate", "unrecorded"]
   create_enum "user_type", ["owner", "admin", "operator", "tv"]
   create_enum "vehicle_component_change_component_type", ["oil", "battery", "arla_filter"]
+  create_enum "vehicle_stop_kind_type", ["loading", "unloading"]
+  create_enum "vehicle_stop_precision_type", ["address", "city"]
+  create_enum "vehicle_stop_source_type", ["tracker", "manual"]
   create_enum "weekday_type", ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday"]
   create_enum "whatsapp_message_direction_type", ["received", "sent"]
   create_enum "whatsapp_message_provider_type", ["river_whatsapp", "evolution"]
@@ -1988,6 +1991,32 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_204925) do
     t.index ["tenant_id", "plate"], name: "index_vehicle_positions_on_tenant_id_and_plate", unique: true
   end
 
+  create_table "vehicle_stops", force: :cascade do |t|
+    t.bigint "tenant_id", null: false
+    t.string "plate", null: false
+    t.datetime "arrived_at", null: false
+    t.datetime "last_seen_at", null: false
+    t.datetime "left_at"
+    t.float "latitude"
+    t.float "longitude"
+    t.string "address"
+    t.enum "source_type", default: "tracker", null: false, enum_type: "vehicle_stop_source_type"
+    t.enum "kind_type", enum_type: "vehicle_stop_kind_type"
+    t.enum "precision_type", enum_type: "vehicle_stop_precision_type"
+    t.string "customer_name"
+    t.string "city"
+    t.string "state"
+    t.bigint "manifest_code"
+    t.bigint "adjusted_by_id"
+    t.datetime "adjusted_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["adjusted_by_id"], name: "index_vehicle_stops_on_adjusted_by_id"
+    t.index ["tenant_id", "arrived_at"], name: "index_vehicle_stops_on_tenant_id_and_arrived_at"
+    t.index ["tenant_id", "plate", "arrived_at"], name: "index_vehicle_stops_on_tenant_id_and_plate_and_arrived_at"
+    t.index ["tenant_id", "plate"], name: "index_vehicle_stops_on_ongoing_plate", unique: true, where: "(left_at IS NULL)"
+  end
+
   create_table "whatsapp_devices", force: :cascade do |t|
     t.bigint "tenant_id", null: false
     t.bigint "user_id", null: false
@@ -2233,6 +2262,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_204925) do
   add_foreign_key "vehicle_component_changes", "tenants"
   add_foreign_key "vehicle_component_changes", "users", column: "created_by_id"
   add_foreign_key "vehicle_positions", "tenants"
+  add_foreign_key "vehicle_stops", "tenants"
+  add_foreign_key "vehicle_stops", "users", column: "adjusted_by_id", on_delete: :nullify
   add_foreign_key "whatsapp_devices", "tenants"
   add_foreign_key "whatsapp_devices", "users"
   add_foreign_key "whatsapp_messages", "tenants"

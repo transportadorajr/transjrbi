@@ -91,6 +91,9 @@ pt-BR:
       freight_split_rule:
         one: Regra de rateio
         other: Regras de rateio
+      vehicle_stop:
+        one: Parada
+        other: Paradas
       cargo_shipment:
         one: Carga programada
         other: Programação de embarques
@@ -516,6 +519,19 @@ pt-BR:
         status: Status
         activated_at: Ativada em
         freight_expenses: CT-es com comissão
+      vehicle_stop:
+        plate: Placa
+        arrived_at: Chegada
+        left_at: Saída
+        kind_type: Tipo
+        precision_type: Precisão
+        customer_name: Cliente
+        city: Cidade
+        state: UF
+        duration: Tempo
+        duration_hours: Tempo (horas)
+        adjusted_by: Ajustado por
+        adjusted_at: Ajustado em
       cargo_shipment:
         customer_name: Cliente tomador
         customer_code: CNPJ do cliente
@@ -1257,6 +1273,12 @@ pt-BR:
         macro_region_id: Macro região de origem
         truck_group_id: Tipo de conjunto
         dimension: Agrupar por
+      vehicle_stop_form:
+        plate: Placa
+        kind_type: Tipo
+        customer_name: Cliente
+        arrived_at: Chegada
+        left_at: Saída
       fleet_position_filter_form:
         search: Motorista ou placa
         shipment: Próxima carga
@@ -1988,6 +2010,13 @@ pt-BR:
               out_of_range: deve estar entre 0 e 100
             children_percentage:
               out_of_range: deve estar entre 0 e 100
+        vehicle_stop_form:
+          attributes:
+            arrived_at:
+              taken: 'coincide com outra parada deste caminhão: %{customer}, chegada em %{time}'
+            left_at:
+              before_arrival: deve ser posterior à chegada
+              in_the_future: não pode ser no futuro
         vacation_form:
           attributes:
             employee_id:
@@ -2209,6 +2238,13 @@ pt-BR:
         customer_request: Solicitação do cliente
         no_vehicle: Falta de veículo da JR
         other: Outro motivo
+    vehicle_stop:
+      kind_type:
+        loading: Embarque
+        unloading: Descarga
+      precision_type:
+        address: No endereço
+        city: Aproximado (cidade)
     evolution/account:
       connection_status_type:
         connecting: Conectando
@@ -2547,6 +2583,9 @@ pt-BR:
       commission_rule:
         create: Cadastrar Regra
         update: Salvar Alterações
+      vehicle_stop:
+        create: Incluir Tempo
+        update: Salvar Alterações
       cargo_shipment:
         create: Cadastrar Carga
         update: Salvar Alterações
@@ -2736,6 +2775,8 @@ pt-BR:
         activate: Ativar
         deactivate: Inativar
         destroy: Excluir
+      vehicle_stop:
+        edit: Ajustar
       cargo_shipment:
         show: Visualizar
         edit: Alterar
@@ -6353,6 +6394,7 @@ pt-BR:
       fleet: Frota agora
       shipments: Cargas
       forwardings: Encaminhamento
+      stops: Tempos
       destinations: Onde estarão
     history:
       created: Cadastro da carga
@@ -6511,6 +6553,39 @@ pt-BR:
       driver_hint: Apenas um motorista por carga.
       plate_hint: Obrigatória para o motorista da frota.
       submit: Salvar encaminhamento
+  vehicle_stops:
+    index:
+      title: Tempos
+      subtitle: Quanto tempo cada caminhão ficou no embarque e na descarga.
+      stops: Paradas
+      no_stops: Nenhuma parada encontrada para este filtro.
+      new_vehicle_stop: Incluir tempo
+    new:
+      title: Incluir tempo
+      back: Voltar para os tempos
+    edit:
+      title: Ajustar tempo
+      back: Voltar para os tempos
+    create:
+      success: Tempo incluído com sucesso.
+    update:
+      success: Tempo ajustado com sucesso.
+    form:
+      title: Dados da parada
+      subtitle: O ajuste fica registrado com o seu nome e não é alterado pelo rastreador.
+    filters:
+      arrived_from: Chegada de
+      arrived_until: Chegada até
+    counters:
+      total: Paradas
+      loading: Tempo médio no embarque
+      unloading: Tempo médio na descarga
+    current:
+      loading: No embarque há %{duration}
+      unloading: Na descarga há %{duration}
+    duration: '%{hours}h%{minutes}'
+    ongoing: No local
+    adjusted: Ajuste manual
   fleet_positions:
     index:
       title: Frota agora
