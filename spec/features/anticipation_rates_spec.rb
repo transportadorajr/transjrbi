@@ -83,8 +83,13 @@ describe 'Anticipation rates' do
         visit anticipation_rates_path(customer_group_id: usiminas.id, sort: 'valid_from', direction: 'asc')
 
         expect(tenant.anticipation_rates.count).to eq(4)
-        expect(html_table_to_rows.drop(1).map { |row| row.first(2) }).to eq(
-          [['USIMINAS', '01/10/2026'], ['USIMINAS', '01/12/2026'], ['USIMINAS', '01/01/2027']],
+        expect(html_table_to_rows).to eq(
+          [
+            headers,
+            ['USIMINAS', '01/10/2026', '1,23608%', 'Encerrada', 'Opções Visualizar Alterar Excluir'],
+            ['USIMINAS', '01/12/2026', '1,3%', 'Vigente', 'Opções Visualizar Alterar Excluir'],
+            ['USIMINAS', '01/01/2027', '0%', 'Agendada', 'Opções Visualizar Alterar Excluir'],
+          ],
         )
       end
 
@@ -192,8 +197,10 @@ describe 'Anticipation rates' do
       visit anticipation_rates_path
       use_mobile_screen
 
-      expect(page).to have_css('th', text: 'TAXA POR CT-E')
-      expect(page).to have_no_css('th', text: 'VIGENTE A PARTIR DE')
+      expect(AnticipationRate.count).to eq(1)
+      expect(page).to have_css('th', text: 'GRUPO DE CLIENTES')
+      expect(page).to have_css('th', text: 'VIGENTE A PARTIR DE')
+      expect(page).to have_no_css('th', text: 'TAXA POR CT-E')
       expect(page.evaluate_script('document.documentElement.scrollWidth <= window.innerWidth')).to be(true)
     end
 

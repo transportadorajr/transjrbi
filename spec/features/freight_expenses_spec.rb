@@ -540,9 +540,19 @@ describe 'Freight expenses' do
 
       click_on '78001'
 
-      expect(dl_to_hash('#transport_document_net_freight')).to include(
+      expect(dl_to_hash('#transport_document_net_freight')).to eq(
         'Frete bruto' => 'R$ 10.000,00',
+        '(−) Comissões' => 'R$ 0,00',
+        '(−) Custos por tonelada' => 'R$ 0,00',
+        '(−) Seguro nacional da carga' => 'R$ 0,00',
+        '(−) Seguro internacional da carga (com IOF)' => 'R$ 0,00',
+        '(−) Forro de lona' => 'R$ 0,00',
+        '(−) Combustível' => 'R$ 0,00',
+        '(−) ICMS antecipado com guia pendente' => 'R$ 0,00',
+        '(−) Frete do terceiro' => 'R$ 0,00',
         '(−) Antecipação bancária' => 'R$ 123,61',
+        '(−) Despesas do frete na Atua' => 'R$ 0,00',
+        '(−) Pedágio' => 'R$ 0,00',
         '(=) Frete líquido' => 'R$ 9.876,39',
       )
     end
