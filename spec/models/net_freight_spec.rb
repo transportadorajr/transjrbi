@@ -73,6 +73,19 @@ RSpec.describe NetFreight do
     end
   end
 
+  context 'with the employer INSS of a third party driver' do
+    before { create(:freight_expense, :employer_inss, tenant:, transport_document: document, amount_cents: 21_678) }
+
+    it 'subtracts it, with the same net freight in the card and in the listings' do
+      documents = tenant.atua_transport_documents.where(id: document.id)
+      net_freight = described_class.for(documents)
+
+      expect(net_freight.employer_inss).to eq(Money.from_cents(21_678))
+      expect(net_freight.net).to eq(Money.from_cents(529_235))
+      expect(documents.with_freight_totals.first[:net_cents]).to eq(529_235)
+    end
+  end
+
   context 'with an Atua expense apportioned between a transport document of the trip and another one' do
     let!(:toll) { create(:atua_expense, tenant:, total_cents: 60_000, transport_document_codes: [1, 2]) }
 

@@ -512,6 +512,26 @@ describe 'Freight expenses' do
     end
   end
 
+  context 'with the employer INSS of a Gerdau third party driver' do
+    let!(:owner) { create(:user, tenant:, user_type: :owner) }
+    let!(:document) do
+      create(:atua_transport_document, tenant:, number: '76197', taker_name: 'GERDAU ACOS LONGOS', issued_at: Time.zone.local(2026, 12, 16, 10))
+    end
+    let!(:employer_inss) { create(:freight_expense, :employer_inss, tenant:, transport_document: document, base_cents: 21_678, amount_cents: 21_678) }
+
+    before { login_as(owner, scope: :user) }
+
+    scenario 'lists the employer INSS with its own description' do
+      visit freight_expenses_path(kind: 'employer_inss')
+
+      expect(tenant.freight_expenses.employer_inss.count).to eq(1)
+      expect(html_table_to_rows.drop(1)).to eq(
+        [['76197', '16/12/2026 10:00', 'GERDAU ACOS LONGOS', 'INSS patronal do terceiro',
+          'Gerdau — INSS patronal do contrato de frete do motorista terceiro, informado na Atua', 'R$ 216,78', '-', 'R$ 216,78', '']],
+      )
+    end
+  end
+
   context 'with the bank anticipation of the Usiminas freights' do
     let!(:owner) { create(:user, tenant:, user_type: :owner) }
     let!(:transport_documents_resource) { create(:resource, name: 'CT-es', slug: 'transport_documents') }
@@ -551,6 +571,7 @@ describe 'Freight expenses' do
         '(−) ICMS antecipado com guia pendente' => 'R$ 0,00',
         '(−) Frete do terceiro' => 'R$ 0,00',
         '(−) Antecipação bancária' => 'R$ 123,61',
+        '(−) INSS patronal do terceiro' => 'R$ 0,00',
         '(−) Despesas do frete na Atua' => 'R$ 0,00',
         '(−) Pedágio' => 'R$ 0,00',
         '(=) Frete líquido' => 'R$ 9.876,39',

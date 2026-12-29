@@ -29,6 +29,7 @@ describe 'Advance ICMS provision' do
       '(−) ICMS antecipado com guia pendente' => 'R$ 86,81',
       '(−) Frete do terceiro' => 'R$ 0,00',
       '(−) Antecipação bancária' => 'R$ 0,00',
+      '(−) INSS patronal do terceiro' => 'R$ 0,00',
       '(−) Despesas do frete na Atua' => 'R$ 0,00',
       '(=) Frete líquido' => 'R$ 636,62',
     )
@@ -63,6 +64,7 @@ describe 'Advance ICMS provision' do
         '(−) ICMS antecipado com guia pendente' => 'R$ 0,00',
         '(−) Frete do terceiro' => 'R$ 0,00',
         '(−) Antecipação bancária' => 'R$ 0,00',
+        '(−) INSS patronal do terceiro' => 'R$ 0,00',
         '(−) Despesas do frete na Atua' => 'R$ 86,81',
         '(=) Frete líquido' => 'R$ 636,62',
       )

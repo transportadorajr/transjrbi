@@ -18,17 +18,34 @@ RSpec.describe AnticipationRates::BackfillCommand do
     end
 
     it 'can run again without duplicating or changing the rate' do
-      rate = described_class.call(tenant)
+      rate = described_class.call(tenant).sole
       rate.update!(percentage: BigDecimal('1.5'))
 
-      expect { expect(described_class.call(tenant)).to eq(rate) }.not_to change(AnticipationRate, :count)
+      expect { expect(described_class.call(tenant)).to be_empty }.not_to change(AnticipationRate, :count)
       expect(rate.reload.percentage).to eq(BigDecimal('1.5'))
     end
   end
 
-  it 'creates nothing for a tenant without the Usiminas group' do
-    create(:customer_group, tenant:, name: 'GERDAU')
+  context 'with the Usiminas rate already registered and the Gerdau group' do
+    let!(:usiminas_rate) { create(:anticipation_rate, tenant:, customer_group: create(:customer_group, tenant:, name: 'USIMINAS')) }
+    let!(:gerdau) { create(:customer_group, tenant:, name: 'GERDAU') }
+    let!(:document) do
+      create(:atua_customer, tenant:, code: 6678, customer_group: gerdau)
+      create(:atua_transport_document, tenant:, taker_code: 6678, freight_cents: 1_000_000, issued_at: Time.zone.local(2025, 12, 2, 8))
+    end
 
-    expect { expect(described_class.call(tenant)).to be_nil }.not_to change(AnticipationRate, :count)
+    it 'creates only the Gerdau rate of 1.30% and discounts it' do
+      expect { described_class.call(tenant) }.to change(AnticipationRate, :count).by(1)
+
+      expect(gerdau.anticipation_rates.sole).to have_attributes(tenant:, valid_from: Date.new(2025, 12, 2), percentage: BigDecimal('1.3'))
+      expect(usiminas_rate.reload.percentage).to eq(BigDecimal('1.23608'))
+      expect(document.freight_expenses.anticipation.sole.amount_cents).to eq(13_000)
+    end
+  end
+
+  it 'creates nothing for a tenant without the anticipated groups' do
+    create(:customer_group, tenant:, name: 'ALAMEDA')
+
+    expect { expect(described_class.call(tenant)).to be_empty }.not_to change(AnticipationRate, :count)
   end
 end

@@ -20,6 +20,7 @@ module FreightExpensesHelper
     return freight_expense_truck_group(freight_expense.truck_group) if freight_expense.fuel?
     return t('freight_expenses.advance_icms_detail') if freight_expense.advance_icms?
     return t('freight_expenses.third_party_freight_detail') if freight_expense.third_party_freight?
+    return t('freight_expenses.employer_inss_detail') if freight_expense.employer_inss?
     return freight_expense_anticipation_rate(freight_expense.anticipation_rate) if freight_expense.anticipation?
 
     freight_expense_rule(freight_expense)
@@ -99,7 +100,7 @@ module FreightExpensesHelper
     return insurance_percentage(freight_expense.percentage) if freight_expense.insurance?
     return anticipation_percentage(freight_expense.anticipation_percentage) if freight_expense.anticipation?
     return truck_group_fuel_percentage(freight_expense.percentage) if freight_expense.fuel?
-    return t('tax.blank') if freight_expense.advance_icms? || freight_expense.third_party_freight?
+    return t('tax.blank') if freight_expense.advance_icms? || freight_expense.third_party_freight? || freight_expense.employer_inss?
     return t('freight_expenses.per_transport_document', rate: tax_money(freight_expense.rate)) if freight_expense.tarp_lining?
 
     commission_percentage(freight_expense.percentage)

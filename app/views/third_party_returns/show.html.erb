@@ -22,10 +22,14 @@
   <p class="small text-body-secondary mb-3"><%= t('.description') %></p>
 
   <%= third_party_return_notice(@dashboard) %>
+  <%= third_party_return_icms_notice(@dashboard) %>
 
   <div class="row g-2 g-md-3 mb-4 counter-grid-compact">
     <%= counter_card(:primary, t('.gross'), tax_money(@dashboard.total.gross), col_class: 'col-6 col-xl-3') %>
     <%= counter_card(:orange, t('.paid'), tax_money(@dashboard.total.paid), col_class: 'col-6 col-xl-3', icon: :truck) %>
+    <%= counter_card(:purple, t('.icms'), tax_money(@dashboard.total.icms), col_class: 'col-6 col-xl-3', icon: :receipt) %>
+    <%= counter_card(:pink, t('.employer_inss'), tax_money(@dashboard.total.employer_inss), col_class: 'col-6 col-xl-3', icon: :'shield-check') %>
+    <%= counter_card(:cyan, t('.anticipation'), tax_money(@dashboard.total.anticipation), col_class: 'col-6 col-xl-3', icon: :bank) %>
     <%= counter_card(:teal, t('.profit'), tax_money(@dashboard.total.profit), col_class: 'col-6 col-xl-3', icon: :'piggy-bank') %>
     <%= counter_card(:dark, t('.margin'), third_party_return_percentage(@dashboard.total.margin), col_class: 'col-6 col-xl-3') %>
   </div>

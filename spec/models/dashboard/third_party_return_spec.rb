@@ -90,4 +90,35 @@ RSpec.describe Dashboard::ThirdPartyReturn do
         .to eq([['76391', 159_395, true], ['76390', 124_184, false], ['76197', 41_423, false], ['76196', 101_455, false]])
     end
   end
+
+  context 'with the ICMS guides, the employer INSS and the bank anticipation of the third party loads' do
+    let!(:with_guide) { create_document(number: '76196', plate: 'MAM5101', freight_cents: 378_388, paid_cents: 276_933, icms_cents: 45_407) }
+    let!(:with_pending_guide) { create_document(number: '76390', plate: 'BOO1099', freight_cents: 439_932, paid_cents: 315_748, icms_cents: 52_792) }
+
+    before do
+      create(:own_fleet, tenant:, plates: %w[NLP6A36])
+      guide = create(:atua_expense, tenant:, history_code: 503, total_cents: 87_407)
+      unloading = create(:atua_expense, tenant:, history_code: 72, total_cents: 14_890)
+      removed_guide = create(:atua_expense, tenant:, history_code: 503, total_cents: 9_999, removed_from_atua_at: Time.current)
+      [guide, unloading, removed_guide].each { |expense| create(:atua_expense_allocation, expense:, transport_document: with_guide) }
+      create(:freight_expense, :advance_icms, tenant:, transport_document: with_pending_guide, amount_cents: 52_792)
+      create(:freight_expense, :employer_inss, tenant:, transport_document: with_guide, amount_cents: 11_077)
+      create(:freight_expense, :anticipation, tenant:, transport_document: with_guide, amount_cents: 4_919)
+    end
+
+    it 'subtracts the paid guide, the pending guide and the other costs from the return' do
+      expect(dashboard.total).to have_attributes(
+        gross: Money.from_cents(818_320), paid: Money.from_cents(592_681), icms: Money.from_cents(140_199), pending_icms: Money.from_cents(52_792),
+        employer_inss: Money.from_cents(11_077), anticipation: Money.from_cents(4_919), profit: Money.from_cents(69_444), margin: BigDecimal('8.5')
+      )
+      expect(dashboard.documents_list.to_h { |document| [document.number, document.profit.cents] }).to eq('76196' => -1_948, '76390' => 71_392)
+    end
+
+    it 'sorts the plates by each cost' do
+      expect(dashboard.sorted_rows('icms', 'desc').map(&:plate)).to eq(%w[MAM5101 BOO1099])
+      expect(dashboard.sorted_rows('employer_inss', 'asc').map(&:plate)).to eq(%w[BOO1099 MAM5101])
+      expect(dashboard.sorted_rows('anticipation', 'desc').map(&:plate)).to eq(%w[MAM5101 BOO1099])
+      expect(dashboard.sorted_rows(nil, nil).map(&:plate)).to eq(%w[BOO1099 MAM5101])
+    end
+  end
 end
