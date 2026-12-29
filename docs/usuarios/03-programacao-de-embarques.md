@@ -5,9 +5,42 @@ que precisam ser carregadas, a data de carregamento e o motorista encaminhado pa
 Ela fica no menu **Logística > Programação de embarques** e aparece para quem tem permissão de
 Programação de embarques.
 
-A tela tem três abas: **Cargas**, com toda a programação, **Encaminhamento**, com as cargas
-abertas que ainda precisam de motorista e veículo, e **Onde estarão**, com as regiões onde os
-caminhões vão descarregar.
+A tela tem quatro abas: **Frota agora**, com a posição de cada caminhão e se ele já tem carga,
+**Cargas**, com toda a programação, **Encaminhamento**, com as cargas abertas que ainda precisam de
+motorista e veículo, e **Onde estarão**, com as regiões onde os caminhões vão descarregar.
+
+## Frota agora
+
+A aba **Frota agora** mostra onde está cada caminhão da frota e se a próxima carga já foi encaminhada.
+Os caminhões **sem carga** aparecem primeiro: antes os que estão sem viagem, depois os que chegam mais
+cedo.
+
+Para cada caminhão aparecem:
+
+- o motorista, a placa e o tipo de conjunto;
+- a **Posição atual**, com a hora em que o rastreador enviou e se ele está **Andando** ou **Parado**;
+- o destino da viagem e a previsão de chegada;
+- a situação: **Em viagem**, **Na base** ou **Sem viagem**, e o aviso **Em manutenção** quando há ordem
+  de serviço aberta;
+- a **Próxima carga**, com o cliente e a data de carregamento, ou **Sem carga** em vermelho.
+
+No celular, a próxima carga aparece abaixo da posição, e o destino e a previsão não aparecem.
+
+Os quadros no topo contam os caminhões do filtro escolhido. No botão de filtros dá para buscar por
+motorista ou placa e escolher com ou sem carga, a situação, a região e o tipo de conjunto. A lista pode
+ser exportada em Excel e se atualiza sozinha a cada 5 minutos.
+
+Para dar uma carga a um caminhão, toque no ícone de caminhão (**Encaminhar carga**). Ele aparece quando
+o caminhão está sem carga e o motorista tem cadastro de funcionário. Em viagem, o destino também precisa
+estar em uma região cadastrada; sem viagem, o motorista não pode estar de folga, afastado ou de férias.
+
+- Entram os cavalos próprios com rastreador ou em viagem. Terceiros não entram.
+- **Na base** conta só quem está na base e sem viagem aberta.
+- Sem viagem aberta, o motorista mostrado é o da carga encaminhada ou o da última viagem do caminhão nos
+  últimos 60 dias. Se ele já saiu com outro caminhão, aparece **Sem motorista**.
+- A região é a do destino da viagem ou, sem viagem, a da cidade onde o caminhão está.
+- **Sinal atrasado** quer dizer que o rastreador não envia a posição há mais de 2 horas.
+- A carga que já está no caminhão não conta como próxima carga.
 
 ## Cadastrar uma carga
 

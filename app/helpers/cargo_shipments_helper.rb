@@ -183,7 +183,8 @@ module CargoShipmentsHelper
   end
 
   def cargo_shipment_tabs(active)
-    tabs = { shipments: cargo_shipments_path, forwardings: cargo_shipment_forwardings_path, destinations: truck_destinations_path }
+    tabs = { fleet: fleet_positions_path, shipments: cargo_shipments_path, forwardings: cargo_shipment_forwardings_path,
+             destinations: truck_destinations_path }
 
     tag.ul(class: 'nav nav-pills screen-tabs mb-3', id: 'cargo_shipment_tabs') do
       safe_join(tabs.map do |tab, path|
@@ -355,9 +356,11 @@ module CargoShipmentsHelper
   end
 
   def cargo_supply_shipment(row)
-    return if row.shipment.nil?
+    cargo_supply_shipment_label(row.shipment) if row.shipment
+  end
 
-    t('cargo_shipments.supply.shipment', customer: row.shipment.customer_name, date: l(row.shipment.loading_on))
+  def cargo_supply_shipment_label(shipment)
+    t('cargo_shipments.supply.shipment', customer: shipment.customer_name, date: l(shipment.loading_on))
   end
 
   def cargo_supply_subtitle(supply)

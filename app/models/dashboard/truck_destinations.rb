@@ -1,7 +1,5 @@
 module Dashboard
   class TruckDestinations
-    DAYS_LOADED_BEFORE_TRIP = 3.days
-    DAYS_LOADED_AFTER_TRIP = 1.day
     SORT_VALUES = {
       'driver' => ->(row) { I18n.transliterate(row.driver_name.to_s).downcase },
       'arrival' => ->(row) { row.expected_on || row.started_on },
@@ -89,41 +87,33 @@ module Dashboard
 
     def trip_rows
       trips.map do |trip|
-        shipment = shipments_by_trip[trip]
+        shipment = fleet_shipments.carried_by(trip)
 
         build_row(trip:, shipment:, driver_code: trip.driver_code, driver_name: trip.driver_name, employee: trip.employee, plate: trip.plate,
-                  truck_group: trip.truck_group || truck_group_for(trip.plate), city: trip.destination_city, state: trip.destination_state,
+                  truck_group: trip.truck_group || plate_truck_groups.for(trip.plate), city: trip.destination_city, state: trip.destination_state,
                   macro_region: trip.macro_region, started_on: trip.started_on)
       end
     end
 
     def shipment_rows
-      upcoming_shipments.map do |shipment|
+      fleet_shipments.upcoming.map do |shipment|
         city = shipment.destination_city
         state = shipment.destination_state
 
         build_row(trip: nil, shipment:, driver_code: nil, driver_name: shipment.employee.display_name, employee: shipment.employee,
-                  plate: shipment.plate, truck_group: truck_group_for(shipment.plate), city:, state:,
+                  plate: shipment.plate, truck_group: plate_truck_groups.for(shipment.plate), city:, state:,
                   macro_region: (MacroRegion.for_origin(macro_regions, city, state) if city), started_on: shipment.loading_on)
       end
     end
 
     def build_row(trip:, shipment:, employee:, started_on:, **attributes)
       estimated_at = trip&.position&.estimated_arrival_at
-      expected_on = [shipment&.delivery_on, estimated_at&.to_date].compact.max
+      expected_on = fleet_shipments.expected_on(trip, shipment)
 
       Row.new(**attributes, trip:, shipment:, employee:, started_on:, expected_on:,
                             arrival_on: expected_on && [expected_on, date].max,
                             arrival_at: (estimated_at if estimated_at && estimated_at.to_date == expected_on),
-                            return_shipment: return_shipment_for(employee, shipment, expected_on, started_on))
-    end
-
-    def return_shipment_for(employee, shipment, expected_on, started_on)
-      shipments_of(employee).find do |candidate|
-        next if candidate == shipment
-
-        expected_on ? candidate.loading_on >= expected_on : candidate.loading_on > started_on
-      end
+                            return_shipment: fleet_shipments.next_for(employee, carried: shipment, expected_on:, started_on:))
     end
 
     def trips
@@ -132,42 +122,6 @@ module Dashboard
 
     def own_plates
       @own_plates ||= tenant.atua_vehicles.own_fleet.pluck(:plate).to_set
-    end
-
-    def shipments_by_trip
-      @shipments_by_trip ||= trips.index_with { |trip| shipments_of(trip.employee).reverse.find { |shipment| same_haul?(trip, shipment) } }
-    end
-
-    def same_haul?(trip, shipment)
-      shipment.destination_state == trip.destination_state &&
-        shipment.loading_on.between?(trip.started_on - DAYS_LOADED_BEFORE_TRIP, trip.started_on + DAYS_LOADED_AFTER_TRIP)
-    end
-
-    def upcoming_shipments
-      trips_by_employee = trips.select(&:employee).index_by { |trip| trip.employee.id }
-
-      (shipments - shipments_by_trip.values).select do |shipment|
-        trip = trips_by_employee[shipment.employee_id]
-        shipment.in_progress? && (trip.nil? || shipment.loading_on > trip.started_on)
-      end
-    end
-
-    def shipments
-      @shipments ||= tenant.cargo_shipments.not_canceled.where.not(employee_id: nil).where(loading_on: earliest_loading_on..)
-        .preload(:employee).order(:loading_on, :id).to_a
-    end
-
-    def earliest_loading_on
-      ongoing = tenant.cargo_shipments.not_canceled.where.not(employee_id: nil).where(delivery_on: date..).minimum(:loading_on)
-
-      [ongoing, trips.map(&:started_on).min, date].compact.min - DAYS_LOADED_BEFORE_TRIP
-    end
-
-    def shipments_of(employee)
-      return [] if employee.nil?
-
-      @shipments_by_employee ||= shipments.group_by(&:employee_id)
-      @shipments_by_employee.fetch(employee.id, [])
     end
 
     def open_shipments_by_region
@@ -179,24 +133,12 @@ module Dashboard
       @macro_regions ||= tenant.macro_regions.activated.preload(:cities).to_a
     end
 
-    def truck_groups
-      @truck_groups ||= tenant.truck_groups.activated.order(:id).to_a
+    def fleet_shipments
+      @fleet_shipments ||= FleetShipments.new(tenant:, trips:, date:)
     end
 
-    def truck_group_for(plate)
-      return if plate.blank?
-
-      by_plate = truck_groups.find { |truck_group| truck_group.plates.include?(plate) }
-      by_plate || (TruckGroup.for_document(truck_groups, plate:, axles: axles_by_plate[plate]) if axles_by_plate[plate])
-    end
-
-    def axles_by_plate
-      @axles_by_plate ||= tenant.atua_transport_documents.active.not_canceled.where(plate: known_plates).where.not(axles: nil)
-        .select('DISTINCT ON (plate) plate, axles').order(:plate, issued_at: :desc).to_h { |document| [document.plate, document.axles] }
-    end
-
-    def known_plates
-      (trips.map(&:plate) + shipments.map(&:plate)).compact_blank.uniq
+    def plate_truck_groups
+      @plate_truck_groups ||= PlateTruckGroups.new(tenant:, plates: trips.map(&:plate) + fleet_shipments.plates)
     end
   end
 end

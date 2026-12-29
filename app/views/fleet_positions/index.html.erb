@@ -1,0 +1,33 @@
+<% content_for :title, t('.title') %>
+
+<%= tag.div class: 'page-shell', data: auto_refresh_data do %>
+  <%= page_header_tag t('.title'), subtitle: t('.subtitle') do %>
+    <%= link_to_filters('#filtersModal', class: 'btn btn-outline-secondary btn-round') %>
+    <%= xlsx_export_button %>
+  <% end %>
+
+  <%= cargo_shipment_tabs(:fleet) %>
+
+  <%= render 'filters' %>
+
+  <div class="row g-3 mb-4" id="fleet_position_counters">
+    <%= fleet_position_counters(@counts) %>
+  </div>
+
+  <div class="card table-card" id="fleet_positions">
+    <div class="table-card-header">
+      <div class="table-card-heading">
+        <p class="table-card-title"><%= t('.trucks') %></p>
+        <p class="table-card-subtitle"><%= t('shared.total_records', count: @trucks.total_count) %></p>
+      </div>
+      <%= sort_menu([[t('fleet_positions.columns.driver'), :driver], [t('fleet_positions.columns.arrival'), :arrival]]) %>
+    </div>
+    <div class="table-card-body">
+      <% if @trucks.any? %>
+        <%= render 'table', collection: @trucks %>
+      <% else %>
+        <%= render 'shared/no_content', message: t('.no_trucks') %>
+      <% end %>
+    </div>
+  </div>
+<% end %>
