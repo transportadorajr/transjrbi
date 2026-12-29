@@ -49,7 +49,9 @@ describe 'Work schedule day attachments', :hr, flipper: :hr do
       expect(page.evaluate_script('document.documentElement.scrollWidth <= window.innerWidth')).to be(true)
       certificate = MedicalCertificate.sole
       expect(certificate).to have_attributes(tenant:, employee: jose)
-      expect(certificate.work_schedule_days.order(:date).pluck(:date)).to eq((Date.new(2026, 11, 23)..Date.new(2026, 11, 25)).to_a)
+      expect(certificate.work_schedule_days.order(:date).pluck(:date, :kind_type, :leave_reason_type)).to eq(
+        (Date.new(2026, 11, 23)..Date.new(2026, 11, 25)).map { |date| [date, 'leave', 'medical_certificate'] },
+      )
       expect(certificate.attachments.sole).to have_attributes(filename: 'invoice.pdf', content_type: 'application/pdf', uploaded_by: owner)
     end
   end
@@ -81,6 +83,19 @@ describe 'Work schedule day attachments', :hr, flipper: :hr do
       expect([WorkScheduleDay.count, MedicalCertificate.count, Gallery::Item.count]).to eq([0, 0, 0])
     end
 
+    scenario 'explains why a day off does not accept a certificate' do
+      open_leave_form
+
+      within_modal('#work_schedule_day_modal') do
+        select 'Atestado médico', from: 'Motivo do afastamento'
+        attach_file 'Atestado (PDF ou JPG)', pdf
+        click_on 'Lançar'
+
+        expect(page).to have_text('O arquivo do atestado só pode ser anexado a um afastamento por atestado médico.')
+      end
+      expect([WorkScheduleDay.count, Gallery::Item.count]).to eq([0, 0])
+    end
+
     context 'when a leave was entered without its certificate' do
       let!(:days) { [23, 24].map { |day| create(:work_schedule_day, :leave, employee: jose, date: Date.new(2026, 11, day)) } }
 
@@ -92,6 +107,9 @@ describe 'Work schedule day attachments', :hr, flipper: :hr do
 
         within_modal('#work_schedule_day_entry_modal') do
           expect(page).to have_text('Nenhum arquivo anexado.')
+          click_on 'Anexar'
+          expect(page).to have_text('não pode ficar em branco')
+
           attach_file 'Atestado (PDF ou JPG)', text_file
           click_on 'Anexar'
           expect(page).to have_text('O arquivo notes.txt não é um PDF ou JPG.')
@@ -118,6 +136,10 @@ describe 'Work schedule day attachments', :hr, flipper: :hr do
 
       scenario 'removes only the file' do
         within_modal('#work_schedule_day_entry_modal') do
+          expect(dl_to_hash('#work_schedule_day_data')).to eq(
+            'Data' => '24/11/2026 (terça-feira)', 'Tipo' => 'Afastamento', 'Motivo do afastamento' => 'Atestado médico',
+            'Observações' => '-'
+          )
           expect(page).to have_link('invoice.pdf', href: work_schedule_day_attachment_path(day, attachment))
           accept_confirm('Tem certeza que deseja excluir o arquivo invoice.pdf?') do
             find("##{ActionView::RecordIdentifier.dom_id(attachment)} a[data-turbo-method='delete']").click
@@ -193,6 +215,9 @@ describe 'Work schedule day attachments', :hr, flipper: :hr do
                            { work_schedule_day: { employee_id: jose.id, kind_type: 'leave', start_on: '2026-11-24',
                                                   leave_reason_type: 'medical_certificate' } }
       end.to change(WorkScheduleDay, :count).by(1)
+
+      expect(WorkScheduleDay.sole).to have_attributes(tenant:, employee: jose, date: Date.new(2026, 11, 24), kind_type: 'leave',
+                                                      leave_reason_type: 'medical_certificate', medical_certificate: nil)
     end
   end
 

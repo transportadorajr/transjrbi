@@ -53,6 +53,6 @@ class WorkScheduleDayAttachmentsController < BaseController
   end
 
   def attachment_params
-    params.fetch(:medical_certificate_attachment, {}).permit(files: []).to_h.symbolize_keys
+    params.expect(medical_certificate_attachment: [{ files: [] }]).to_h.symbolize_keys
   end
 end

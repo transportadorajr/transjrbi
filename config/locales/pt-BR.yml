@@ -2011,8 +2011,8 @@ pt-BR:
               future: não pode ser um dia que ainda não terminou
         work_schedule_day_form:
           attributes:
-            certificate_files:
-              not_attachable: só pode ser anexado a um afastamento por atestado médico
+            base:
+              not_attachable: O arquivo do atestado só pode ser anexado a um afastamento por atestado médico.
             start_on:
               taken: 'já tem lançamento em: %{dates}'
               on_trip: 'cai em dia de viagem do motorista: %{dates}'

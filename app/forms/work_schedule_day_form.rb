@@ -82,7 +82,7 @@ class WorkScheduleDayForm < BaseForm
   end
 
   def certificate_files_must_be_valid
-    return errors.add(:certificate_files, :not_attachable) unless leave_reason_type_medical_certificate?
+    return errors.add(:base, :not_attachable) unless leave_reason_type_medical_certificate?
 
     merge_attachment_errors unless attachment_form.valid?
   end

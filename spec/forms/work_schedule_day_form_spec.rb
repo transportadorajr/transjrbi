@@ -54,7 +54,7 @@ RSpec.describe WorkScheduleDayForm do
 
         expect { expect(form.save).to be_falsey }.not_to change(WorkScheduleDay, :count)
         expect(form.errors.full_messages)
-          .to eq(['Atestado (PDF ou JPG) só pode ser anexado a um afastamento por atestado médico'])
+          .to eq(['O arquivo do atestado só pode ser anexado a um afastamento por atestado médico.'])
       end
 
       it 'enters nothing when the storage fails' do
