@@ -18,6 +18,18 @@ RSpec.describe Copilot::ExecuteToolCommand do
       expect(described_class.call(contact, 'duvidas_frequentes', { 'question' => 'comprovante' })[:status]).to eq(:ok)
     end
 
+    context 'with the next shipment of another driver' do
+      let!(:other_employee) { create(:employee, tenant:, driver: create(:driver, tenant:)) }
+
+      before { create(:cargo_shipment, tenant:, employee: other_employee, plate: 'BBB2B02', loading_on: 1.day.from_now) }
+
+      it 'does not let the arguments reach it' do
+        arguments = { 'plate' => 'BBB2B02', 'employee_id' => other_employee.id, 'driver_id' => other_employee.driver_id }
+
+        expect(described_class.call(contact, 'proxima_carga', arguments)).to include(status: :not_found, shipments: [])
+      end
+    end
+
     context 'with contacts of two tenants to call an attendant' do
       let!(:conversation) { create(:copilot_conversation, contact:) }
       let!(:attendant) { create(:copilot_contact, tenant:) }
@@ -69,7 +81,7 @@ RSpec.describe Copilot::ExecuteToolCommand do
     definitions = described_class.definitions
 
     expect(definitions.map(&:name)).to eq(described_class::TOOLS.keys)
-    expect(definitions.map { |tool| tool.parameters[:required] }).to eq([%w[plate number], %w[plate], %w[question], %w[reason]])
+    expect(definitions.map { |tool| tool.parameters[:required] }).to eq([%w[plate number], %w[plate], %w[plate], %w[question], %w[reason]])
     expect(definitions).to all(have_attributes(strict: true))
     expect(definitions.map(&:to_json).join).not_to include('Translation missing')
   end

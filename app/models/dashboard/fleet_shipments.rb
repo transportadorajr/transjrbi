@@ -26,11 +26,21 @@ module Dashboard
     end
 
     def next_for_driver(employee)
-      upcoming.find { |shipment| shipment.employee_id == employee.id } if employee
+      upcoming_for_driver(employee).first
     end
 
     def next_for_truck(plate, last_trip: nil)
-      upcoming.find { |shipment| shipment.plate == plate && (last_trip.nil? || loaded_after?(last_trip, shipment)) }
+      upcoming_for_truck(plate, last_trip:).first
+    end
+
+    def upcoming_for_driver(employee, last_trip: nil)
+      return [] if employee.nil?
+
+      loaded_after_trip(last_trip, upcoming.select { |shipment| shipment.employee_id == employee.id })
+    end
+
+    def upcoming_for_truck(plate, last_trip: nil)
+      loaded_after_trip(last_trip, upcoming.select { |shipment| shipment.plate == plate })
     end
 
     def upcoming
@@ -47,6 +57,10 @@ module Dashboard
     private
 
     attr_reader :tenant, :trips, :date
+
+    def loaded_after_trip(last_trip, candidates)
+      last_trip ? candidates.select { |shipment| loaded_after?(last_trip, shipment) } : candidates
+    end
 
     def shipments_by_trip
       @shipments_by_trip ||= trips.index_with do |trip|

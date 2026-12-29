@@ -1,8 +1,8 @@
 # Copiloto JR
 
 O **Copiloto JR** é o assistente da empresa no WhatsApp. Ele responde, a qualquer hora, perguntas
-sobre viagens, manutenção e dúvidas do dia a dia. Só os contatos cadastrados e ativos recebem dados da
-operação.
+sobre viagens, próximas cargas, manutenção e dúvidas do dia a dia. Só os contatos cadastrados e ativos
+recebem dados da operação.
 
 Quem cuida do Copiloto usa o menu **Copiloto JR**, no endereço **app**. Cada tela tem a sua própria
 permissão:
@@ -22,6 +22,8 @@ Basta mandar uma mensagem para o número do Copiloto, como em uma conversa norma
   CT-e 12345?".
 - **Manutenção:** "Quando é a próxima preventiva do ABC1D23?" ou "Tem ordem de serviço aberta para o
   meu caminhão?".
+- **Próxima carga:** "Qual é a minha próxima carga?" ou "Tem carga para mim amanhã?". A resposta vem da
+  [Programação de embarques](/programacao-de-embarques).
 - **Dúvidas do dia a dia:** "Como envio o comprovante de entrega?". A resposta vem das perguntas
   frequentes cadastradas pela empresa.
 - **Falar com uma pessoa:** escreva **atendente**. O Copiloto avisa os contatos administrativos, que
@@ -32,7 +34,7 @@ viagens dos últimos 30 dias e detalha até as 10 mais recentes. Para uma viagem
 número.
 
 O contato administrativo precisa informar a placa ou o número do CT-e ou do manifesto. Para
-manutenção, precisa informar a placa, a não ser que tenha uma **Placa padrão** no cadastro.
+manutenção e próxima carga, precisa informar a placa, a não ser que tenha uma **Placa padrão** no cadastro.
 
 A pergunta pode ser por texto, áudio ou foto, como a foto de um CT-e. O Copiloto não lê vídeos,
 documentos, contatos nem localização.
@@ -41,11 +43,14 @@ documentos, contatos nem localização.
 
 - Não informa valores em dinheiro.
 - Não mostra a um motorista os dados de outro motorista.
-- Ainda não informa a próxima carga.
+- Não aceita nem recusa uma carga: isso continua com a programação.
 - Não responde sobre assuntos fora do trabalho da empresa.
 
 Os dados de viagens vêm da última atualização do Atua. Uma viagem lançada há pouco pode ainda não
 aparecer.
+
+A próxima carga só aparece depois de **encaminhada** ao motorista na Programação de embarques. A carga que
+já está no caminhão e as cargas de terceiros não aparecem.
 
 ## Como cadastrar contatos
 
@@ -124,5 +129,7 @@ lido. Use-o só quando quiser parar o Copiloto ou trocar o celular.
   responder no dia seguinte.
 - **O Copiloto não encontrou a viagem:** confira a placa ou o número. Se a viagem tem mais de 30 dias, pergunte
   pelo número do CT-e ou do manifesto. O motorista só encontra as viagens dele.
+- **O Copiloto não encontrou a próxima carga:** veja se ela já foi encaminhada na Programação de embarques e se
+  o contato está ligado ao funcionário ou ao motorista certo.
 - **O Copiloto não responde ninguém:** veja se o número está **Conectado** e se a integração com a OpenAI
   está configurada em [Integrações](/integracoes).

@@ -41,4 +41,15 @@ RSpec.describe Dashboard::FleetShipments do
     expect(without_trips.next_for_truck('AAA1A01')).to eq(carried)
     expect(without_trips.next_for_truck('ZZZ1Z01')).to be_nil
   end
+
+  it 'lists every shipment of a driver or a plate that was not loaded in the last trip' do
+    without_trips = described_class.new(tenant:, trips: [])
+
+    expect(shipments.upcoming_for_driver(carioca)).to eq([early, later])
+    expect(shipments.upcoming_for_driver(nil)).to eq([])
+    expect(without_trips.upcoming_for_driver(carioca)).to eq([carried, early, later])
+    expect(without_trips.upcoming_for_driver(carioca, last_trip: manifest)).to eq([early, later])
+    expect(without_trips.upcoming_for_truck('AAA1A01', last_trip: manifest)).to eq([early, later])
+    expect(without_trips.upcoming_for_truck('ZZZ1Z01')).to eq([])
+  end
 end
