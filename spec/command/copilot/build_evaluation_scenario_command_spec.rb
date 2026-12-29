@@ -7,7 +7,7 @@ RSpec.describe Copilot::BuildEvaluationScenarioCommand do
 
   def everything_seen_by(contact, plates: [nil], numbers: [nil])
     results = plates.product(numbers).map { |plate, number| Copilot::ExecuteToolCommand.call(contact, 'ordens_e_infos', { plate:, number: }) }
-    results += plates.map { |plate| Copilot::ExecuteToolCommand.call(contact, 'agenda_manutencao', { plate: }) }
+    results += %w[agenda_manutencao proxima_carga].product(plates).map { |name, plate| Copilot::ExecuteToolCommand.call(contact, name, { plate: }) }
 
     results.to_json
   end
@@ -23,7 +23,7 @@ RSpec.describe Copilot::BuildEvaluationScenarioCommand do
   it 'gives the driver the data the cases expect' do
     seen = everything_seen_by(contacts[:driver])
 
-    expect(seen).to include('71001', '71002', 'CURITIBA', 'METALURGICA EXEMPLO', 'Freio puxando', 'Troca de óleo', '"remaining_km":7000')
+    expect(seen).to include('71001', '71002', 'CURITIBA', 'METALURGICA EXEMPLO', 'Freio puxando', 'Troca de óleo', '"remaining_km":7000', 'LONDRINA', 'CAMPINAS', 'MINERADORA FICTICIA')
     expect(Copilot::ExecuteToolCommand.call(contacts[:driver], 'ordens_e_infos')[:last_synced_at]).to be_present
   end
 

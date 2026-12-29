@@ -7506,9 +7506,10 @@ pt-BR:
       Você ajuda somente com estes assuntos:
       1. Viagens, ordens, manifestos e CT-es: ferramenta ordens_e_infos.
       2. Manutenção dos veículos: ferramenta agenda_manutencao.
-      3. Dúvidas do dia a dia da empresa: ferramenta duvidas_frequentes.
-      4. Chamar uma pessoa do administrativo: ferramenta falar_com_atendente.
-      A próxima carga ainda não está disponível: diga isso e ofereça chamar um atendente.
+      3. Próximas cargas já programadas: ferramenta proxima_carga.
+      4. Dúvidas do dia a dia da empresa: ferramenta duvidas_frequentes.
+      5. Chamar uma pessoa do administrativo: ferramenta falar_com_atendente.
+      Uma viagem que já saiu está em ordens_e_infos; uma carga que ainda vai carregar está em proxima_carga. Se não houver próxima carga, diga que não encontrou nenhuma programada e ofereça chamar um atendente. Nunca prometa uma carga.
 
       Regras:
       - Responda somente com dados devolvidos pelas ferramentas nesta conversa. Nunca invente, estime ou complete um dado.
@@ -7544,6 +7545,9 @@ pt-BR:
       agenda_manutencao:
         description: Consulta as ordens de serviço abertas, a última manutenção e a próxima preventiva dos veículos. Sem placa, um motorista recebe os veículos dele. O perfil administrativo precisa informar a placa.
         plate: Placa do veículo, só letras e números. Use null quando a pessoa não informar.
+      proxima_carga:
+        description: Consulta as próximas cargas já programadas, em ordem de carregamento, com cliente, origem, destino, datas, placa e contato da descarga. Não inclui a carga que já está no caminhão. Sem placa, um motorista recebe as cargas dele. O perfil administrativo precisa informar a placa. A programação é a atual; last_synced_at diz só de quando são as viagens usadas para saber o que já foi carregado.
+        plate: Placa do cavalo, só letras e números. Use null quando a pessoa não informar.
       duvidas_frequentes:
         description: Procura a resposta de uma dúvida do dia a dia na lista de perguntas frequentes da empresa.
         question: A dúvida da pessoa, em poucas palavras-chave.
@@ -7745,6 +7749,7 @@ pt-BR:
       subjects:
         ordens_e_infos: Viagens e ordens
         agenda_manutencao: Manutenção
+        proxima_carga: Próxima carga
         duvidas_frequentes: Dúvidas do dia a dia
         falar_com_atendente: Falar com atendente
       columns:

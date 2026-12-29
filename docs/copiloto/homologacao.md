@@ -84,7 +84,7 @@ placas e números pelos do cenário.
 Cada pessoa testa, com as próprias palavras:
 
 1. As próprias viagens e um CT-e pelo número.
-2. A manutenção do veículo.
+2. A manutenção do veículo e a próxima carga, com uma carga encaminhada e sem nenhuma.
 3. Uma dúvida do dia a dia.
 4. Uma pergunta por **áudio**, também de um iPhone.
 5. Uma **foto** de CT-e.

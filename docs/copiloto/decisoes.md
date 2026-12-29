@@ -23,7 +23,7 @@ primeira entrega, de propósito).
 | Chips de produção e de homologação | Pendente | Administrativo |
 | Perfis e usuários iniciais | Pendente | Operação |
 | Prazo de retenção (LGPD) | Pendente de confirmação (limpeza mensal, com 180 dias) | Jurídico / RH |
-| Fonte da próxima carga | Pendente | Operação |
+| Fonte da próxima carga | Decidido em 2026-12-29: a Programação de embarques do JR BI | Desenvolvimento |
 | Subdomínio do manager da Evolution | Decidido em 2026-12-18: `whatsapp.<APP_DOMAIN>` | Desenvolvimento |
 | Onde ficam as chaves da Evolution | Decidido em 2026-12-18 | Desenvolvimento |
 | Recursos do servidor | Decidido em 2026-12-18: o VPS atual comporta | Desenvolvimento |
@@ -54,7 +54,7 @@ O provedor é a **OpenAI**, pela gem oficial `openai` (Responses API). A decisã
   arquivo não é guardado no JR BI, só a transcrição.
 
 O orquestrador (etapa 14) responde pelo Copiloto assim que o tenant tem a chave da OpenAI. A
-ferramenta de próxima carga (etapa 13) continua esperando a decisão 2.7.
+ferramenta de próxima carga (etapa 13) lê a fonte da decisão 2.7.
 
 ### 2.2 Número que envia as mensagens da IA: decidido em 2026-12-22
 
@@ -116,11 +116,15 @@ portanto, por até 7 meses. Como as mais antigas são de dezembro de 2026, o pri
 Antes de liberar, os usuários recebem o aviso de que as conversas são registradas e, quando houver IA, de
 que o texto, os áudios e as fotos são enviados ao provedor.
 
-### 2.7 Fonte da próxima carga: pendente
+### 2.7 Fonte da próxima carga: decidido em 2026-12-29, a Programação de embarques
 
-O JR BI só tem os manifestos (MDF-e) já emitidos, ou seja, depois que a carga sai. A operação
-precisa dizer de onde vem a programação de cargas (Atua, planilha ou outro sistema). Sem essa
-fonte, a consulta de "próxima carga" não tem de onde ler.
+Quando esta decisão foi aberta, o JR BI só tinha os manifestos (MDF-e) já emitidos, ou seja, depois que
+a carga sai. Desde então a logística cadastra e encaminha as cargas na **Programação de embarques**, e é
+dela que a ferramenta `proxima_carga` lê.
+
+- O motorista vê só as cargas encaminhadas a ele. O administrativo informa a placa.
+- A carga que já está no caminhão não conta, pela mesma regra da aba Frota agora.
+- O frete, o negociador, o responsável e o nome do motorista nunca são informados.
 
 ### 2.8 Subdomínio do manager: decidido em 2026-12-18, `whatsapp.<APP_DOMAIN>`
 

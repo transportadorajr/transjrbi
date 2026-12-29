@@ -39,7 +39,10 @@ module Copilot
       records.fetch(:maintenance_orders).each { |attributes| create_maintenance_order(tenant, attributes) }
       records.fetch(:faqs).each { |attributes| tenant.copilot_faqs.create!(attributes) }
 
-      records.fetch(:contacts).each.with_index(1).to_h { |(key, attributes), position| [key, create_contact(tenant, position, attributes)] }
+      contacts = records.fetch(:contacts).each.with_index(1).to_h { |(key, attributes), position| [key, create_contact(tenant, position, attributes)] }
+      records.fetch(:cargo_shipments).each { |attributes| create_cargo_shipment(tenant, attributes) }
+
+      contacts
     end
 
     def create_imports(tenant, hours)
@@ -77,9 +80,27 @@ module Copilot
     end
 
     def create_contact(tenant, position, attributes)
-      driver = attributes[:driver_code] && tenant.drivers.create!(code: attributes[:driver_code], display_name: attributes.fetch(:name))
+      driver = attributes[:driver_code] && create_driver(tenant, attributes)
 
       tenant.copilot_contacts.create!(**attributes.except(:driver_code), driver:, phone: "+55119#{80_000_000 + position}")
+    end
+
+    def create_driver(tenant, attributes)
+      name = attributes.fetch(:name)
+
+      tenant.drivers.create!(code: attributes.fetch(:driver_code), display_name: name).tap do |driver|
+        tenant.employees.create!(name:, driver:, company_type: :transjr, gender_type: :male)
+      end
+    end
+
+    def create_cargo_shipment(tenant, attributes)
+      tenant.cargo_shipments.create!(
+        **attributes.except(:driver_code, :loading_in_days, :delivery_in_days, :origin_city, :origin_state),
+        employee: tenant.drivers.find_by!(code: attributes.fetch(:driver_code)).employee,
+        origin_city: tenant.cities.find_or_create_by!(name: attributes.fetch(:origin_city), state: attributes.fetch(:origin_state)),
+        loading_on: attributes.fetch(:loading_in_days).days.from_now.to_date,
+        delivery_on: attributes.fetch(:delivery_in_days).days.from_now.to_date,
+      )
     end
   end
 end

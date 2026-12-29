@@ -1,6 +1,6 @@
 module Dashboard
   class Copilot
-    SUBJECTS = %w[ordens_e_infos agenda_manutencao duvidas_frequentes falar_com_atendente].freeze
+    SUBJECTS = %w[ordens_e_infos agenda_manutencao proxima_carga duvidas_frequentes falar_com_atendente].freeze
     LOOKUP_SUBJECTS = (SUBJECTS - %w[falar_com_atendente]).freeze
     FAQ_SUBJECT = 'duvidas_frequentes'.freeze
     FOUND = 'ok'.freeze

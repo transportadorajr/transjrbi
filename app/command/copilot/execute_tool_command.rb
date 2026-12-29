@@ -3,6 +3,7 @@ module Copilot
     TOOLS = {
       'ordens_e_infos' => { command: 'Copilot::FindOrdersCommand', arguments: %i[plate number] },
       'agenda_manutencao' => { command: 'Copilot::FindMaintenanceCommand', arguments: %i[plate] },
+      'proxima_carga' => { command: 'Copilot::FindNextShipmentsCommand', arguments: %i[plate] },
       'duvidas_frequentes' => { command: 'Copilot::SearchFaqsCommand', arguments: %i[question] },
       'falar_com_atendente' => { command: 'Copilot::RequestAttendantCommand', arguments: %i[reason] },
     }.freeze
