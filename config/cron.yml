@@ -86,3 +86,7 @@ shared:
     cron: '*/15 * * * * America/Sao_Paulo'
     class: 'Gerensat::SyncPositionsJob'
     description: 'Stores the last position of every vehicle tracked by Gerensat in the fleet of each tenant, every 15 minutes, with one call that brings all the vehicles'
+  vehicle_stops:
+    cron: '10,40 * * * * America/Sao_Paulo'
+    class: 'VehicleStops::ClassifyJob'
+    description: 'Finds out which recent stops of the trucks were at the sender or at the recipient of their trips, every 30 minutes'

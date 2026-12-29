@@ -39,6 +39,7 @@ module Gerensat
 
       rows = plates.map { |plate| positions.fetch(plate).merge(tenant_id: tenant.id, synced_at:) }
       VehiclePosition.upsert_all(rows, unique_by: %i[tenant_id plate])
+      Rails.error.handle(severity: :error, context: { tenant_id: tenant.id }) { VehicleStops::RecordCommand.call(tenant) }
       rows.size
     end
 

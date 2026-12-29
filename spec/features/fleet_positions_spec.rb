@@ -58,6 +58,19 @@ describe 'Fleet positions' do
       expect(page).to have_css('[data-controller~="auto-refresh"]')
     end
 
+    context 'when a truck is unloading' do
+      let!(:stop) do
+        create(:vehicle_stop, :classified, tenant:, plate: 'AAA1A01', kind_type: 'unloading', arrived_at: Time.zone.local(2026, 12, 14, 5, 40), left_at: nil)
+      end
+
+      scenario 'shows for how long it has been there' do
+        visit fleet_positions_path
+
+        expect(find_by_id('fleet_position_AAA1A01')).to have_text('Na descarga há 3h20')
+        expect(find_by_id('fleet_position_PAR1A11')).to have_no_text('Na descarga')
+      end
+    end
+
     scenario 'filters the trucks and the counters, keeping the sort' do
       visit fleet_positions_path(sort: 'driver', direction: 'desc')
       expect(all('#fleet_positions tbody tr').pluck(:id)).to eq(%w[fleet_position_AAA1A02 fleet_position_AAA1A01 fleet_position_PAR1A11])

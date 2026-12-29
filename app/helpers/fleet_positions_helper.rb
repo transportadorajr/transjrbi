@@ -33,7 +33,7 @@ module FleetPositionsHelper
   def fleet_position_place(row)
     return tag.span(t('fleet_positions.no_tracker'), class: 'text-body-secondary') if row.position.nil?
 
-    safe_join([cargo_supply_current_position(row), fleet_position_signal(row.position)], ' ')
+    safe_join([cargo_supply_current_position(row), fleet_position_signal(row.position), vehicle_stop_current(row.current_stop)].compact, ' ')
   end
 
   def fleet_position_destination(row)

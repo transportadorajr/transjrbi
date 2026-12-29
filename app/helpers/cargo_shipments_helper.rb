@@ -184,7 +184,7 @@ module CargoShipmentsHelper
 
   def cargo_shipment_tabs(active)
     tabs = { fleet: fleet_positions_path, shipments: cargo_shipments_path, forwardings: cargo_shipment_forwardings_path,
-             destinations: truck_destinations_path }
+             destinations: truck_destinations_path, stops: vehicle_stops_path }
 
     tag.ul(class: 'nav nav-pills screen-tabs mb-3', id: 'cargo_shipment_tabs') do
       safe_join(tabs.map do |tab, path|

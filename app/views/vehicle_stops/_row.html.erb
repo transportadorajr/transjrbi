@@ -1,0 +1,20 @@
+<%# locals: (item:) %>
+
+<tr id="<%= dom_id(item) %>">
+  <td class="text-break">
+    <span class="d-block fw-semibold"><%= item.customer_name %></span>
+    <small class="d-block text-body-secondary"><%= vehicle_stop_place(item) %></small>
+    <small class="d-md-none text-body-secondary"><%= item.plate %> · <%= l(item.arrived_at, format: :date_time) %></small>
+  </td>
+  <td class="d-none d-md-table-cell text-nowrap"><%= item.plate %></td>
+  <td class="d-none d-md-table-cell text-nowrap"><%= l(item.arrived_at, format: :date_time) %></td>
+  <td class="d-none d-md-table-cell text-nowrap"><%= vehicle_stop_left_at(item) %></td>
+  <td>
+    <span class="d-block fw-semibold text-nowrap"><%= vehicle_stop_duration(item.duration) %></span>
+    <%= vehicle_stop_kind_badge(item) %>
+  </td>
+  <td class="d-none d-lg-table-cell"><%= vehicle_stop_origin(item) %></td>
+  <td class="text-end text-nowrap">
+    <%= responsive_actions_menu(vehicle_stops_menu(item)) %>
+  </td>
+</tr>

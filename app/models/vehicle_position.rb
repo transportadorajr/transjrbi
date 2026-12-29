@@ -2,7 +2,6 @@ class VehiclePosition < ApplicationRecord
   BASE_REFERENCE = /\Aem base\b/i
   MOVING_STATUS = 'M'.freeze
   OUTDATED_AFTER = 2.hours
-  CITY_AND_STATE = /(?:\A|, )(?<city>[^,]+) - (?<state>[A-Z]{2})\z/
 
   belongs_to :tenant
 
@@ -26,17 +25,17 @@ class VehiclePosition < ApplicationRecord
   end
 
   def city
-    city_and_state && city_and_state[:city]
+    city_and_state&.first
   end
 
   def state
-    city_and_state && city_and_state[:state]
+    city_and_state&.last
   end
 
   private
 
   def city_and_state
-    address.to_s.match(CITY_AND_STATE)
+    TrackerAddress.city_and_state(address)
   end
 end
 

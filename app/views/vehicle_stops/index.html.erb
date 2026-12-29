@@ -1,0 +1,34 @@
+<% content_for :title, t('.title') %>
+
+<div class="page-shell">
+  <%= page_header_tag t('.title'), subtitle: t('.subtitle') do %>
+    <%= link_to_filters('#filtersModal', class: 'btn btn-outline-secondary btn-round') %>
+    <%= xlsx_export_button %>
+    <%= vehicle_stop_create_button %>
+  <% end %>
+
+  <%= cargo_shipment_tabs(:stops) %>
+
+  <%= render 'filters' %>
+
+  <div class="row g-3 mb-4" id="vehicle_stop_counters">
+    <%= vehicle_stop_counters(@count, @averages) %>
+  </div>
+
+  <div class="card table-card" id="vehicle_stops">
+    <div class="table-card-header">
+      <div class="table-card-heading">
+        <p class="table-card-title"><%= t('.stops') %></p>
+        <p class="table-card-subtitle"><%= t('shared.total_records', count: @vehicle_stops.total_count) %></p>
+      </div>
+      <%= sort_menu([[VehicleStop.human_attribute_name(:plate), :plate], [VehicleStop.human_attribute_name(:arrived_at), :arrived_at, :desc]]) %>
+    </div>
+    <div class="table-card-body">
+      <% if @vehicle_stops.any? %>
+        <%= render 'table', collection: @vehicle_stops %>
+      <% else %>
+        <%= render 'shared/no_content', message: t('.no_stops') %>
+      <% end %>
+    </div>
+  </div>
+</div>

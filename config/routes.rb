@@ -212,6 +212,7 @@ Rails.application.routes.draw do
     resources :cargo_shipment_forwardings, only: %i[index edit update]
     resources :truck_destinations, only: :index
     resources :fleet_positions, only: :index
+    resources :vehicle_stops, only: %i[index new create edit update]
     resources :cargo_shipments, except: :destroy do
       collection do
         get :forwarding

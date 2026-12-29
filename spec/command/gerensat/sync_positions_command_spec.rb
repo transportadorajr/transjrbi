@@ -52,6 +52,16 @@ describe Gerensat::SyncPositionsCommand do
       expect(tenant.vehicle_positions.find_by!(plate: 'ABC1D23')).to have_attributes(address: nil, estimated_arrival_at: nil)
     end
 
+    it 'records the stops of the trucks' do
+      expect { described_class.call(client:) }.to change { tenant.vehicle_stops.pluck(:plate) }.from([]).to(%w[RHJ4E07])
+    end
+
+    it 'keeps the positions when the stops fail' do
+      allow(VehicleStops::RecordCommand).to receive(:call).and_raise(ActiveRecord::StatementInvalid)
+
+      expect { described_class.call(client:) }.to change(VehiclePosition, :count).by(3)
+    end
+
     it 'updates the stored position on the next sync instead of duplicating it' do
       create(:vehicle_position, tenant:, plate: 'RHJ4E07', address: 'BR-369, Ibiporã - PR', estimated_arrival_at: 1.day.ago,
                                 synced_at: 15.minutes.ago)

@@ -8,7 +8,7 @@ module Dashboard
     }.freeze
 
     Row = Data.define(:plate, :driver_name, :employee, :truck_group, :position, :position_city, :macro_region, :situation, :destination_city,
-                      :destination_state, :expected_on, :arrival_at, :late, :next_shipment, :maintenance, :forwardable) do
+                      :destination_state, :expected_on, :arrival_at, :late, :next_shipment, :maintenance, :forwardable, :current_stop) do
       def on_trip?
         situation == :on_trip
       end
@@ -102,6 +102,7 @@ module Dashboard
                             truck_group: truck_group || plate_truck_groups.for(plate),
                             position_city: position_cities.for(position),
                             late: expected_on.present? && expected_on < date,
+                            current_stop: current_stops[plate],
                             maintenance: maintenance_plates.include?(plate),
                             forwardable: forwardable && next_shipment.nil?)
     end
@@ -128,6 +129,10 @@ module Dashboard
 
     def maintenance_plates
       @maintenance_plates ||= tractors.in_maintenance.pluck(:plate).to_set
+    end
+
+    def current_stops
+      @current_stops ||= tenant.vehicle_stops.ongoing.classified.index_by(&:plate)
     end
 
     def tractors
