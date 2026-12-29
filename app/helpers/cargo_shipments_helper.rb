@@ -53,8 +53,15 @@ module CargoShipmentsHelper
   end
 
   def cargo_shipment_weight_and_vehicle(cargo_shipment)
-    safe_join([cargo_shipment_weight(cargo_shipment),
-               tag.small(cargo_shipment_vehicle(cargo_shipment), class: 'd-block text-body-secondary')].compact, ' ')
+    vehicle = cargo_shipment_vehicle(cargo_shipment).presence
+
+    safe_join([cargo_shipment_weight(cargo_shipment), (tag.small(vehicle, class: 'd-block text-body-secondary') if vehicle)].compact, ' ')
+  end
+
+  def cargo_shipment_unloading_contact_note(cargo_shipment)
+    contact = cargo_shipment_unloading_contact(cargo_shipment)
+
+    tag.small(contact, class: 'd-block') if contact.present?
   end
 
   def cargo_shipment_freight_visible?

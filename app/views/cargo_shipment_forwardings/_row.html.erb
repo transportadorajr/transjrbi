@@ -10,7 +10,7 @@
   <td class="d-none d-lg-table-cell text-break"><%= cargo_shipment_sender_and_origin(item) %></td>
   <td class="d-none d-md-table-cell text-break">
     <%= cargo_shipment_recipient_and_destination(item) %>
-    <%= tag.small cargo_shipment_unloading_contact(item), class: 'd-block' %>
+    <%= cargo_shipment_unloading_contact_note(item) %>
   </td>
   <td class="d-none d-lg-table-cell"><%= cargo_shipment_weight_and_vehicle(item) %></td>
   <%= cargo_shipment_freight_cell(item, class: 'd-none d-md-table-cell text-end text-nowrap') %>

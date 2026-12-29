@@ -46,9 +46,13 @@ describe 'Cargo shipment forwardings' do
       visit cargo_shipment_forwardings_path
       click_link 'Encaminhar carga'
 
-      expect(dl_to_hash('#cargo_shipment_data')).to include('ENTREGA' => '16/12/2026 07h00', 'CONTATO NA DESCARGA' => 'Paulo · (44) 99999-0000',
-                                                            'REMETENTE' => 'USINA MARINGÁ', 'DESTINATÁRIO' => 'CONSTRUTORA MINAS',
-                                                            'VALOR TOTAL DO FRETE' => 'R$ 3.000,00')
+      expect(dl_to_hash('#cargo_shipment_data')).to eq(
+        'CLIENTE TOMADOR' => 'GERDAU', 'CNPJ DO CLIENTE' => '-', 'NÚMERO DO PEDIDO' => '-', 'DATA DE CARREGAMENTO' => '14/12/2026',
+        'ENTREGA' => '16/12/2026 07h00', 'REMETENTE' => 'USINA MARINGÁ', 'ORIGEM' => 'Maringá - PR', 'DESTINATÁRIO' => 'CONSTRUTORA MINAS',
+        'DESTINO' => 'SP', 'CONTATO NA DESCARGA' => 'Paulo · (44) 99999-0000', 'TONELADAS' => '30 t', 'EIXOS' => '5 ou 6 eixos',
+        'CARROCERIA' => 'Grade baixa', 'PRIORIDADE' => 'Não', 'OBSERVAÇÕES' => '-', 'MODALIDADE DO FRETE' => 'Por tonelada (R$/t)',
+        'VALOR POR TONELADA' => 'R$ 100,00', 'VALOR TOTAL DO FRETE' => 'R$ 3.000,00'
+      )
       within('#cargo_shipment_employee_select') do
         find('.select2-trigger').click
         find('.select2-option', text: 'JOSÉ DA SILVA (CARIOCA)').click
