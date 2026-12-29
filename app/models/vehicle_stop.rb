@@ -15,6 +15,8 @@ class VehicleStop < ApplicationRecord
   sortable :arrived_at, -> { arel_table[:arrived_at] }
   sortable :duration, -> { Arel.sql(DURATION_SECONDS_SQL) }
 
+  time_based_flag :adjusted, scheduled: false
+
   belongs_to :tenant
   belongs_to :adjusted_by, class_name: 'User', optional: true, inverse_of: :adjusted_vehicle_stops
 
@@ -32,8 +34,6 @@ class VehicleStop < ApplicationRecord
   scope :ongoing, -> { where(left_at: nil) }
   scope :finished, -> { where.not(left_at: nil) }
   scope :classified, -> { where.not(kind_type: nil) }
-  scope :adjusted, -> { where.not(adjusted_at: nil) }
-  scope :not_adjusted, -> { where(adjusted_at: nil) }
   scope :lasting, ->(duration) { where("#{DURATION_SECONDS_SQL} >= ?", duration.to_i) }
   scope :overlapping, ->(from, to) {
     where(arrived_at: ...to).where(Arel::Nodes::NamedFunction.new('COALESCE', [arel_table[:left_at], arel_table[:last_seen_at]]).gt(from))
@@ -60,10 +60,6 @@ class VehicleStop < ApplicationRecord
 
   def ongoing?
     left_at.nil?
-  end
-
-  def adjusted?
-    adjusted_at.present?
   end
 
   def ended_at

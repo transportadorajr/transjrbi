@@ -33,6 +33,15 @@ RSpec.describe VehicleStop do
     expect(create_stop(plate: 'BBB1B01').duration).to eq(4.hours.to_i)
   end
 
+  it 'separates the stops adjusted by hand from the tracked ones' do
+    adjusted = create_stop(adjusted_at: Time.current)
+    tracked = create_stop(plate: 'BBB1B01')
+
+    expect([adjusted, tracked].map(&:adjusted?)).to eq([true, false])
+    expect(tenant.vehicle_stops.adjusted).to eq([adjusted])
+    expect(tenant.vehicle_stops.not_adjusted).to eq([tracked])
+  end
+
   it 'filters by period, customer, plate and kind' do
     old = create_stop(arrived_at: Time.zone.local(2026, 12, 1, 8), left_at: Time.zone.local(2026, 12, 1, 10), customer_name: 'GERDAU')
     recent = create_stop(plate: 'BBB1B01', kind_type: 'unloading')

@@ -47,7 +47,15 @@ describe 'Vehicle stops' do
 
     scenario 'filters and sorts the stops' do
       visit vehicle_stops_path(sort: 'duration', direction: 'desc')
-      expect(all('#vehicle_stops tbody tr').pluck(:id)).to eq([adjusted, unloading, loading].map { |stop| "vehicle_stop_#{stop.id}" })
+      expect(VehicleStop.count).to eq(6)
+      expect(html_table_to_rows.map { |row| row.values_at(1, 2, 4) }).to eq(
+        [
+          %w[Placa Chegada Tempo],
+          ['RHJ4E07', '10/12/2026 08:00', '26h05 Descarga'],
+          ['BBB1B01', '14/12/2026 05:00', '4h00 Descarga'],
+          ['RHJ4E07', '12/12/2026 07:00', '3h20 Embarque'],
+        ],
+      )
 
       within('#filtersModal') do
         fill_in 'Chegada de', with: '2026-10-01'
@@ -57,7 +65,13 @@ describe 'Vehicle stops' do
         click_on 'Aplicar'
       end
 
-      expect(all('#vehicle_stops tbody tr').pluck(:id)).to eq([loading, old].map { |stop| "vehicle_stop_#{stop.id}" })
+      expect(html_table_to_rows).to eq(
+        [
+          ['Cliente', 'Placa', 'Chegada', 'Saída', 'Tempo', 'Precisão', 'Ações'],
+          ['USIMINAS Ipatinga - MG RHJ4E07 · 12/12/2026 07:00', 'RHJ4E07', '12/12/2026 07:00', '12/12/2026 10:20', '3h20 Embarque', 'No endereço', ''],
+          ['USIMINAS Ipatinga - MG RHJ4E07 · 01/11/2026 08:00', 'RHJ4E07', '01/11/2026 08:00', '01/11/2026 09:00', '1h00 Embarque', 'No endereço', ''],
+        ],
+      )
     end
 
     scenario 'exports the stops of the filter', :xlsx_service do
@@ -74,7 +88,8 @@ describe 'Vehicle stops' do
       expect { click_on 'Salvar Alterações' }.not_to change(VehicleStop, :count)
 
       expect(page).to have_text('Tempo ajustado com sucesso.')
-      expect(loading.reload).to have_attributes(arrived_at: Time.zone.local(2026, 12, 12, 7), left_at: Time.zone.local(2026, 12, 12, 12), adjusted_by: user)
+      expect(loading.reload).to have_attributes(arrived_at: Time.zone.local(2026, 12, 12, 7), left_at: Time.zone.local(2026, 12, 12, 12), adjusted_by: user,
+                                                adjusted_at: Time.current)
     end
 
     scenario 'does not open the adjustment of an ongoing stop' do
@@ -108,7 +123,8 @@ describe 'Vehicle stops' do
       scenario 'sees the stops and cannot change them' do
         visit vehicle_stops_path
 
-        expect(page).to have_css('#vehicle_stops tbody tr', count: 3)
+        expect(VehicleStop.count).to eq(6)
+        expect(html_table_to_rows.map(&:second)).to eq(%w[Placa BBB1B01 RHJ4E07 RHJ4E07])
         expect(page).to have_no_link('Ajustar')
         expect(page).to have_no_link('Incluir tempo')
 
@@ -121,6 +137,7 @@ describe 'Vehicle stops' do
   context 'when there is no stop' do
     scenario 'includes one by hand' do
       visit vehicle_stops_path
+      expect(VehicleStop.count).to eq(0)
       expect(page).to have_text('Nenhuma parada encontrada para este filtro.')
       click_on 'Incluir tempo'
 
@@ -140,6 +157,20 @@ describe 'Vehicle stops' do
         tenant:, plate: 'RHJ4E07', kind_type: 'unloading', customer_name: 'GERDAU', arrived_at: Time.zone.local(2026, 12, 13, 8),
         left_at: Time.zone.local(2026, 12, 13, 11, 30), source_type: 'manual', adjusted_by: user
       )
+    end
+  end
+
+  context 'when the form is opened on a phone', :js do
+    before { use_mobile_screen(width: 360) }
+
+    scenario 'stacks the fields without scrolling sideways' do
+      visit new_vehicle_stop_path
+
+      expect(page).to have_field('Saída')
+      lefts, tops = %w[Placa Tipo Cliente Chegada Saída].map { |label| find_field(label).rect.values_at('x', 'y').map(&:round) }.transpose
+      expect(lefts.uniq.size).to eq(1)
+      expect(tops).to eq(tops.uniq.sort)
+      expect(page.evaluate_script('document.documentElement.scrollWidth <= window.innerWidth')).to be(true)
     end
   end
 
