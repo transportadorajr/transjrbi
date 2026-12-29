@@ -25,6 +25,11 @@ RSpec.describe Copilot::FindNextShipmentsCommand do
 
   context 'with shipments of two drivers and another tenant' do
     let!(:negotiator) { create(:employee, tenant:, name: 'NEGOCIADOR SIGILOSO', legal_id: nil) }
+    let!(:employee_contact) { create(:copilot_contact, tenant:, profile_type: 'driver', employee: carioca) }
+    let!(:other_tenant) { create(:tenant) }
+    let!(:other_driver) { create(:driver, tenant: other_tenant, code: 501) }
+    let!(:other_employee) { create(:employee, tenant: other_tenant, driver: other_driver) }
+    let!(:other_contact) { create(:copilot_contact, :driver, tenant: other_tenant, driver: other_driver) }
 
     before do
       create_shipment(order_number: '2', loading_on: Date.new(2026, 12, 18))
@@ -36,7 +41,7 @@ RSpec.describe Copilot::FindNextShipmentsCommand do
       create_shipment(order_number: '3', employee: baiano, plate: 'BBB2B02', loading_on: Date.new(2026, 12, 15))
       create_shipment(order_number: '4', loading_on: Date.new(2026, 12, 16), canceled: true)
       create_shipment(order_number: '5', loading_on: Date.new(2026, 12, 16), employee: nil)
-      create(:cargo_shipment, order_number: '6', plate: 'AAA1A01', loading_on: Date.new(2026, 12, 16))
+      create(:cargo_shipment, tenant: other_tenant, employee: other_employee, order_number: '6', plate: 'AAA1A01', loading_on: Date.new(2026, 12, 16))
     end
 
     it 'shows the driver the own shipments in the order of loading' do
@@ -52,7 +57,7 @@ RSpec.describe Copilot::FindNextShipmentsCommand do
     end
 
     it 'finds the shipments of a contact linked only to the employee' do
-      expect(order_numbers(create(:copilot_contact, tenant:, profile_type: 'driver', employee: carioca))).to eq(%w[1 2])
+      expect(order_numbers(employee_contact)).to eq(%w[1 2])
     end
 
     it 'answers the plate of another driver like one that does not exist' do
@@ -61,6 +66,11 @@ RSpec.describe Copilot::FindNextShipmentsCommand do
       expect(described_class.call(contact, plate: 'BBB2B02')).to eq(not_found)
       expect(described_class.call(contact, plate: 'ZZZ9Z99')).to eq(not_found)
       expect(order_numbers(contact, plate: 'aaa-1a01')).to eq(%w[1 2])
+    end
+
+    it 'keeps apart the drivers of two tenants with the same code and plate' do
+      expect(order_numbers(contact, plate: 'AAA1A01')).to eq(%w[1 2])
+      expect(order_numbers(other_contact, plate: 'AAA1A01')).to eq(%w[6])
     end
 
     it 'shows an administrative contact only the shipments of the plate of the own tenant' do
@@ -106,11 +116,13 @@ RSpec.describe Copilot::FindNextShipmentsCommand do
       expect(described_class.call(administrative, plate: 'AAA1A01')[:status]).to eq(:not_found)
     end
 
-    it 'shows the shipment to load after it' do
-      create_shipment(order_number: 'next', loading_on: Date.new(2026, 12, 14))
+    context 'with a shipment to load after it' do
+      before { create_shipment(order_number: 'next', loading_on: Date.new(2026, 12, 14)) }
 
-      expect(order_numbers(contact)).to eq(%w[next])
-      expect(order_numbers(administrative, plate: 'AAA1A01')).to eq(%w[next])
+      it 'shows only that one' do
+        expect(order_numbers(contact)).to eq(%w[next])
+        expect(order_numbers(administrative, plate: 'AAA1A01')).to eq(%w[next])
+      end
     end
   end
 
