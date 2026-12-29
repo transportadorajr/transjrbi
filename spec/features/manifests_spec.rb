@@ -265,6 +265,7 @@ describe 'Manifests' do
 
           visit manifests_path(truck_group_id: rodotrem.id)
 
+          expect(Atua::Manifest.count).to eq(2)
           expect(html_table_to_rows).to eq([table_header, jose_row])
         end
 

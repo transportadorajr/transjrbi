@@ -491,9 +491,12 @@ describe 'Truck groups' do
         expect(page).to have_css('#truck_group_plate_fields .order-item-row', count: 2)
         within(all('#truck_group_plate_fields .order-item-row').last) { fill_in 'Placa', with: 'EVU4D57' }
         expect(page.evaluate_script('document.documentElement.scrollWidth <= window.innerWidth')).to be(true)
-        click_on 'Salvar Alterações'
 
-        expect(page).to have_text('Grupo atualizado com sucesso.')
+        expect do
+          click_on 'Salvar Alterações'
+          expect(page).to have_text('Grupo atualizado com sucesso.')
+        end.not_to change(TruckGroupPlate, :count)
+
         expect(utinga.reload.plate_periods.pluck(:plate)).to contain_exactly('EVO8C24', 'EVU4D57')
         expect(utinga.plates).to eq(%w[EVO8C24 EVU4D57])
       end
@@ -503,10 +506,12 @@ describe 'Truck groups' do
         visit edit_truck_group_path(utinga)
 
         2.times { first('#truck_group_plate_fields .order-item-row').click_button('Remover placa') }
-        click_on 'Salvar Alterações'
 
-        expect(page).to have_text('Grupo atualizado com sucesso.')
-        expect(TruckGroupPlate.count).to eq(0)
+        expect do
+          click_on 'Salvar Alterações'
+          expect(page).to have_text('Grupo atualizado com sucesso.')
+        end.to change(TruckGroupPlate, :count).from(2).to(0)
+
         expect(utinga.reload.plates).to eq([])
       end
     end

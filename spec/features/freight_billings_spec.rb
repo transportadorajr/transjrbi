@@ -1746,10 +1746,14 @@ describe 'Freight billing' do
             utinga.plate_periods.sole.update!(ended_on: Date.new(2026, 9, 30))
 
             visit freight_billing_path(october_by_truck.merge(truck_group_id: utinga.id))
-            expect(all('table tbody tr').map(&:text).join).not_to include('RVR8J90')
+
+            expect(TruckGroup.count).to eq(6)
+            expect(TruckGroupPlate.count).to eq(1)
+            expect(page).to have_text('Nenhum registro encontrado')
 
             visit freight_billing_path(october_by_truck.merge(truck_group_id: "except-#{utinga.id}"))
-            expect(html_table_to_rows.map(&:first)).to contain_exactly('Veículo', 'RVR2C34', 'RVR8J90', 'Total')
+
+            expect(html_table_to_rows.map(&:first)).to eq(%w[Veículo RVR2C34 RVR8J90 Total])
           end
 
           scenario 'filters every truck group except Utinga' do
