@@ -2,7 +2,7 @@ class CargoShipmentForm < BaseForm
   include CargoShipmentChangeReason
 
   CARGO_ATTRIBUTES = %i[customer_code order_number origin_city_id destination_city destination_state loading_on delivery_on delivery_time axles
-                        body_type recipient_name unloading_contact_name unloading_contact_phone negotiator_id operator_id notes prioritized].freeze
+                        body_type sender_name recipient_name unloading_contact_name unloading_contact_phone negotiator_id operator_id notes prioritized].freeze
   ORDER_NUMBER_LENGTH = 60
   PHONE_FORMAT = /\A\d{10,11}\z/
 
@@ -17,6 +17,7 @@ class CargoShipmentForm < BaseForm
   attribute :weight_tons, :string
   attribute :axles, default: -> { [] }
   attribute :body_type, default: -> { [] }
+  attribute :sender_name, :string
   attribute :recipient_name, :string
   attribute :unloading_contact_name, :string
   attribute :unloading_contact_phone, :string
@@ -124,7 +125,7 @@ class CargoShipmentForm < BaseForm
   end
 
   def normalize_texts
-    %i[order_number destination_city recipient_name unloading_contact_name delivery_time freight_rate_type].each do |name|
+    %i[order_number destination_city sender_name recipient_name unloading_contact_name delivery_time freight_rate_type].each do |name|
       public_send(:"#{name}=", public_send(name).to_s.squish.presence)
     end
   end

@@ -201,7 +201,7 @@ RSpec.describe CargoShipmentForm do
 
     it 'creates the shipment with the normalized fields and the name of the customer' do
       form = form_with(order_number: ' 4500  A ', destination_city: ' São  Paulo ', delivery_on: Date.new(2026, 12, 16), weight_tons: '37,5',
-                       axles: ['', '6', '5', '6'], body_type: ['', 'low_side'], delivery_time: '07:00', recipient_name: '  ',
+                       axles: ['', '6', '5', '6'], body_type: ['', 'low_side'], delivery_time: '07:00', sender_name: ' USINA  MARINGÁ ', recipient_name: '  ',
                        unloading_contact_phone: '(44) 99999-0000', freight_rate_type: 'per_ton', freight_rate: '100,00', user:,
                        notes: "  Carga paletizada\n", prioritized: '1')
 
@@ -210,7 +210,7 @@ RSpec.describe CargoShipmentForm do
       expect(CargoShipment.last).to have_attributes(
         tenant:, order_number: '4500 A', customer_code: 7101, customer_name: 'CONSOLATA MARIALVA', origin_city: maringa, destination_city: 'São Paulo',
         destination_state: 'SP', loading_on: Date.new(2026, 12, 14), delivery_on: Date.new(2026, 12, 16), weight_tons: BigDecimal('37.5'),
-        axles: [5, 6], body_type: %w[low_side], delivery_time: '07:00', recipient_name: nil, unloading_contact_phone: '44999990000',
+        axles: [5, 6], body_type: %w[low_side], delivery_time: '07:00', sender_name: 'USINA MARINGÁ', recipient_name: nil, unloading_contact_phone: '44999990000',
         freight_rate_cents: 100_00, freight_total_cents: 375_000, created_by: user, employee: nil, plate: nil, notes: 'Carga paletizada',
         prioritized?: true, canceled?: false
       )

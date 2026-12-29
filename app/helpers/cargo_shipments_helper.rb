@@ -44,6 +44,50 @@ module CargoShipmentsHelper
     t('cargo_shipments.city_state', city: cargo_shipment.origin_city.name, state: cargo_shipment.origin_city.state)
   end
 
+  def cargo_shipment_sender_and_origin(cargo_shipment)
+    cargo_shipment_party(cargo_shipment.sender_name, cargo_shipment_origin(cargo_shipment))
+  end
+
+  def cargo_shipment_recipient_and_destination(cargo_shipment)
+    cargo_shipment_party(cargo_shipment.recipient_name, cargo_shipment_destination(cargo_shipment))
+  end
+
+  def cargo_shipment_weight_and_vehicle(cargo_shipment)
+    safe_join([cargo_shipment_weight(cargo_shipment),
+               tag.small(cargo_shipment_vehicle(cargo_shipment), class: 'd-block text-body-secondary')].compact, ' ')
+  end
+
+  def cargo_shipment_freight_visible?
+    can?(:read, :cargo_shipment_freight)
+  end
+
+  def cargo_shipment_freight(cargo_shipment)
+    return unless cargo_shipment_freight_visible?
+    return cargo_shipment.freight_total.format if cargo_shipment.freight_total
+    return if cargo_shipment.freight_rate.nil?
+
+    t('cargo_shipments.freight_per_ton', value: cargo_shipment.freight_rate.format)
+  end
+
+  def cargo_shipment_freight_header(**)
+    tag.th(CargoShipment.human_attribute_name(:freight), **) if cargo_shipment_freight_visible?
+  end
+
+  def cargo_shipment_freight_cell(cargo_shipment, **)
+    tag.td(cargo_shipment_freight(cargo_shipment), **) if cargo_shipment_freight_visible?
+  end
+
+  def cargo_shipment_freight_note(cargo_shipment)
+    freight = cargo_shipment_freight(cargo_shipment)
+    return if freight.nil?
+
+    tag.small(t('cargo_shipments.freight', value: freight), class: 'd-block d-xl-none text-body-secondary')
+  end
+
+  def cargo_shipment_forwarding_items(cargo_shipment)
+    { **cargo_shipment_cargo_items(cargo_shipment), **cargo_shipment_freight_items(cargo_shipment) }
+  end
+
   def cargo_shipment_weight(cargo_shipment)
     return if cargo_shipment.weight_tons.nil?
 
@@ -115,7 +159,8 @@ module CargoShipmentsHelper
     {
       customer_name: cargo_shipment.customer_name, customer_document: cargo_shipment_customer_document(cargo_shipment),
       order_number: cargo_shipment.order_number, loading_on: l(cargo_shipment.loading_on), delivery: cargo_shipment_delivery(cargo_shipment),
-      origin_city: cargo_shipment_origin(cargo_shipment), destination: cargo_shipment_destination(cargo_shipment), recipient_name: cargo_shipment.recipient_name,
+      sender_name: cargo_shipment.sender_name, origin_city: cargo_shipment_origin(cargo_shipment),
+      recipient_name: cargo_shipment.recipient_name, destination: cargo_shipment_destination(cargo_shipment),
       unloading_contact: cargo_shipment_unloading_contact(cargo_shipment), weight_tons: cargo_shipment_weight(cargo_shipment),
       axles: cargo_shipment_axles(cargo_shipment), body_type: cargo_shipment_body_type(cargo_shipment),
       prioritized: cargo_shipment_priority_label(cargo_shipment), notes: cargo_shipment.notes
@@ -162,7 +207,7 @@ module CargoShipmentsHelper
   end
 
   def cargo_shipment_freight_items(cargo_shipment)
-    return {} unless can?(:read, :cargo_shipment_freight)
+    return {} unless cargo_shipment_freight_visible?
 
     type = cargo_shipment.freight_rate_type
     { freight_rate_type: type && t(type, scope: 'enums.cargo_shipment.freight_rate_type'),
@@ -197,7 +242,8 @@ module CargoShipmentsHelper
   end
 
   def cargo_shipment_forwarding_summary(cargo_shipment)
-    [l(cargo_shipment.loading_on), cargo_shipment_destination(cargo_shipment)].join(' · ')
+    [l(cargo_shipment.loading_on), cargo_shipment.recipient_name, cargo_shipment_destination(cargo_shipment),
+     cargo_shipment_freight(cargo_shipment)].compact.join(' · ')
   end
 
   def cargo_shipment_forwardings_menu(cargo_shipment)
@@ -285,9 +331,10 @@ module CargoShipmentsHelper
       columns: cargo_shipments_pdf_columns,
       text_size: PDF_TEXT_SIZE,
       rows: cargo_shipments.map do |shipment|
-        [l(shipment.loading_on), cargo_shipment_delivery(shipment), shipment.customer_name, cargo_shipment_origin(shipment),
-         cargo_shipment_destination(shipment), cargo_shipment_weight(shipment).to_s,
-         cargo_shipment_vehicle(shipment), cargo_shipment_forwarding(shipment), cargo_shipment_status_label(shipment)]
+        [l(shipment.loading_on), cargo_shipment_delivery(shipment), shipment.customer_name,
+         [shipment.sender_name, cargo_shipment_origin(shipment)].compact.join(' · '),
+         [shipment.recipient_name, cargo_shipment_destination(shipment)].compact.join(' · '), cargo_shipment_weight(shipment).to_s,
+         *cargo_shipment_pdf_freight(shipment), cargo_shipment_vehicle(shipment), cargo_shipment_forwarding(shipment), cargo_shipment_status_label(shipment)]
       end,
     )
   end
@@ -371,8 +418,8 @@ module CargoShipmentsHelper
   end
 
   def cargo_shipment_forwarding_option_label(cargo_shipment, row)
-    parts = [l(cargo_shipment.loading_on), cargo_shipment.customer_name, cargo_shipment_destination(cargo_shipment),
-             cargo_shipment_weight(cargo_shipment), cargo_shipment_before_arrival(cargo_shipment, row)]
+    parts = [l(cargo_shipment.loading_on), cargo_shipment.customer_name, cargo_shipment.recipient_name, cargo_shipment_destination(cargo_shipment),
+             cargo_shipment_weight(cargo_shipment), cargo_shipment_freight(cargo_shipment), cargo_shipment_before_arrival(cargo_shipment, row)]
 
     parts.compact.join(' · ')
   end
@@ -391,7 +438,7 @@ module CargoShipmentsHelper
   end
 
   def cargo_shipments_xlsx_sheets(cargo_shipments, trucks)
-    except = can?(:read, :cargo_shipment_freight) ? [] : CargoShipment::FREIGHT_COLUMNS
+    except = cargo_shipment_freight_visible? ? [] : CargoShipment::FREIGHT_COLUMNS
 
     [Export::Sheet.for(cargo_shipments, name: t('cargo_shipments.index.title'), except:), cargo_supply_xlsx_sheet(trucks)]
   end
@@ -402,6 +449,12 @@ module CargoShipmentsHelper
     cargo_shipment_form.customers.map do |customer|
       [[customer.name.presence || customer.trade_name, customer.document].compact_blank.join(' - '), customer.code.to_s]
     end
+  end
+
+  def cargo_shipment_party(name, place)
+    return place if name.blank?
+
+    safe_join([name, tag.small(place, class: 'd-block text-body-secondary')], ' ')
   end
 
   def cargo_shipment_before_arrival(cargo_shipment, row)
@@ -428,12 +481,18 @@ module CargoShipmentsHelper
     Export::Sheet.new(name: t('cargo_shipments.supply.title'), columns:, rows: trucks)
   end
 
+  def cargo_shipment_pdf_freight(cargo_shipment)
+    [cargo_shipment_freight(cargo_shipment).to_s.tr(' ', TypstHelper::NO_BREAK_SPACE)] if cargo_shipment_freight_visible?
+  end
+
   def cargo_shipments_pdf_columns
     [
       pdf_column(CargoShipment.human_attribute_name(:loading_on), '1.2fr'), pdf_column(CargoShipment.human_attribute_name(:delivery), '1.2fr'),
       pdf_column(CargoShipment.human_attribute_name(:customer_name), '2fr'),
-      pdf_column(CargoShipment.human_attribute_name(:origin_city), '1.6fr'), pdf_column(CargoShipment.human_attribute_name(:destination), '1.6fr'),
+      pdf_column(CargoShipment.human_attribute_name(:sender_name), '1.8fr'),
+      pdf_column(CargoShipment.human_attribute_name(:recipient_name), '1.8fr'),
       pdf_column(CargoShipment.human_attribute_name(:weight_tons), '1fr', align: :right),
+      *(pdf_column(CargoShipment.human_attribute_name(:freight), '1.4fr', align: :right) if cargo_shipment_freight_visible?),
       pdf_column(CargoShipment.human_attribute_name(:vehicle), '1.6fr'),
       pdf_column(CargoShipment.human_attribute_name(:forwarding), '2fr'),
       pdf_column(CargoShipment.human_attribute_name(:status), '1.1fr')
