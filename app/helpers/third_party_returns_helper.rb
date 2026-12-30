@@ -55,10 +55,18 @@ module ThirdPartyReturnsHelper
   end
 
   def third_party_return_icms_notice(dashboard)
-    return unless dashboard.total.pending_icms.positive?
+    documents = dashboard.missing_guide_documents
+    return if documents.empty?
 
-    tag.div(t('third_party_returns.show.pending_icms_notice', amount: tax_money(dashboard.total.pending_icms)),
+    tag.div(safe_join([t('third_party_returns.show.pending_icms_notice', amount: tax_money(dashboard.total.pending_icms)),
+                       third_party_return_missing_guides(documents)], ' '),
             class: 'alert alert-info small mb-4', id: 'third_party_return_icms_notice')
+  end
+
+  def third_party_return_missing_guide_badge(document)
+    return unless document.missing_guide?
+
+    status_badge(tag.span(t('third_party_returns.show.missing_guide_badge'), class: 'text-wrap'), kind: :warning)
   end
 
   def third_party_return_sortable_header(column, **)
@@ -75,6 +83,18 @@ module ThirdPartyReturnsHelper
   end
 
   private
+
+  def third_party_return_missing_guides(documents)
+    numbers = safe_join(documents.map { |document| third_party_return_missing_guide_number(document) }, ', ')
+
+    tag.strong(t('third_party_returns.show.missing_guides_html', count: documents.size, numbers:))
+  end
+
+  def third_party_return_missing_guide_number(document)
+    return document.number unless can?(:read, :transport_documents)
+
+    link_to document.number, transport_document_path(document.id, return_to: current_return_path), class: 'alert-link'
+  end
 
   def third_party_return_alert(message)
     tag.div(message, class: 'alert alert-warning small mb-4', id: 'third_party_return_notice')

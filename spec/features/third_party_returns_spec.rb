@@ -91,6 +91,7 @@ describe 'Third party return' do
          'Custo financeiro R$ 49,19', 'Retorno da JR R$ 3.060,54', 'Margem 27,0%'],
       )
       expect(find_by_id('third_party_return_icms_notice')).to have_text('incluem R$ 590,00 de guias ainda não lançadas na Atua')
+      expect(find_by_id('third_party_return_icms_notice')).to have_text('CT-e sem guia: 76390.')
       expect(page).to have_text('1 CT-e ainda não tem o frete do terceiro informado no contrato de frete, então o retorno dele está maior do que o real.')
       expect(html_table_to_rows(table: find('#third_party_return_vehicles table'))).to eq(
         [
@@ -103,7 +104,7 @@ describe 'Third party return' do
         [
           ['CT-e', 'Emissão', 'Placa', 'Frete cobrado', 'Pago ao terceiro', 'ICMS', 'INSS', 'Financeiro', 'Retorno da JR'],
           ['76391 PAULO AGREGADO', '10/12/2026', 'BOO1099', 'R$ 1.593,95', 'R$ 0,00 Sem frete do terceiro', 'R$ 0,00', 'R$ 0,00', 'R$ 0,00', 'R$ 1.593,95'],
-          ['76390 PAULO AGREGADO', '10/12/2026', 'BOO1099', 'R$ 4.399,32', 'R$ 3.157,48', 'R$ 590,00', 'R$ 0,00', 'R$ 0,00', 'R$ 651,84'],
+          ['76390 PAULO AGREGADO Sem guia de ICMS', '10/12/2026', 'BOO1099', 'R$ 4.399,32', 'R$ 3.157,48', 'R$ 590,00', 'R$ 0,00', 'R$ 0,00', 'R$ 651,84'],
           ['76197 JOAO TERCEIRO', '03/12/2026', 'MAM5101', 'R$ 1.544,90', 'R$ 1.130,67', 'R$ 0,00', 'R$ 0,00', 'R$ 0,00', 'R$ 414,23'],
           ['76196 JOAO TERCEIRO', '03/12/2026', 'MAM5101', 'R$ 3.783,88', 'R$ 2.769,33', 'R$ 454,07', 'R$ 110,77', 'R$ 49,19', 'R$ 400,52'],
         ],
@@ -115,6 +116,51 @@ describe 'Third party return' do
       click_on '76196'
 
       expect(page).to have_current_path(transport_document_path(first_contract), ignore_query: true)
+    end
+
+    scenario 'opens the CT-e without a guide from the ICMS notice' do
+      visit third_party_return_path
+
+      within('#third_party_return_icms_notice') { click_on '76390' }
+
+      expect(page).to have_current_path(transport_document_path(Atua::TransportDocument.find_by!(tenant:, number: '76390')), ignore_query: true)
+    end
+
+    context 'with more than one CT-e without a guide' do
+      before do
+        document = create_document(number: '76420', plate: 'MAM5101', freight_cents: 200_000, paid_cents: 150_000, driver_name: 'JOAO TERCEIRO',
+                                   issued_at: Time.zone.local(2026, 12, 15, 9))
+        create(:freight_expense, :advance_icms, tenant:, transport_document: document, amount_cents: 21_476)
+      end
+
+      scenario 'names all of them in the notice and marks only them in the shipments' do
+        visit third_party_return_path
+
+        expect(Atua::TransportDocument.where(tenant:).count).to eq(8)
+        expect(find_by_id('third_party_return_icms_notice').text.squish).to eq(
+          'As guias de ICMS incluem R$ 804,76 de guias ainda não lançadas na Atua, calculadas pelo ICMS do CT-e. CT-es sem guia: 76420, 76390.',
+        )
+        expect(html_table_to_rows(table: find('#third_party_return_documents table')).drop(1).map(&:first)).to eq(
+          ['76420 JOAO TERCEIRO Sem guia de ICMS', '76391 PAULO AGREGADO', '76390 PAULO AGREGADO Sem guia de ICMS', '76197 JOAO TERCEIRO',
+           '76196 JOAO TERCEIRO'],
+        )
+      end
+    end
+
+    context 'when a user without access to the CT-es opens the screen' do
+      let!(:operator) { create(:user, tenant:, name: 'Carla Operadora') }
+
+      before do
+        create(:access, user: operator, resource:, reads: true)
+        login_as(operator, scope: :user)
+      end
+
+      scenario 'names the CT-e without a guide without linking to it' do
+        visit third_party_return_path
+
+        expect(find_by_id('third_party_return_icms_notice')).to have_text('CT-e sem guia: 76390.')
+        expect(find_by_id('third_party_return_icms_notice')).to have_no_link
+      end
     end
 
     context 'with a Gerdau load of an own truck missing from the own fleet list' do
@@ -201,6 +247,7 @@ describe 'Third party return' do
 
       expect(page).to have_css('#third_party_return_vehicles td', text: 'BOO1099')
       expect(page).to have_css('#third_party_return_documents td', text: '76391')
+      expect(page).to have_css('#third_party_return_documents .badge', text: 'Sem guia de ICMS')
       expect(page).to have_css('.counter-card', text: /INSS patronal/i)
       expect(page).to have_no_css('#third_party_return_vehicles th', text: /INSS/i)
       expect(page.evaluate_script('document.documentElement.scrollWidth <= window.innerWidth')).to be(true)

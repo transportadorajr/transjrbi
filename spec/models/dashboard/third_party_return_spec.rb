@@ -114,6 +114,14 @@ RSpec.describe Dashboard::ThirdPartyReturn do
       expect(dashboard.documents_list.to_h { |document| [document.number, document.profit.cents] }).to eq('76196' => -1_948, '76390' => 71_392)
     end
 
+    it 'lists only the CT-es whose guide is still missing, from the latest' do
+      latest = create_document(number: '76400', plate: 'MAM5101', freight_cents: 100_000, issued_at: Time.zone.local(2026, 12, 20))
+      create(:freight_expense, :advance_icms, tenant:, transport_document: latest, amount_cents: 12_000)
+
+      expect(dashboard.missing_guide_documents.map(&:number)).to eq(%w[76400 76390])
+      expect(dashboard.missing_guide_documents.sum(Money.from_cents(0), &:pending_icms)).to eq(dashboard.total.pending_icms)
+    end
+
     it 'sorts the plates by each cost' do
       expect(dashboard.sorted_rows('icms', 'desc').map(&:plate)).to eq(%w[MAM5101 BOO1099])
       expect(dashboard.sorted_rows('employer_inss', 'asc').map(&:plate)).to eq(%w[BOO1099 MAM5101])

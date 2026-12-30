@@ -48,6 +48,10 @@ module Dashboard
       def pending?
         complemented_transport_document_id.nil? && paid_cents.to_i.zero?
       end
+
+      def missing_guide?
+        pending_icms.positive?
+      end
     end
 
     Row = Data.define(:plate, :driver_names, :documents_count, :gross, :paid, :icms, :pending_icms, :employer_inss, :anticipation, :profit, :margin,
@@ -86,6 +90,10 @@ module Dashboard
 
     def documents_list
       @documents_list ||= third_party_documents.sort_by { |document| [document.issued_at, document.number.to_s] }.reverse
+    end
+
+    def missing_guide_documents
+      documents_list.select(&:missing_guide?)
     end
 
     private
