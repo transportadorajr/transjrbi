@@ -8,6 +8,7 @@ module Dashboard
     THIRD_PARTY_KEY = 'third_party'.freeze
     INTERNATIONAL_KEY = 'international'.freeze
     WITHOUT_GOAL_ROW_KEY = 'without_goal_row'.freeze
+    WITHOUT_PLATE_KEY = 'without_plate'.freeze
     DEFAULT_SORT = 'realized'.freeze
     STATUS_RANKS = { behind: 1, attention: 2, on_track: 3 }.freeze
     DIMENSIONS = { 'customer_group' => :customer_groups, 'vehicle' => :vehicles, 'macro_region' => :regions }.freeze
@@ -189,7 +190,8 @@ module Dashboard
     end
 
     def vehicle_extra_rows(section = :vehicles)
-      [third_party_row(section), unlisted_row(section, :international, INTERNATIONAL_KEY), unlisted_row(section, :without_goal_row, WITHOUT_GOAL_ROW_KEY)].compact
+      [third_party_row(section), unlisted_row(section, :international, INTERNATIONAL_KEY),
+       unlisted_row(section, :without_goal_row, WITHOUT_GOAL_ROW_KEY), unlisted_row(section, :without_plate, WITHOUT_PLATE_KEY)].compact
     end
 
     def undistributed_goal_cents
@@ -256,6 +258,7 @@ module Dashboard
     end
 
     def unlisted_kind(plate)
+      return :without_plate if plate.blank?
       return :international if OwnFleet::INTERNATIONAL_BILLING_PLATES.include?(plate)
 
       vehicle_ownership&.third_party?(plate) ? :third_party : :without_goal_row

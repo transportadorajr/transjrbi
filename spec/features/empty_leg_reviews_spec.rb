@@ -16,7 +16,11 @@ describe 'Empty leg reviews' do
     create(:empty_leg, tenant:, plate: 'RHJ4A05', previous_manifest_code: 42_401, next_manifest_code: 42_402, distance_km: BigDecimal('612.5'))
   end
 
-  before { travel_to Time.zone.local(2026, 12, 20, 10) }
+  before do
+    travel_to Time.zone.local(2026, 12, 20, 10)
+    previous_trip.documents.sole.update!(origin_city: 'IPATINGA', origin_state: 'MG', destination_city: 'CASCAVEL', destination_state: 'PR')
+    next_trip.documents.sole.update!(origin_city: 'CONTAGEM', origin_state: 'MG', destination_city: 'BETIM', destination_state: 'MG')
+  end
 
   context 'when the owner is signed in' do
     let!(:owner) { create(:user, tenant:, name: 'Bruna Dona', user_type: :owner) }
@@ -33,8 +37,12 @@ describe 'Empty leg reviews' do
       visit empty_leg_path(empty_leg)
 
       expect(page).to have_css('#empty_leg_overlap', text: 'Horários sobrepostos')
-      expect(dl_to_hash('#empty_leg_previous_trip')).to include('Número' => '42401', Atua::Manifest.human_attribute_name(:closed_at) => '10/12/2026 18:00')
-      expect(dl_to_hash('#empty_leg_next_trip')).to include('Número' => '42402', Atua::Manifest.human_attribute_name(:trip_started_at) => '10/12/2026 08:00')
+      expect(dl_to_hash('#empty_leg_previous_trip')).to eq(
+        'Número' => '42401', 'Início da viagem' => '08/12/2026 07:00', 'Encerrado em' => '10/12/2026 18:00', 'Origem' => 'IPATINGA/MG', 'Destino' => 'CASCAVEL/PR',
+      )
+      expect(dl_to_hash('#empty_leg_next_trip')).to eq(
+        'Número' => '42402', 'Início da viagem' => '10/12/2026 08:00', 'Encerrado em' => '-', 'Origem' => 'CONTAGEM/MG', 'Destino' => 'BETIM/MG',
+      )
     end
 
     scenario 'confirms the empty km on a phone and keeps the history', :js do
@@ -45,10 +53,12 @@ describe 'Empty leg reviews' do
       within('#empty_leg_review_modal') do
         select 'Confirmar o KM vazio', from: 'Decisão'
         fill_in 'Motivo', with: 'Houve nova coleta'
-        click_on 'Registrar'
       end
 
-      expect(page).to have_text('KM vazio confirmado. A viagem saiu da lista a conferir.')
+      expect do
+        within('#empty_leg_review_modal') { click_on 'Registrar' }
+        expect(page).to have_text('KM vazio confirmado. A viagem saiu da lista a conferir.')
+      end.to change(EmptyLegReview, :count).by(1)
       expect(page).to have_css('#empty_leg_reviews', text: 'Houve nova coleta')
       expect(page).to have_css('#empty_leg_reviews', text: 'Bruna Dona')
       expect(page).to have_no_link('Registrar conferência')

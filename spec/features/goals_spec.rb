@@ -220,17 +220,22 @@ describe 'Goals panel' do
         expect(html_table_to_rows(table: find_by_id('goal_regions_table')).drop(1)).to eq([['Sem macro região', 'Sem meta', 'R$ 9.999,99', 'Sem meta', '-', '-', '-', 'Sem meta', '']])
       end
 
-      scenario 'closes the vehicles with the billing of the month and shows the goal still to distribute' do
-        create(:atua_vehicle, tenant:, plate: 'ACT6E46', ownership: 'Próprio')
-        freight(tenant, 'ACT6E46', 120_000, vehicle_ownership: 'Próprio')
-        freight(tenant, 'INT6R00', 330_000)
+      context 'with billing of an international plate and of an own vehicle out of the own fleet' do
+        before do
+          create(:atua_vehicle, tenant:, plate: 'ACT6E46', ownership: 'Próprio')
+          freight(tenant, 'ACT6E46', 120_000, vehicle_ownership: 'Próprio')
+          freight(tenant, 'INT6R00', 330_000)
+        end
 
-        visit goals_path(dimension: 'vehicle')
+        scenario 'closes the vehicles with the billing of the month and shows the goal still to distribute' do
+          visit goals_path(dimension: 'vehicle')
 
-        expect(html_table_to_rows(table: find_by_id('goal_vehicles_table')).last(3).map { [it[1], it[3]] }).to eq(
-          [['Terceiro', 'R$ 2.500,00'], ['Internacionais INT6R00', 'R$ 3.300,00'], ['Frota própria fora das metas ACT6E46', 'R$ 1.200,00']],
-        )
-        expect(find_by_id('goal_undistributed_note').text).to include('R$ 70.000,00')
+          expect(Atua::TransportDocument.where(tenant:, plate: %w[ACT6E46 INT6R00]).count).to eq(2)
+          expect(html_table_to_rows(table: find_by_id('goal_vehicles_table')).last(3).map { [it[1], it[3]] }).to eq(
+            [['Terceiro', 'R$ 2.500,00'], ['Internacionais INT6R00', 'R$ 3.300,00'], ['Frota própria fora das metas ACT6E46', 'R$ 1.200,00']],
+          )
+          expect(find_by_id('goal_undistributed_note').text).to include('R$ 70.000,00')
+        end
       end
 
       scenario 'does not offer the drivers as a grouping' do

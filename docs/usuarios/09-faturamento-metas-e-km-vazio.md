@@ -17,6 +17,7 @@ faturamento:
 - **Internacionais**: placas usadas no faturamento internacional.
 - **Frota própria fora das metas**: veículos próprios que ainda não estão no cadastro da frota própria. As
   placas aparecem abaixo do nome.
+- **Sem placa**: CT-es sem a placa do veículo.
 
 Quando a soma das metas dos veículos é menor que a meta da transportadora, a tela mostra o valor que falta
 distribuir.

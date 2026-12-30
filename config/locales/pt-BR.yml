@@ -5835,7 +5835,7 @@ pt-BR:
         vehicles: >-
           Faturamento bruto de cada placa da frota própria no mês. As placas fora da frota própria são somadas na linha Terceiro, as
           de faturamento internacional na linha Internacionais e os veículos próprios sem linha no ranking em Frota própria fora
-          das metas. A soma de todas as linhas é o faturado do mês.
+          das metas. Os CT-es sem placa ficam na linha Sem placa. A soma de todas as linhas é o faturado do mês.
         regions: >-
           Faturamento bruto de cada macro região de origem do CT-e no mês e na semana. As regiões aparecem quando têm meta ou
           faturamento no mês, uma região inativa que fatura aparece com a etiqueta Inativo, e os CT-es sem macro região são
@@ -6001,6 +6001,7 @@ pt-BR:
       unlisted:
         international: Internacionais
         without_goal_row: Frota própria fora das metas
+        without_plate: Sem placa
       realized_accumulated: Faturado acumulado
       expected_accumulated: Previsto pela meta
     revenue_projection_history:

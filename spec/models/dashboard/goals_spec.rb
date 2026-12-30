@@ -84,6 +84,15 @@ RSpec.describe Dashboard::Goals do
     end
   end
 
+  context 'with a freight without a plate' do
+    before { freight(nil, 80_000) }
+
+    it 'keeps it apart from the own vehicles and closes with the billing of the month' do
+      expect(dashboard.vehicle_extra_rows.map { [it.label, it.realized_cents, it.plates] }).to eq([['Terceiro', 250_000, []], ['Sem placa', 80_000, []]])
+      expect((dashboard.vehicle_rows + dashboard.vehicle_extra_rows).sum(&:realized_cents)).to eq(dashboard.company.realized_cents)
+    end
+  end
+
   context 'with a Usiminas export CT-e split between the fleet truck and the international plate' do
     before do
       document = freight('AJR4391', 3_300_000, trailer_plate: 'RHJ5A51')
