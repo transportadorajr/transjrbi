@@ -47,6 +47,21 @@ RSpec.describe Atua::SaveTransportDocumentsCommand do
     end
   end
 
+  context 'with a document of the file marked as canceled in the SEFAZ' do
+    let(:first_record) { Atua::MapTransportDocumentsCommand.call(tenant, spreadsheet).first }
+    let!(:canceled) do
+      create(:atua_transport_document, tenant:, code: first_record[:code], fiscally_canceled_at: Time.zone.local(2026, 10, 8), fiscal_cancellation_note: 'Refeito',
+                                       removed_from_atua_at: Time.zone.local(2026, 10, 8))
+    end
+
+    it 'keeps the mark and leaves the document out of the active ones after importing it again' do
+      described_class.call(import, spreadsheet)
+
+      expect(canceled.reload).to have_attributes(fiscally_canceled_at: Time.zone.local(2026, 10, 8), fiscal_cancellation_note: 'Refeito')
+      expect(canceled).not_to be_active
+    end
+  end
+
   context 'with a Transjr CNPJ among the takers of the file' do
     let(:first_record) { Atua::MapTransportDocumentsCommand.call(tenant, spreadsheet).first }
     let!(:taker) { create(:atua_customer, tenant:, code: first_record[:taker_code], document_digits: '51628145000172') }

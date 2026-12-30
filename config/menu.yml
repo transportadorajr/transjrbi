@@ -60,6 +60,7 @@ shared:
           url: /transport_documents
           controllers:
             - transport_documents
+            - transport_document_fiscal_cancellations
         - name: manifests
           resource: manifests
           url: /manifests

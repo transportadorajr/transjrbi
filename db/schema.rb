@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_29_220523) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_30_021200) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -621,9 +621,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_220523) do
     t.datetime "empty_leg_disregarded_at"
     t.bigint "empty_leg_disregarded_by_id"
     t.datetime "disagreed_at"
+    t.datetime "fiscally_canceled_at"
+    t.string "fiscal_cancellation_note"
+    t.datetime "fiscal_cancellation_recorded_at"
+    t.bigint "fiscal_cancellation_recorded_by_id"
     t.index ["atua_import_id"], name: "index_atua_transport_documents_on_atua_import_id"
     t.index ["complemented_transport_document_id"], name: "idx_on_complemented_transport_document_id_6691e9e8ef"
     t.index ["empty_leg_disregarded_by_id"], name: "index_atua_transport_documents_on_empty_leg_disregarded_by_id"
+    t.index ["fiscal_cancellation_recorded_by_id"], name: "idx_on_fiscal_cancellation_recorded_by_id_f812a095a3"
     t.index ["manifest_numbers"], name: "index_atua_transport_documents_on_manifest_numbers", using: :gin
     t.index ["origin_macro_region_id"], name: "index_atua_transport_documents_on_origin_macro_region_id"
     t.index ["product_group_id"], name: "index_atua_transport_documents_on_product_group_id"
@@ -2157,6 +2162,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_220523) do
   add_foreign_key "atua_transport_documents", "route_distances", on_delete: :nullify
   add_foreign_key "atua_transport_documents", "tenants"
   add_foreign_key "atua_transport_documents", "users", column: "empty_leg_disregarded_by_id"
+  add_foreign_key "atua_transport_documents", "users", column: "fiscal_cancellation_recorded_by_id"
   add_foreign_key "atua_vehicles", "atua_imports", on_delete: :nullify
   add_foreign_key "atua_vehicles", "tenants"
   add_foreign_key "cargo_shipment_versions", "tenants", on_delete: :cascade

@@ -1,0 +1,7 @@
+<%# locals: (fiscal_cancellation_form:) %>
+
+<%= render layout: 'components/new_modal',
+           locals: { id: 'fiscal_cancellation_modal', title: t('transport_document_fiscal_cancellations.form.title'), title_icon: :'slash-circle',
+                     auto_show: true, show_footer: false } do %>
+  <%= render 'transport_document_fiscal_cancellations/form', fiscal_cancellation_form: %>
+<% end %>

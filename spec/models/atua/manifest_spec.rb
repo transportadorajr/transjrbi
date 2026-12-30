@@ -497,6 +497,19 @@ RSpec.describe Atua::Manifest do
     end
   end
 
+  describe 'manifests with a transport document canceled in the SEFAZ' do
+    let!(:manifest) { create(:atua_manifest, :with_transport_document, tenant:, plate: 'RHJ4G60', trip_started_at: Time.zone.local(2026, 10, 7, 21)) }
+
+    before { manifest.transport_documents.sole.update!(fiscally_canceled_at: Time.current, removed_from_atua_at: Time.current) }
+
+    it 'keeps the trip without the freight of the document' do
+      expect(described_class.where(tenant:).trips).to contain_exactly(manifest)
+      expect(manifest).to be_trip
+      expect(manifest.missing_documents_freight).to eq(Money.zero)
+      expect(described_class.with_freight_totals.find(manifest.id).gross_cents).to eq(0)
+    end
+  end
+
   describe '#previous_trip' do
     let!(:first_trip) { create(:atua_manifest, :with_transport_document, tenant:, plate: 'RHJ4E07', trip_started_at: Time.zone.local(2026, 10, 1, 8)) }
     let!(:second_trip) { create(:atua_manifest, :with_transport_document, tenant:, plate: 'RHJ4E07', trip_started_at: Time.zone.local(2026, 10, 3, 8)) }

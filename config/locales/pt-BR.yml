@@ -752,6 +752,10 @@ pt-BR:
         cte_status: Situação na SEFAZ
         canceled_at: Cancelado em
         disagreed_at: Em desacordo desde
+        fiscally_canceled_at: Cancelado na SEFAZ em
+        fiscal_cancellation_note: Observação do cancelamento na SEFAZ
+        fiscal_cancellation_recorded_at: Cancelamento na SEFAZ marcado em
+        fiscal_cancellation_recorded_by: Marcado por
         cancellation_reason: Motivo do cancelamento
         issue_kind: Tipo de emissão
         service_kind: Tipo do serviço
@@ -1232,6 +1236,7 @@ pt-BR:
             base:
               empty_leg_already_disregarded: Este CE já está desconsiderado no KM vazio.
               empty_leg_already_regarded: Este CE já é considerado no KM vazio.
+              not_fiscally_canceled: Este CT-e não está marcado como cancelado na SEFAZ.
         atua/import:
           attributes:
             end_date:
@@ -1508,6 +1513,9 @@ pt-BR:
         prioritized: Carga prioritária
         change_reason_type: Motivo
         change_reason_note: Detalhes do motivo
+      transport_document_fiscal_cancellation_form:
+        canceled_on: Data do cancelamento
+        note: Observação
       cargo_shipment_cancellation_form:
         change_reason_type: Motivo
         change_reason_note: Detalhes do motivo
@@ -1806,6 +1814,13 @@ pt-BR:
               file_name_mismatch: deve ser a mesma data do nome do arquivo
             pages:
               not_found: 'não encontradas: %{pages}'
+        transport_document_fiscal_cancellation_form:
+          attributes:
+            base:
+              not_cancelable: Este CT-e não pode ser marcado como cancelado na SEFAZ.
+            canceled_on:
+              future: não pode ser no futuro
+              before_issue: não pode ser antes da emissão do CT-e
         gerensat_request_form:
           attributes:
             base:
@@ -2825,6 +2840,7 @@ pt-BR:
       tenant:
         edit: Alterar
       atua/transport_document:
+        revert_fiscal_cancellation: Reverter
         show: Visualizar
       atua/manifest:
         show: Visualizar
@@ -3273,6 +3289,21 @@ pt-BR:
     situations:
       valid: Válido
       canceled: Cancelado
+  transport_document_fiscal_cancellations:
+    index:
+      title: Cancelados na SEFAZ
+      subtitle: CT-es marcados como cancelados na SEFAZ. Eles não contam no BI.
+      author: '%{name} em %{time}'
+      confirm_revert: 'Reverter o cancelamento do CT-e %{number}? Ele volta a contar no BI.'
+    form:
+      title: Cancelado na SEFAZ
+      text: 'O CT-e %{number} deixa de contar no faturamento, nas metas e no frete líquido. É possível reverter depois.'
+      submit: Confirmar cancelamento
+      back: Voltar
+    create:
+      success: CT-e %{number} marcado como cancelado na SEFAZ. Ele não conta mais no BI.
+    destroy:
+      success: CT-e %{number} voltou a contar no BI.
   transport_documents:
     route: '%{origin} → %{destination}'
     expenses:
