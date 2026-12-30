@@ -31,7 +31,7 @@ RSpec.describe CargoShipmentCustomerOptions do
     end
 
     it 'keeps the selected branch as the option of its city' do
-      expect(options(selected_code: 30)).to include([30, 'ARCELOR - Resende/RJ'])
+      expect(options(selected_code: 30)).to include([30, 'ARCELOR - RESENDE/RJ'])
       expect(options(selected_code: 30).map(&:first)).not_to include(20)
     end
 

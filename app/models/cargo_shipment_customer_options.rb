@@ -10,7 +10,7 @@ class CargoShipmentCustomerOptions
       return customer.name.presence || customer.trade_name.presence || customer.code.to_s unless by_city?(customer)
 
       I18n.t('cargo_shipments.form.customer_city', group: customer.customer_group.name,
-                                                   city: [customer.city.squish, customer.state.presence].compact.join('/'))
+                                                   city: [customer.city.squish.upcase, customer.state.presence].compact.join('/'))
     end
   end
 
