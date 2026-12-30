@@ -30,7 +30,7 @@ primeira entrega, de propósito).
 | Canal do "falar com atendente" | Decidido em 2026-12-23: WhatsApp, para os contatos administrativos | Desenvolvimento |
 | Patamar de acerto da homologação | Decidido em 2026-12-23: 90%, com zero vazamento | Desenvolvimento |
 | Números dos usuários no river-whatsapp | Decidido em 2026-12-24: descontinuados, com o histórico mantido | Diretoria |
-| Backup do servidor | Pendente, em discussão em card próprio | Desenvolvimento + diretoria |
+| Backup do servidor | Decidido em 2026-12-30: duas vezes por dia, criptografado, no Cloudflare R2 | Desenvolvimento |
 
 ## 2. Decisões
 
@@ -111,7 +111,8 @@ portanto, por até 7 meses. Como as mais antigas são de dezembro de 2026, o pri
 - **Resumo:** o de um contato que continua conversando passa de uma conversa para a outra e pode citar um
   assunto mais antigo.
 - **Falta fazer:** o banco da Evolution guarda a própria cópia das mensagens, que esta limpeza não alcança. Os
-  backups feitos à mão também guardam conversas e precisam ser descartados no mesmo prazo.
+  backups do servidor também guardam conversas: uma mensagem apagada ainda fica neles por cerca de 3 meses, prazo
+  que o Jurídico / RH também precisa confirmar.
 
 Antes de liberar, os usuários recebem o aviso de que as conversas são registradas e, quando houver IA, de
 que o texto, os áudios e as fotos são enviados ao provedor.
@@ -179,14 +180,18 @@ Conclusão:
 - Mesmo com folga, cada serviço novo entra com limite de memória e CPU no compose, para que um
   problema na Evolution não derrube o JR BI.
 - O VPS não tem swap. Sem ele, um pico de memória faz o sistema matar um processo. Vale avaliar
-  um swap pequeno junto com o card de backup.
+  um swap pequeno, como sugere o [backup.md](../deploy/backup.md).
 
-### 2.11 Backup do servidor: pendente
+### 2.11 Backup do servidor: decidido em 2026-12-30
 
-O repositório não documenta nenhum backup do VPS. A política (o que copiar, para onde, com que
-frequência e como testar a restauração) está em discussão no card
-https://trello.com/c/ZL2mSPMQ. Até lá, o [infra.md](infra.md) descreve como fazer o dump e a
-restauração da Evolution à mão.
+Os bancos do JR BI e da Evolution, o Redis e as sessões da Evolution, o `storage/` e o `.env` são copiados duas
+vezes por dia para um bucket próprio no Cloudflare R2, criptografados. A política, a preparação do VPS e a
+restauração estão em [backup.md](../deploy/backup.md).
+
+- **Por que o Redis entra:** é nele que a Evolution guarda as chaves de criptografia da sessão do WhatsApp.
+- **Por que fora do Rails:** o backup precisa funcionar com o JR BI fora do ar.
+- **Falta fazer:** preparar o VPS (seção 3 do guia), conferir se o provedor faz snapshot e confirmar com o
+  Jurídico / RH o prazo dos backups.
 
 ### 2.12 Canal do "falar com atendente": decidido em 2026-12-23, WhatsApp
 

@@ -1,0 +1,101 @@
+#!/bin/bash
+
+set -euo pipefail
+umask 077
+
+cd "$(dirname "$0")"
+. ./backup_common
+
+REPORT="${1:-}"
+FAILURES=()
+
+exec 9> .backup.lock
+if ! flock -n 9; then
+  notify "❌ O backup não começou: o anterior ainda está em andamento."
+  exit 1
+fi
+
+finish() {
+  local status=$?
+  rm -rf "$WORK_DIR"
+  if [ "$status" -ne 0 ]; then
+    notify "❌ O backup do servidor falhou: ${FAILURES[*]:-erro inesperado}. Veja o backup.log no servidor."
+  fi
+}
+trap finish EXIT
+
+step() {
+  local name="$1"
+  shift
+  echo "$(date '+%F %T') $name"
+  if ! "$@"; then
+    FAILURES+=("[$name]")
+  fi
+}
+
+dump_database() {
+  docker compose exec -T "$1" pg_dump -U "$2" -Fc -Z0 "$3" < /dev/null > "$WORK_DIR/$4" &&
+    docker compose exec -T "$1" pg_restore -f /dev/null < "$WORK_DIR/$4"
+}
+
+dump_redis() {
+  docker compose exec -T evolution-redis sh -c '
+    trap "rm -f /tmp/backup.rdb" EXIT
+    redis-cli --rdb /tmp/backup.rdb >&2 && redis-check-rdb /tmp/backup.rdb >&2 && cat /tmp/backup.rdb
+  ' < /dev/null > "$WORK_DIR/evolution-redis.rdb"
+}
+
+copy_settings() {
+  cp .env "$WORK_DIR/env" && docker compose images > "$WORK_DIR/images.txt"
+}
+
+upload() {
+  restic backup /backup --tag partial
+}
+
+mark_as_complete() {
+  restic tag --tag partial --set complete --retry-lock 10m latest
+}
+
+expire() {
+  restic forget --tag complete --group-by host \
+    --keep-last 4 --keep-daily 7 --keep-weekly 4 --keep-monthly 3 --retry-lock 10m &&
+    restic forget --tag partial --group-by host \
+      --keep-within 14d --retry-lock 10m &&
+    restic prune --retry-lock 10m
+}
+
+rm -rf "$WORK_DIR"
+mkdir -p "$WORK_DIR"
+
+step "banco do JR BI" dump_database db transjrbi transjrbi_production transjrbi.dump
+step "banco da Evolution" dump_database evolution-db evolution evolution evolution.dump
+step "Redis da Evolution" dump_redis
+step "sessões da Evolution" docker compose cp evolution:/evolution/instances "$WORK_DIR/evolution_instances"
+step "configuração do servidor" copy_settings
+
+step "desbloqueio do repositório" restic unlock
+
+step "envio" upload
+
+if [ "${#FAILURES[@]}" -eq 0 ]; then
+  step "confirmação do envio" mark_as_complete
+fi
+
+if [ "${#FAILURES[@]}" -eq 0 ]; then
+  step "limpeza dos backups antigos" expire
+fi
+
+if [ "$REPORT" = "--report" ] && [ "${#FAILURES[@]}" -eq 0 ]; then
+  step "conferência do repositório" restic check --read-data-subset=10% --retry-lock 10m
+fi
+
+if [ "${#FAILURES[@]}" -gt 0 ]; then
+  exit 1
+fi
+
+if [ "$REPORT" = "--report" ]; then
+  notify "✅ Backup do servidor em dia: cópia de hoje enviada e repositório conferido."
+fi
+
+echo "$(date '+%F %T') backup finished"
