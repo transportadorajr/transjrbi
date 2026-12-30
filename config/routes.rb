@@ -171,12 +171,14 @@ Rails.application.routes.draw do
     end
     resources :transport_documents, only: %i[index show] do
       get :customer_options, on: :collection
+      get :fiscal_cancellations, on: :collection, to: 'transport_document_fiscal_cancellations#index'
       member do
         post :resync
         patch :disregard_empty_leg
         patch :regard_empty_leg
       end
       resource :distance, only: %i[edit update], controller: 'transport_document_distances'
+      resource :fiscal_cancellation, only: %i[new create destroy], controller: 'transport_document_fiscal_cancellations'
     end
     resources :manifests, only: %i[index show] do
       get :customer_options, on: :collection

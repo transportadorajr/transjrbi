@@ -34,6 +34,7 @@ module Atua
     belongs_to :origin_macro_region, class_name: 'MacroRegion', optional: true, inverse_of: :transport_documents
     belongs_to :product_group, optional: true, inverse_of: :transport_documents
     belongs_to :route_distance, optional: true, inverse_of: :transport_documents
+    belongs_to :fiscal_cancellation_recorded_by, class_name: '::User', optional: true, inverse_of: false
     belongs_to :complemented_transport_document, class_name: 'Atua::TransportDocument', optional: true, inverse_of: :value_complements
 
     has_many :value_complements, class_name: 'Atua::TransportDocument', foreign_key: :complemented_transport_document_id,
@@ -73,6 +74,7 @@ module Atua
     enum :cargo_destination_type, CARGO_DESTINATIONS.index_with(&:to_s), prefix: :cargo, validate: { allow_nil: true }
 
     time_based_flag :disagreed, scheduled: false
+    time_based_flag :fiscally_canceled, scheduled: false
 
     sortable :customer_name, -> { sort_text(customer_group_name) }
     sortable :driver_name
@@ -452,6 +454,19 @@ module Atua
       canceled_at.present?
     end
 
+    def fiscally_cancelable?
+      active? && !canceled? && document_kind == MapTransportDocumentsCommand::DOCUMENT_KINDS['CTRC']
+    end
+
+    def validate_revert_fiscal_cancellation
+      unless fiscally_canceled?
+        errors.add(:base, :not_fiscally_canceled)
+        return
+      end
+
+      TransportDocuments::RevertFiscalCancellationCommand.call(self)
+    end
+
     def complement_credits
       value_complements.active.not_canceled
     end
@@ -571,6 +586,9 @@ end
 #  due_dates                          :date             default([]), not null, is an Array
 #  empty_leg_disregarded_at           :datetime
 #  federal_tax_cents                  :bigint
+#  fiscal_cancellation_note           :string
+#  fiscal_cancellation_recorded_at    :datetime
+#  fiscally_canceled_at               :datetime
 #  freight_cents                      :bigint
 #  goods_invoice_keys                 :string           default([]), not null, is an Array
 #  goods_invoice_numbers              :string           default([]), not null, is an Array
@@ -637,6 +655,7 @@ end
 #  atua_import_id                     :bigint
 #  complemented_transport_document_id :bigint
 #  empty_leg_disregarded_by_id        :bigint
+#  fiscal_cancellation_recorded_by_id :bigint
 #  origin_macro_region_id             :bigint
 #  product_group_id                   :bigint
 #  route_distance_id                  :bigint
@@ -645,6 +664,7 @@ end
 # Indexes
 #
 #  idx_on_complemented_transport_document_id_6691e9e8ef            (complemented_transport_document_id)
+#  idx_on_fiscal_cancellation_recorded_by_id_f812a095a3            (fiscal_cancellation_recorded_by_id)
 #  idx_on_tenant_id_number_series_branch_name_82ba4806a5           (tenant_id,number,series,branch_name)
 #  index_atua_transport_documents_on_atua_import_id                (atua_import_id)
 #  index_atua_transport_documents_on_empty_leg_disregarded_by_id   (empty_leg_disregarded_by_id)
@@ -672,6 +692,7 @@ end
 #  fk_rails_...  (atua_import_id => atua_imports.id) ON DELETE => nullify
 #  fk_rails_...  (complemented_transport_document_id => atua_transport_documents.id) ON DELETE => nullify
 #  fk_rails_...  (empty_leg_disregarded_by_id => users.id)
+#  fk_rails_...  (fiscal_cancellation_recorded_by_id => users.id)
 #  fk_rails_...  (origin_macro_region_id => macro_regions.id) ON DELETE => nullify
 #  fk_rails_...  (product_group_id => product_groups.id)
 #  fk_rails_...  (route_distance_id => route_distances.id) ON DELETE => nullify

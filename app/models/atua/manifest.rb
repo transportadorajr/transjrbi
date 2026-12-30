@@ -175,7 +175,7 @@ module Atua
       def documents_without_active_transport_document
         documents = ManifestDocument.arel_table
         transport_documents = TransportDocument.arel_table
-        transport_document = TransportDocument.active.or(TransportDocument.canceled).or(TransportDocument.disagreed)
+        transport_document = TransportDocument.active.or(TransportDocument.canceled).or(TransportDocument.disagreed).or(TransportDocument.fiscally_canceled)
           .where(transport_documents[:tenant_id].eq(documents[:tenant_id]))
           .where(transport_documents[:number].eq(documents[:transport_document_number]))
           .where(transport_documents[:series].eq(documents[:transport_document_series]))

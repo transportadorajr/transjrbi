@@ -11,7 +11,7 @@ module Atua
     end
 
     def call
-      ids, codes = tenant.atua_transport_documents.active.disagreed.pluck(:id, :code).transpose
+      ids, codes = documents.active.pluck(:id, :code).transpose
       return 0 if ids.blank?
 
       discard(ids, codes)
@@ -23,6 +23,10 @@ module Atua
     private
 
     attr_reader :tenant
+
+    def documents
+      tenant.atua_transport_documents.disagreed
+    end
 
     def discard(ids, codes)
       now = Time.current
