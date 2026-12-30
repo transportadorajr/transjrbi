@@ -1,0 +1,7 @@
+<%# locals: (work_schedule_day:, attachments:, attachment_form:) %>
+
+<section class="border-top pt-3 mt-3" id="medical_certificate">
+  <p class="fw-semibold mb-2"><%= t('medical_certificates.title') %></p>
+  <%= medical_certificate_attachments_list(work_schedule_day, attachments) %>
+  <%= medical_certificate_attachment_form(work_schedule_day, attachments, attachment_form) %>
+</section>

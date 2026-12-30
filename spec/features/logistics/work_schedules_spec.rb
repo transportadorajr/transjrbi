@@ -53,6 +53,24 @@ describe 'Logistics work schedules' do
       login_as(owner, scope: :user)
     end
 
+    context 'when the leave has a medical certificate attached' do
+      let(:leave) { jose.work_schedule_days.leave.sole }
+      let!(:item) do
+        create(:gallery_item, folder: Gallery::FolderForCommand.call(MedicalCertificates::FindOrCreateCommand.call(leave)))
+      end
+
+      scenario 'shows the leave without the file nor a sign of it' do
+        visit logistics_work_schedules_path(week: '2026-11-22')
+
+        expect(page).to have_css("#employee_#{jose.id}", text: 'Afastamento')
+        expect(page).to have_no_text('Atestado anexado')
+
+        visit "/work_schedule_days/#{leave.id}/attachments/#{item.id}"
+
+        expect(page.status_code).to eq(404)
+      end
+    end
+
     scenario 'shows the week of the drivers from the logistics menu' do
       visit root_path
       within('.sidebar-desktop') do

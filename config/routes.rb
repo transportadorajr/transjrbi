@@ -101,7 +101,9 @@ Rails.application.routes.draw do
     resources :emergency_contacts, only: :index
     resources :job_positions, except: %i[show destroy], concerns: :activatable
     resources :work_schedules, only: %i[index show]
-    resources :work_schedule_days, only: %i[show new create destroy]
+    resources :work_schedule_days, only: %i[show new create destroy] do
+      resources :attachments, controller: 'work_schedule_day_attachments', only: %i[show create destroy]
+    end
     resources :vacations, except: :show
     resources :absences, only: :index
     resources :vacation_balances, only: :index

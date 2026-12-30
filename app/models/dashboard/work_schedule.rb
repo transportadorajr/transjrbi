@@ -261,7 +261,7 @@ module Dashboard
     end
 
     def entries_for(employees)
-      tenant.work_schedule_days.where(employee_id: employees.map(&:id)).by_period(dates).preload(:city)
+      tenant.work_schedule_days.where(employee_id: employees.map(&:id)).by_period(dates).preload(:city, medical_certificate: :attachments)
         .index_by { |entry| [entry.employee_id, entry.date] }
     end
 

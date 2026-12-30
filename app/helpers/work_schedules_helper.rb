@@ -34,7 +34,7 @@ module WorkSchedulesHelper
 
     link_to work_schedule_day_path(day.entry), class: 'text-decoration-none', data: { turbo_stream: true },
                                                title: t('work_schedule_days.entry.open', date: l(day.date)) do
-      work_schedule_day_tag(day)
+      safe_join([work_schedule_day_tag(day), work_schedule_day_attachment_icon(day.entry)])
     end
   end
 
@@ -155,6 +155,14 @@ module WorkSchedulesHelper
   end
 
   private
+
+  def work_schedule_day_attachment_icon(entry)
+    return if entry.certificate_attachments.empty?
+
+    content_tag(:small, class: 'd-block text-body-secondary mt-1') do
+      safe_join([icon(:paperclip, class: 'me-1'), t('medical_certificates.attached')])
+    end
+  end
 
   def work_schedule_show_menu(employee, schedule)
     Menu.new(name: :show, record: employee, url: work_schedule_path(employee, week: schedule.week_start.iso8601), icon: :eye)

@@ -93,10 +93,6 @@ module MaintenanceOrderAttachmentsHelper
     end
   end
 
-  def gallery_storage_ready?(tenant)
-    R2.disk? || R2.configured?(tenant)
-  end
-
   def maintenance_order_attachment_destroy_menu(maintenance_order, attachment)
     Menu.new(
       name: :destroy,

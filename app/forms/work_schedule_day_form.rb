@@ -8,6 +8,7 @@ class WorkScheduleDayForm < BaseForm
   attribute :city_id, :integer
   attribute :leave_reason_type, :string
   attribute :notes, :string
+  attribute :certificate_files, default: -> { [] }
 
   enum :kind_type, WorkScheduleDay::KINDS
   enum :leave_reason_type, WorkScheduleDay::LEAVE_REASONS
@@ -23,8 +24,9 @@ class WorkScheduleDayForm < BaseForm
   validate :period_must_fit_the_limit
   validate :dates_must_be_free
   validate :day_off_must_not_fall_on_a_trip
+  validate :certificate_files_must_be_valid, if: :certificate_files?
 
-  attr_accessor :tenant
+  attr_accessor :tenant, :uploaded_by
 
   class << self
     def for_employee(tenant, employee, start_on)
@@ -58,14 +60,44 @@ class WorkScheduleDayForm < BaseForm
 
   def submit
     transaction do
+      medical_certificate = tenant.medical_certificates.create!(employee:) if certificate_files?
+
       dates.each do |date|
-        tenant.work_schedule_days.create!(employee:, date:, kind_type:, city: (city if kind_type_day_off?),
+        tenant.work_schedule_days.create!(employee:, date:, kind_type:, city: (city if kind_type_day_off?), medical_certificate:,
                                           leave_reason_type: (leave_reason_type if kind_type_leave?), notes:)
       end
+
+      save_certificate_files(medical_certificate) if medical_certificate
     end
   end
 
   private
+
+  def certificate_files?
+    certificate_files.any? { |file| file.respond_to?(:original_filename) }
+  end
+
+  def attachment_form
+    @attachment_form ||= MedicalCertificateAttachmentForm.new(tenant:, uploaded_by:, files: certificate_files)
+  end
+
+  def certificate_files_must_be_valid
+    return errors.add(:base, :not_attachable) unless leave_reason_type_medical_certificate?
+
+    merge_attachment_errors unless attachment_form.valid?
+  end
+
+  def save_certificate_files(medical_certificate)
+    attachment_form.medical_certificate = medical_certificate
+    return if attachment_form.save
+
+    merge_attachment_errors
+    raise ActiveRecord::Rollback
+  end
+
+  def merge_attachment_errors
+    attachment_form.errors.full_messages.each { |message| errors.add(:base, message) }
+  end
 
   def normalize_fields
     self.end_on ||= start_on

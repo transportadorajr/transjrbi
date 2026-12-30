@@ -20,6 +20,7 @@ class Employee < ApplicationRecord
   belongs_to :workshop_employee, optional: true
   belongs_to :job_position, optional: true
 
+  has_many :medical_certificates, dependent: :restrict_with_error
   has_many :work_schedule_days, dependent: :delete_all
   has_many :vacations, dependent: :delete_all
   has_many :risk_assessments, dependent: :delete_all

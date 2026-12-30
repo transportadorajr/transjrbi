@@ -1,0 +1,11 @@
+<%# locals: (attachment:, work_schedule_day:) %>
+
+<li class="list-group-item d-flex align-items-center justify-content-between gap-2" id="<%= dom_id(attachment) %>">
+  <%= link_to work_schedule_day_attachment_path(work_schedule_day, attachment), class: 'text-break', target: '_blank', rel: 'noopener',
+                                                                                data: { turbo: false } do %>
+    <%= medical_certificate_attachment_icon(attachment) %><%= attachment.filename %>
+  <% end %>
+  <span class="text-nowrap">
+    <%= responsive_actions_menu(medical_certificate_attachment_menu(work_schedule_day, attachment)) %>
+  </span>
+</li>
