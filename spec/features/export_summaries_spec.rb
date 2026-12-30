@@ -52,6 +52,35 @@ describe 'Export summary', flipper: { export_summary: :tenant } do
       end
     end
 
+    context 'when a correction letter moved a CT-e to the truck of a later MDF-e' do
+      let!(:transport_documents_resource) { create(:resource, name: 'CT-es', slug: 'transport_documents', writable: false) }
+      let!(:corrected) do
+        create(:atua_transport_document, tenant:, number: '74001', cargo_destination_type: 'export', taker_code: 100, recipient_code: 300,
+                                         recipient_name: 'ACEROS ASUNCION SA', origin_city: 'JUIZ DE FORA', origin_state: 'MG', weight_tons: 30, plate: 'BBB2B22')
+      end
+
+      before do
+        [[41_001, 'AAA1A11', 2], [41_002, 'BBB2B22', 3]].each do |code, plate, day|
+          create(:atua_manifest, tenant:, code:, number: code.to_s, plate:, trip_started_at: Time.zone.local(2026, 11, day, 8))
+          create(:atua_manifest_document, tenant:, manifest_code: code, transport_document_number: corrected.number)
+        end
+      end
+
+      scenario 'lists the cargo once, on the MDF-e of the new truck' do
+        visit export_summary_path
+        click_on 'Ver CT-es', match: :first
+
+        expect(Atua::TransportDocument.count).to eq(1)
+        expect(Atua::Manifest.count).to eq(2)
+        expect(html_table_to_rows(table: find_by_id('export_summary_documents'))).to eq(
+          [
+            ['CT-e', 'Carregamento', 'MDF-e', 'Placa', 'Destinatário', 'Toneladas'],
+            ['74001', '03/11/2026', '41002', 'BBB2B22', 'ACEROS ASUNCION SA', '30,0 t'],
+          ],
+        )
+      end
+    end
+
     context 'with export loadings' do
       before do
         create_loading(code: 1, on: Date.new(2026, 11, 2), documents: [

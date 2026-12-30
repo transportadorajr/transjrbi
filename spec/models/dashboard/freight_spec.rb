@@ -96,6 +96,32 @@ RSpec.describe Dashboard::Freight do
     end
   end
 
+  context 'when a correction letter moved a CT-e to the truck of a later MDF-e' do
+    let!(:corrected) do
+      create(:atua_transport_document, tenant:, number: '74001', freight_cents: 300_000, plate: 'BBB2B22', issued_at: Time.zone.local(2026, 10, 2, 8))
+    end
+
+    before do
+      [[41_001, 'AAA1A11', 2, 400, 90], [41_002, 'BBB2B22', 3, 300, 50]].each do |code, plate, day, distance_km, empty_km|
+        create(:atua_manifest, tenant:, code:, plate:, trip_started_at: Time.zone.local(2026, 10, day, 8))
+        create(:atua_manifest_document, tenant:, manifest_code: code, transport_document_number: '74001', calculated_distance_km: distance_km)
+        create(:empty_leg, tenant:, plate:, previous_manifest_code: code - 1000, next_manifest_code: code, distance_km: empty_km)
+      end
+    end
+
+    it 'takes the loaded and the empty km from the trip of the current truck' do
+      expect(Atua::Manifest.count).to eq(2)
+      expect(dashboard.rows.sole).to have_attributes(label: 'BBB2B22', trips_count: 1, gross: Money.from_cents(300_000), loaded_km: 300, empty_km: 50,
+                                                     gross_per_km: Money.from_cents(1_000))
+    end
+
+    it 'takes the km from the first trip when no MDF-e has the current truck' do
+      corrected.update!(plate: 'CCC3C33')
+
+      expect(dashboard.rows.sole).to have_attributes(label: 'CCC3C33', trips_count: 1, loaded_km: 400, empty_km: 90)
+    end
+  end
+
   context 'with trips, complements and documents left out' do
     let!(:usiminas) { create(:customer_group, tenant:, name: 'USIMINAS') }
     let!(:grouped_taker) { create(:atua_customer, tenant:, code: 7100, customer_group: usiminas) }

@@ -41,6 +41,26 @@ RSpec.describe Dashboard::Export do
     rows.map { |row| [row.customer_group, row.plant, row.country, row.tons, row.loadings_count, row.documents_count, row.share] }
   end
 
+  context 'when a correction letter moved a CT-e to the truck of a later MDF-e' do
+    let!(:corrected) do
+      create(:atua_transport_document, tenant:, number: '74001', cargo_destination_type: 'export', taker_code: 100, recipient_code: 300,
+                                       origin_city: 'JUIZ DE FORA', origin_state: 'MG', weight_tons: 30, plate: 'BBB2B22')
+    end
+
+    before do
+      [[1, 'AAA1A11', 2], [2, 'BBB2B22', 3]].each do |code, plate, day|
+        create(:atua_manifest, tenant:, code:, number: code.to_s, plate:, trip_started_at: Time.zone.local(2026, 10, day, 8))
+        create(:atua_manifest_document, tenant:, manifest_code: code, transport_document_number: corrected.number)
+      end
+    end
+
+    it 'counts the cargo once, on the MDF-e of the current truck' do
+      expect(Atua::Manifest.count).to eq(2)
+      expect(dashboard.total.tons).to eq(BigDecimal('30'))
+      expect(dashboard.documents_for('total').sole).to have_attributes(number: '74001', manifest_code: 2, plate: 'BBB2B22', trip_on: Date.new(2026, 10, 3))
+    end
+  end
+
   context 'with loadings of several plants and countries' do
     before do
       create_loading(code: 1, on: Date.new(2026, 10, 2), documents: [

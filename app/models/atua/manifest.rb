@@ -211,8 +211,10 @@ module Atua
               AND (earlier_manifests.status IS NULL OR earlier_manifests.status NOT IN (:discarded))
               AND COALESCE(earlier_manifests.plate, '') <> ''
               AND NOT (earlier_manifests.status = :open AND earlier_manifests.closed_at IS NULL AND earlier_manifests.plate = atua_manifests.plate)
-              AND (COALESCE(earlier_manifests.trip_started_at, earlier_manifests.departure_on, earlier_manifests.issued_on), earlier_manifests.code)
-                < (COALESCE(atua_manifests.trip_started_at, atua_manifests.departure_on, atua_manifests.issued_on), atua_manifests.code)
+              AND (earlier_manifests.plate IS DISTINCT FROM atua_transport_documents.plate,
+                   COALESCE(earlier_manifests.trip_started_at, earlier_manifests.departure_on, earlier_manifests.issued_on), earlier_manifests.code)
+                < (atua_manifests.plate IS DISTINCT FROM atua_transport_documents.plate,
+                   COALESCE(atua_manifests.trip_started_at, atua_manifests.departure_on, atua_manifests.issued_on), atua_manifests.code)
           )
         SQL
       end
