@@ -157,10 +157,11 @@ describe 'Cargo shipment forwardings' do
         expect(page).to have_text('Motivo não pode ficar em branco')
         expect(forwarded.reload.employee).to eq(carioca)
         select 'Ajuste de logística', from: 'Motivo'
-        click_on 'Salvar encaminhamento'
+        expect do
+          click_on 'Salvar encaminhamento'
+          expect(page).to have_text('Carga encaminhada com sucesso.')
+        end.to change(CargoShipmentVersion, :count).by(1).and not_change(CargoShipment, :count)
 
-        expect(page).to have_text('Carga encaminhada com sucesso.')
-        expect(CargoShipment.count).to eq(4)
         expect(forwarded.reload).to have_attributes(employee: gilson, plate: 'RHJ4E07')
         expect(CargoShipmentVersion.last).to have_attributes(change_reason_type: 'logistics_adjustment')
         expect(page).to have_text(/histórico de alterações/i)

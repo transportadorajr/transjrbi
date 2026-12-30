@@ -71,6 +71,31 @@ RSpec.describe CargoShipmentForm do
     end
   end
 
+  describe '#stored_values' do
+    let!(:shipment) do
+      create(:cargo_shipment, tenant:, origin_city: maringa, customer: consolata, loading_on: Date.new(2026, 12, 14), weight_tons: 30,
+                              freight_rate_type: 'per_ton', freight_rate_cents: 100_00)
+    end
+
+    it 'keeps the stored values while the form changes and leaves out the blank ones and the total calculated by ton' do
+      form = described_class.for_cargo_shipment(shipment)
+      form.assign_attributes(loading_on: '2026-12-20', weight_tons: '')
+
+      expect(form.stored_values).to include('customer_code' => 7101, 'loading_on' => Date.new(2026, 12, 14), 'weight_tons' => '30', 'freight_rate' => '100,00')
+      expect(form.stored_values.keys).not_to include('delivery_on', 'prioritized', 'freight_total')
+    end
+
+    it 'brings the total of a full freight' do
+      shipment.update!(freight_rate_type: 'full', freight_rate_cents: nil, freight_total_cents: 500_000)
+
+      expect(described_class.for_cargo_shipment(shipment).stored_values).to include('freight_rate_type' => 'full', 'freight_total' => '5.000,00')
+    end
+
+    it 'is empty for a new shipment' do
+      expect(form_with.stored_values).to eq({})
+    end
+  end
+
   describe 'validations' do
     it 'requires the customer, the origin, the destination state and the loading date' do
       form = described_class.new(tenant:)

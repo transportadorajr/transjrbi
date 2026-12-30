@@ -67,6 +67,10 @@ RSpec.describe CargoShipmentAssignmentForm do
       expect(CargoShipmentVersion.last).to have_attributes(change_reason_type: 'other', change_reason_note: 'Troca de turno')
     end
 
+    it 'brings only the stored values that are filled in' do
+      expect(form_with(plate: 'BBB2B22').stored_values).to eq('employee_id' => carioca.id, 'plate' => 'RHJ4E07')
+    end
+
     it 'does not require it when nothing changes' do
       expect(form_with(employee_id: carioca.id, plate: 'rhj-4e07')).to be_valid
     end
