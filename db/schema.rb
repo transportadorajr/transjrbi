@@ -942,6 +942,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_220523) do
     t.date "dismissed_on"
     t.date "severance_paid_on"
     t.enum "fixed_day_off_type", enum_type: "weekday_type"
+    t.datetime "in_cargo_shipments_at"
     t.index ["driver_id"], name: "index_employees_on_driver_id", unique: true
     t.index ["job_position_id"], name: "index_employees_on_job_position_id"
     t.index ["tenant_id", "legal_id"], name: "index_employees_on_tenant_id_and_legal_id", unique: true

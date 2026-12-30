@@ -99,7 +99,7 @@ class CargoShipment < ApplicationRecord
       shipments = tenant.cargo_shipments
       listed = tenant.employees.where(id: shipments.select(:negotiator_id)).or(tenant.employees.where(id: shipments.select(:operator_id)))
 
-      tenant.employees.active_administrative.or(listed).order(:name, :id)
+      tenant.employees.cargo_shipment_staff.or(listed).order(:name, :id)
     end
 
     def parse_date(value)

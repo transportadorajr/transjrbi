@@ -15,6 +15,7 @@ class EmployeeForm < BaseForm
   attribute :work_schedule_type, :string, default: 'five_two'
   attribute :fixed_day_off_type, :string
   attribute :workshop_employee_id, :integer
+  attribute :in_cargo_shipments, :boolean, default: false
   attribute :active, :boolean, default: true
 
   enum :company_type, Employee::COMPANIES
@@ -51,7 +52,7 @@ class EmployeeForm < BaseForm
         gender_type: employee.gender_type, born_on: employee.born_on, admitted_on: employee.admitted_on,
         first_experience_days: employee.first_experience_days,
         work_schedule_type: employee.work_schedule_type, fixed_day_off_type: employee.fixed_day_off_type,
-        workshop_employee_id: employee.workshop_employee_id,
+        workshop_employee_id: employee.workshop_employee_id, in_cargo_shipments: employee.in_cargo_shipments?,
         active: employee.activated?, tenant: employee.tenant
       )
       form.employee = employee
@@ -83,7 +84,8 @@ class EmployeeForm < BaseForm
     transaction do
       employee.update!(
         name:, nickname:, legal_id:, company_type:, registration:, job_position_id:, cost_center:, gender_type:, born_on:,
-        admitted_on:, first_experience_days:, work_schedule_type:, fixed_day_off_type:, workshop_employee_id:, activated: active
+        admitted_on:, first_experience_days:, work_schedule_type:, fixed_day_off_type:, workshop_employee_id:,
+        in_cargo_shipments:, activated: active
       )
       Employees::LinkDriverCommand.call(employee) unless activation_only?
     end

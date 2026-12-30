@@ -116,7 +116,8 @@ describe 'Employees', :hr do
             'Nome' => 'ANA PAULA', 'Apelido' => 'NINA', 'CPF' => '111.444.777-35', 'Sexo' => 'Feminino',
             'Data de nascimento' => '12/04/1990', 'Empresa' => 'MME', 'Matrícula' => '0042', 'Data de admissão' => '03/02/2020',
             'Cargo' => 'AUXILIAR', 'Centro de custo' => 'OFICINA', 'Escala' => 'Fora da escala', 'Folga fixa' => 'Sem folga fixa',
-            'Motorista no Atua' => 'Não vinculado', 'Funcionário da oficina' => 'ANA MECÂNICA', 'Situação' => 'Inativo'
+            'Motorista no Atua' => 'Não vinculado', 'Funcionário da oficina' => 'ANA MECÂNICA',
+            'Programação de embarques' => 'Não aparece nas cargas', 'Situação' => 'Inativo'
           )
         end
       end
@@ -131,7 +132,7 @@ describe 'Employees', :hr do
             'Nome' => 'ANA PAULA', 'Apelido' => '-', 'CPF' => '111.444.777-35', 'Sexo' => 'Feminino', 'Data de nascimento' => '-',
             'Empresa' => 'MME', 'Matrícula' => '-', 'Data de admissão' => '-', 'Cargo' => 'AUXILIAR', 'Centro de custo' => '-',
             'Escala' => 'Fora da escala', 'Folga fixa' => 'Sábado (do cargo)', 'Motorista no Atua' => 'Não vinculado',
-            'Funcionário da oficina' => 'Não vinculado', 'Situação' => 'Inativo'
+            'Funcionário da oficina' => 'Não vinculado', 'Programação de embarques' => 'Não aparece nas cargas', 'Situação' => 'Inativo'
           )
           expect(ana.fixed_day_off_type).to be_nil
         end
@@ -150,7 +151,7 @@ describe 'Employees', :hr do
             'Nome' => 'ANA PAULA', 'Apelido' => '-', 'CPF' => '111.444.777-35', 'Sexo' => 'Feminino', 'Data de nascimento' => '-',
             'Empresa' => 'MME', 'Matrícula' => '-', 'Data de admissão' => '-', 'Cargo' => 'AUXILIAR', 'Centro de custo' => '-',
             'Escala' => 'Fora da escala', 'Folga fixa' => 'Quarta-feira', 'Motorista no Atua' => 'Não vinculado',
-            'Funcionário da oficina' => 'Não vinculado', 'Situação' => 'Inativo'
+            'Funcionário da oficina' => 'Não vinculado', 'Programação de embarques' => 'Não aparece nas cargas', 'Situação' => 'Inativo'
           )
           expect(ana.reload.fixed_day_off_type).to eq('wednesday')
         end
@@ -170,7 +171,7 @@ describe 'Employees', :hr do
             'Nome' => 'ANA PAULA', 'Apelido' => '-', 'CPF' => '111.444.777-35', 'Sexo' => 'Feminino', 'Data de nascimento' => '-',
             'Empresa' => 'MME', 'Matrícula' => '-', 'Data de admissão' => '-', 'Cargo' => 'AUXILIAR', 'Centro de custo' => '-',
             'Escala' => 'Fora da escala', 'Folga fixa' => 'Sábado (do cargo)', 'Motorista no Atua' => 'Não vinculado',
-            'Funcionário da oficina' => 'Não vinculado', 'Situação' => 'Inativo'
+            'Funcionário da oficina' => 'Não vinculado', 'Programação de embarques' => 'Não aparece nas cargas', 'Situação' => 'Inativo'
           )
         end
       end
@@ -408,6 +409,24 @@ describe 'Employees', :hr do
           expect(page.status_code).to eq(404)
           expect(stranger.reload.dismissed_on).to be_nil
         end
+      end
+
+      scenario 'lists an employee as responsible for the shipments' do
+        visit edit_employee_path(jose)
+
+        expect(page).to have_unchecked_field('Responsável por cargas na programação de embarques')
+        check 'Responsável por cargas na programação de embarques'
+
+        expect { click_on 'Salvar Alterações' }.not_to change(Employee, :count)
+
+        expect(page).to have_text('Funcionário atualizado com sucesso.')
+        expect(jose.reload).to be_in_cargo_shipments
+        expect(dl_to_hash('#employee_data')).to eq(
+          'Nome' => 'JOSE SILVA', 'Apelido' => '-', 'CPF' => '529.982.247-25', 'Sexo' => 'Masculino', 'Data de nascimento' => '-',
+          'Empresa' => 'TransJR', 'Matrícula' => '-', 'Data de admissão' => '-', 'Cargo' => 'MOTORISTA', 'Centro de custo' => '-',
+          'Escala' => 'Escala 5x2', 'Folga fixa' => 'Sem folga fixa', 'Motorista no Atua' => 'Não vinculado',
+          'Funcionário da oficina' => 'Não vinculado', 'Programação de embarques' => 'Responsável por cargas', 'Situação' => 'Ativo'
+        )
       end
 
       scenario 'deactivates an employee from the listing' do

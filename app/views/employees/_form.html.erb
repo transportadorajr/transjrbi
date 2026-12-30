@@ -64,6 +64,10 @@
                                              input_html: { class: 'form-select' } %>
         </div>
         <div class="col-12">
+          <%= f.input :in_cargo_shipments, as: :boolean, hint: t('employees.form.in_cargo_shipments_hint'),
+                                           input_html: { class: 'form-check-input me-2' } %>
+        </div>
+        <div class="col-12">
           <%= f.input :active, as: :boolean, hint: t('employees.form.active_hint'),
                                input_html: { class: 'form-check-input me-2' } %>
         </div>

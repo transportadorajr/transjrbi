@@ -376,6 +376,7 @@ pt-BR:
         driver_id: Motorista no Atua
         workshop_employee: Funcionário da oficina
         workshop_employee_id: Funcionário da oficina
+        in_cargo_shipments: Programação de embarques
         activated_at: Situação
       job_position:
         name: Nome
@@ -1669,6 +1670,7 @@ pt-BR:
         work_schedule_type: Escala
         fixed_day_off_type: Folga fixa
         workshop_employee_id: Funcionário da oficina
+        in_cargo_shipments: Responsável por cargas na programação de embarques
         active: Ativo
       employee_dismissal_form:
         dismissed_on: Data de saída
@@ -4957,6 +4959,9 @@ pt-BR:
       no_legal_id: Não informado
       no_fixed_day_off: Sem folga fixa
       fixed_day_off_from_job_position: "%{day} (do cargo)"
+      cargo_shipments:
+        listed: Responsável por cargas
+        not_listed: Não aparece nas cargas
       dismiss: Registrar demissão
       edit_dismissal: Alterar demissão
     admission:
@@ -5006,6 +5011,9 @@ pt-BR:
       employee_data_text: O CPF identifica o funcionário em todas as empresas do grupo.
       no_workshop_employee: Não é funcionário da oficina
       workshop_employee_hint: Liga o funcionário ao cadastro usado nas ordens de serviço.
+      in_cargo_shipments_hint: >-
+        Marque para a pessoa aparecer em Quem fechou a carga e em Responsável pela carga. Enquanto ninguém estiver marcado,
+        aparecem todos os funcionários ativos da área administrativa.
       active_hint: Funcionários inativos saem da escala de folgas.
       driver_hint: O motorista do Atua é vinculado automaticamente pelo CPF informado nos CT-es.
       no_job_position: Sem cargo
@@ -6682,7 +6690,9 @@ pt-BR:
       unloading_data: Descarga
       unloading_data_text: Opcional. Com quem falar na descarga.
       staff_data: Responsáveis
-      staff_data_text: Opcional. Funcionários ativos da área administrativa, cadastrados no RH.
+      staff_data_text: >-
+        Opcional. Funcionários marcados como responsáveis por cargas no RH ou, se ninguém estiver marcado, os ativos da área
+        administrativa.
       sender_name_hint: Opcional. Empresa onde o caminhão carrega.
       recipient_name_hint: Opcional. Empresa onde o caminhão descarrega.
       destination_city_hint: Deixe em branco quando só o estado for conhecido.

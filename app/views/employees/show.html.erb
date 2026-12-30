@@ -62,6 +62,9 @@
         <dt class="col-12 col-md-3"><%= Employee.human_attribute_name(:workshop_employee) %></dt>
         <dd class="col-12 col-md-9 text-break"><%= employee_workshop_employee_name(@employee) %></dd>
 
+        <dt class="col-12 col-md-3"><%= Employee.human_attribute_name(:in_cargo_shipments) %></dt>
+        <dd class="col-12 col-md-9"><%= employee_in_cargo_shipments(@employee) %></dd>
+
         <dt class="col-12 col-md-3"><%= Employee.human_attribute_name(:activated_at) %></dt>
         <dd class="col-12 col-md-9"><%= employee_status_badge(@employee) %></dd>
       </dl>

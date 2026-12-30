@@ -81,8 +81,11 @@ pedido na programação de embarques**, também no cadastro do grupo. Ele aparec
 cliente na lista, na página da carga, no histórico e no Excel, e não vai na mensagem ao motorista.
 Uma carga antiga sem o número continua podendo ser encaminhada, mas pede o número quando for alterada.
 
-**Quem fechou a carga** e **Responsável pela carga** mostram os funcionários ativos da área
-administrativa. Se faltar alguém, cadastre a pessoa no RH.
+**Quem fechou a carga** e **Responsável pela carga** mostram só os funcionários ativos
+marcados como **Responsável por cargas na programação de embarques**, no cadastro do funcionário no
+RH. Se faltar alguém, marque a opção no cadastro da pessoa; para tirar alguém da lista, desmarque.
+As cargas já cadastradas mantêm o nome de quem estava nelas. Enquanto ninguém estiver marcado,
+aparecem todos os funcionários ativos da área administrativa.
 
 ### Valor do frete
 

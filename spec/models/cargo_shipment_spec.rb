@@ -52,6 +52,14 @@ RSpec.describe CargoShipment do
       expect(tenant.employees.active_administrative).to eq([active])
       expect(described_class.staff_of(tenant)).to eq([active, dismissed])
     end
+
+    context 'when an employee is listed for the shipments' do
+      before { driver.update!(in_cargo_shipments: true) }
+
+      it 'brings the listed employee and the ones already in a shipment' do
+        expect(described_class.staff_of(tenant)).to eq([dismissed, driver])
+      end
+    end
   end
 
   describe 'freight total' do
