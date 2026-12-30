@@ -4,6 +4,7 @@
   <td>
     <%= third_party_return_document_number(document) %>
     <span class="d-block text-muted text-small text-break"><%= document.driver_name %></span>
+    <%= third_party_return_missing_guide_badge(document) %>
   </td>
   <td class="d-none d-md-table-cell text-nowrap"><%= l(document.issued_at.to_date) %></td>
   <td class="d-none d-lg-table-cell text-nowrap"><%= document.plate %></td>

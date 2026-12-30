@@ -18,7 +18,8 @@ aviso.
   um.
 - **Guias de ICMS:** o ICMS que a empresa recolhe em guia para cada CT-e. Vale o valor da guia
   lançada na Atua. Enquanto ela não é lançada, a tela usa o ICMS do CT-e e avisa quanto ainda
-  está nessa situação.
+  está nessa situação e quais são os CT-es sem guia. Toque no número para abrir o CT-e e
+  conferir.
 - **INSS patronal:** a parte do INSS que a empresa paga sobre o frete do motorista autônomo,
   informada na Atua. O INSS e o SEST/SENAT retidos do motorista não aparecem aqui, porque já
   fazem parte do valor pago ao terceiro.
@@ -36,6 +37,9 @@ topo e no Excel. Toque no número do CT-e para ver os detalhes dele.
 
 Um CT-e marcado com **Sem frete do terceiro** ainda não tem o frete do motorista informado no
 contrato de frete. Enquanto isso, o retorno dele aparece maior do que o real.
+
+Um CT-e marcado com **Sem guia de ICMS** ainda não tem a guia lançada na Atua. Depois do lançamento,
+a marca some na próxima atualização dos dados da Atua.
 
 ## Período
 

@@ -6313,6 +6313,10 @@ pt-BR:
       pending_badge: Sem frete do terceiro
       own_fleet_missing: Cadastre as placas da frota própria para separar os caminhões terceiros.
       pending_icms_notice: 'As guias de ICMS incluem %{amount} de guias ainda não lançadas na Atua, calculadas pelo ICMS do CT-e.'
+      missing_guide_badge: Sem guia de ICMS
+      missing_guides_html:
+        one: 'CT-e sem guia: %{numbers}.'
+        other: 'CT-es sem guia: %{numbers}.'
       pending_notice:
         one: 1 CT-e ainda não tem o frete do terceiro informado no contrato de frete, então o retorno dele está maior do que o real.
         other: '%{count} CT-es ainda não têm o frete do terceiro informado no contrato de frete, então o retorno deles está maior do que o real.'
