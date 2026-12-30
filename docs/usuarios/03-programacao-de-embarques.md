@@ -101,16 +101,25 @@ para um caminhão. No frete por tonelada sem o peso, aparece o valor por tonelad
 
 Quem não tem a permissão não vê os valores na tela, no histórico, no PDF nem no Excel.
 
-## Mudar a data ou cancelar uma carga
+## Alterar ou cancelar uma carga
 
-Para mudar a **Data de carregamento** ou a **Data de entrega**, abra a carga e toque em **Alterar**.
-Quando uma data já preenchida muda ou é apagada, aparece o quadro **Motivo da mudança de data**, e a
-carga só é salva com o motivo. Preencher uma data de entrega que estava em branco não pede motivo.
+Para mudar os dados, abra a carga e toque em **Alterar**. Quando um dado já preenchido muda ou é apagado,
+aparece o quadro **Motivo da alteração**, e a carga só é salva com o motivo. Vale para todos os campos:
+cliente, datas, origem, destino, peso, frete, contato, responsáveis e observações. Trocar o motorista, a
+placa ou o terceiro, ou remover o encaminhamento, também pede o motivo.
+
+Não pedem motivo: preencher um campo que estava em branco, encaminhar uma carga aberta e reabrir uma carga.
 
 Para cancelar, toque em **Cancelar carga**, escolha o motivo e toque em **Confirmar cancelamento**.
 
-Os motivos são **Solicitação do cliente**, **Falta de veículo da JR** e **Outro motivo**. O campo
-**Detalhes do motivo** é obrigatório só em **Outro motivo**. O motivo não vai na mensagem ao motorista.
+Os motivos são os mesmos para alterar e cancelar:
+
+- **Solicitação do cliente**, **Solicitação da diretoria** e **Solicitação do motorista**;
+- **Ajuste de logística**, **Problema mecânico** e **Atraso na descarga anterior**;
+- **Alteração de agendamento**, **Erro de programação** e **Falta de veículo da JR**;
+- **Outro motivo**, o único em que o campo **Detalhes do motivo** é obrigatório.
+
+O motivo não vai na mensagem ao motorista.
 
 Na lista, a carga que mudou de data mostra quantas vezes foi remarcada, por exemplo **Remarcada 2x**,
 e a carga cancelada mostra o motivo abaixo da situação.
@@ -125,8 +134,8 @@ e a carga cancelada mostra o motivo abaixo da situação.
 4. Toque em **Salvar encaminhamento**. A carga passa de **Aberta** para **Encaminhada** e os
    dados do cadastro são mantidos.
 
-Para trocar o motorista ou a placa, abra a carga e toque em **Alterar encaminhamento**. Se os
-três campos ficarem em branco, a carga volta a ficar **Aberta**.
+Para trocar o motorista ou a placa, abra a carga, toque em **Alterar encaminhamento** e informe o
+motivo. Se os três campos ficarem em branco, a carga volta a ficar **Aberta**.
 
 ## Aviso ao motorista
 
@@ -227,10 +236,11 @@ escolher outro, de até 31 dias, a região e o tipo de conjunto. Toque em **Moto
 
 ## Histórico da carga
 
-A página da carga mostra quem a cadastrou e, no quadro **Histórico**, cada alteração com data,
+A página da carga mostra quem a cadastrou e, no quadro **Histórico de Alterações**, cada alteração com data,
 hora, usuário, campo, valor anterior e valor novo. Encaminhamentos, cancelamentos e reaberturas
-também ficam registrados. A coluna **Motivo** mostra por que a data mudou ou a carga foi cancelada; as
-mudanças feitas antes de o motivo existir aparecem sem ele. O histórico começa em 28/12/2026: alterações anteriores não aparecem.
+também ficam registrados. A coluna **Motivo** mostra por que a carga mudou ou foi cancelada; as
+mudanças feitas antes de o motivo ser pedido aparecem sem ele. Ninguém consegue editar ou apagar o
+histórico, que continua disponível nas cargas canceladas. O histórico começa em 28/12/2026: alterações anteriores não aparecem.
 
 ## Filtros e exportação
 

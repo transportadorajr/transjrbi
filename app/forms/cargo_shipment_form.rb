@@ -79,11 +79,13 @@ class CargoShipmentForm < BaseForm
     @customer ||= customers.find_by(code: customer_code) if customer_code
   end
 
-  def change_reason_required?
-    CargoShipment::RESCHEDULABLE_ATTRIBUTES.any? do |name|
-      previous = cargo_shipment.public_send(name)
-      cargo_shipment.persisted? && previous.present? && previous != public_send(name)
-    end
+  def stored_values
+    return {} unless persisted?
+
+    stored = self.class.for_cargo_shipment(cargo_shipment)
+    derived = stored.freight_rate_type == 'per_ton' ? %w[freight_total] : []
+
+    stored.attributes.except(*derived).compact_blank
   end
 
   def order_number_required?
@@ -108,12 +110,14 @@ class CargoShipmentForm < BaseForm
   end
 
   def submit
-    cargo_shipment.update_with_reason!({ **attributes.symbolize_keys.slice(*CARGO_ATTRIBUTES), customer_name: customer_name_value,
-                                                                                               weight_tons: weight_tons_value, **freight_attributes },
-                                       **change_reason)
+    cargo_shipment.update_with_reason!({ **shipment_attributes, customer_name: customer_name_value }, **change_reason)
   end
 
   private
+
+  def shipment_attributes
+    { **attributes.symbolize_keys.slice(*CARGO_ATTRIBUTES), weight_tons: weight_tons_value, **freight_attributes }
+  end
 
   def normalize_fields
     normalize_lists

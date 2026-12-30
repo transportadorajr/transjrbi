@@ -50,7 +50,7 @@ RSpec.describe CargoShipmentHistory do
     expect(changes(freight: true)).to include(['Bruna Dona', 'Valor total do frete', 'R$ 3.000,00', 'R$ 4.000,00'])
   end
 
-  it 'shows the reason beside the dates that moved and the cancellation, never beside the other changes' do
+  it 'shows the reason beside every field of the change and never beside the reopening' do
     shipment.update_with_reason!({ loading_on: shipment.loading_on + 1, delivery_on: shipment.loading_on + 2, weight_tons: 32 },
                                  reason_type: 'no_vehicle', reason_note: 'Sem sider')
     shipment.validate_cancel(reason_type: 'customer_request')
@@ -58,7 +58,7 @@ RSpec.describe CargoShipmentHistory do
 
     expect(described_class.new(shipment).rows.map { |row| [row.field, row.reason] }).to contain_exactly(
       ['Cancelada', nil], ['Cancelada', 'Solicitação do cliente'], ['Data de carregamento', 'Falta de veículo da JR: Sem sider'],
-      ['Data de entrega', nil], ['Toneladas', nil], ['Cadastro da carga', nil]
+      ['Data de entrega', 'Falta de veículo da JR: Sem sider'], ['Toneladas', 'Falta de veículo da JR: Sem sider'], ['Cadastro da carga', nil]
     )
   end
 

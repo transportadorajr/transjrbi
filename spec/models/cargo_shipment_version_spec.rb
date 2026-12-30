@@ -28,6 +28,24 @@ RSpec.describe CargoShipmentVersion do
     end
   end
 
+  context 'when the version is already recorded' do
+    let!(:shipment) { create(:cargo_shipment, tenant:, origin_city: maringa) }
+    let(:version) { described_class.sole }
+
+    it 'cannot be changed nor removed' do
+      expect { version.update!(user_name: 'Outra Pessoa') }.to raise_error(ActiveRecord::ReadOnlyRecord)
+      expect { version.destroy! }.to raise_error(ActiveRecord::ReadOnlyRecord)
+      expect(described_class.count).to eq(1)
+    end
+  end
+
+  it 'has a translated name for every reason' do
+    expect(described_class.enum_options_for_select(:change_reason_type).map(&:first)).to eq(
+      ['Solicitação do cliente', 'Solicitação da diretoria', 'Solicitação do motorista', 'Ajuste de logística', 'Problema mecânico',
+       'Atraso na descarga anterior', 'Alteração de agendamento', 'Erro de programação', 'Falta de veículo da JR', 'Outro motivo'],
+    )
+  end
+
   context 'when the change has no user' do
     let!(:shipment) { create(:cargo_shipment, tenant:, origin_city: maringa) }
 

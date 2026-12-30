@@ -16,17 +16,20 @@ RSpec.describe CargoShipmentForm do
                         loading_on: Date.new(2026, 12, 14), **attributes)
   end
 
-  describe 'the reason of a date change' do
+  describe 'the reason of a change' do
     let!(:shipment) do
-      create(:cargo_shipment, tenant:, origin_city: maringa, customer: consolata, loading_on: Date.new(2026, 12, 14), delivery_on: Date.new(2026, 12, 16))
+      create(:cargo_shipment, tenant:, origin_city: maringa, customer: consolata, loading_on: Date.new(2026, 12, 14), delivery_on: Date.new(2026, 12, 16),
+                              recipient_name: 'CONSTRUTORA MINAS', weight_tons: 30, freight_rate_type: 'per_ton', freight_rate_cents: 100_00,
+                              unloading_contact_phone: '44999990000', notes: "Pátio 2\r\nPortão B", prioritized: true)
     end
 
     def edit_with(**attributes)
       described_class.for_cargo_shipment(shipment).tap { |form| form.assign_attributes(attributes) }
     end
 
-    it 'is required when a stored date is changed or erased' do
-      [{ loading_on: '2026-12-15' }, { delivery_on: '2026-12-17' }, { delivery_on: '' }].each do |change|
+    it 'is required when any stored value is changed or erased' do
+      [{ loading_on: '2026-12-15' }, { delivery_on: '2026-12-17' }, { delivery_on: '' }, { destination_state: 'RJ' }, { recipient_name: '' },
+       { weight_tons: '31' }, { freight_rate: '110,00' }, { freight_rate_type: '' }, { notes: 'Pátio 3' }, { prioritized: '0' }].each do |change|
         form = edit_with(**change)
 
         expect(form).not_to be_valid
@@ -42,15 +45,22 @@ RSpec.describe CargoShipmentForm do
       expect(form.errors.attribute_names).to eq([:change_reason_note])
     end
 
-    it 'is not required to fill in a blank delivery date nor to register a shipment' do
+    it 'is not required to fill in blank fields nor to register a shipment' do
       shipment.update!(delivery_on: nil)
 
-      expect(edit_with(delivery_on: '2026-12-16')).to be_valid
+      expect(edit_with(delivery_on: '2026-12-16', sender_name: 'USINA MARINGÁ', axles: %w[6])).to be_valid
       expect(form_with).to be_valid
     end
 
-    it 'is not recorded when no date changed' do
-      expect(edit_with(weight_tons: '30', change_reason_type: 'other', change_reason_note: 'Peso').save).to be(true)
+    it 'is not required when the same values come in the format of the screen' do
+      form = edit_with(destination_state: ' sp ', weight_tons: '30,0', unloading_contact_phone: '(44) 99999-0000', notes: "Pátio 2\nPortão B")
+
+      expect(form).to be_valid
+      expect(form.change_reason_required?).to be(false)
+    end
+
+    it 'is not recorded when only blank fields are filled in' do
+      expect(edit_with(sender_name: 'USINA MARINGÁ', change_reason_type: 'other', change_reason_note: 'Peso').save).to be(true)
       expect(CargoShipmentVersion.last).to have_attributes(change_reason_type: nil, change_reason_note: nil)
     end
 
@@ -145,12 +155,12 @@ RSpec.describe CargoShipmentForm do
 
       it 'renames an existing shipment only when its customer changes' do
         form = described_class.for_cargo_shipment(shipment)
-        form.assign_attributes(notes: 'Retirar no pátio 2')
+        form.assign_attributes(notes: 'Retirar no pátio 2', change_reason_type: 'scheduling_error')
         expect(form.save).to be(true)
         expect(shipment.reload).to have_attributes(customer_name: 'GERDAU ACOS LONGOS SA', notes: 'Retirar no pátio 2')
 
         form = described_class.for_cargo_shipment(shipment)
-        form.assign_attributes(customer_code: cascavel.code)
+        form.assign_attributes(customer_code: cascavel.code, change_reason_type: 'scheduling_error')
         expect(form.save).to be(true)
         expect(shipment.reload).to have_attributes(customer_code: 6519, customer_name: 'GERDAU - CASCAVEL/PR')
       end
@@ -276,7 +286,7 @@ RSpec.describe CargoShipmentForm do
 
       it 'keeps the driver, the plate and the full freight and clears the axles' do
         form = described_class.for_cargo_shipment(shipment)
-        form.assign_attributes(weight_tons: '38', axles: [''], body_type: [''])
+        form.assign_attributes(weight_tons: '38', axles: [''], body_type: [''], change_reason_type: 'customer_request')
 
         expect(form.save).to be(true)
         expect(shipment.reload).to have_attributes(employee: carioca, plate: 'RHJ4E07', weight_tons: BigDecimal('38'), axles: [], body_type: [],
@@ -285,7 +295,7 @@ RSpec.describe CargoShipmentForm do
 
       it 'clears the freight when no type is chosen' do
         form = described_class.for_cargo_shipment(shipment)
-        form.assign_attributes(freight_rate_type: '')
+        form.assign_attributes(freight_rate_type: '', change_reason_type: 'board_request')
 
         expect(form.save).to be(true)
         expect(shipment.reload).to have_attributes(freight_rate_type: nil, freight_rate_cents: nil, freight_total_cents: nil)
