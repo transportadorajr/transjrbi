@@ -1,6 +1,4 @@
 class TransportDocumentFiscalCancellationsController < BaseController
-  include ReturnPath
-
   has_scope :by_number, as: :number
   has_scope :by_plate, as: :plate
 
@@ -8,8 +6,8 @@ class TransportDocumentFiscalCancellationsController < BaseController
     authorize!(:read, :transport_documents)
 
     @transport_documents = listing_page(
-      apply_scopes(fiscally_canceled_documents).preload(:fiscal_cancellation_recorded_by, taker: :customer_group)
-        .order(fiscal_cancellation_recorded_at: :desc, id: :desc),
+      apply_sort(apply_scopes(fiscally_canceled_documents), fiscal_cancellation_recorded_at: :desc, id: :desc, except: %w[net])
+        .preload(:fiscal_cancellation_recorded_by, taker: :customer_group),
     )
   end
 

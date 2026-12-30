@@ -543,6 +543,31 @@ RSpec.describe Atua::TransportDocument do
     end
   end
 
+  describe '#fiscally_cancelable?' do
+    it 'accepts only an active CT-e that the Atua does not report as canceled' do
+      expect(build(:atua_transport_document)).to be_fiscally_cancelable
+      expect(build(:atua_transport_document, document_kind: 'ce')).not_to be_fiscally_cancelable
+      expect(build(:atua_transport_document, canceled_at: Time.current)).not_to be_fiscally_cancelable
+      expect(build(:atua_transport_document, removed_from_atua_at: Time.current)).not_to be_fiscally_cancelable
+    end
+  end
+
+  describe '#validate_revert_fiscal_cancellation' do
+    let!(:canceled) { create(:atua_transport_document, fiscally_canceled_at: Time.current, removed_from_atua_at: Time.current) }
+    let!(:valid) { create(:atua_transport_document) }
+
+    it 'brings a document canceled in the SEFAZ back' do
+      expect(canceled.validate_revert_fiscal_cancellation).to be_truthy
+      expect(canceled.reload).to be_active
+      expect(canceled).not_to be_fiscally_canceled
+    end
+
+    it 'refuses a document that is not canceled in the SEFAZ' do
+      expect(valid.validate_revert_fiscal_cancellation).to be_nil
+      expect(valid.errors[:base]).to eq(['Este CT-e não está marcado como cancelado na SEFAZ.'])
+    end
+  end
+
   describe '#linked_manifests' do
     context 'with manifests linked by the CT-e report and by the MDF-e report' do
       let!(:transport_document) do

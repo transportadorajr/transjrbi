@@ -4,8 +4,8 @@
       <tr>
         <th><%= Atua::TransportDocument.human_attribute_name(:number) %></th>
         <th class="d-none d-lg-table-cell text-nowrap"><%= Atua::TransportDocument.human_attribute_name(:issued_at) %></th>
-        <th class="d-none d-lg-table-cell"><%= Atua::TransportDocument.human_attribute_name(:customer_group) %></th>
-        <th class="d-none d-md-table-cell text-nowrap"><%= Atua::TransportDocument.human_attribute_name(:gross) %></th>
+        <%= sortable_header(Atua::TransportDocument.human_attribute_name(:customer_group), :customer_name, class: 'd-none d-lg-table-cell') %>
+        <%= sortable_header(Atua::TransportDocument.human_attribute_name(:gross), :gross, first_direction: :desc, class: 'd-none d-md-table-cell text-nowrap') %>
         <th><%= Atua::TransportDocument.human_attribute_name(:fiscally_canceled_at) %></th>
         <th class="d-none d-lg-table-cell"><%= Atua::TransportDocument.human_attribute_name(:fiscal_cancellation_note) %></th>
         <th class="d-none d-md-table-cell"><%= Atua::TransportDocument.human_attribute_name(:fiscal_cancellation_recorded_by) %></th>
