@@ -501,10 +501,13 @@ describe 'Cargo shipments' do
                                document: '17.469.701/0032-73', document_digits: '17469701003273', customer_group: group)
       end
 
-      [false, true].each do |mobile|
-        scenario "finds the customer by its city and lists the shipment with it on a #{mobile ? 'phone' : 'desktop'}", :js do
+      {
+        'desktop' => ['14/12/2026', '', 'ARCELOR - SABARA/MG', 'Maringá - PR', 'SP', '', '', 'Aberta', ''],
+        'phone' => ['14/12/2026', 'ARCELOR - SABARA/MG', 'SP', 'Aberta', 'Opções'],
+      }.each do |device, listed_row|
+        scenario "finds the customer by its city and lists the shipment with it on a #{device}", :js do
           visit new_cargo_shipment_path
-          use_mobile_screen if mobile
+          use_mobile_screen if device == 'phone'
 
           within('#cargo_shipment_customer_select') do
             find('.select2-trigger').click
@@ -523,7 +526,8 @@ describe 'Cargo shipments' do
 
           expect(CargoShipment.last).to have_attributes(customer_code: 7877, customer_name: 'ARCELOR - SABARA/MG')
           visit cargo_shipments_path
-          expect(page).to have_link('ARCELOR - SABARA/MG')
+          expect(CargoShipment.count).to eq(1)
+          expect(html_table_to_rows(table: find('#cargo_shipments_listing table')).drop(1)).to eq([listed_row])
         end
       end
     end
