@@ -31,6 +31,18 @@ RSpec.describe Atua::SaveTransportDocumentsCommand do
     end
   end
 
+  context 'with a document whose truck was changed by a correction letter after an earlier import' do
+    let(:first_record) { Atua::MapTransportDocumentsCommand.call(tenant, spreadsheet).find { |record| record[:plate].present? && record[:document_kind] == 'cte' } }
+    let!(:corrected) { create(:atua_transport_document, tenant:, code: first_record[:code], number: first_record[:number], plate: 'ZZZ9Z99') }
+
+    it 'moves the document to the new truck when its day is imported again' do
+      described_class.call(import, spreadsheet)
+
+      expect(corrected.reload.plate).to eq(first_record[:plate])
+      expect(tenant.atua_transport_documents.by_plate('ZZZ9Z99')).to be_empty
+    end
+  end
+
   context 'with a disagreed document of the period in the file' do
     let(:first_record) { Atua::MapTransportDocumentsCommand.call(tenant, spreadsheet).first }
     let!(:disagreed) do

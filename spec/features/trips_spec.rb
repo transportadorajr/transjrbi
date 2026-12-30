@@ -96,6 +96,29 @@ describe 'Trips', flipper: { trips_dashboard: :tenant } do
       end
     end
 
+    context 'when a correction letter moved a CT-e to the truck of a later MDF-e' do
+      before do
+        create_trip(code: 41_001, plate: 'AAA1A11', started_at: Time.zone.local(2026, 10, 2, 8), distance_km: 400,
+                    documents: [['74001', 300_000, 10, 'JOSE SILVA']])
+        create(:atua_manifest, tenant:, code: 41_002, number: '41002', plate: 'BBB2B22', trip_started_at: Time.zone.local(2026, 10, 3, 8))
+        create(:atua_manifest_document, tenant:, manifest_code: 41_002, transport_document_number: '74001', calculated_distance_km: 300)
+        Atua::TransportDocument.find_by!(number: '74001').update!(plate: 'BBB2B22')
+      end
+
+      scenario 'bills the CT-e to the new truck and no longer to the old one' do
+        visit trips_path(october.merge(dimension: 'vehicle'))
+
+        expect(Atua::Manifest.count).to eq(2)
+        expect(html_table_to_rows(table: find('.trips-table'))).to eq(
+          [
+            ['Veículo', 'Frete bruto', 'Bruto/km', 'Líquido/km', 'Tempo médio', 'Ações'],
+            ['BBB2B22', 'R$ 3.000,00', 'R$ 10,00', 'R$ 10,00', '-', ''],
+            ['Total', 'R$ 3.000,00', 'R$ 10,00', 'R$ 10,00', '-', ''],
+          ],
+        )
+      end
+    end
+
     context 'when there are trips of the tenant and of another tenant' do
       before do
         create_trip(code: 41_001, plate: 'AAA1A11', started_at: Time.zone.local(2026, 10, 2, 8), distance_km: 400,

@@ -6312,8 +6312,9 @@ pt-BR:
       never_synced: Nenhuma sincronização com a Atua até o momento
       period_label: Período
       rules: >-
-        Conta cada CT-e de exportação dos grupos de clientes marcados para o resumo, uma vez, na data do primeiro MDF-e válido. CEs
-        (peso zero), CT-es cancelados, complementos de valores, CT-es sem MDF-e e os de outros grupos ficam de fora.
+        Conta cada CT-e de exportação dos grupos de clientes marcados para o resumo, uma vez, na data do primeiro MDF-e válido
+        do veículo atual do CT-e (ou do primeiro MDF-e válido, quando nenhum é desse veículo). CEs (peso zero), CT-es cancelados,
+        complementos de valores, CT-es sem MDF-e e os de outros grupos ficam de fora.
       tons: Toneladas carregadas
       loadings: Carregamentos
       documents: CT-es

@@ -55,6 +55,48 @@ RSpec.describe Dashboard::Trip do
     end
   end
 
+  context 'when a correction letter moved a CT-e to the truck of a later MDF-e' do
+    let(:dimension) { 'vehicle' }
+    let!(:corrected) do
+      create(:atua_transport_document, tenant:, number: '74001', freight_cents: 300_000, plate: 'BBB2B22', driver_code: 10, driver_name: 'JOSE SILVA',
+                                       issued_at: Time.zone.local(2026, 10, 2, 8))
+    end
+
+    before do
+      list_document(code: 41_001, plate: 'AAA1A11', started_at: Time.zone.local(2026, 10, 2, 8), distance_km: 400)
+      list_document(code: 41_002, plate: 'BBB2B22', started_at: Time.zone.local(2026, 10, 3, 8), distance_km: 300)
+      list_document(code: 41_003, plate: 'BBB2B22', started_at: Time.zone.local(2026, 10, 5, 8), distance_km: 900)
+    end
+
+    def list_document(code:, plate:, started_at:, distance_km:)
+      create(:atua_manifest, tenant:, code:, number: code.to_s, plate:, trip_started_at: started_at)
+      create(:atua_manifest_document, tenant:, manifest_code: code, transport_document_number: '74001', calculated_distance_km: distance_km)
+    end
+
+    it 'counts the freight once, in the first trip of the current truck of the CT-e' do
+      expect(Atua::Manifest.count).to eq(3)
+      expect(row_values(dashboard.rows)).to eq([['BBB2B22', 1, 300, 'R$ 3.000,00', 'R$ 3.000,00', 'R$ 3.000,00', 'R$ 3.000,00', 'R$ 10,00', 'R$ 10,00']])
+    end
+
+    it 'keeps the freight in the first trip when no MDF-e has the current truck of the CT-e' do
+      corrected.update!(plate: 'CCC3C33')
+
+      expect(row_values(dashboard.rows)).to eq([['AAA1A11', 1, 400, 'R$ 3.000,00', 'R$ 3.000,00', 'R$ 3.000,00', 'R$ 3.000,00', 'R$ 7,50', 'R$ 7,50']])
+    end
+
+    it 'keeps the freight in the first trip when the CT-e has no truck' do
+      corrected.update!(plate: nil)
+
+      expect(dashboard.rows.map(&:label)).to eq(%w[AAA1A11])
+    end
+
+    it 'ignores the MDF-e of the current truck when it was canceled' do
+      Atua::Manifest.where(plate: 'BBB2B22').find_each { |manifest| manifest.update!(status: 'Cancelado') }
+
+      expect(dashboard.rows.map(&:label)).to eq(%w[AAA1A11])
+    end
+  end
+
   context 'without trips in the period' do
     it 'is empty with a zeroed total' do
       expect(dashboard).to be_empty

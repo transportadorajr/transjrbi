@@ -632,7 +632,7 @@ module Dashboard
             AND atua_manifest_documents.branch_name = #{table.name}.branch_name
             AND atua_manifest_documents.removed_from_atua_at IS NULL
             AND atua_manifests.id IN (#{manifests.trips.select(:id).to_sql})
-          ORDER BY #{Atua::Manifest.trip_at.to_sql}, atua_manifests.code
+          ORDER BY atua_manifests.plate IS DISTINCT FROM #{table.name}.plate, #{Atua::Manifest.trip_at.to_sql}, atua_manifests.code
           LIMIT 1
         ) first_trips ON TRUE
       SQL
