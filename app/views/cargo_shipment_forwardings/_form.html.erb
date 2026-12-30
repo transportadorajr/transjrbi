@@ -1,6 +1,7 @@
 <%# locals: (assignment_form:) %>
 
-<%= simple_form_for(assignment_form, url: cargo_shipment_forwarding_path(assignment_form.cargo_shipment), method: :patch) do |f| %>
+<%= simple_form_for(assignment_form, url: cargo_shipment_forwarding_path(assignment_form.cargo_shipment), method: :patch,
+                                     data: cargo_shipment_assignment_form_data(assignment_form)) do |f| %>
   <div class="card form-card">
     <div class="form-card-header">
       <p class="form-card-title"><%= t('cargo_shipment_forwardings.form.forwarding_data') %></p>
@@ -21,6 +22,7 @@
         <div class="col-12 col-lg-4">
           <%= f.input :forwarding_note, input_html: { class: 'form-control', autocomplete: 'off' } %>
         </div>
+        <%= cargo_shipment_change_reason_section(assignment_form, f) %>
       </div>
     </div>
 

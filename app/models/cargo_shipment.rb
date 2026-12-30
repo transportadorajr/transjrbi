@@ -132,6 +132,14 @@ class CargoShipment < ApplicationRecord
     body_type.map { |type| self.class.body_type_name(type) }
   end
 
+  def overwrites?(attributes)
+    attributes.any? do |name, value|
+      stored = public_send(name)
+
+      stored.present? && comparable(stored) != comparable(self.class.type_for_attribute(name).cast(value))
+    end
+  end
+
   def update_with_reason!(attributes, reason_type:, reason_note: nil)
     @change_reason_type = reason_type
     @change_reason_note = reason_note
@@ -161,6 +169,14 @@ class CargoShipment < ApplicationRecord
   end
 
   private
+
+  def comparable(value)
+    case value
+    when String then value.gsub("\r\n", "\n")
+    when Array then value.sort
+    else value
+    end
+  end
 
   def calculate_freight_total
     self.freight_total_cents = weight_tons && freight_rate_cents &&

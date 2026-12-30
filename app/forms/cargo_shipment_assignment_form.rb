@@ -1,4 +1,6 @@
 class CargoShipmentAssignmentForm < BaseForm
+  include CargoShipmentChangeReason
+
   attribute :employee_id, :integer
   attribute :plate, :string
   attribute :forwarding_note, :string
@@ -28,11 +30,19 @@ class CargoShipmentAssignmentForm < BaseForm
     tenant.atua_vehicles.own_tractors.active.order(:plate)
   end
 
+  def stored_values
+    self.class.for_cargo_shipment(cargo_shipment).attributes.compact_blank
+  end
+
   def submit
-    cargo_shipment.update!(employee_id:, plate:, forwarding_note:)
+    cargo_shipment.update_with_reason!(shipment_attributes, **change_reason)
   end
 
   private
+
+  def shipment_attributes
+    { employee_id:, plate:, forwarding_note: }
+  end
 
   def normalize_fields
     self.forwarding_note = forwarding_note.to_s.squish.presence

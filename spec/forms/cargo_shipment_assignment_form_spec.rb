@@ -47,6 +47,35 @@ RSpec.describe CargoShipmentAssignmentForm do
     end
   end
 
+  context 'when the shipment is already forwarded' do
+    let(:gilson) { create(:employee, tenant:, legal_id: nil, job_position: driver_position) }
+    let(:shipment) { create(:cargo_shipment, tenant:, employee: carioca, plate: 'RHJ4E07') }
+
+    it 'requires the reason to replace the driver or the plate and to remove the forwarding' do
+      [{ employee_id: gilson.id, plate: 'RHJ4E07' }, { employee_id: carioca.id, plate: 'BBB2B22' }, {}].each do |change|
+        form = form_with(**change)
+
+        expect(form.save).to be_nil
+        expect(form.errors.full_messages).to eq(['Motivo não pode ficar em branco'])
+      end
+      expect(shipment.reload).to have_attributes(employee: carioca, plate: 'RHJ4E07')
+    end
+
+    it 'records the reason of the replacement' do
+      expect(form_with(employee_id: gilson.id, plate: 'BBB2B22', change_reason_type: 'other', change_reason_note: ' Troca  de turno ').save).to be(true)
+      expect(shipment.reload).to have_attributes(employee: gilson, plate: 'BBB2B22')
+      expect(CargoShipmentVersion.last).to have_attributes(change_reason_type: 'other', change_reason_note: 'Troca de turno')
+    end
+
+    it 'brings only the stored values that are filled in' do
+      expect(form_with(plate: 'BBB2B22').stored_values).to eq('employee_id' => carioca.id, 'plate' => 'RHJ4E07')
+    end
+
+    it 'does not require it when nothing changes' do
+      expect(form_with(employee_id: carioca.id, plate: 'rhj-4e07')).to be_valid
+    end
+  end
+
   context 'when the shipment is forwarded to a driver dismissed later' do
     let(:shipment) { create(:cargo_shipment, tenant:, employee: carioca, plate: 'RHJ4E07') }
 
@@ -54,14 +83,14 @@ RSpec.describe CargoShipmentAssignmentForm do
 
     it 'keeps the driver and changes the plate' do
       form = described_class.for_cargo_shipment(shipment)
-      form.plate = 'BBB2B22'
+      form.assign_attributes(plate: 'BBB2B22', change_reason_type: 'mechanical_problem')
 
       expect(form.save).to be(true)
       expect(shipment.reload).to have_attributes(employee: carioca, plate: 'BBB2B22')
     end
 
     it 'opens the shipment again when everything is cleared' do
-      expect(form_with(employee_id: '', plate: '', forwarding_note: '').save).to be(true)
+      expect(form_with(employee_id: '', plate: '', forwarding_note: '', change_reason_type: 'driver_request').save).to be(true)
       expect(shipment.reload.status).to eq(:open)
     end
   end

@@ -22,7 +22,7 @@ class CargoShipmentHistory
 
     changes.map do |name, values|
       before, after = values.map { |value| display(version, name, value) }
-      row(version, CargoShipment.human_attribute_name(name.sub(LABEL_SUFFIX, '')), before, after, version.change_reason_for(name))
+      row(version, CargoShipment.human_attribute_name(name.sub(LABEL_SUFFIX, '')), before, after, version.change_reason)
     end
   end
 

@@ -2,7 +2,8 @@ class CargoShipmentVersion < ApplicationRecord
   include PaperTrail::VersionConcern
 
   EMPLOYEE_ATTRIBUTES = %w[employee_id negotiator_id operator_id].freeze
-  CHANGE_REASON_TYPES = %i[customer_request no_vehicle other].freeze
+  CHANGE_REASON_TYPES = %i[customer_request board_request driver_request logistics_adjustment mechanical_problem previous_unloading_delay
+                           appointment_change scheduling_error no_vehicle other].freeze
 
   belongs_to :tenant
   belongs_to :user, foreign_key: :whodunnit, optional: true, inverse_of: false
@@ -15,6 +16,10 @@ class CargoShipmentVersion < ApplicationRecord
   scope :traceable, -> {
     where(event: 'update').where('jsonb_exists_any(object_changes, ARRAY[:names])', names: [*CargoShipment::RESCHEDULABLE_ATTRIBUTES, 'canceled_at'])
   }
+
+  def readonly?
+    persisted? || super
+  end
 
   def rescheduled_attributes
     CargoShipment::RESCHEDULABLE_ATTRIBUTES.select { |name| object_changes[name]&.first.present? }
@@ -29,10 +34,6 @@ class CargoShipmentVersion < ApplicationRecord
     return change_reason_type_name if change_reason_note.blank?
 
     I18n.t('cargo_shipments.change_reason.with_note', reason: change_reason_type_name, note: change_reason_note)
-  end
-
-  def change_reason_for(attribute)
-    change_reason if rescheduled_attributes.include?(attribute) || (attribute == 'canceled_at' && cancellation?)
   end
 
   def reference_name(attribute, value)

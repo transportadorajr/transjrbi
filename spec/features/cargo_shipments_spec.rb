@@ -404,6 +404,7 @@ describe 'Cargo shipments' do
         expect(page).to have_field('cargo_shipment[customer_code]', with: '7401', type: :hidden)
         expect(all('input[name="cargo_shipment[axles][]"]', visible: :hidden).map(&:value)).to eq(%w[6 9])
         fill_in 'Toneladas', with: '35'
+        select 'Solicitação do cliente', from: 'Motivo'
 
         expect { click_on 'Salvar Alterações' }.not_to change(CargoShipment, :count)
 
@@ -413,7 +414,7 @@ describe 'Cargo shipments' do
         expect(html_table_to_rows(table: find('#cargo_shipment_history table'))).to eq(
           [
             ['Data e hora', 'Usuário', 'Campo', 'De', 'Para', 'Motivo'],
-            ['14/12/2026 09:00 Bruna Dona', 'Bruna Dona', 'Toneladas', '30', '35', ''],
+            ['14/12/2026 09:00 Bruna Dona', 'Bruna Dona', 'Toneladas Solicitação do cliente', '30', '35', 'Solicitação do cliente'],
             ['14/12/2026 09:00', '', 'Cadastro da carga', '', '', ''],
           ],
         )
@@ -434,6 +435,33 @@ describe 'Cargo shipments' do
 
         expect(page).to have_text('Motivo não pode ficar em branco')
         expect(shipment.reload.loading_on).to eq(Date.new(2026, 12, 14))
+      end
+
+      context 'when there is another customer to choose' do
+        let!(:unidas) { create(:atua_customer, tenant:, code: 7602, name: 'UNIDAS', document: '67.890.123/0001-45', document_digits: '67890123000145') }
+
+        scenario 'asks for the reason when the customer changes and keeps asking after an error', :js do
+          visit edit_cargo_shipment_path(shipment)
+          fill_in 'Remetente', with: 'USINA MARINGÁ'
+          expect(page).to have_no_css('#cargo_shipment_change_reason')
+
+          within('#cargo_shipment_customer_select') do
+            find('.select2-trigger').click
+            find('.select2-option', text: 'UNIDAS').click
+          end
+          expect(page).to have_css('#cargo_shipment_change_reason')
+          click_on 'Salvar Alterações'
+
+          expect(page).to have_text('Motivo não pode ficar em branco')
+          select 'Erro de programação', from: 'Motivo'
+          expect do
+            click_on 'Salvar Alterações'
+            expect(page).to have_text('Carga atualizada com sucesso.')
+          end.to change(CargoShipmentVersion, :count).by(1).and not_change(CargoShipment, :count)
+
+          expect(shipment.reload).to have_attributes(customer_code: unidas.code, customer_name: 'UNIDAS', sender_name: 'USINA MARINGÁ')
+          expect(CargoShipmentVersion.last).to have_attributes(change_reason_type: 'scheduling_error', change_reason_note: nil)
+        end
       end
 
       scenario 'asks for the reason on a phone and shows it in the history', :js do
@@ -995,6 +1023,8 @@ describe 'Cargo shipments' do
         expect(page).to have_field('Toneladas', with: '30')
         expect(page).to have_no_css('#cargo_shipment_freight')
         fill_in 'Toneladas', with: '40'
+        expect(page.html).not_to include('100,00', 'freight_rate')
+        select 'Solicitação do cliente', from: 'Motivo'
         click_on 'Salvar Alterações'
 
         expect(page).to have_text('Carga atualizada com sucesso.')
@@ -1064,6 +1094,7 @@ describe 'Cargo shipments' do
         visit edit_cargo_shipment_path(priced)
         select 'Frete cheio (R$)', from: 'Modalidade do frete'
         fill_in 'Valor total do frete', with: '5.000,00'
+        select 'Solicitação da diretoria', from: 'Motivo'
         expect { click_on 'Salvar Alterações' }.not_to change(CargoShipment, :count)
 
         expect(page).to have_text('Carga atualizada com sucesso.')

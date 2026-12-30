@@ -40,6 +40,6 @@ class CargoShipmentForwardingsController < BaseController
   end
 
   def assignment_params
-    params.expect(cargo_shipment_assignment: %i[employee_id plate forwarding_note])
+    params.expect(cargo_shipment_assignment: %i[employee_id plate forwarding_note change_reason_type change_reason_note])
   end
 end

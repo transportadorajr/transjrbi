@@ -131,10 +131,43 @@ describe 'Cargo shipment forwardings' do
       visit cargo_shipment_path(forwarded)
       click_on 'Alterar encaminhamento'
       fill_in 'Terceiro ou outro encaminhamento', with: ''
+      select 'Solicitação do motorista', from: 'Motivo'
       expect { click_on 'Salvar encaminhamento' }.not_to change(CargoShipment, :count)
 
       expect(page).to have_text('Encaminhamento removido. A carga voltou a ficar aberta.')
       expect(forwarded.reload.status).to eq(:open)
+    end
+
+    context 'when the shipment is forwarded to a driver of the fleet' do
+      let!(:gilson) { create(:employee, tenant:, name: 'GILSON SOUZA', legal_id: nil, job_position: driver_position) }
+      let!(:forwarded) { create(:cargo_shipment, tenant:, origin_city: maringa, customer_name: 'USIMINAS', employee: carioca, plate: 'RHJ4E07') }
+
+      scenario 'replaces the driver only with the reason, shown in the history', :js do
+        visit edit_cargo_shipment_forwarding_path(forwarded)
+        use_mobile_screen
+        expect(page).to have_no_css('#cargo_shipment_change_reason')
+        within('#cargo_shipment_employee_select') do
+          find('.select2-trigger').click
+          find('.select2-option', text: 'GILSON SOUZA').click
+        end
+        expect(page).to have_css('#cargo_shipment_change_reason')
+        expect(page.evaluate_script('document.documentElement.scrollWidth <= window.innerWidth')).to be(true)
+        click_on 'Salvar encaminhamento'
+
+        expect(page).to have_text('Motivo não pode ficar em branco')
+        expect(forwarded.reload.employee).to eq(carioca)
+        select 'Ajuste de logística', from: 'Motivo'
+        expect do
+          click_on 'Salvar encaminhamento'
+          expect(page).to have_text('Carga encaminhada com sucesso.')
+        end.to change(CargoShipmentVersion, :count).by(1).and not_change(CargoShipment, :count)
+
+        expect(forwarded.reload).to have_attributes(employee: gilson, plate: 'RHJ4E07')
+        expect(CargoShipmentVersion.last).to have_attributes(change_reason_type: 'logistics_adjustment')
+        expect(page).to have_text(/histórico de alterações/i)
+        expect(html_table_to_rows(table: find('#cargo_shipment_history table')).second)
+          .to eq(['14/12/2026 09:00 Bruna Dona', 'Motorista Ajuste de logística', 'GILSON SOUZA'])
+      end
     end
 
     scenario 'does not open a canceled shipment' do

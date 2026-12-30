@@ -187,6 +187,24 @@ RSpec.describe CargoShipment do
     end
   end
 
+  describe '#overwrites?' do
+    let!(:shipment) do
+      create(:cargo_shipment, tenant:, origin_city: maringa, weight_tons: 30, axles: [6, 9], notes: "Pátio 2\r\nPortão B", prioritized: true)
+    end
+
+    it 'is true only when a stored value is replaced or erased' do
+      expect(shipment.overwrites?(weight_tons: BigDecimal('31'))).to be(true)
+      expect(shipment.overwrites?(weight_tons: nil)).to be(true)
+      expect(shipment.overwrites?(axles: [6])).to be(true)
+      expect(shipment.overwrites?(prioritized: false)).to be(true)
+      expect(shipment.overwrites?(delivery_on: Date.current, plate: 'RHJ4E07')).to be(false)
+    end
+
+    it 'ignores the same value written in another way' do
+      expect(shipment.overwrites?(weight_tons: '30.000', axles: [9, 6], notes: "Pátio 2\nPortão B", prioritized: true)).to be(false)
+    end
+  end
+
   describe '#update_with_reason!' do
     let!(:shipment) { create(:cargo_shipment, tenant:, origin_city: maringa) }
 

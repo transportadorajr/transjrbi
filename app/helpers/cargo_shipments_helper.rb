@@ -108,9 +108,17 @@ module CargoShipmentsHelper
   end
 
   def cargo_shipment_form_data(cargo_shipment_form)
+    hidden = can?(:update, :cargo_shipment_freight) ? [] : %w[freight_rate_type freight_rate freight_total]
+
     { controller: 'cargo-freight order-number change-reason', order_number_customer_codes_value: cargo_shipment_form.order_number_customer_codes,
+      **cargo_shipment_change_reason_values(cargo_shipment_form, except: hidden),
       action: 'input->cargo-freight#update change->cargo-freight#update change->order-number#update ' \
               'input->change-reason#update change->change-reason#update' }
+  end
+
+  def cargo_shipment_assignment_form_data(assignment_form)
+    { controller: 'change-reason', action: 'input->change-reason#update change->change-reason#update',
+      **cargo_shipment_change_reason_values(assignment_form) }
   end
 
   def cargo_shipment_forwarding(cargo_shipment)
@@ -194,13 +202,8 @@ module CargoShipmentsHelper
     { cancellation_reason: traceability.cancellation(cargo_shipment)&.change_reason }
   end
 
-  def cargo_shipment_date_input(cargo_shipment_form, name)
-    { class: 'form-control', type: :date,
-      data: { change_reason_target: 'date', original: cargo_shipment_form.cargo_shipment.public_send(name)&.iso8601 } }
-  end
-
-  def cargo_shipment_reschedule_fields(cargo_shipment_form, form)
-    render 'cargo_shipments/reschedule_fields', f: form if cargo_shipment_form.persisted?
+  def cargo_shipment_change_reason_section(shipment_form, form)
+    render 'cargo_shipments/change_reason_section', f: form if shipment_form.stored_values.any?
   end
 
   def cargo_shipment_detail_items(cargo_shipment, traceability)
@@ -451,6 +454,11 @@ module CargoShipmentsHelper
   end
 
   private
+
+  def cargo_shipment_change_reason_values(shipment_form, except: [])
+    { change_reason_stored_value: shipment_form.stored_values.except(*except),
+      change_reason_required_value: shipment_form.errors.any? && shipment_form.change_reason_required? }
+  end
 
   def cargo_shipment_customer_options(cargo_shipment_form)
     cargo_shipment_form.customer_options.map { |option| [option.label, option.code.to_s] }
