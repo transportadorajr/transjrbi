@@ -20,7 +20,7 @@ Fontes conferidas em 2026-12-18: o `docker-compose.yaml`, o `.env.example` e o `
 | --- | --- | --- | --- |
 | `evolution` | `evoapicloud/evolution-api:v2.3.8` | API e manager (porta interna 8080) | `evolution_instances` em `/evolution/instances` |
 | `evolution-db` | `postgres:15` (a versão do compose oficial) | Banco da Evolution | `evolution_pgdata` em `/var/lib/postgresql/data` |
-| `evolution-redis` | `redis:7.4-alpine` | Cache da Evolution (até 200 MB, com AOF) | `evolution_redis` em `/data` |
+| `evolution-redis` | `redis:7.4-alpine` | Cache da Evolution e chaves da sessão do WhatsApp (até 200 MB, com AOF) | `evolution_redis` em `/data` |
 
 Regras:
 
@@ -259,7 +259,7 @@ o volume nem o chip de produção. Só siga se tudo funcionar:
 
 ### Produção
 
-1. Faça o backup da seção 6 e guarde os arquivos fora do VPS.
+1. Faça o backup da seção 6.
 2. Troque a tag da imagem `evolution` no `deploy/compose.yaml`, num PR, e faça o deploy. O WhatsApp fica
    alguns segundos sem conexão, e as mensagens desse intervalo chegam quando ela volta.
 3. Confira os itens da seção 4.
@@ -280,48 +280,23 @@ mensagens não forem recebidas ou respondidas.
 
 ## 6. Backup
 
-A política de backup do servidor ainda está em discussão (https://trello.com/c/ZL2mSPMQ). Até lá,
-faça o backup à mão antes de toda atualização, no `VPS_APP_PATH`:
+O banco, o Redis e as sessões da Evolution entram no backup do servidor, descrito em
+[backup.md](../deploy/backup.md). Antes de toda atualização, rode mais um à mão, no `VPS_APP_PATH`, e espere
+terminar sem erro:
 
 ```bash
-docker compose exec -T evolution-db pg_dump -U evolution -Fc evolution > evolution-$(date +%F).dump
+bash backup
 ```
 
-```bash
-docker run --rm -v transjrbi_evolution_instances:/data -v "$PWD:/backup" alpine tar czf /backup/evolution-instances-$(date +%F).tar.gz -C /data .
-```
-
-O volume se chama `transjrbi_evolution_instances` porque o projeto do compose é `transjrbi` (o mesmo prefixo dos containers). Guarde os arquivos fora do VPS. O Redis é só cache e não precisa de backup.
+O Redis não é só cache: na 2.3.8, com o `CACHE_REDIS_ENABLED` ligado, as credenciais da sessão ficam no
+banco da Evolution e as chaves de criptografia do WhatsApp ficam no Redis. Perder o Redis pode exigir um
+novo QR Code.
 
 ## 7. Restaurar
 
-1. Pare a Evolution:
-
-   ```bash
-   docker compose stop evolution
-   ```
-
-2. Restaure o banco:
-
-   ```bash
-   docker compose exec -T evolution-db pg_restore -U evolution -d evolution --clean --if-exists < evolution-<data>.dump
-   ```
-
-3. Restaure as sessões:
-
-   ```bash
-   docker run --rm -v transjrbi_evolution_instances:/data -v "$PWD:/backup" alpine sh -c "rm -rf /data/* && tar xzf /backup/evolution-instances-<data>.tar.gz -C /data"
-   ```
-
-4. Suba de novo e confira a seção 4:
-
-   ```bash
-   docker compose up -d --no-deps evolution
-   ```
-
-Se a sessão não voltar conectada (o WhatsApp pode invalidar uma sessão antiga), leia o QR Code de
-novo pela tela do JR BI, com o celular do chip da instância. As mensagens recebidas enquanto a
-instância estava fora são entregues quando ela reconecta.
+O passo a passo está na seção 5 do [backup.md](../deploy/backup.md). O banco, o Redis e as sessões precisam
+ser da mesma cópia. As mensagens recebidas enquanto a instância estava fora são entregues quando ela
+reconecta.
 
 ## 8. Remoção do river-whatsapp
 

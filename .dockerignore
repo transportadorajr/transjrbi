@@ -9,6 +9,8 @@
 
 # Ignore all environment files.
 /.env*
+/deploy/backup.env
+/deploy/.backup*
 
 # Ignore all default key files.
 /config/master.key

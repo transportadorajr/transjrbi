@@ -5,7 +5,7 @@ emite os certificados do Let's Encrypt e só manda requisições para containers
 O `docker rollout` troca o container `web` sem derrubar a aplicação.
 
 Todo push na branch `production` dispara o workflow `.github/workflows/publish.yml`, que gera a
-imagem, copia `deploy/compose.yaml` e `deploy/release` para o `VPS_APP_PATH` e roda o `release`.
+imagem, copia `deploy/compose.yaml`, `deploy/release` e os scripts de backup para o `VPS_APP_PATH` e roda o `release`.
 
 ---
 
@@ -92,7 +92,12 @@ Durante todo deploy, a versão antiga e a nova atendem ao mesmo tempo. As regras
 retrocompatíveis, seeds idempotentes, jobs compatíveis entre versões) estão na seção **Deploy**
 do `AGENTS.md`.
 
-## 5. Rodar um deploy manualmente
+## 5. Backup
+
+O deploy copia os scripts de backup para o `VPS_APP_PATH`, mas eles só rodam depois da preparação descrita em
+[backup.md](backup.md): bucket no R2, `backup.env` e agendamento no cron.
+
+## 6. Rodar um deploy manualmente
 
 No `VPS_APP_PATH`:
 

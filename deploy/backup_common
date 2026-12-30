@@ -1,0 +1,37 @@
+#!/bin/bash
+
+RESTIC_IMAGE=restic/restic:0.20.0
+WORK_DIR="$PWD/.backup"
+
+if [ ! -f backup.env ]; then
+  echo "backup.env not found in $PWD" >&2
+  exit 1
+fi
+
+restic() {
+  mkdir -p "$WORK_DIR"
+  docker run --rm -i \
+    --env-file backup.env \
+    -e RESTIC_HOST=transjrbi \
+    -v transjrbi_restic_cache:/root/.cache/restic \
+    -v "$WORK_DIR:/backup" \
+    -v "$PWD/storage:/backup/storage:ro" \
+    "$RESTIC_IMAGE" "$@"
+}
+
+notify() {
+  local url
+  url=$(sed -n 's/^BACKUP_DISCORD_WEBHOOK_URL=//p' backup.env)
+
+  echo "$1"
+  if [ -z "$url" ]; then
+    echo "BACKUP_DISCORD_WEBHOOK_URL is empty, Discord was not notified" >&2
+    return 0
+  fi
+
+  printf 'url = "%s"\n' "$url" |
+    curl -fsS --max-time 20 --retry 3 --config - \
+      -H 'Content-Type: application/json' \
+      -d "{\"username\":\"Backup JR BI\",\"allowed_mentions\":{\"parse\":[]},\"content\":\"$1\"}" > /dev/null ||
+    echo "Discord could not be notified" >&2
+}
