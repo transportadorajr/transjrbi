@@ -200,6 +200,7 @@ end
 #  plate                   :string
 #  prioritized_at          :datetime
 #  recipient_name          :string
+#  sender_name             :string
 #  unloading_contact_name  :string
 #  unloading_contact_phone :string
 #  weight_tons             :decimal(10, 3)

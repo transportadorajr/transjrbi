@@ -28,12 +28,18 @@
                                       input_html: { class: 'form-control', type: :time } %>
         </div>
         <%= cargo_shipment_reschedule_fields(cargo_shipment_form, f) %>
-        <div class="col-12 col-lg-4">
+        <div class="col-12 col-lg-6">
+          <%= f.input :sender_name, hint: t('cargo_shipments.form.sender_name_hint'), input_html: { class: 'form-control', autocomplete: 'off' } %>
+        </div>
+        <div class="col-12 col-lg-6">
           <%= f.input :origin_city_id, collection: cargo_shipment_form.origin_cities, label_method: ->(city) { cargo_shipment_origin_city_label(city) },
                                        value_method: :id, required: true, include_blank: t('helpers.select.prompt'),
                                        input_html: { class: 'form-select' } %>
         </div>
         <div class="col-12 col-lg-5">
+          <%= f.input :recipient_name, hint: t('cargo_shipments.form.recipient_name_hint'), input_html: { class: 'form-control', autocomplete: 'off' } %>
+        </div>
+        <div class="col-12 col-lg-4">
           <%= f.input :destination_city, hint: t('cargo_shipments.form.destination_city_hint'),
                                          input_html: { class: 'form-control', autocomplete: 'off' } %>
         </div>
@@ -76,13 +82,10 @@
     </div>
     <div class="form-card-body">
       <div class="row g-3">
-        <div class="col-12 col-lg-4">
-          <%= f.input :recipient_name, input_html: { class: 'form-control', autocomplete: 'off' } %>
-        </div>
-        <div class="col-12 col-lg-4">
+        <div class="col-12 col-lg-6">
           <%= f.input :unloading_contact_name, input_html: { class: 'form-control', autocomplete: 'off' } %>
         </div>
-        <div class="col-12 col-lg-4">
+        <div class="col-12 col-lg-6">
           <%= f.input :unloading_contact_phone, as: :tel, input_html: { class: 'form-control', autocomplete: 'off',
                                                                         data: { controller: 'mask', mask_pattern_value: ['(00) 00000-0000'] } } %>
         </div>

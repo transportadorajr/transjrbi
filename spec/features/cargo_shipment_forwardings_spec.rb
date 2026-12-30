@@ -9,6 +9,7 @@ describe 'Cargo shipment forwardings' do
   let!(:tenant) { create(:tenant) }
   let!(:other_tenant) { create(:tenant, name: 'Outra Transportadora Ltda', trade_name: 'Outra') }
   let!(:resource) { create(:resource, name: 'Programação de embarques', slug: 'cargo_shipments') }
+  let!(:freight) { create(:resource, name: 'Valores do frete da carga', slug: 'cargo_shipment_freight') }
   let!(:owner) { create(:user, tenant:, name: 'Bruna Dona', user_type: :owner) }
   let!(:maringa) { create(:city, tenant:, name: 'Maringá', state: 'PR') }
   let!(:driver_position) { create(:job_position, tenant:, area_type: 'driver') }
@@ -17,6 +18,7 @@ describe 'Cargo shipment forwardings' do
   context 'when there are open and forwarded shipments' do
     let!(:gerdau) do
       create(:cargo_shipment, tenant:, origin_city: maringa, customer_name: 'GERDAU', destination_city: nil, destination_state: 'SP', weight_tons: 30,
+                              sender_name: 'USINA MARINGÁ', recipient_name: 'CONSTRUTORA MINAS', freight_rate_type: 'per_ton', freight_rate_cents: 100_00,
                               delivery_on: Date.new(2026, 12, 16), delivery_time: '07:00', axles: [5, 6], body_type: %w[low_side],
                               unloading_contact_name: 'Paulo', unloading_contact_phone: '44999990000')
     end
@@ -32,8 +34,10 @@ describe 'Cargo shipment forwardings' do
       expect(CargoShipment.count).to eq(4)
       expect(html_table_to_rows).to eq(
         [
-          ['Data de carregamento', 'Entrega', 'Cliente tomador', 'Origem', 'Destino', 'Toneladas', 'Veículo', 'Contato na descarga', 'Ações'],
-          ['14/12/2026', '16/12/2026 07h00', 'GERDAU 14/12/2026 · SP', 'Maringá - PR', 'SP', '30 t', '5 ou 6 eixos · Grade baixa', 'Paulo · (44) 99999-0000', ''],
+          ['Data de carregamento', 'Entrega', 'Cliente tomador', 'Remetente', 'Destinatário', 'Toneladas', 'Valor do frete',
+           'Ações'],
+          ['14/12/2026', '16/12/2026 07h00', 'GERDAU 14/12/2026 · CONSTRUTORA MINAS · SP · R$ 3.000,00', 'USINA MARINGÁ Maringá - PR',
+           'CONSTRUTORA MINAS SP Paulo · (44) 99999-0000', '30 t 5 ou 6 eixos · Grade baixa', 'R$ 3.000,00', ''],
         ],
       )
     end
@@ -42,7 +46,13 @@ describe 'Cargo shipment forwardings' do
       visit cargo_shipment_forwardings_path
       click_link 'Encaminhar carga'
 
-      expect(dl_to_hash('#cargo_shipment_data')).to include('ENTREGA' => '16/12/2026 07h00', 'CONTATO NA DESCARGA' => 'Paulo · (44) 99999-0000')
+      expect(dl_to_hash('#cargo_shipment_data')).to eq(
+        'CLIENTE TOMADOR' => 'GERDAU', 'CNPJ DO CLIENTE' => '-', 'NÚMERO DO PEDIDO' => '-', 'DATA DE CARREGAMENTO' => '14/12/2026',
+        'ENTREGA' => '16/12/2026 07h00', 'REMETENTE' => 'USINA MARINGÁ', 'ORIGEM' => 'Maringá - PR', 'DESTINATÁRIO' => 'CONSTRUTORA MINAS',
+        'DESTINO' => 'SP', 'CONTATO NA DESCARGA' => 'Paulo · (44) 99999-0000', 'TONELADAS' => '30 t', 'EIXOS' => '5 ou 6 eixos',
+        'CARROCERIA' => 'Grade baixa', 'PRIORIDADE' => 'Não', 'OBSERVAÇÕES' => '-', 'MODALIDADE DO FRETE' => 'Por tonelada (R$/t)',
+        'VALOR POR TONELADA' => 'R$ 100,00', 'VALOR TOTAL DO FRETE' => 'R$ 3.000,00'
+      )
       within('#cargo_shipment_employee_select') do
         find('.select2-trigger').click
         find('.select2-option', text: 'JOSÉ DA SILVA (CARIOCA)').click
@@ -146,13 +156,21 @@ describe 'Cargo shipment forwardings' do
       expect(stranger.reload.forwarding_note).to be_nil
     end
 
+    scenario 'keeps the forward button visible on a computer', :js do
+      page.current_window.resize_to(1440, 900)
+      visit cargo_shipment_forwardings_path
+
+      expect(find_link('Encaminhar carga').evaluate_script('this.getBoundingClientRect().right <= window.innerWidth')).to be(true)
+      expect(page.evaluate_script("(table => table.scrollWidth <= table.clientWidth)(document.querySelector('.table-responsive'))")).to be(true)
+    end
+
     scenario 'fits a phone', :js do
       visit cargo_shipment_forwardings_path
       use_mobile_screen
 
       expect(page).to have_css('th', text: 'CLIENTE TOMADOR')
-      expect(page).to have_no_css('th', text: 'CONTATO NA DESCARGA')
-      expect(page).to have_text('14/12/2026 · SP')
+      expect(page).to have_no_css('th', text: 'DESTINATÁRIO')
+      expect(page).to have_text('14/12/2026 · CONSTRUTORA MINAS · SP · R$ 3.000,00')
       expect(find_link('Encaminhar carga').evaluate_script('this.getBoundingClientRect().right <= window.innerWidth')).to be(true)
       expect(page.evaluate_script('document.documentElement.scrollWidth <= window.innerWidth')).to be(true)
 

@@ -555,7 +555,9 @@ pt-BR:
         delivery: Entrega
         delivery_on: Data de entrega
         delivery_time: Horário de entrega
-        recipient_name: Cliente de destino
+        sender_name: Remetente
+        recipient_name: Destinatário
+        freight: Valor do frete
         unloading_contact: Contato na descarga
         unloading_contact_name: Contato na descarga
         unloading_contact_phone: Telefone do contato na descarga
@@ -1489,7 +1491,8 @@ pt-BR:
         weight_tons: Toneladas
         axles: Eixos
         body_type: Carroceria
-        recipient_name: Cliente de destino
+        sender_name: Remetente
+        recipient_name: Destinatário
         unloading_contact_name: Nome do contato na descarga
         unloading_contact_phone: Telefone/WhatsApp do contato
         negotiator_id: Quem fechou a carga
@@ -6535,6 +6538,8 @@ pt-BR:
     city_state: '%{city} - %{state}'
     weight: '%{weight} t'
     order_number: Pedido %{number}
+    freight: 'Frete: %{value}'
+    freight_per_ton: '%{value} por t'
     driver_with_nickname: '%{name} (%{nickname})'
     axles: '%{axles} eixos'
     or: ' ou '
@@ -6664,9 +6669,11 @@ pt-BR:
       freight_blank: Não informado
       freight_total_hint: No frete por tonelada, é o peso vezes o valor por tonelada.
       unloading_data: Descarga
-      unloading_data_text: Opcional. Quem recebe a carga e com quem falar na descarga.
+      unloading_data_text: Opcional. Com quem falar na descarga.
       staff_data: Responsáveis
       staff_data_text: Opcional. Funcionários ativos da área administrativa, cadastrados no RH.
+      sender_name_hint: Opcional. Empresa onde o caminhão carrega.
+      recipient_name_hint: Opcional. Empresa onde o caminhão descarrega.
       destination_city_hint: Deixe em branco quando só o estado for conhecido.
       destination_state_hint: 'Sigla com 2 letras. Ex.: SP.'
       weight_tons_hint: 'Ex.: 38 ou 37,5.'

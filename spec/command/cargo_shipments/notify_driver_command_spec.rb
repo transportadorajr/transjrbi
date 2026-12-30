@@ -63,6 +63,13 @@ RSpec.describe CargoShipments::NotifyDriverCommand do
                                           '*Destino:* Santos - SP')
     end
 
+    it 'tells the driver when the sender and the recipient change' do
+      sent = messages { shipment.update!(sender_name: 'USINA MARINGÁ', recipient_name: 'CONSTRUTORA MINAS') }
+
+      expect(sent.sole.second).to include('Remetente: de não informado para USINA MARINGÁ', 'Destinatário: de não informado para CONSTRUTORA MINAS',
+                                          "*Remetente:* USINA MARINGÁ\n*Destinatário:* CONSTRUTORA MINAS")
+    end
+
     it 'does not notify a change that is not of the interest of the driver nor reveals the freight' do
       expect(messages { shipment.update!(freight_rate_cents: 120_00, prioritized: true, negotiator: gilson, axles: [6]) }).to eq([])
       expect(messages { shipment.update!(weight_tons: 32) }.sole.second).not_to match(/frete|R\$/i)

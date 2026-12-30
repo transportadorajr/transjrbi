@@ -2,16 +2,18 @@
 
 <tr id="<%= dom_id(item, :forwarding) %>" class="<%= cargo_shipment_row_class(item) %>">
   <td class="d-none d-md-table-cell text-nowrap"><%= l(item.loading_on) %></td>
-  <td class="d-none d-md-table-cell text-nowrap"><%= cargo_shipment_delivery(item) %></td>
+  <td class="d-none d-md-table-cell"><%= cargo_shipment_delivery(item) %></td>
   <td>
     <%= link_to item.customer_name, cargo_shipment_path(item), class: 'fw-semibold text-decoration-none text-body text-break' %>
     <small class="d-block d-md-none text-body-secondary"><%= cargo_shipment_forwarding_summary(item) %></small>
   </td>
-  <td class="d-none d-lg-table-cell text-nowrap"><%= cargo_shipment_origin(item) %></td>
-  <td class="d-none d-md-table-cell text-break"><%= cargo_shipment_destination(item) %></td>
-  <td class="d-none d-lg-table-cell text-nowrap"><%= cargo_shipment_weight(item) %></td>
-  <td class="d-none d-lg-table-cell text-break"><%= cargo_shipment_vehicle(item) %></td>
-  <td class="d-none d-md-table-cell text-break"><%= cargo_shipment_unloading_contact(item) %></td>
+  <td class="d-none d-lg-table-cell text-break"><%= cargo_shipment_sender_and_origin(item) %></td>
+  <td class="d-none d-md-table-cell text-break">
+    <%= cargo_shipment_recipient_and_destination(item) %>
+    <%= cargo_shipment_unloading_contact_note(item) %>
+  </td>
+  <td class="d-none d-lg-table-cell"><%= cargo_shipment_weight_and_vehicle(item) %></td>
+  <%= cargo_shipment_freight_cell(item, class: 'd-none d-md-table-cell text-end text-nowrap') %>
   <td class="text-end text-nowrap">
     <%= responsive_actions_menu(cargo_shipment_forwardings_menu(item)) %>
   </td>
