@@ -1,7 +1,10 @@
 <%# locals: (row:, dashboard:) %>
 
 <tr>
-  <td class="fw-semibold freight-billing-label"><%= freight_billing_row_label(row, dashboard) %></td>
+  <td class="fw-semibold freight-billing-label">
+    <%= freight_billing_row_label(row, dashboard) %>
+    <%= freight_billing_ungrouped_takers(row, dashboard) %>
+  </td>
   <td class="text-end text-nowrap"><%= tax_money(row.gross) %></td>
   <%= freight_billing_comparison_cells(row, dashboard) %>
   <td class="text-end text-nowrap"><%= tax_money(row.net) %></td>

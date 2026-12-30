@@ -729,7 +729,7 @@ pt-BR:
         precision_type: Precisão
         status_type: Situação
         calculated_at: Calculado em
-        repeated_documents: A conferir
+        pending_review: A conferir
       atua/transport_document:
         empty_leg_disregarded_at: KM vazio desconsiderado em
         advance_icms_guide: Guia de ICMS
@@ -825,7 +825,10 @@ pt-BR:
         ncm: NCM
         goods_invoice_keys: Chaves das notas fiscais
         complemented_number: Número do CT-e complementado
-        manifest_numbers: MDF-es
+        manifest_numbers: Outros MDF-es vinculados
+        trip_manifest: MDF-e do cálculo
+        original_plate: Placa original
+        corrections: Correção no Atua
         ciot: CIOT
         operational_unit: Unidade operacional
         shipment_number: Número do embarque
@@ -1226,6 +1229,10 @@ pt-BR:
           attributes:
             base:
               transition_not_allowed: A OS não pode mudar de situação porque está %{status}.
+        empty_leg_review:
+          attributes:
+            user:
+              other_tenant: deve ser da mesma empresa da viagem
         atua/manifest:
           attributes:
             base:
@@ -1513,6 +1520,9 @@ pt-BR:
         prioritized: Carga prioritária
         change_reason_type: Motivo
         change_reason_note: Detalhes do motivo
+      empty_leg_review_form:
+        decision_type: Decisão
+        reason: Motivo
       transport_document_fiscal_cancellation_form:
         canceled_on: Data do cancelamento
         note: Observação
@@ -1816,6 +1826,10 @@ pt-BR:
               file_name_mismatch: deve ser a mesma data do nome do arquivo
             pages:
               not_found: 'não encontradas: %{pages}'
+        empty_leg_review_form:
+          attributes:
+            base:
+              not_pending_review: Esta viagem não está mais a conferir.
         transport_document_fiscal_cancellation_form:
           attributes:
             base:
@@ -2567,6 +2581,10 @@ pt-BR:
       precision_type:
         address: Endereço
         city: Centro da cidade
+    empty_leg_review:
+      decision_type:
+        confirmed: Confirmar o KM vazio
+        disregarded: Desconsiderar no KM vazio
     empty_leg:
       status_type:
         calculated: Calculado
@@ -3298,6 +3316,20 @@ pt-BR:
     situations:
       valid: Válido
       canceled: Cancelado
+  empty_leg_reviews:
+    create:
+      confirmed: KM vazio confirmado. A viagem saiu da lista a conferir.
+      disregarded: Viagem desconsiderada no KM vazio. O KM vazio das próximas viagens da placa será recalculado em segundo plano.
+    form:
+      title: Registrar conferência
+      text: >-
+        Confirmar mantém o KM vazio como está. Desconsiderar tira o KM vazio desta viagem, e a próxima viagem da placa passa a medir
+        a partir da viagem anterior a esta.
+      submit: Registrar
+      back: Voltar
+    history:
+      title: Histórico da conferência
+      author: '%{user} em %{time}'
   transport_document_fiscal_cancellations:
     index:
       title: Cancelados na SEFAZ
@@ -3356,6 +3388,7 @@ pt-BR:
       posted: Data de lançamento
       issued: Data de emissão
     show:
+      unknown_original_plate: Não informada
       title: '%{kind} %{number}'
       back: Voltar para CT-es
       original_distance: 'KM do trecho cadastrado. KM do Atua: %{distance}'
@@ -3395,6 +3428,9 @@ pt-BR:
       success: KM do CT-e atualizado.
   manifests:
     km: '%{distance} km'
+    superseded:
+      badge: Substituído
+      text: 'Este MDF-e continua aberto no Atua, mas a carga dele seguiu em outro MDF-e e ele não conta mais como viagem. MDF-e que vale:'
     index:
       title: Manifestos
       pdf:
@@ -3502,6 +3538,11 @@ pt-BR:
         O MDF-e desta viagem repete o CT-e, ou a mesma nota fiscal com o mesmo peso, de outro MDF-e. Confira com a logística se houve
         uma nova coleta antes de considerar este KM vazio. O valor continua no total até que a viagem seja desconsiderada. Outros
         MDF-es com a mesma carga:
+    overlap:
+      title: Horários sobrepostos
+      text: >-
+        A próxima viagem começou antes do encerramento da anterior e o trecho vazio passa de 50 km. Compare as duas viagens e registre
+        se o KM vazio está certo. O valor não muda até que a viagem seja desconsiderada.
     review_values:
       'true': Sim
       'false': Não
@@ -5739,6 +5780,7 @@ pt-BR:
       total: Total geral
       no_average: '-'
     xlsx:
+      undistributed_goal: Meta não distribuída por veículo
       summary: Resumo
       month: Mês
       booleans:
@@ -5779,6 +5821,7 @@ pt-BR:
       required_daily: Ritmo necessário por dia útil
       missing_goal: A meta da transportadora deste mês ainda não foi cadastrada.
       register_goals: Cadastrar metas
+      undistributed_goal: 'Meta da transportadora ainda não distribuída por veículo: %{value}.'
       inactive: Inativo
       group_by: Agrupar por
       dimension_titles:
@@ -5790,7 +5833,9 @@ pt-BR:
           Faturamento bruto de cada grupo de clientes, pelo tomador do CT-e, no mês e na semana. Os CT-es de tomadores sem grupo
           são somados na linha Sem grupo de clientes, e um grupo inativo que fatura no mês aparece com a etiqueta Inativo.
         vehicles: >-
-          Faturamento bruto de cada placa da frota própria no mês. As placas fora da frota própria são somadas na linha Terceiro.
+          Faturamento bruto de cada placa da frota própria no mês. As placas fora da frota própria são somadas na linha Terceiro, as
+          de faturamento internacional na linha Internacionais e os veículos próprios sem linha no ranking em Frota própria fora
+          das metas. Os CT-es sem placa ficam na linha Sem placa. A soma de todas as linhas é o faturado do mês.
         regions: >-
           Faturamento bruto de cada macro região de origem do CT-e no mês e na semana. As regiões aparecem quando têm meta ou
           faturamento no mês, uma região inativa que fatura aparece com a etiqueta Inativo, e os CT-es sem macro região são
@@ -5953,6 +5998,10 @@ pt-BR:
       company: Transportadora
       ungrouped: Sem grupo de clientes
       no_region: Sem macro região
+      unlisted:
+        international: Internacionais
+        without_goal_row: Frota própria fora das metas
+        without_plate: Sem placa
       realized_accumulated: Faturado acumulado
       expected_accumulated: Previsto pela meta
     revenue_projection_history:
@@ -6099,7 +6148,12 @@ pt-BR:
       product_subgroup: Sub. produtos
       origin: Origem
       macro_region: Região
+    ungrouped_takers:
+      more:
+        one: '%{names} e mais 1'
+        other: '%{names} e mais %{count}'
     columns:
+      ungrouped_takers: Tomadores sem grupo
       trips: Viagens
       loaded_km: KM rodado
       gross: Frete bruto

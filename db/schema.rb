@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_30_131922) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_30_144019) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -37,6 +37,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_131922) do
   create_enum "employee_company_type", ["transjr", "mme", "mm_espinola"]
   create_enum "employee_gender_type", ["female", "male"]
   create_enum "employee_work_schedule_type", ["five_two", "not_scheduled"]
+  create_enum "empty_leg_review_decision_type", ["confirmed", "disregarded"]
   create_enum "empty_leg_status_type", ["calculated", "unlocated", "unrouted"]
   create_enum "evolution_account_connection_status_type", ["connecting", "open", "closed"]
   create_enum "freight_expense_kind_type", ["commission", "tonnage", "insurance", "tarp_lining", "fuel", "advance_icms", "third_party_freight", "anticipation", "employer_inss"]
@@ -625,6 +626,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_131922) do
     t.string "fiscal_cancellation_note"
     t.datetime "fiscal_cancellation_recorded_at"
     t.bigint "fiscal_cancellation_recorded_by_id"
+    t.string "original_plate"
     t.index ["atua_import_id"], name: "index_atua_transport_documents_on_atua_import_id"
     t.index ["complemented_transport_document_id"], name: "idx_on_complemented_transport_document_id_6691e9e8ef"
     t.index ["empty_leg_disregarded_by_id"], name: "index_atua_transport_documents_on_empty_leg_disregarded_by_id"
@@ -953,6 +955,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_131922) do
     t.index ["tenant_id", "legal_id"], name: "index_employees_on_tenant_id_and_legal_id", unique: true
     t.index ["tenant_id"], name: "index_employees_on_tenant_id"
     t.index ["workshop_employee_id"], name: "index_employees_on_workshop_employee_id", unique: true
+  end
+
+  create_table "empty_leg_reviews", force: :cascade do |t|
+    t.bigint "tenant_id", null: false
+    t.bigint "user_id"
+    t.bigint "next_manifest_code", null: false
+    t.bigint "previous_manifest_code"
+    t.enum "decision_type", null: false, enum_type: "empty_leg_review_decision_type"
+    t.text "reason", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["tenant_id", "next_manifest_code"], name: "index_empty_leg_reviews_on_tenant_id_and_next_manifest_code"
+    t.index ["user_id"], name: "index_empty_leg_reviews_on_user_id"
   end
 
   create_table "empty_leg_transport_documents", force: :cascade do |t|
@@ -2198,6 +2213,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_131922) do
   add_foreign_key "employees", "job_positions"
   add_foreign_key "employees", "tenants"
   add_foreign_key "employees", "workshop_employees"
+  add_foreign_key "empty_leg_reviews", "tenants"
+  add_foreign_key "empty_leg_reviews", "users", on_delete: :nullify
   add_foreign_key "empty_leg_transport_documents", "empty_legs", on_delete: :cascade
   add_foreign_key "empty_leg_transport_documents", "tenants"
   add_foreign_key "empty_legs", "locations", column: "destination_id"

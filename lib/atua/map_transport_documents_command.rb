@@ -128,7 +128,14 @@ module Atua
     private
 
     def map(rows)
-      rows.map { |row| with_vehicle_sale(with_real_origin(map_row(row))) }
+      rows.map { |row| with_original_plate(with_vehicle_sale(with_real_origin(map_row(row)))) }
+    end
+
+    def with_original_plate(record)
+      known = previous[record[:code]] || {}
+      replaced_plate = known[:plate].presence unless known[:plate] == record[:plate]
+
+      record.merge(original_plate: known[:original_plate].presence || replaced_plate)
     end
 
     def with_vehicle_sale(record)

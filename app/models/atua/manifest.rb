@@ -9,26 +9,46 @@ module Atua
     REJECTED_STATUS = 'Rejeitado'.freeze
     OPEN_STATUS = 'Normal'.freeze
     DISCARDED_STATUSES = [CANCELED_STATUS, REJECTED_STATUS].freeze
-    SUPERSEDED_SQL = <<~SQL.squish.freeze
-      atua_manifests.status = :open AND atua_manifests.closed_at IS NULL AND EXISTS (
+    LATER_MANIFESTS_SQL = <<~SQL.squish.freeze
+      SELECT 1
+      FROM atua_manifest_documents later_documents
+      INNER JOIN atua_manifests later_manifests ON later_manifests.tenant_id = later_documents.tenant_id
+        AND later_manifests.code = later_documents.manifest_code
+      WHERE later_documents.tenant_id = own_documents.tenant_id
+        AND later_documents.branch_name = own_documents.branch_name
+        AND later_documents.transport_document_number = own_documents.transport_document_number
+        AND later_documents.transport_document_series = own_documents.transport_document_series
+        AND later_documents.manifest_code <> own_documents.manifest_code
+        AND later_documents.removed_from_atua_at IS NULL
+        AND later_manifests.removed_from_atua_at IS NULL
+        AND (later_manifests.status IS NULL OR later_manifests.status NOT IN (:discarded))
+        AND (COALESCE(later_manifests.trip_started_at, later_manifests.departure_on, later_manifests.issued_on), later_manifests.code)
+          > (COALESCE(atua_manifests.trip_started_at, atua_manifests.departure_on, atua_manifests.issued_on), atua_manifests.code)
+    SQL
+    OWN_DOCUMENTS_SQL = <<~SQL.squish.freeze
+      SELECT 1
+      FROM atua_manifest_documents own_documents
+      WHERE own_documents.tenant_id = atua_manifests.tenant_id
+        AND own_documents.manifest_code = atua_manifests.code
+        AND own_documents.removed_from_atua_at IS NULL
+    SQL
+    MOVED_TO_OTHER_PLATE_SQL = <<~SQL.squish.freeze
+      EXISTS (
         SELECT 1
-        FROM atua_manifest_documents own_documents
-        INNER JOIN atua_manifest_documents later_documents ON later_documents.tenant_id = own_documents.tenant_id
-          AND later_documents.branch_name = own_documents.branch_name
-          AND later_documents.transport_document_number = own_documents.transport_document_number
-          AND later_documents.transport_document_series = own_documents.transport_document_series
-          AND later_documents.manifest_code <> own_documents.manifest_code
-          AND later_documents.removed_from_atua_at IS NULL
-        INNER JOIN atua_manifests later_manifests ON later_manifests.tenant_id = later_documents.tenant_id
-          AND later_manifests.code = later_documents.manifest_code
-        WHERE own_documents.tenant_id = atua_manifests.tenant_id
-          AND own_documents.manifest_code = atua_manifests.code
-          AND own_documents.removed_from_atua_at IS NULL
-          AND later_manifests.removed_from_atua_at IS NULL
-          AND later_manifests.plate = atua_manifests.plate
-          AND (later_manifests.status IS NULL OR later_manifests.status NOT IN (:discarded))
-          AND (COALESCE(later_manifests.trip_started_at, later_manifests.departure_on, later_manifests.issued_on), later_manifests.code)
-            > (COALESCE(atua_manifests.trip_started_at, atua_manifests.departure_on, atua_manifests.issued_on), atua_manifests.code)
+        FROM atua_transport_documents moved_documents
+        WHERE moved_documents.tenant_id = own_documents.tenant_id
+          AND moved_documents.branch_name = own_documents.branch_name
+          AND moved_documents.number = own_documents.transport_document_number
+          AND moved_documents.series = own_documents.transport_document_series
+          AND moved_documents.removed_from_atua_at IS NULL
+          AND moved_documents.plate <> atua_manifests.plate
+          AND EXISTS (#{LATER_MANIFESTS_SQL} AND later_manifests.plate = moved_documents.plate)
+      )
+    SQL
+    SUPERSEDED_SQL = <<~SQL.squish.freeze
+      atua_manifests.status = :open AND atua_manifests.closed_at IS NULL AND (
+        EXISTS (#{OWN_DOCUMENTS_SQL} AND EXISTS (#{LATER_MANIFESTS_SQL} AND later_manifests.plate = atua_manifests.plate))
+        OR (EXISTS (#{OWN_DOCUMENTS_SQL}) AND NOT EXISTS (#{OWN_DOCUMENTS_SQL} AND NOT #{MOVED_TO_OTHER_PLATE_SQL}))
       )
     SQL
 
@@ -44,6 +64,8 @@ module Atua
     has_many :transport_document_manifests, class_name: 'Atua::TransportDocumentManifest',
                                             foreign_key: %i[tenant_id manifest_number branch_name],
                                             primary_key: %i[tenant_id number branch_name], inverse_of: :manifest
+    has_many :empty_leg_reviews, -> { recent_first }, class_name: '::EmptyLegReview', foreign_key: %i[tenant_id next_manifest_code],
+                                                      primary_key: %i[tenant_id code], inverse_of: :next_manifest
     has_one :empty_leg, class_name: 'EmptyLeg', foreign_key: %i[tenant_id next_manifest_code], primary_key: %i[tenant_id code],
                         inverse_of: :next_manifest
 
@@ -272,6 +294,17 @@ module Atua
 
     def superseded?
       status == OPEN_STATUS && closed_at.nil? && self.class.superseded.exists?(id:)
+    end
+
+    def replacements
+      return self.class.none unless superseded?
+
+      same_documents = documents.active.map do |document|
+        ManifestDocument.active.where(tenant_id:, **document.slice(:branch_name, :transport_document_number, :transport_document_series).symbolize_keys)
+      end
+
+      self.class.trips.where(tenant_id:, code: same_documents.reduce(:or).select(:manifest_code)).where(self.class.trip_at.gteq(trip_time))
+        .order(:issued_on, :number)
     end
 
     def disagreed?

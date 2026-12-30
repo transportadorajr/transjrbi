@@ -6,6 +6,9 @@ module Dashboard
     GAUGE_ZONES = { behind: ATTENTION_RATIO, attention: ON_TRACK_RATIO - ATTENTION_RATIO, on_track: GAUGE_MAX - ON_TRACK_RATIO }.freeze
     COMPANY_KEY = 'company'.freeze
     THIRD_PARTY_KEY = 'third_party'.freeze
+    INTERNATIONAL_KEY = 'international'.freeze
+    WITHOUT_GOAL_ROW_KEY = 'without_goal_row'.freeze
+    WITHOUT_PLATE_KEY = 'without_plate'.freeze
     DEFAULT_SORT = 'realized'.freeze
     STATUS_RANKS = { behind: 1, attention: 2, on_track: 3 }.freeze
     DIMENSIONS = { 'customer_group' => :customer_groups, 'vehicle' => :vehicles, 'macro_region' => :regions }.freeze
@@ -17,10 +20,10 @@ module Dashboard
     }.freeze
 
     Row = Data.define(:key, :label, :goal_cents, :realized_cents, :projected_cents, :cut, :week_goal_cents, :week_realized_cents,
-                      :week_months_without_goal, :inactive) do
+                      :week_months_without_goal, :inactive, :plates) do
       extend ActiveModel::Naming
 
-      def initialize(cut: nil, week_goal_cents: nil, week_realized_cents: nil, week_months_without_goal: [], inactive: false, **)
+      def initialize(cut: nil, week_goal_cents: nil, week_realized_cents: nil, week_months_without_goal: [], inactive: false, plates: [], **)
         super
       end
 
@@ -183,8 +186,18 @@ module Dashboard
     def third_party_row(section = :vehicles)
       return unless vehicle_ownership&.known?
 
-      realized = breakdown_realized(section).select { |plate, _| vehicle_ownership.third_party?(plate) }.values.sum
-      build_row(THIRD_PARTY_KEY, I18n.t('own_fleets.third_party'), nil, realized)
+      build_row(THIRD_PARTY_KEY, I18n.t('own_fleets.third_party'), nil, unlisted_realized(section).fetch(:third_party, {}).values.sum)
+    end
+
+    def vehicle_extra_rows(section = :vehicles)
+      [third_party_row(section), unlisted_row(section, :international, INTERNATIONAL_KEY),
+       unlisted_row(section, :without_goal_row, WITHOUT_GOAL_ROW_KEY), unlisted_row(section, :without_plate, WITHOUT_PLATE_KEY)].compact
+    end
+
+    def undistributed_goal_cents
+      return unless company.goal? && vehicle_goals_cents.positive?
+
+      [company.goal_cents - vehicle_goals_cents, 0].max
     end
 
     def vehicle_goals_cents
@@ -229,6 +242,26 @@ module Dashboard
 
     def build_row(key, label, goal_cents, realized_cents, **)
       Row.new(key:, label:, goal_cents:, realized_cents:, projected_cents: pace.project(realized_cents), **)
+    end
+
+    def unlisted_row(section, kind, key)
+      billed = unlisted_realized(section).fetch(kind, {})
+      return if billed.empty?
+
+      build_row(key, I18n.t(kind, scope: 'dashboards.goals.unlisted'), nil, billed.values.sum, plates: billed.keys.compact_blank.sort)
+    end
+
+    def unlisted_realized(section)
+      @unlisted_realized ||= {}
+      @unlisted_realized[section] ||= breakdown_realized(section).except(*targets.options(section).keys).reject { |_plate, cents| cents.zero? }
+        .group_by { |plate, _cents| unlisted_kind(plate) }.transform_values(&:to_h)
+    end
+
+    def unlisted_kind(plate)
+      return :without_plate if plate.blank?
+      return :international if OwnFleet::INTERNATIONAL_BILLING_PLATES.include?(plate)
+
+      vehicle_ownership&.third_party?(plate) ? :third_party : :without_goal_row
     end
 
     def breakdown_keys(section)

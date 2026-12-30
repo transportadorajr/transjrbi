@@ -99,6 +99,16 @@ module TransportDocumentsHelper
     safe_join([content_tag(:span, name, class: 'd-block'), (content_tag(:span, document, class: 'text-muted text-small d-block') if document.present?)], ' ')
   end
 
+  def transport_document_corrections(transport_document)
+    return unless transport_document.corrected?
+
+    render 'transport_documents/corrections', transport_document:, corrections: transport_document.corrections
+  end
+
+  def transport_document_original_plate(transport_document)
+    transport_document.original_plate.presence || t('transport_documents.show.unknown_original_plate')
+  end
+
   def transport_document_toll(transport_document)
     content_tag :span, class: 'd-inline-flex flex-wrap align-items-center gap-2' do
       safe_join([tax_money(transport_document.toll), transport_document_toll_badge(transport_document)], ' ')

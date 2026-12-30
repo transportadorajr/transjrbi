@@ -12,10 +12,14 @@
                         subtitle: t('.subtitle', date: tax_date(@empty_leg.trip_on)),
                         back_path: return_path(empty_legs_path),
                         back_title: t('.back'),
-                        wrapper_class: 'mb-0' %>
+                        wrapper_class: 'mb-0' do %>
+      <%= empty_leg_review_button(@empty_leg) %>
+    <% end %>
   </div>
 
   <%= empty_leg_repeated_documents_alert(@repeated_manifests) %>
+  <%= empty_leg_overlap(@empty_leg) %>
+  <%= empty_leg_reviews_history(@reviews) %>
 
   <div class="row g-4">
     <div class="col-12 col-lg-6">

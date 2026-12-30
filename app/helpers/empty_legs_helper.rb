@@ -108,7 +108,7 @@ module EmptyLegsHelper
   end
 
   def empty_leg_plate(empty_leg)
-    return empty_leg.plate unless empty_leg.repeated_documents?
+    return empty_leg.plate unless empty_leg.pending_review?
 
     safe_join([empty_leg.plate, status_badge(t('empty_legs.review.badge'), kind: :warning)], ' ')
   end
@@ -122,6 +122,31 @@ module EmptyLegsHelper
       concat content_tag(:p, t('empty_legs.review.title'), class: 'fw-semibold mb-1')
       concat content_tag(:p, safe_join([t('empty_legs.review.text'), links], ' '), class: 'mb-0')
     end
+  end
+
+  def empty_leg_overlap(empty_leg)
+    render('empty_legs/overlap', empty_leg:) if empty_leg.overlapping?
+  end
+
+  def empty_leg_review_button(empty_leg)
+    return unless can?(:update, :empty_legs) && empty_leg.pending_review?
+
+    link_to new_empty_leg_review_path(empty_leg, return_to: params[:return_to]), class: 'btn btn-primary btn-round', data: { turbo_stream: true } do
+      concat icon(:'clipboard-check', class: 'me-2')
+      concat t('empty_leg_reviews.form.title')
+    end
+  end
+
+  def empty_leg_reviews_history(reviews)
+    render('empty_leg_reviews/history', reviews:) if reviews.any?
+  end
+
+  def empty_leg_review_badge(review)
+    status_badge(review.decision_type_name, kind: review.confirmed? ? :success : :warning)
+  end
+
+  def empty_leg_review_author(review)
+    t('empty_leg_reviews.history.author', user: tax_value(review.user&.name), time: tax_time(review.created_at))
   end
 
   def empty_leg_distance(empty_leg)

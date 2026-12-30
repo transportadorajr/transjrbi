@@ -1,0 +1,7 @@
+<%# locals: (transport_document:, corrections:) %>
+
+<dt class="col-12 col-md-5"><%= Atua::TransportDocument.human_attribute_name(:original_plate) %></dt>
+<dd class="col-12 col-md-7"><%= transport_document_original_plate(transport_document) %></dd>
+
+<dt class="col-12 col-md-5"><%= Atua::TransportDocument.human_attribute_name(:corrections) %></dt>
+<dd class="col-12 col-md-7 text-break"><%= tax_value(corrections.join(' | ')) %></dd>

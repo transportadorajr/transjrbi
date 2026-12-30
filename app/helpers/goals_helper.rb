@@ -287,9 +287,10 @@ module GoalsHelper
   end
 
   def goal_vehicle_label(row)
-    return row.label if row.key == Dashboard::Goals::THIRD_PARTY_KEY
+    return goal_plate_tag(row.label) if row.cut
+    return row.label if row.plates.empty?
 
-    goal_plate_tag(row.label)
+    safe_join([row.label, tag.span(row.plates.to_sentence, class: 'd-block small text-muted fw-normal text-break')], ' ')
   end
 
   def goal_row_menu(row, month)
@@ -337,13 +338,18 @@ module GoalsHelper
   def goal_vehicles_body(dashboard, section, rows)
     return render('shared/no_content') if rows.empty?
 
-    render 'goals/vehicles_table', section:, rows:, third_party_row: goal_last_page_row(rows, dashboard.third_party_row(section)), month: dashboard.month
+    render 'goals/vehicles_table', section:, rows:, extra_rows: goal_last_page_row(rows, dashboard.vehicle_extra_rows(section)), month: dashboard.month,
+                                   undistributed_goal_cents: dashboard.undistributed_goal_cents
   end
 
-  def goal_third_party_row(row, month)
-    return unless row
+  def goal_vehicle_extra_rows(rows, month)
+    safe_join(rows.to_a.map { |row| render('goals/vehicle_row', row:, position: '', month:) })
+  end
 
-    render 'goals/vehicle_row', row:, position: '', month:
+  def goal_undistributed_note(cents)
+    return unless cents&.positive?
+
+    tag.p(t('goals.show.undistributed_goal', value: goal_money(cents)), class: 'small text-muted px-3 mt-3 mb-0', id: 'goal_undistributed_note')
   end
 
   def goal_breakdown_label(row)

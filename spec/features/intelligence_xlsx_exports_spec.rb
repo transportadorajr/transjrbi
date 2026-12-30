@@ -91,6 +91,23 @@ describe 'Intelligence Excel exports', :xlsx_service do
       end
     end
 
+    context 'with a customer without a group' do
+      before { create(:atua_transport_document, tenant:, taker_code: 9898, taker_name: 'CERCHOP', freight_cents: 660_000, issued_at: Time.zone.local(2026, 10, 2, 10)) }
+
+      scenario 'names the takers of the row without a group on the screen and in their own column' do
+        visit freight_billing_path(**october, dimension: 'customer_group')
+
+        expect(Atua::TransportDocument.count).to eq(1)
+        expect(page).to have_css('.freight-billing-table tbody .freight-billing-label', text: /Sem grupo\s+CERCHOP/)
+
+        visit freight_billing_path(**october, dimension: 'customer_group', format: :xlsx)
+
+        expect(downloaded_xlsx_records.map { it.slice('Grupo de clientes', 'Tomadores sem grupo', 'Frete bruto') }).to eq(
+          [{ 'Grupo de clientes' => 'Sem grupo', 'Tomadores sem grupo' => 'CERCHOP', 'Frete bruto' => 6_600 }],
+        )
+      end
+    end
+
     context 'when there are no trips in the period' do
       scenario 'exports only the header row' do
         visit freight_billing_path(**october, format: :xlsx)
@@ -355,7 +372,8 @@ describe 'Intelligence Excel exports', :xlsx_service do
       expect(downloaded_xlsx_sheet_names).to eq(['Resumo', 'Ranking dos veículos', 'Meta do dia'])
       expect(downloaded_xlsx_records('Resumo')).to eq(
         [{ 'Mês' => 'Novembro de 2026', 'Meta' => 100_000, 'Faturado' => 11_500, 'Falta' => 88_500, 'Atingimento' => 0.115,
-           'Projeção de fechamento' => 35_937.5, 'Ritmo necessário por dia útil' => 5_205.89, 'Situação' => 'Abaixo da meta',
+           'Projeção de fechamento' => 35_937.5, 'Ritmo necessário por dia útil' => 5_205.89, 'Meta não distribuída por veículo' => 90_000,
+           'Situação' => 'Abaixo da meta',
            'Meta da semana' => 24_000, 'Faturado na semana' => 0, 'Atingimento na semana' => 0, 'Meta parcial na semana' => 'Não' }],
       )
       expect(downloaded_xlsx_records('Ranking dos veículos')).to eq(

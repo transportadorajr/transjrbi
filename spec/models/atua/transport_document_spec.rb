@@ -27,6 +27,38 @@ RSpec.describe Atua::TransportDocument do
     end
   end
 
+  describe '#corrections' do
+    it 'reads the changes of the note without the documents of the driver and of the truck' do
+      note = 'PEDIDO 10 | MOTORISTA ALTERADO PARA: JOSE SILVA (CPF 111.222.333-44) | VEICULO ALTERADO PARA: RYE2F60 - RENAVAM 123456789##'
+      document = build(:atua_transport_document, raw_data: { 'ds_observacao' => note })
+
+      expect(document.corrections).to eq(['MOTORISTA ALTERADO PARA: JOSE SILVA', 'VEICULO ALTERADO PARA: RYE2F60'])
+      expect(document).to be_corrected
+    end
+
+    it 'has none without a change in the note' do
+      expect(build(:atua_transport_document, raw_data: { 'ds_observacao' => 'PEDIDO 10' })).not_to be_corrected
+    end
+  end
+
+  describe '.with_trip_manifest' do
+    let!(:document) { create(:atua_transport_document, tenant:, number: '76844', plate: 'RHJ4E07') }
+
+    before do
+      create(:atua_manifest, tenant:, code: 1, number: '42419', plate: 'RHJ4E07', status: 'Cancelado')
+      create(:atua_manifest, tenant:, code: 2, number: '42420', plate: 'RHJ4E07')
+      create(:atua_manifest, tenant:, code: 3, number: '42421', plate: 'EXU0F72')
+      [1, 2, 3].each do |code|
+        create(:atua_manifest_document, tenant:, manifest_code: code, transport_document_number: document.number,
+                                        transport_document_series: document.series, branch_name: document.branch_name)
+      end
+    end
+
+    it 'chooses the valid manifest of the current truck' do
+      expect(described_class.where(id: document.id).with_trip_manifest(tenant.id).sole[:trip_manifest_number]).to eq('42420')
+    end
+  end
+
   describe 'associations' do
     context 'with customers, vehicles, manifests and expenses of the same tenant' do
       let!(:sender) { create(:atua_customer, tenant:, code: 7752) }

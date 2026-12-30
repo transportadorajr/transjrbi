@@ -208,12 +208,50 @@ RSpec.describe EmptyLeg do
     end
 
     it 'flags each listed leg and names the other manifests with the same transport documents' do
-      flags = described_class.select(described_class.arel_table[Arel.star]).with_review_flag.order(:id).map(&:repeated_documents?)
+      flags = described_class.select(described_class.arel_table[Arel.star]).with_review_flag.order(:id).map(&:pending_review?)
 
       expect(flags).to eq([true, false, false])
       expect(repeated_leg.repeated_manifests).to eq([first_trip])
       expect(new_leg.repeated_manifests).to be_empty
       expect(canceled_only_leg.repeated_manifests).to be_empty
+    end
+  end
+
+  describe 'trips with overlapping times' do
+    let!(:previous_trip) { create(:atua_manifest, tenant:, code: 42_401, plate: 'RHJ4A05', closed_at: Time.zone.local(2026, 12, 10, 18)) }
+    let!(:next_trip) { create(:atua_manifest, tenant:, code: 42_402, plate: 'RHJ4A05', trip_started_at: Time.zone.local(2026, 12, 10, 8)) }
+    let!(:leg) do
+      create(:empty_leg, tenant:, plate: 'RHJ4A05', previous_manifest_code: 42_401, next_manifest_code: 42_402, distance_km: BigDecimal('50.01'))
+    end
+
+    it 'marks the leg to check without a repeated document' do
+      expect(described_class.overlapping).to eq([leg])
+      expect(described_class.with_repeated_documents).to be_empty
+      expect(described_class.by_review('1')).to eq([leg])
+      expect(leg).to be_overlapping
+      expect(leg).to be_pending_review
+    end
+
+    it 'does not mark a leg of up to 50 km nor a trip started after the previous one was closed' do
+      leg.update!(distance_km: 50)
+      expect(described_class.pending_review).to be_empty
+
+      leg.update!(distance_km: 300)
+      next_trip.update!(trip_started_at: previous_trip.closed_at + 1.minute)
+      expect(described_class.pending_review).to be_empty
+    end
+
+    it 'follows the last decision about the same two trips' do
+      create(:empty_leg_review, tenant:, previous_manifest_code: 42_400, next_manifest_code: 42_402)
+      create(:empty_leg_review, tenant: other_tenant, previous_manifest_code: 42_401, next_manifest_code: 42_402)
+      expect(leg).to be_pending_review
+
+      confirmed = create(:empty_leg_review, tenant:, previous_manifest_code: 42_401, next_manifest_code: 42_402)
+      expect(leg).not_to be_pending_review
+      expect(leg.reviews).to eq([confirmed])
+
+      create(:empty_leg_review, tenant:, previous_manifest_code: 42_401, next_manifest_code: 42_402, decision_type: 'disregarded')
+      expect(leg).to be_pending_review
     end
   end
 

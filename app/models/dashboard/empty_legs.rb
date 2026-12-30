@@ -35,7 +35,7 @@ module Dashboard
     end
 
     def review_count
-      @review_count ||= empty_legs.with_repeated_documents.count
+      @review_count ||= empty_legs.pending_review.count
     end
 
     def regions

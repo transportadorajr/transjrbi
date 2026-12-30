@@ -78,7 +78,9 @@ class TransportDocumentsController < BaseController
   end
 
   def transport_documents_sheet
-    Export::Sheet.for(@transport_documents.preload(*Atua::TransportDocument::MANIFEST_ASSOCIATIONS), name: t('.title'), except: hidden_sort_columns)
+    transport_documents = @transport_documents.with_trip_manifest(current_tenant.id).preload(*Atua::TransportDocument::MANIFEST_ASSOCIATIONS)
+
+    Export::Sheet.for(transport_documents, name: t('.title'), except: hidden_sort_columns)
   end
 
   def redirect_after_empty_leg_change(transport_document, changed)

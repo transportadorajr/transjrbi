@@ -210,7 +210,9 @@ Rails.application.routes.draw do
     resources :cities, concerns: :activatable
     resources :truck_groups, concerns: :activatable
     resource :own_fleet, only: %i[show edit update]
-    resources :empty_legs, only: %i[index show]
+    resources :empty_legs, only: %i[index show] do
+      resource :review, only: %i[new create], controller: 'empty_leg_reviews'
+    end
     resources :vehicle_availabilities, only: :index
     resources :vehicle_availability_orders, only: :show, path: 'vehicle_availabilities/maintenance_orders'
     resources :cargo_shipment_forwardings, only: %i[index edit update]
