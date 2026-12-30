@@ -697,6 +697,8 @@ pt-BR:
         in_cargo_shipments_at: Principal tomador da programação desde
         requires_order_number: Número do pedido
         requires_order_number_at: Exige número do pedido desde
+        classified_by_city: Classificação do tomador
+        classified_by_city_at: Classificado por cidade desde
       product_group:
         name: Nome
         parent: Grupo
@@ -1458,6 +1460,7 @@ pt-BR:
         in_export_summary: Entra no resumo da exportação
         in_cargo_shipments: Principal tomador na programação de embarques
         requires_order_number: Exige número do pedido na programação de embarques
+        classified_by_city: Classificar por cidade na programação de embarques
       product_group_form:
         name: Nome
         parent_id: Grupo
@@ -3547,6 +3550,9 @@ pt-BR:
       order_number:
         required: Obrigatório no cadastro de carga
         optional: Opcional no cadastro de carga
+      classification:
+        by_city: Por cidade no cadastro de carga
+        by_document: Por nome e CNPJ no cadastro de carga
     new:
       title: Novo Grupo
       back: Voltar para grupos de clientes
@@ -3585,6 +3591,8 @@ pt-BR:
         embarques.
       requires_order_number_hint: >-
         Marque para a carga dos clientes deste grupo só ser salva com o Número do pedido.
+      classified_by_city_hint: >-
+        Marque para o cadastro de carga mostrar uma opção por cidade (ex.: GERDAU - LONDRINA/PR), no lugar de uma por CNPJ.
   product_groups:
     unclassified_alert:
       title:
@@ -6619,8 +6627,11 @@ pt-BR:
     form:
       cargo_data: Dados da Carga
       cargo_data_text: Cadastre a carga sem motorista nem placa. Ela fica disponível na aba Encaminhamento.
-      customer_placeholder: Busque pelo nome ou CNPJ
-      customer_hint: Principais tomadores, marcados em Grupos de clientes. Digite o CNPJ, com ou sem pontuação, para achar a empresa certa.
+      customer_placeholder: Busque pelo nome, cidade ou CNPJ
+      customer_hint: >-
+        Principais tomadores, marcados em Grupos de clientes. Os grupos classificados por cidade são achados pela cidade; os
+        outros, pelo nome ou pelo CNPJ, com ou sem pontuação.
+      customer_city: "%{group} - %{city}"
       order_number_hint: Obrigatório para os clientes que exigem o pedido, como marcado em Grupos de clientes.
       delivery_on_hint: Opcional. Quando a carga precisa chegar ao destino.
       delivery_time_hint: 'Opcional. Ex.: 07:00.'

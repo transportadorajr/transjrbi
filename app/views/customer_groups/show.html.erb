@@ -44,6 +44,9 @@
         <dt class="col-12 col-md-3"><%= CustomerGroup.human_attribute_name(:requires_order_number) %></dt>
         <dd class="col-12 col-md-9"><%= customer_group_requires_order_number(@customer_group) %></dd>
 
+        <dt class="col-12 col-md-3"><%= CustomerGroup.human_attribute_name(:classified_by_city) %></dt>
+        <dd class="col-12 col-md-9"><%= customer_group_classified_by_city(@customer_group) %></dd>
+
         <dt class="col-12 col-md-3"><%= CustomerGroup.human_attribute_name(:customers) %></dt>
         <dd class="col-12 col-md-9"><%= @customers.total_count %></dd>
       </dl>

@@ -33,6 +33,7 @@ module CustomerGroups
     EXPORT_SUMMARY_GROUPS = %w[ARCELOR USIMINAS].freeze
     CARGO_SHIPMENT_GROUPS = ['VIRGINIA', 'ALAMEDA', 'UNIDAS', 'USIMINAS', 'ARCELOR', 'GERDAU', 'RIO AZUL', 'INDEMIL'].freeze
     ORDER_NUMBER_GROUPS = %w[INDEMIL].freeze
+    CITY_GROUPS = %w[ARCELOR GERDAU USIMINAS].freeze
 
     class << self
       def call(tenant)
@@ -71,7 +72,8 @@ module CustomerGroups
                                                  pays_advance_icms: ADVANCE_ICMS_GROUPS.include?(name),
                                                  in_export_summary: EXPORT_SUMMARY_GROUPS.include?(name),
                                                  in_cargo_shipments: CARGO_SHIPMENT_GROUPS.include?(name),
-                                                 requires_order_number: ORDER_NUMBER_GROUPS.include?(name))
+                                                 requires_order_number: ORDER_NUMBER_GROUPS.include?(name),
+                                                 classified_by_city: CITY_GROUPS.include?(name))
         .find_or_create_by!(name:)
       group.update!(terms:) if group.terms.empty?
       group
