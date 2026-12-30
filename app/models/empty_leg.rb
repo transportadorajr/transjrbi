@@ -13,6 +13,27 @@ class EmptyLeg < ApplicationRecord
     ORDER BY links.id
     LIMIT 1
   SQL
+  OVERLAP_MIN_KM = 50
+  OVERLAPPING_TRIPS_SQL = <<~SQL.squish.freeze
+    empty_legs.distance_km > #{OVERLAP_MIN_KM} AND EXISTS (
+      SELECT 1
+      FROM atua_manifests previous_trips
+      INNER JOIN atua_manifests next_trips ON next_trips.tenant_id = previous_trips.tenant_id
+      WHERE previous_trips.tenant_id = empty_legs.tenant_id
+        AND previous_trips.code = empty_legs.previous_manifest_code
+        AND next_trips.code = empty_legs.next_manifest_code
+        AND next_trips.trip_started_at <= previous_trips.closed_at
+    )
+  SQL
+  LAST_DECISION_SQL = <<~SQL.squish.freeze
+    SELECT reviews.decision_type
+    FROM empty_leg_reviews reviews
+    WHERE reviews.tenant_id = empty_legs.tenant_id
+      AND reviews.next_manifest_code = empty_legs.next_manifest_code
+      AND reviews.previous_manifest_code IS NOT DISTINCT FROM empty_legs.previous_manifest_code
+    ORDER BY reviews.id DESC
+    LIMIT 1
+  SQL
   OTHER_DOCUMENTS = 'other_documents'.freeze
   REISSUED_DOCUMENTS_JOIN = <<~SQL.squish.freeze
     INNER JOIN atua_transport_documents reissued_documents ON reissued_documents.tenant_id = atua_transport_documents.tenant_id
@@ -54,7 +75,7 @@ class EmptyLeg < ApplicationRecord
   export_field(:origin) { |empty_leg| empty_leg.origin && [empty_leg.origin.city, empty_leg.origin.state].join('/') }
   export_field(:destination) { |empty_leg| empty_leg.destination && [empty_leg.destination.city, empty_leg.destination.state].join('/') }
   export_field(:loading_macro_region) { |empty_leg| empty_leg[:loading_macro_region_name] }
-  export_field(:repeated_documents) { |empty_leg| I18n.t(empty_leg.repeated_documents?.to_s, scope: 'empty_legs.review_values') }
+  export_field(:pending_review) { |empty_leg| I18n.t(empty_leg.pending_review?.to_s, scope: 'empty_legs.review_values') }
 
   sortable :plate
   sortable :distance_km, -> { arel_table[:distance_km] }
@@ -86,11 +107,19 @@ class EmptyLeg < ApplicationRecord
       .where(links[:empty_leg_id].eq(arel_table[:id])).arel.exists)
   }
   scope :with_repeated_documents, -> { where(repeated_documents_exists) }
-  scope :by_review, ->(value) { value.to_s == '1' ? with_repeated_documents : all }
-  scope :with_review_flag, -> { select(repeated_documents_exists.as('repeated_documents')) }
+  scope :overlapping, -> { where(OVERLAPPING_TRIPS_SQL) }
+  scope :pending_review, -> { where(pending_review_condition) }
+  scope :by_review, ->(value) { value.to_s == '1' ? pending_review : all }
+  scope :with_review_flag, -> { select(pending_review_condition.as('pending_review')) }
   scope :with_loading_macro_region, -> { select(arel_table[Arel.star], loading_macro_region_name.as('loading_macro_region_name')) }
 
   class << self
+    def pending_review_condition
+      Arel::Nodes::Grouping.new(
+        repeated_documents_exists.or(Arel.sql("(#{OVERLAPPING_TRIPS_SQL})")).and(Arel.sql("(#{LAST_DECISION_SQL}) IS DISTINCT FROM 'confirmed'")),
+      )
+    end
+
     def repeated_documents_exists
       own = Atua::ManifestDocument.arel_table
 
@@ -146,8 +175,18 @@ class EmptyLeg < ApplicationRecord
     next_manifest&.trip_on || next_transport_document&.issued_at&.to_date
   end
 
-  def repeated_documents?
-    self[:repeated_documents] == true
+  def pending_review?
+    return self[:pending_review] == true if has_attribute?(:pending_review)
+
+    self.class.where(id:).pending_review.exists?
+  end
+
+  def overlapping?
+    self.class.where(id:).overlapping.exists?
+  end
+
+  def reviews
+    EmptyLegReview.where(tenant_id:, next_manifest_code:, previous_manifest_code:).recent_first
   end
 
   def repeated_manifests

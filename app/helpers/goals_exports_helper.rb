@@ -13,12 +13,13 @@ module GoalsExportsHelper
      *goals_xlsx_month_columns,
      xlsx_field(t('goals.show.projected'), :money, &:projected_cents),
      xlsx_field(t('goals.show.required_daily'), :money) { dashboard.required_daily_cents },
+     xlsx_field(t('goals.xlsx.undistributed_goal'), :money) { dashboard.undistributed_goal_cents },
      goals_xlsx_status_column,
      *(goals_xlsx_week_columns if dashboard.week?)]
   end
 
   def goals_xlsx_row_columns(dashboard, section)
-    [xlsx_field(t(section, scope: 'goals.sections'), &:label),
+    [xlsx_field(t(section, scope: 'goals.sections')) { |row| [row.label, row.plates.to_sentence.presence].compact.join(' - ') },
      *goals_xlsx_month_columns,
      xlsx_field(t('goals.show.columns.projected'), :money, &:projected_cents),
      *(goals_xlsx_week_columns if dashboard.week? && !Dashboard::Goals.vehicle_section?(section)),
@@ -26,9 +27,9 @@ module GoalsExportsHelper
   end
 
   def goals_xlsx_rows(dashboard, section, rows)
-    extra_row = Dashboard::Goals.vehicle_section?(section) ? dashboard.third_party_row(section) : dashboard.breakdown_extra_row(section)
+    extra_rows = Dashboard::Goals.vehicle_section?(section) ? dashboard.vehicle_extra_rows(section) : [dashboard.breakdown_extra_row(section)]
 
-    [*rows, extra_row].compact
+    [*rows, *extra_rows].compact
   end
 
   def goals_xlsx_day_columns

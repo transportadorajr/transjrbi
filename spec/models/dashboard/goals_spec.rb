@@ -59,6 +59,31 @@ RSpec.describe Dashboard::Goals do
     expect(dashboard.sorted_vehicle_rows('status', 'asc').map(&:key)).to eq(%w[QWE1A23 RHJ5A50 AJR4391])
   end
 
+  it 'tells the part of the company goal without a vehicle' do
+    expect(dashboard.undistributed_goal_cents).to eq(7_000_000)
+
+    tenant.revenue_goals.where(target_type: 'vehicle').delete_all
+
+    expect(dashboard.undistributed_goal_cents).to be_nil
+  end
+
+  context 'with billing of an international plate and of an own vehicle out of the own fleet' do
+    before do
+      create(:atua_vehicle, tenant:, plate: 'ACT6E46', ownership: 'Próprio')
+      freight('ACT6E46', 120_000, vehicle_ownership: 'Próprio')
+      freight('INT6R00', 330_000)
+    end
+
+    it 'closes the vehicle rows with the billing of the month' do
+      extra_rows = dashboard.vehicle_extra_rows
+
+      expect(extra_rows.map { [it.label, it.realized_cents, it.plates] }).to eq(
+        [['Terceiro', 250_000, []], ['Internacionais', 330_000, ['INT6R00']], ['Frota própria fora das metas', 120_000, ['ACT6E46']]],
+      )
+      expect((dashboard.vehicle_rows + extra_rows).sum(&:realized_cents)).to eq(dashboard.company.realized_cents)
+    end
+  end
+
   context 'with a Usiminas export CT-e split between the fleet truck and the international plate' do
     before do
       document = freight('AJR4391', 3_300_000, trailer_plate: 'RHJ5A51')

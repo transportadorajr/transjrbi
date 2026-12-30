@@ -322,11 +322,11 @@ describe 'Listing Excel exports' do
           create(:atua_manifest_document, tenant:, manifest_code: 42_146, transport_document_number: '74130')
         end
 
-        scenario 'exports every manifest shown on the details of the transport document' do
+        scenario 'separates the manifest of the calculation from the other linked ones' do
           visit transport_documents_path(format: :xlsx)
 
           expect(Atua::TransportDocument.count).to eq(3)
-          expect(downloaded_xlsx_records.sole).to include('MDF-es' => '42146, 42149')
+          expect(downloaded_xlsx_records.sole).to include('MDF-e do cálculo' => '42146', 'Outros MDF-es vinculados' => '42149')
         end
       end
 

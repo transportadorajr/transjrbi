@@ -1,0 +1,21 @@
+<%# locals: (review_form:) %>
+
+<%= simple_form_for(review_form, url: empty_leg_review_path(review_form.empty_leg, return_to: params[:return_to]), method: :post,
+                                 html: { id: 'empty_leg_review_form' }) do |f| %>
+  <p class="text-body-secondary mb-3"><%= t('empty_leg_reviews.form.text') %></p>
+  <%= f.error :base, class: 'invalid-feedback d-block mb-3' %>
+  <div class="row g-3">
+    <div class="col-12">
+      <%= f.input :decision_type, as: :select, collection: EmptyLegReviewForm.enum_options_for_select(:decision_type), required: true,
+                                  input_html: { class: 'form-select' } %>
+    </div>
+    <div class="col-12">
+      <%= f.input :reason, as: :text, required: true, input_html: { class: 'form-control', rows: 3, maxlength: EmptyLegReview::REASON_MAX_LENGTH } %>
+    </div>
+  </div>
+
+  <div class="d-flex flex-column gap-2 mt-4">
+    <%= f.button :submit, t('empty_leg_reviews.form.submit'), class: 'btn btn-primary w-100 btn-round' %>
+    <%= button_tag t('empty_leg_reviews.form.back'), type: :button, class: 'btn btn-light w-100 btn-round', data: { bs_dismiss: 'modal' } %>
+  </div>
+<% end %>

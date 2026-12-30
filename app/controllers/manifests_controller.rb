@@ -44,7 +44,7 @@ class ManifestsController < BaseController
     authorize!(:read, :manifests)
 
     @manifest = Atua::Manifest.with_trip_totals(current_tenant.atua_manifests.active.with_transport_documents)
-      .preload(:empty_leg_disregarded_by, route_documents: :transport_document,
+      .preload(:empty_leg_disregarded_by, empty_leg_reviews: :user, route_documents: :transport_document,
                                           empty_leg: %i[origin destination previous_manifest previous_transport_document]).find(params.expect(:id))
     @documents = @manifest.documents.active.without_internal_taker.preload(:transport_document).order(:transport_document_number)
     load_trip_expenses

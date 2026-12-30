@@ -14,6 +14,7 @@ module FreightBillingsHelper
   PDF_LABEL_WIDTH = '2.6fr'.freeze
   PDF_VALUE_WIDTH = '1fr'.freeze
   PDF_TEXT_SIZE = '7pt'.freeze
+  UNGROUPED_TAKERS_LIMIT = 3
   PDF_SHORT_LABELS = %i[toll undiscounted_toll].freeze
 
   def freight_billing_content(dashboard)
@@ -259,6 +260,13 @@ module FreightBillingsHelper
             class: 'fw-semibold text-decoration-none', data: { turbo_stream: true }
   end
 
+  def freight_billing_ungrouped_takers(row, dashboard)
+    takers = dashboard.ungrouped_takers_for(row)
+    return if takers.empty?
+
+    tag.span(freight_billing_takers_summary(takers), class: 'd-block small text-muted fw-normal text-break', title: takers.to_sentence)
+  end
+
   def freight_billing_freights_header(column, **)
     sortable_header(freight_billing_freights_column_label(column), column, first_direction: FREIGHTS_SORT_COLUMNS.fetch(column),
                                                                            scope: FREIGHTS_SORT_SCOPE, frame: FREIGHTS_FRAME_ID, **)
@@ -393,6 +401,7 @@ module FreightBillingsHelper
 
   def freight_billing_xlsx_sheets(dashboard, rows)
     columns = [xlsx_field(freight_billing_dimension_label(dashboard.dimension), &:label),
+               *freight_billing_ungrouped_takers_xlsx_fields(dashboard),
                xlsx_field(t('freight_billings.columns.trips'), :decimal, &:trips_count),
                xlsx_field(t('freight_billings.columns.loaded_km'), :decimal, &:loaded_km),
                xlsx_field(t('freight_billings.show.empty_km'), :decimal) { |row| row.empty_km || 0 },
@@ -412,6 +421,19 @@ module FreightBillingsHelper
     comparison = %i[previous_gross variation] if dashboard.comparison?
 
     [:trips, :loaded_km, :gross, *comparison, :net, :empty_km, :empty_share, :toll, :undiscounted_toll, :gross_per_km, :net_per_km, :share]
+  end
+
+  def freight_billing_takers_summary(takers)
+    hidden = takers.size - UNGROUPED_TAKERS_LIMIT
+    return takers.to_sentence unless hidden.positive?
+
+    t('freight_billings.ungrouped_takers.more', names: takers.first(UNGROUPED_TAKERS_LIMIT).join(', '), count: hidden)
+  end
+
+  def freight_billing_ungrouped_takers_xlsx_fields(dashboard)
+    return [] unless dashboard.dimension == Dashboard::Freight::DEFAULT_DIMENSION
+
+    [xlsx_field(t('freight_billings.columns.ungrouped_takers')) { |row| dashboard.ungrouped_takers_for(row).join(', ').presence }]
   end
 
   def freight_billing_comparison_xlsx_fields(dashboard)

@@ -14,6 +14,8 @@ module Atua
     CARGO_DESTINATIONS = %i[national export import].freeze
     ISSUED_PERIOD = 'issued'.freeze
     PERIOD_TYPES = ['posted', ISSUED_PERIOD].freeze
+    CORRECTION_PATTERN = /(?:VE[IÍ]CULO|MOTORISTA|CARRETA \d+) ALTERAD[OA] PARA.*/i
+    CORRECTION_IDENTIFIERS = /\s*(?:\(CPF[^)]*\)|-\s*RENAVAM\s*\S*)/i
     MANIFEST_ASSOCIATIONS = [{ transport_document_manifests: :manifest, manifest_documents: :manifest }].freeze
 
     with_options class_name: 'Atua::Customer', primary_key: %i[tenant_id code], optional: true, inverse_of: false do
@@ -59,7 +61,8 @@ module Atua
     has_many :toll_vouchers, class_name: 'Atua::TollVoucher', foreign_key: %i[tenant_id transport_document_number branch_code],
                              primary_key: %i[tenant_id number branch_code], inverse_of: :transport_document
 
-    export_field(:manifest_numbers) { |document| document.linked_manifest_numbers.join(', ') }
+    export_field(:trip_manifest) { |document| document[:trip_manifest_number] }
+    export_field(:manifest_numbers) { |document| document.linked_manifest_numbers.without(document[:trip_manifest_number]).join(', ') }
     export_field(:origin_macro_region) { |document| document.origin_macro_region&.name }
     export_field(:product_group) { |document| document.product_group&.name }
     export_field(:complemented_transport_document) { |document| document.complemented_transport_document&.number }
@@ -181,7 +184,26 @@ module Atua
     scope :by_issued_start, ->(date) { by_period(date, nil) }
     scope :by_issued_end, ->(date) { by_period(nil, date) }
 
+    scope :with_trip_manifest, ->(tenant_id) { select(arel_table[Arel.star], Arel.sql("(#{trip_manifest_number_sql(tenant_id)})").as('trip_manifest_number')) }
+
     class << self
+      def trip_manifest_number_sql(tenant_id)
+        <<~SQL.squish
+          SELECT atua_manifests.number
+          FROM atua_manifest_documents
+          INNER JOIN atua_manifests ON atua_manifests.tenant_id = atua_manifest_documents.tenant_id
+            AND atua_manifests.code = atua_manifest_documents.manifest_code
+          WHERE atua_manifest_documents.tenant_id = atua_transport_documents.tenant_id
+            AND atua_manifest_documents.transport_document_number = atua_transport_documents.number
+            AND atua_manifest_documents.transport_document_series = atua_transport_documents.series
+            AND atua_manifest_documents.branch_name = atua_transport_documents.branch_name
+            AND atua_manifest_documents.removed_from_atua_at IS NULL
+            AND atua_manifests.id IN (#{Manifest.where(tenant_id:).trips.select(:id).to_sql})
+          ORDER BY atua_manifests.plate IS DISTINCT FROM atua_transport_documents.plate, #{Manifest.trip_at.to_sql}, atua_manifests.code
+          LIMIT 1
+        SQL
+      end
+
       def document_kinds
         MapTransportDocumentsCommand::DOCUMENT_KINDS.values.index_by { |kind| I18n.t(kind, scope: 'transport_documents.document_kinds') }
       end
@@ -506,6 +528,14 @@ module Atua
       linked.any? ? linked.map(&:number) : manifest_numbers
     end
 
+    def corrections
+      raw_data['ds_observacao'].to_s.split(/[|#]/).filter_map { |note| note[CORRECTION_PATTERN]&.gsub(CORRECTION_IDENTIFIERS, '')&.strip }
+    end
+
+    def corrected?
+      original_plate.present? || corrections.any?
+    end
+
     def toll_voucher_issuer
       raw_data['nm_emissao_vale_pedagio'].presence
     end
@@ -614,6 +644,7 @@ end
 #  origin_city_code                   :bigint
 #  origin_state                       :string
 #  original_distance_km               :decimal(14, 2)
+#  original_plate                     :string
 #  other_charges_cents                :bigint
 #  payer_code                         :bigint
 #  payer_document                     :string

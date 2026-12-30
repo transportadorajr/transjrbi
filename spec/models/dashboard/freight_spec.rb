@@ -361,6 +361,16 @@ RSpec.describe Dashboard::Freight do
         expect(numbers.call(dashboard.freight_lines_for(usiminas.id.to_s, 'plate', 'desc'))).to eq(numbers.call(dashboard.freight_lines_for(usiminas.id.to_s)))
       end
 
+      it 'names the takers of the row without a group only' do
+        Atua::TransportDocument.find_by!(tenant:, number: '74001').update!(taker_name: 'USIMINAS IPATINGA')
+        ungrouped = dashboard.freights_for('').first
+        ungrouped.update!(taker_name: 'CERCHOP')
+
+        expect(dashboard.ungrouped_takers_for(dashboard.row_for(''))).to include('CERCHOP')
+        expect(dashboard.ungrouped_takers_for(dashboard.row_for(''))).not_to include('USIMINAS IPATINGA')
+        expect(dashboard.ungrouped_takers_for(dashboard.row_for(usiminas.id.to_s))).to be_empty
+      end
+
       it 'splits a shared trip between the groups by their share of its freight' do
         expect(dashboard.rows.map { |row| [row.label, row.trips_count, row.loaded_km, row.gross.cents] }).to eq(
           [

@@ -30,6 +30,7 @@ class EmptyLegsController < BaseController
     @empty_leg = current_tenant.empty_legs.with_loading_macro_region
       .preload(:origin, :destination, :next_manifest, :previous_manifest, :next_transport_document, :previous_transport_document).find(params.expect(:id))
     @repeated_manifests = @empty_leg.repeated_manifests
+    @reviews = @empty_leg.reviews.preload(:user)
   end
 
   private

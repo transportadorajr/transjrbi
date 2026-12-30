@@ -1,0 +1,12 @@
+<%# locals: (reviews:) %>
+
+<div class="card detail-card mb-4" id="empty_leg_reviews">
+  <div class="detail-card-header">
+    <p class="detail-card-title"><%= t('empty_leg_reviews.history.title') %></p>
+  </div>
+  <div class="detail-card-body">
+    <ul class="list-unstyled d-flex flex-column gap-3 mb-0">
+      <%= render partial: 'empty_leg_reviews/review', collection: reviews %>
+    </ul>
+  </div>
+</div>

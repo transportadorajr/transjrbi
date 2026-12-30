@@ -1,0 +1,27 @@
+<%# locals: (id:, title:, manifest:) %>
+
+<div class="col-12 col-lg-6">
+  <div class="card detail-card h-100">
+    <div class="detail-card-header">
+      <p class="detail-card-title"><%= title %></p>
+    </div>
+    <div class="detail-card-body">
+      <%= content_tag :dl, id:, class: 'row detail-list mb-0' do %>
+        <dt class="col-12 col-md-5"><%= Atua::Manifest.human_attribute_name(:number) %></dt>
+        <dd class="col-12 col-md-7"><%= empty_leg_manifest_link(manifest, manifest.code) %></dd>
+
+        <dt class="col-12 col-md-5"><%= Atua::Manifest.human_attribute_name(:trip_started_at) %></dt>
+        <dd class="col-12 col-md-7"><%= manifest_datetime(manifest.trip_started_at) %></dd>
+
+        <dt class="col-12 col-md-5"><%= Atua::Manifest.human_attribute_name(:closed_at) %></dt>
+        <dd class="col-12 col-md-7"><%= manifest_datetime(manifest.closed_at) %></dd>
+
+        <dt class="col-12 col-md-5"><%= Atua::Manifest.human_attribute_name(:origin) %></dt>
+        <dd class="col-12 col-md-7"><%= manifest_cities(manifest.origins) %></dd>
+
+        <dt class="col-12 col-md-5"><%= Atua::Manifest.human_attribute_name(:destination) %></dt>
+        <dd class="col-12 col-md-7"><%= manifest_final_destination(manifest) %></dd>
+      <% end %>
+    </div>
+  </div>
+</div>

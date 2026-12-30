@@ -45,7 +45,7 @@ RSpec.describe Atua::MapTransportDocumentsCommand do
         advance_cents: nil, commission_cents: 0, insurance_cents: 0, cost_cents: 0,
         result_margin_percentage: BigDecimal('83.75'), distance_km: BigDecimal('1055'),
         document_kind: 'cte', billing_number: 131_391, charged_at: now, nfse_pending_at: nil, vehicle_sale: false,
-        original_distance_km: nil, distance_adjusted_at: nil
+        original_distance_km: nil, distance_adjusted_at: nil, original_plate: nil
       )
     end
 
@@ -95,6 +95,17 @@ RSpec.describe Atua::MapTransportDocumentsCommand do
       it 'keeps the stored charged_at while it is still charged and clears it when it is not' do
         expect(document(80_842)[:charged_at]).to eq(charged_on)
         expect(document(80_848)[:charged_at]).to be_nil
+      end
+    end
+
+    context 'when a document is imported again with another plate' do
+      let(:previous) do
+        { 80_842 => { plate: 'ZZZ9Z99', original_plate: nil }, 80_848 => { plate: 'YYY8Y88', original_plate: 'XXX7X77' } }
+      end
+
+      it 'keeps the first plate known of the document' do
+        expect(document(80_842)[:original_plate]).to eq('ZZZ9Z99')
+        expect(document(80_848)[:original_plate]).to eq('XXX7X77')
       end
     end
 

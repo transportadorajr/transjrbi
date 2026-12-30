@@ -150,6 +150,44 @@ RSpec.describe Atua::Manifest do
         end
       end
 
+      context 'with an open manifest whose CT-es moved to another truck' do
+        let!(:replacement) { create(:atua_manifest, tenant:, issued_on: Date.new(2026, 10, 2), departure_on: Date.new(2026, 10, 3), plate: 'UBN0J40') }
+        let!(:document) { create(:atua_transport_document, tenant:, number: '76437', plate: 'UBN0J40') }
+
+        def carry(manifest, transport_document)
+          create(:atua_manifest_document, tenant:, manifest_code: manifest.code, transport_document_number: transport_document.number,
+                                          transport_document_series: transport_document.series, branch_name: transport_document.branch_name)
+        end
+
+        before { [open, replacement].each { |manifest| carry(manifest, document) } }
+
+        it 'keeps out the replaced manifest and names its replacement' do
+          expect(described_class.superseded).to eq([open])
+          expect(open).not_to be_trip
+          expect(open.replacements).to eq([replacement])
+          expect(replacement.replacements).to be_empty
+        end
+
+        it 'keeps the manifest while one of its CT-es is only in it' do
+          carry(open, create(:atua_transport_document, tenant:, number: '76438', plate: 'RHJ4E07'))
+
+          expect(described_class.superseded).to be_empty
+          expect(open.replacements).to be_empty
+        end
+
+        it 'keeps the manifest while the CT-e still has its plate' do
+          document.update!(plate: 'RHJ4E07')
+
+          expect(described_class.superseded).to be_empty
+        end
+
+        it 'keeps the manifest when the other one is canceled' do
+          replacement.update!(status: 'Cancelado')
+
+          expect(described_class.superseded).to be_empty
+        end
+      end
+
       it 'filters by the start or the end of the emission period' do
         expect(described_class.by_period_start('2026-10-05')).to contain_exactly(closed, removed)
         expect(described_class.by_period_end('2026-10-01')).to contain_exactly(open, canceled)

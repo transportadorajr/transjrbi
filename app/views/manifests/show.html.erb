@@ -13,6 +13,8 @@
     <% end %>
   </div>
 
+  <%= manifest_superseded_alert(@manifest) %>
+
   <div class="card detail-card mb-4">
     <div class="detail-card-header">
       <p class="detail-card-title"><%= t('.manifest_data') %></p>
@@ -70,6 +72,8 @@
       <%= manifest_empty_leg_details(@manifest) %>
     </div>
   </div>
+
+  <%= empty_leg_reviews_history(@manifest.empty_leg_reviews) %>
 
   <%= net_freight_card(@net_freight, id: 'manifest_net_freight') %>
 

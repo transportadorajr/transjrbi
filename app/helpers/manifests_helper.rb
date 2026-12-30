@@ -137,6 +137,16 @@ module ManifestsHelper
     link_to document.transport_document_number, transport_document_return_path(transport_document), class: 'fw-semibold text-decoration-none'
   end
 
+  def manifest_superseded_alert(manifest)
+    replacements = manifest.replacements
+    return if replacements.empty?
+
+    links = safe_join(replacements.map { |replacement| link_to(replacement.number, manifest_return_path(replacement), class: 'fw-semibold') }, ', ')
+
+    content_tag(:div, safe_join([status_badge(t('manifests.superseded.badge'), kind: :warning), t('manifests.superseded.text'), links], ' '),
+                class: 'alert alert-warning mb-4', id: 'manifest_superseded', role: 'alert')
+  end
+
   def manifest_empty_leg_details(manifest)
     return empty_leg_disregarded_notice(manifest) if manifest.empty_leg_disregarded?
     return content_tag(:p, t('manifests.show.no_empty_leg'), class: 'text-body-secondary mb-0') unless manifest.empty_leg

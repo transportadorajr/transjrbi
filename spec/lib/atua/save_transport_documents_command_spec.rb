@@ -38,7 +38,7 @@ RSpec.describe Atua::SaveTransportDocumentsCommand do
     it 'moves the document to the new truck when its day is imported again' do
       described_class.call(import, spreadsheet)
 
-      expect(corrected.reload.plate).to eq(first_record[:plate])
+      expect(corrected.reload).to have_attributes(plate: first_record[:plate], original_plate: 'ZZZ9Z99')
       expect(tenant.atua_transport_documents.by_plate('ZZZ9Z99')).to be_empty
     end
   end

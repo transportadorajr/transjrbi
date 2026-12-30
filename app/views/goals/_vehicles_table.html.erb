@@ -1,4 +1,4 @@
-<%# locals: (section:, rows:, third_party_row:, month:) %>
+<%# locals: (section:, rows:, extra_rows:, undistributed_goal_cents:, month:) %>
 
 <div class="table-responsive">
   <table class="table app-table align-middle mb-0" id="goal_<%= section %>_table">
@@ -17,10 +17,12 @@
     </thead>
     <tbody>
       <%= render partial: 'goals/vehicle_row', collection: rows, as: :row, locals: { position: nil, month:, offset: rows.offset_value } %>
-      <%= goal_third_party_row(third_party_row, month) %>
+      <%= goal_vehicle_extra_rows(extra_rows, month) %>
     </tbody>
   </table>
 </div>
+
+<%= goal_undistributed_note(undistributed_goal_cents) %>
 
 <div class="table-pagination">
   <%= paginate rows %>

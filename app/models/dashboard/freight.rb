@@ -208,6 +208,10 @@ module Dashboard
       !key.nil? && FREIGHT_LIST_DIMENSIONS.include?(dimension) && key != TOTAL_KEY
     end
 
+    def ungrouped_takers_for(row)
+      dimension == 'customer_group' && row.key == row_key(nil) ? ungrouped_takers : []
+    end
+
     def freights_for(key)
       documents.where(id: entries.select { |entry| row_key(key_for(entry)) == key.to_s }.flat_map(&:document_ids))
         .with_freight_totals
@@ -375,6 +379,11 @@ module Dashboard
 
     def entries
       @entries ||= entries_of(period_facts)
+    end
+
+    def ungrouped_takers
+      @ungrouped_takers ||= documents.unscope(:order, :select).where(id: entries.select { |entry| entry.customer_group_id.nil? }.flat_map(&:document_ids))
+        .where.not(taker_name: [nil, '']).group(:taker_name).order(table[:freight_cents].sum.desc, :taker_name).pluck(:taker_name)
     end
 
     def period_facts
