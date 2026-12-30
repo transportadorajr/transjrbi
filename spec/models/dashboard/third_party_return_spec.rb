@@ -114,12 +114,15 @@ RSpec.describe Dashboard::ThirdPartyReturn do
       expect(dashboard.documents_list.to_h { |document| [document.number, document.profit.cents] }).to eq('76196' => -1_948, '76390' => 71_392)
     end
 
-    it 'lists only the CT-es whose guide is still missing, from the latest' do
-      latest = create_document(number: '76400', plate: 'MAM5101', freight_cents: 100_000, issued_at: Time.zone.local(2026, 12, 20))
-      create(:freight_expense, :advance_icms, tenant:, transport_document: latest, amount_cents: 12_000)
+    context 'with more than one guide still missing' do
+      let!(:latest_pending_guide) { create_document(number: '76400', plate: 'MAM5101', freight_cents: 100_000, issued_at: Time.zone.local(2026, 12, 20)) }
 
-      expect(dashboard.missing_guide_documents.map(&:number)).to eq(%w[76400 76390])
-      expect(dashboard.missing_guide_documents.sum(Money.from_cents(0), &:pending_icms)).to eq(dashboard.total.pending_icms)
+      before { create(:freight_expense, :advance_icms, tenant:, transport_document: latest_pending_guide, amount_cents: 12_000) }
+
+      it 'lists only the CT-es without a guide, from the latest' do
+        expect(dashboard.missing_guide_documents.map(&:id)).to eq([latest_pending_guide.id, with_pending_guide.id])
+        expect(dashboard.missing_guide_documents.sum(Money.from_cents(0), &:pending_icms)).to eq(dashboard.total.pending_icms)
+      end
     end
 
     it 'sorts the plates by each cost' do

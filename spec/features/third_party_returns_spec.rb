@@ -55,6 +55,10 @@ describe 'Third party return' do
     let!(:gerdau) { create(:customer_group, tenant:, name: 'GERDAU') }
     let!(:alameda) { create(:customer_group, tenant:, name: 'ALAMEDA') }
     let!(:first_contract) { create_document(number: '76196', plate: 'MAM5101', freight_cents: 378_388, paid_cents: 276_933, driver_name: 'JOAO TERCEIRO') }
+    let!(:pending_guide) do
+      create_document(number: '76390', plate: 'BOO1099', freight_cents: 439_932, paid_cents: 315_748, driver_name: 'PAULO AGREGADO',
+                      issued_at: Time.zone.local(2026, 12, 10, 9))
+    end
 
     def create_document(number:, plate:, freight_cents:, paid_cents: nil, taker_code: 6678, issued_at: Time.zone.local(2026, 12, 3, 9), **attributes)
       create(:atua_transport_document, tenant:, number:, plate:, freight_cents:, taker_code:, issued_at:, **attributes).tap do |document|
@@ -68,8 +72,6 @@ describe 'Third party return' do
       create(:atua_customer, tenant:, code: 6678, customer_group: gerdau)
       create(:atua_customer, tenant:, code: 477, customer_group: alameda)
       create_document(number: '76197', plate: 'MAM5101', freight_cents: 154_490, paid_cents: 113_067, driver_name: 'JOAO TERCEIRO')
-      pending_guide = create_document(number: '76390', plate: 'BOO1099', freight_cents: 439_932, paid_cents: 315_748, driver_name: 'PAULO AGREGADO',
-                                      issued_at: Time.zone.local(2026, 12, 10, 9))
       create(:freight_expense, :advance_icms, tenant:, transport_document: pending_guide, amount_cents: 59_000)
       create(:atua_expense_allocation, expense: create(:atua_expense, tenant:, history_code: 503, total_cents: 45_407), transport_document: first_contract)
       create(:freight_expense, :employer_inss, tenant:, transport_document: first_contract, amount_cents: 11_077)
@@ -123,15 +125,16 @@ describe 'Third party return' do
 
       within('#third_party_return_icms_notice') { click_on '76390' }
 
-      expect(page).to have_current_path(transport_document_path(Atua::TransportDocument.find_by!(tenant:, number: '76390')), ignore_query: true)
+      expect(page).to have_current_path(transport_document_path(pending_guide), ignore_query: true)
     end
 
     context 'with more than one CT-e without a guide' do
-      before do
-        document = create_document(number: '76420', plate: 'MAM5101', freight_cents: 200_000, paid_cents: 150_000, driver_name: 'JOAO TERCEIRO',
-                                   issued_at: Time.zone.local(2026, 12, 15, 9))
-        create(:freight_expense, :advance_icms, tenant:, transport_document: document, amount_cents: 21_476)
+      let!(:latest_pending_guide) do
+        create_document(number: '76420', plate: 'MAM5101', freight_cents: 200_000, paid_cents: 150_000, driver_name: 'JOAO TERCEIRO',
+                        issued_at: Time.zone.local(2026, 12, 15, 9))
       end
+
+      before { create(:freight_expense, :advance_icms, tenant:, transport_document: latest_pending_guide, amount_cents: 21_476) }
 
       scenario 'names all of them in the notice and marks only them in the shipments' do
         visit third_party_return_path
