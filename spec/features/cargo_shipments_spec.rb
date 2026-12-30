@@ -85,14 +85,14 @@ describe 'Cargo shipments' do
         expect(CargoShipment.count).to eq(6)
         expect(html_table_to_rows).to eq(
           [
-            ['Data de carregamento', 'Entrega', 'Cliente tomador', 'Origem', 'Destino', 'Toneladas',
-             'Veículo', 'Encaminhamento', 'Situação', 'Ações'],
-            ['14/12/2026', '16/12/2026 07h00', 'CONSOLATA MARIALVA', 'Maringá - PR', 'SP', '35 t', '5 ou 6 eixos · Grade baixa', '',
+            ['Data de carregamento', 'Entrega', 'Cliente tomador', 'Remetente', 'Destinatário', 'Toneladas',
+             'Encaminhamento', 'Situação', 'Ações'],
+            ['14/12/2026', '16/12/2026 07h00', 'CONSOLATA MARIALVA', 'Maringá - PR', 'SP', '35 t 5 ou 6 eixos · Grade baixa', '',
              'Aberta', 'Opções Visualizar Alterar Encaminhar carga Cancelar'],
-            ['14/12/2026', '17/12/2026', 'RIO AZUL', 'Paranavaí - PR', 'Rio de Janeiro - RJ', '38 t', '6 eixos', 'CARIOCA · RHJ4E07', 'Encaminhada',
+            ['14/12/2026', '17/12/2026', 'RIO AZUL', 'Paranavaí - PR', 'Rio de Janeiro - RJ', '38 t 6 eixos', 'CARIOCA · RHJ4E07', 'Encaminhada',
              'Opções Visualizar Alterar Encaminhar carga Cancelar'],
-            ['14/12/2026', '', 'TERRAFEC', 'Maringá - PR', 'SP', '', '', '', 'Cancelada', 'Opções Visualizar Alterar Reabrir'],
-            ['15/12/2026', '', 'COAMO', 'Maringá - PR', 'PANVIP - RJ', '', '', 'AMARAL BIGOLIN', 'Encaminhada',
+            ['14/12/2026', '', 'TERRAFEC', 'Maringá - PR', 'SP', '', '', 'Cancelada', 'Opções Visualizar Alterar Reabrir'],
+            ['15/12/2026', '', 'COAMO', 'Maringá - PR', 'PANVIP - RJ', '', 'AMARAL BIGOLIN', 'Encaminhada',
              'Opções Visualizar Alterar Encaminhar carga Cancelar'],
           ],
         )
@@ -116,8 +116,8 @@ describe 'Cargo shipments' do
 
         expect(html_table_to_rows.drop(1)).to eq(
           [
-            ['11/12/2026', '', 'REGIO', 'Maringá - PR', 'Sumaré - SP', '', '', '', 'Aberta', 'Opções Visualizar Alterar Encaminhar carga Cancelar'],
-            ['14/12/2026', '16/12/2026 07h00', 'CONSOLATA MARIALVA', 'Maringá - PR', 'SP', '35 t', '5 ou 6 eixos · Grade baixa', '',
+            ['11/12/2026', '', 'REGIO', 'Maringá - PR', 'Sumaré - SP', '', '', 'Aberta', 'Opções Visualizar Alterar Encaminhar carga Cancelar'],
+            ['14/12/2026', '16/12/2026 07h00', 'CONSOLATA MARIALVA', 'Maringá - PR', 'SP', '35 t 5 ou 6 eixos · Grade baixa', '',
              'Aberta', 'Opções Visualizar Alterar Encaminhar carga Cancelar'],
           ],
         )
@@ -147,9 +147,10 @@ describe 'Cargo shipments' do
           'Número do pedido' => '-',
           'Data de carregamento' => '14/12/2026',
           'Entrega' => '17/12/2026',
+          'Remetente' => '-',
           'Origem' => 'Paranavaí - PR',
+          'Destinatário' => '-',
           'Destino' => 'Rio de Janeiro - RJ',
-          'Cliente de destino' => '-',
           'Contato na descarga' => '-',
           'Toneladas' => '38 t',
           'Eixos' => '6 eixos',
@@ -210,7 +211,7 @@ describe 'Cargo shipments' do
         visit cargo_shipments_path
 
         expect(CargoShipment.count).to eq(6)
-        expect(html_table_to_rows.last).to eq(['15/12/2026', '', 'COAMO', 'Maringá - PR', 'PANVIP - RJ', '', '', 'AMARAL BIGOLIN',
+        expect(html_table_to_rows.last).to eq(['15/12/2026', '', 'COAMO', 'Maringá - PR', 'PANVIP - RJ', '', 'AMARAL BIGOLIN',
                                                'Cancelada Falta de veículo da JR', ''])
         expect(coamo.reload).to be_canceled
         expect(CargoShipmentVersion.last).to have_attributes(change_reason_type: 'no_vehicle', change_reason_note: nil)
@@ -307,7 +308,8 @@ describe 'Cargo shipments' do
         select 'Por tonelada (R$/t)', from: 'Modalidade do frete'
         fill_in 'Valor por tonelada', with: '100,00'
         expect(page).to have_field('Valor total do frete', with: '3.000,00', readonly: true)
-        fill_in 'Cliente de destino', with: 'CONSTRUTORA MINAS'
+        fill_in 'Remetente', with: 'USINA MARINGÁ'
+        fill_in 'Destinatário', with: 'CONSTRUTORA MINAS'
         fill_in 'Nome do contato na descarga', with: 'Paulo'
         fill_in 'Telefone/WhatsApp do contato', with: '44999990000'
         expect(find_field('Quem fechou a carga').all('option').map(&:text)).to eq(['Selecione', 'DANIEL OPERADOR', 'JONAS COMERCIAL'])
@@ -325,11 +327,12 @@ describe 'Cargo shipments' do
           tenant:, customer_code: 7302, customer_name: 'GERDAU ACOS LTDA', loading_on: Date.new(2026, 12, 15), delivery_on: Date.new(2026, 12, 17),
           delivery_time: '07:00', origin_city: maringa, destination_city: nil, destination_state: 'MG', weight_tons: BigDecimal('30'),
           axles: [5, 6], body_type: %w[low_side], freight_rate_type: 'per_ton', freight_rate_cents: 100_00, freight_total_cents: 300_000,
-          recipient_name: 'CONSTRUTORA MINAS', unloading_contact_name: 'Paulo', unloading_contact_phone: '44999990000', negotiator:, operator:,
+          sender_name: 'USINA MARINGÁ', recipient_name: 'CONSTRUTORA MINAS', unloading_contact_name: 'Paulo', unloading_contact_phone: '44999990000', negotiator:, operator:,
           created_by: owner, employee: nil, plate: nil, prioritized?: true, status: :open
         )
         expect(dl_to_hash('#cargo_shipment_data')).to include(
           'ENTREGA' => '17/12/2026 07h00', 'CONTATO NA DESCARGA' => 'Paulo · (44) 99999-0000', 'VALOR TOTAL DO FRETE' => 'R$ 3.000,00',
+          'REMETENTE' => 'USINA MARINGÁ', 'DESTINATÁRIO' => 'CONSTRUTORA MINAS',
           'CADASTRADA POR' => a_string_starting_with('Bruna Dona em')
         )
         expect(html_table_to_rows(table: find('#cargo_shipment_history table')).last[1..2]).to eq(['Bruna Dona', 'Cadastro da carga'])
@@ -343,9 +346,10 @@ describe 'Cargo shipments' do
 
         expect { click_on 'Cadastrar Carga' }.to change(CargoShipment, :count).by(1)
 
-        expect(CargoShipment.last).to have_attributes(destination_city: nil, recipient_name: nil, delivery_time: nil, employee: nil, plate: nil)
+        expect(CargoShipment.last).to have_attributes(destination_city: nil, sender_name: nil, recipient_name: nil, delivery_time: nil, employee: nil,
+                                                      plate: nil)
         visit cargo_shipment_forwardings_path
-        expect(html_table_to_rows.last).to eq(['14/12/2026', '', 'GERDAU ACOS LTDA 14/12/2026 · SP', 'Maringá - PR', 'SP', '', '', '', ''])
+        expect(html_table_to_rows.last).to eq(['14/12/2026', '', 'GERDAU ACOS LTDA 14/12/2026 · SP', 'Maringá - PR', 'SP', '', '', ''])
       end
 
       scenario 'shows the errors of the required fields' do
@@ -456,7 +460,7 @@ describe 'Cargo shipments' do
 
           expect(CargoShipment.count).to eq(1)
           expect(html_table_to_rows.drop(1)).to eq(
-            [['15/12/2026 Remarcada 2x', '18/12/2026', 'GERDAU', 'Maringá - PR', 'São Paulo - SP', '', '', '', 'Cancelada Outro motivo',
+            [['15/12/2026 Remarcada 2x', '18/12/2026', 'GERDAU', 'Maringá - PR', 'São Paulo - SP', '', '', 'Cancelada Outro motivo',
               'Opções Visualizar Alterar Reabrir']],
           )
         end
@@ -591,14 +595,14 @@ describe 'Cargo shipments' do
       let!(:jonas) { create(:employee, tenant:, name: 'JONAS COMERCIAL', legal_id: nil, job_position: office) }
       let!(:shipment) do
         create(:cargo_shipment, tenant:, origin_city: maringa, negotiator: jonas, operator: jonas, created_by: owner, axles: [5, 6],
-                                order_number: '4500123', body_type: %w[low_side], weight_tons: 30, freight_rate_type: 'per_ton', freight_rate_cents: 100_00)
+                                order_number: '4500123', sender_name: 'USINA MARINGÁ', body_type: %w[low_side], weight_tons: 30, freight_rate_type: 'per_ton', freight_rate_cents: 100_00)
       end
 
       scenario 'brings the new columns with the freight', :xlsx_service do
         visit cargo_shipments_path(format: :xlsx)
 
         expect(downloaded_xlsx_records.first).to include(
-          'Número do pedido' => '4500123', 'Quem fechou a carga' => 'JONAS COMERCIAL', 'Responsável pela carga' => 'JONAS COMERCIAL', 'Cadastrada por' => 'Bruna Dona',
+          'Número do pedido' => '4500123', 'Remetente' => 'USINA MARINGÁ', 'Quem fechou a carga' => 'JONAS COMERCIAL', 'Responsável pela carga' => 'JONAS COMERCIAL', 'Cadastrada por' => 'Bruna Dona',
           'Eixos' => '5, 6', 'Carroceria' => 'Grade baixa', 'Modalidade do frete' => 'Por tonelada (R$/t)', 'Valor total do frete' => 3000
         )
       end
@@ -665,6 +669,21 @@ describe 'Cargo shipments' do
       within('#cargo_supply') do
         expect(page).to have_text('CONSOLATA MARIALVA em 14/12/2026')
         expect(page).to have_no_link('Encaminhar carga')
+      end
+    end
+
+    context 'when the shipment has a freight and a recipient' do
+      let!(:freight) { create(:resource, name: 'Valores do frete da carga', slug: 'cargo_shipment_freight') }
+
+      before { consolata.update!(recipient_name: 'CONSTRUTORA MINAS', weight_tons: 30, freight_rate_type: 'per_ton', freight_rate_cents: 100_00) }
+
+      scenario 'shows them when choosing the shipment of the truck', :js do
+        visit cargo_shipments_path
+        within('#cargo_supply') { click_link 'Encaminhar carga' }
+
+        within('#cargo_shipment_forwarding_modal') do
+          expect(page).to have_select('Carga', options: ['Selecione', '14/12/2026 · CONSOLATA MARIALVA · CONSTRUTORA MINAS · São Paulo - SP · 30 t · R$ 3.000,00'])
+        end
       end
     end
 
@@ -837,7 +856,7 @@ describe 'Cargo shipments' do
         visit cargo_shipments_path
 
         expect(CargoShipment.count).to eq(1)
-        expect(html_table_to_rows.last).to eq(['14/12/2026', '', 'TERRAFEC', 'Maringá - PR', 'São Paulo - SP', '', '', '', 'Aberta', ''])
+        expect(html_table_to_rows.last).to eq(['14/12/2026', '', 'TERRAFEC', 'Maringá - PR', 'São Paulo - SP', '', '', 'Aberta', ''])
         expect(page).to have_no_link('Nova Carga')
       end
 
@@ -886,6 +905,35 @@ describe 'Cargo shipments' do
         create(:cargo_shipment, tenant:, origin_city: maringa, customer:, weight_tons: 30, freight_rate_type: 'per_ton', freight_rate_cents: 100_00)
       end
 
+      scenario 'does not see the freight in the listing, in its PDF nor in the forwarding' do
+        visit cargo_shipments_path
+
+        expect(CargoShipment.count).to eq(2)
+        expect(html_table_to_rows).to eq(
+          [
+            ['Data de carregamento', 'Entrega', 'Cliente tomador', 'Remetente', 'Destinatário', 'Toneladas', 'Encaminhamento', 'Situação', 'Ações'],
+            ['14/12/2026', '', 'TERRAFEC', 'Maringá - PR', 'São Paulo - SP', '', '', 'Aberta', 'Opções Visualizar Alterar Encaminhar carga Cancelar'],
+            ['14/12/2026', '', 'CONSOLATA MARIALVA', 'Maringá - PR', 'São Paulo - SP', '30 t', '', 'Aberta',
+             'Opções Visualizar Alterar Encaminhar carga Cancelar'],
+          ],
+        )
+
+        visit cargo_shipment_forwardings_path
+        expect(html_table_to_rows).to eq(
+          [
+            ['Data de carregamento', 'Entrega', 'Cliente tomador', 'Remetente', 'Destinatário', 'Toneladas', 'Ações'],
+            ['14/12/2026', '', 'TERRAFEC 14/12/2026 · São Paulo - SP', 'Maringá - PR', 'São Paulo - SP', '', ''],
+            ['14/12/2026', '', 'CONSOLATA MARIALVA 14/12/2026 · São Paulo - SP', 'Maringá - PR', 'São Paulo - SP', '30 t', ''],
+          ],
+        )
+
+        visit edit_cargo_shipment_forwarding_path(priced)
+        expect(dl_to_hash('#cargo_shipment_data').keys).not_to include('Modalidade do frete', 'Valor por tonelada', 'Valor total do frete')
+
+        visit cargo_shipments_path(format: :pdf)
+        expect(PDF::Inspector::Text.analyze(page.body).strings.join).not_to match(/Valor do frete|3\.000,00/)
+      end
+
       scenario 'recalculates the freight from the weight without ever seeing the values' do
         visit edit_cargo_shipment_path(priced)
         expect(page).to have_field('Toneladas', with: '30')
@@ -924,6 +972,35 @@ describe 'Cargo shipments' do
         create(:cargo_shipment, tenant:, origin_city: maringa, customer:, weight_tons: 30, freight_rate_type: 'per_ton', freight_rate_cents: 100_00)
       end
 
+      context 'with a shipment priced per ton that has no weight yet' do
+        let!(:unweighted) do
+          create(:cargo_shipment, tenant:, origin_city: maringa, customer_name: 'UNIDAS', loading_on: Date.new(2026, 12, 15), sender_name: 'USINA MARINGÁ',
+                                  recipient_name: 'CONSTRUTORA MINAS', freight_rate_type: 'per_ton', freight_rate_cents: 90_00)
+        end
+
+        scenario 'sees the freight, the sender and the recipient in the listing and in its PDF' do
+          visit cargo_shipments_path
+
+          expect(CargoShipment.count).to eq(3)
+          expect(html_table_to_rows).to eq(
+            [
+              ['Data de carregamento', 'Entrega', 'Cliente tomador', 'Remetente', 'Destinatário', 'Toneladas', 'Valor do frete',
+               'Encaminhamento', 'Situação', 'Ações'],
+              ['14/12/2026', '', 'TERRAFEC', 'Maringá - PR', 'São Paulo - SP', '', '', '', 'Aberta',
+               'Opções Visualizar Alterar Encaminhar carga Cancelar'],
+              ['14/12/2026', '', 'CONSOLATA MARIALVA Frete: R$ 3.000,00', 'Maringá - PR', 'São Paulo - SP', '30 t', 'R$ 3.000,00', '', 'Aberta',
+               'Opções Visualizar Alterar Encaminhar carga Cancelar'],
+              ['15/12/2026', '', 'UNIDAS Frete: R$ 90,00 por t', 'USINA MARINGÁ Maringá - PR', 'CONSTRUTORA MINAS São Paulo - SP', '',
+               'R$ 90,00 por t', '', 'Aberta', 'Opções Visualizar Alterar Encaminhar carga Cancelar'],
+            ],
+          )
+
+          visit cargo_shipments_path(format: :pdf)
+          text = PDF::Inspector::Text.analyze(page.body).strings.join.tr("\u00A0", ' ')
+          expect(text).to include('3.000,00', 'USINA', 'CONSTRUTORA')
+        end
+      end
+
       scenario 'sees and edits the freight values' do
         visit cargo_shipment_path(priced)
         expect(dl_to_hash('#cargo_shipment_data')).to include('Valor por tonelada' => 'R$ 100,00', 'Valor total do frete' => 'R$ 3.000,00')
@@ -942,7 +1019,10 @@ describe 'Cargo shipments' do
 
   context 'when the screen is opened on a phone', :js do
     let!(:owner) { create(:user, tenant:, user_type: :owner) }
-    let!(:shipment) { create(:cargo_shipment, tenant:, origin_city: maringa, customer_name: 'CONSOLATA MARIALVA') }
+    let!(:freight) { create(:resource, name: 'Valores do frete da carga', slug: 'cargo_shipment_freight') }
+    let!(:shipment) do
+      create(:cargo_shipment, tenant:, origin_city: maringa, customer_name: 'CONSOLATA MARIALVA', freight_rate_type: 'full', freight_total_cents: 300_000)
+    end
 
     before { login_as(owner, scope: :user) }
 
@@ -951,8 +1031,10 @@ describe 'Cargo shipments' do
       use_mobile_screen
 
       expect(page).to have_css('th', text: 'CLIENTE TOMADOR')
-      expect(page).to have_css('th', text: 'DESTINO')
-      expect(page).to have_no_css('th', text: 'ORIGEM')
+      expect(page).to have_css('th', text: 'DESTINATÁRIO')
+      expect(page).to have_no_css('th', text: 'REMETENTE')
+      expect(page).to have_no_css('th', text: 'VALOR DO FRETE')
+      expect(page).to have_text('Frete: R$ 3.000,00')
       expect(page).to have_no_css('th', text: 'ENCAMINHAMENTO')
 
       within("#cargo_shipment_#{shipment.id}") do

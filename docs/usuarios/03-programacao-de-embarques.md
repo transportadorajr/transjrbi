@@ -57,7 +57,8 @@ estar em uma região cadastrada; sem viagem, o motorista não pode estar de folg
    - **Data de entrega** e **Horário de entrega**.
    - **Toneladas**, **Eixos** (5, 6, 7 ou 9) e **Carroceria** (sider ou grade baixa). Dá para
      marcar mais de uma opção, por exemplo 5 ou 6 eixos com grade baixa.
-   - **Cliente de destino** e o nome e o telefone/WhatsApp do **contato na descarga**.
+   - **Remetente**, a empresa onde o caminhão carrega, e **Destinatário**, a empresa onde ele descarrega.
+   - O nome e o telefone/WhatsApp do **contato na descarga**.
    - **Quem fechou a carga** e **Responsável pela carga**.
    - **Observações**, inclusive o local de retirada.
 5. Marque **Carga prioritária** para destacar a carga em amarelo na lista.
@@ -87,7 +88,10 @@ Escolha a modalidade:
   exemplo, 30 t a R$ 100,00 por tonelada dão R$ 3.000,00. Se o peso mudar, o total muda junto.
 - **Frete cheio (R$):** digite o valor total. Ele não muda quando o peso é alterado.
 
-Quem não tem a permissão não vê os valores na tela, no histórico nem no Excel.
+O valor aparece na lista de **Cargas**, na aba **Encaminhamento**, na página da carga e na escolha da carga
+para um caminhão. No frete por tonelada sem o peso, aparece o valor por tonelada.
+
+Quem não tem a permissão não vê os valores na tela, no histórico, no PDF nem no Excel.
 
 ## Mudar a data ou cancelar uma carga
 
@@ -107,7 +111,7 @@ e a carga cancelada mostra o motivo abaixo da situação.
 
 1. Abra a aba **Encaminhamento** e toque no ícone de caminhão (**Encaminhar carga**) na linha da
    carga.
-2. Confira os dados da carga, o horário de entrega e o contato na descarga.
+2. Confira os dados da carga, o remetente, o destinatário, o valor do frete, o horário de entrega e o contato na descarga.
 3. Escolha o **Motorista** da frota e a **Placa**. Para um terceiro, escreva no campo **Terceiro
    ou outro encaminhamento**; nesse caso a placa é opcional.
 4. Toque em **Salvar encaminhamento**. A carga passa de **Aberta** para **Encaminhada** e os
@@ -121,8 +125,8 @@ três campos ficarem em branco, a carga volta a ficar **Aberta**.
 O motorista da frota recebe uma mensagem no WhatsApp, enviada pelo número do Copiloto JR, quando:
 
 - a carga é encaminhada para ele, ou passa para outro motorista;
-- muda um dado da carga: cliente, datas, horário, origem, destino, cliente de destino, contato na
-  descarga, toneladas, placa ou observações;
+- muda um dado da carga: cliente, datas, horário, remetente, origem, destinatário, destino,
+  contato na descarga, toneladas, placa ou observações;
 - a carga é cancelada ou reaberta.
 
 A mensagem mostra o que mudou e os dados atuais da carga. O valor do frete, quem fechou a carga e o

@@ -9,11 +9,12 @@
   <td>
     <%= link_to item.customer_name, cargo_shipment_path(item), class: 'fw-semibold text-decoration-none text-body text-break' %>
     <%= cargo_shipment_order_number(item) %>
+    <%= cargo_shipment_freight_note(item) %>
   </td>
-  <td class="d-none d-lg-table-cell text-nowrap"><%= cargo_shipment_origin(item) %></td>
-  <td class="text-break"><%= cargo_shipment_destination(item) %></td>
-  <td class="d-none d-md-table-cell text-nowrap"><%= cargo_shipment_weight(item) %></td>
-  <td class="d-none d-xl-table-cell text-break"><%= cargo_shipment_vehicle(item) %></td>
+  <td class="d-none d-lg-table-cell text-break"><%= cargo_shipment_sender_and_origin(item) %></td>
+  <td class="text-break"><%= cargo_shipment_recipient_and_destination(item) %></td>
+  <td class="d-none d-md-table-cell"><%= cargo_shipment_weight_and_vehicle(item) %></td>
+  <%= cargo_shipment_freight_cell(item, class: 'd-none d-xl-table-cell text-end text-nowrap') %>
   <td class="d-none d-md-table-cell text-break"><%= cargo_shipment_forwarding(item) %></td>
   <td>
     <%= cargo_shipment_status_badge(item) %>
