@@ -9,8 +9,6 @@
 
 # Ignore all environment files.
 /.env*
-
-# Ignore the backup secrets and working files.
 /deploy/backup.env
 /deploy/.backup*
 
