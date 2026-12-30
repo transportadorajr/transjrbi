@@ -106,6 +106,29 @@ describe 'Freight billing' do
       end
     end
 
+    context 'when a correction letter moved a CT-e to the truck of a later MDF-e' do
+      let!(:corrected) do
+        create(:atua_transport_document, tenant:, number: '74001', freight_cents: 300_000, plate: 'BBB2B22', issued_at: Time.zone.local(2026, 10, 2, 8))
+      end
+
+      before do
+        [[41_001, 'AAA1A11', 2, 400, 100], [41_002, 'BBB2B22', 3, 300, 50]].each do |code, plate, day, distance_km, empty_km|
+          create(:atua_manifest, tenant:, code:, plate:, trip_started_at: Time.zone.local(2026, 10, day, 8))
+          create(:atua_manifest_document, tenant:, manifest_code: code, transport_document_number: corrected.number, calculated_distance_km: distance_km)
+          create(:empty_leg, tenant:, plate:, previous_manifest_code: code - 1000, next_manifest_code: code, distance_km: empty_km)
+        end
+      end
+
+      scenario 'takes the km of the CT-e from the trip of the new truck' do
+        visit freight_billing_path(october_by_truck)
+
+        expect(Atua::TransportDocument.count).to eq(1)
+        expect(Atua::Manifest.count).to eq(2)
+        expect(html_table_to_rows(table: find('.freight-billing-table')).drop(1).map(&:first)).to eq(%w[BBB2B22 Total])
+        expect(all('.counter-card').map { |card| card.text.squish }).to include('Viagens 1', 'Frete bruto por km R$ 10,00', 'KM rodado 300 km', 'KM vazio 50 km')
+      end
+    end
+
     context 'when a truck is filtered and another truck billed in the period' do
       before do
         create(:atua_transport_document, tenant:, number: '74500', freight_cents: 1_274_786, plate: 'TBR1J01', issued_at: Time.zone.local(2026, 10, 3, 9))

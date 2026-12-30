@@ -97,12 +97,16 @@ describe 'Trips', flipper: { trips_dashboard: :tenant } do
     end
 
     context 'when a correction letter moved a CT-e to the truck of a later MDF-e' do
+      let!(:corrected) do
+        create(:atua_transport_document, tenant:, number: '74001', freight_cents: 300_000, plate: 'BBB2B22', driver_code: 10, driver_name: 'JOSE SILVA',
+                                         issued_at: Time.zone.local(2026, 10, 2, 8))
+      end
+
       before do
-        create_trip(code: 41_001, plate: 'AAA1A11', started_at: Time.zone.local(2026, 10, 2, 8), distance_km: 400,
-                    documents: [['74001', 300_000, 10, 'JOSE SILVA']])
-        create(:atua_manifest, tenant:, code: 41_002, number: '41002', plate: 'BBB2B22', trip_started_at: Time.zone.local(2026, 10, 3, 8))
-        create(:atua_manifest_document, tenant:, manifest_code: 41_002, transport_document_number: '74001', calculated_distance_km: 300)
-        Atua::TransportDocument.find_by!(number: '74001').update!(plate: 'BBB2B22')
+        [[41_001, 'AAA1A11', 2, 400], [41_002, 'BBB2B22', 3, 300]].each do |code, plate, day, distance_km|
+          create(:atua_manifest, tenant:, code:, number: code.to_s, plate:, trip_started_at: Time.zone.local(2026, 10, day, 8))
+          create(:atua_manifest_document, tenant:, manifest_code: code, transport_document_number: corrected.number, calculated_distance_km: distance_km)
+        end
       end
 
       scenario 'bills the CT-e to the new truck and no longer to the old one' do
