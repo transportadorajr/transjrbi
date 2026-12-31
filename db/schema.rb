@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_31_131214) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_31_144935) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -1102,6 +1102,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_131214) do
     t.bigint "created_by_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "national_invoice_numbers", default: [], null: false, array: true
     t.index ["created_by_id"], name: "index_export_shipments_on_created_by_id"
     t.index ["employee_id"], name: "index_export_shipments_on_employee_id"
     t.index ["tenant_id", "arrived_on"], name: "index_export_shipments_on_tenant_id_and_arrived_on"

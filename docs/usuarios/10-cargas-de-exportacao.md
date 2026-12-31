@@ -12,15 +12,20 @@ nacionais não aparecem aqui.
 1. Abra **Exportações > Cargas de exportação** e toque em **Nova Carga de Exportação**.
 2. Escolha o **Remetente**, o **Destinatário** e o **Produto**.
 3. Preencha as **Toneladas** e a data de **Chegada no terminal**.
-4. Se o veículo já tem data para sair, preencha a **Saída do veículo**, o **Motorista**, a **Placa do cavalo**
+4. Preencha as **Notas fiscais nacionais**. O campo é obrigatório.
+5. Se o veículo já tem data para sair, preencha a **Saída do veículo**, o **Motorista**, a **Placa do cavalo**
    e a **Placa da carreta**.
-5. Se quiser, preencha os valores.
-6. Toque em **Cadastrar Carga**.
+6. Se quiser, preencha os valores.
+7. Toque em **Cadastrar Carga**.
 
 A **Origem** é sempre Foz do Iguaçu/PR, e o país vem do destinatário:
 
 - **Argentina:** Acindar Tablada, Acindar Mercedes e Ferrosider.
 - **Paraguai:** Aceros PY e Ferropar PY.
+
+Em **Notas fiscais nacionais**, escreva só os números das notas. Se houver mais de uma, separe por vírgula, por
+exemplo: 492998, 492997. Uma carga cadastrada antes de o campo existir continua na lista, e as notas são pedidas
+quando ela for alterada.
 
 Enquanto o produto espera no terminal, a saída, o motorista e as placas podem ficar em branco. Com a data de
 saída preenchida, os três passam a ser obrigatórios. Aparecem só os motoristas ativos e os cavalos e as
@@ -53,7 +58,7 @@ da lista.
 
 A lista mostra todas as cargas, da chegada mais recente para a mais antiga. No botão de filtros dá para
 escolher o período de chegada, o remetente, o destinatário, o país, o produto e a situação. A lista pode ser
-exportada em PDF e em Excel.
+exportada em PDF e em Excel, com as notas fiscais nacionais.
 
 ## O que esta tela não faz
 
