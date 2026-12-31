@@ -6,6 +6,8 @@ module Evolution
 
     belongs_to :tenant
 
+    time_based_flag :default, scheduled: false
+
     encrypts :instance_token
     encrypts :webhook_token
 
@@ -14,19 +16,17 @@ module Evolution
 
     validates :name, :instance_name, presence: true
     validates :instance_name, uniqueness: { scope: :tenant_id }
-    validates :tenant_id, uniqueness: { conditions: -> { main } }, if: :default_at?
-    validates :mode_type, inclusion: { in: %w[copilot] }, if: :default_at?
-
-    scope :main, -> { where.not(default_at: nil) }
+    validates :tenant_id, uniqueness: { conditions: -> { default } }, if: :default?
+    validates :mode_type, inclusion: { in: %w[copilot] }, if: :default?
 
     class << self
       def default_for(tenant)
-        main.find_by(tenant:) if tenant
+        default.find_by(tenant:) if tenant
       end
 
       def find_or_build_default(tenant)
         default_for(tenant) || new(
-          tenant:, name: I18n.t('evolution.default_instance'), instance_name: DEFAULT_INSTANCE_NAME, mode_type: :copilot, default_at: Time.current,
+          tenant:, name: I18n.t('evolution.default_instance'), instance_name: DEFAULT_INSTANCE_NAME, mode_type: :copilot, default: true,
         )
       end
 

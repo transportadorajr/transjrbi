@@ -61,6 +61,28 @@ RSpec.describe Whatsapp::Message do
     end
   end
 
+  context 'with more than one number' do
+    let!(:default_instance) { create(:evolution_instance) }
+    let!(:team_instance) { create(:evolution_instance, :team, tenant: default_instance.tenant) }
+    let!(:other_instance) { create(:evolution_instance) }
+
+    it 'belongs to the number that received it, or to the default one of its tenant' do
+      expect(build(:whatsapp_message, tenant: default_instance.tenant, evolution_instance: team_instance).instance).to eq(team_instance)
+      expect(build(:whatsapp_message, tenant: default_instance.tenant).instance).to eq(default_instance)
+    end
+
+    it 'refuses a number of another tenant' do
+      message = build(:whatsapp_message, tenant: default_instance.tenant, evolution_instance: other_instance)
+
+      expect(message).not_to be_valid
+      expect(message.errors.full_messages).to eq(['Número deve ser da mesma empresa da mensagem'])
+    end
+  end
+
+  it 'translates the origins' do
+    expect(described_class.origin_types.keys.map { |key| I18n.t("enums.whatsapp/message.origin_type.#{key}") }).to eq(%w[Sistema Aparelho])
+  end
+
   it 'translates the providers and the statuses' do
     expect(described_class.provider_types.keys.map { |key| I18n.t("enums.whatsapp/message.provider_type.#{key}") })
       .to eq(['Evolution API'])

@@ -30,7 +30,7 @@ module Whatsapp
     end
 
     def instance
-      @instance ||= incoming_message.instance_id ? instances.find_by(id: incoming_message.instance_id) : instances.main.first
+      @instance ||= incoming_message.instance_id ? instances.find_by(id: incoming_message.instance_id) : instances.default.first
     end
 
     def instances

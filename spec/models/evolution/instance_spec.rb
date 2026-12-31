@@ -20,6 +20,10 @@ RSpec.describe Evolution::Instance do
     end
   end
 
+  it 'translates the modes' do
+    expect(described_class.mode_types.keys.map { |key| I18n.t("enums.evolution/instance.mode_type.#{key}") }).to eq(['Copiloto', 'Só equipe'])
+  end
+
   describe '.default_for' do
     let!(:tenant) { create(:tenant) }
     let!(:team_instance) { create(:evolution_instance, :team, tenant:) }
@@ -30,6 +34,8 @@ RSpec.describe Evolution::Instance do
       expect(described_class.default_for(tenant)).to eq(instance)
       expect(described_class.default_for(other_tenant)).to be_nil
       expect(described_class.default_for(nil)).to be_nil
+      expect(described_class.default).to contain_exactly(instance)
+      expect(described_class.not_default).to contain_exactly(team_instance)
     end
 
     it 'builds the default number, answered by the Copiloto, when there is none' do
