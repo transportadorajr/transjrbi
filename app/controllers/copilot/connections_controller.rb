@@ -9,7 +9,7 @@ module Copilot
     def create
       authorize!(:update, :copilot_connection)
 
-      StartConnectionCommand.call(current_tenant)
+      StartConnectionCommand.call(Evolution::Instance.default_for(current_tenant))
 
       redirect_to copilot_connection_path, status: :see_other
     rescue Whatsapp::ConfigurationError => e
@@ -23,7 +23,7 @@ module Copilot
     def destroy
       authorize!(:update, :copilot_connection)
 
-      DisconnectCommand.call(current_tenant)
+      DisconnectCommand.call(Evolution::Instance.default_for(current_tenant))
 
       redirect_to copilot_connection_path, notice: t('.success'), status: :see_other
     rescue Whatsapp::ConfigurationError => e

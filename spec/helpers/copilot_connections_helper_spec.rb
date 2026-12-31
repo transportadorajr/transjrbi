@@ -16,7 +16,7 @@ RSpec.describe CopilotConnectionsHelper do
   end
 
   it 'shows the connection only when the server is configured' do
-    accounts = [nil, build(:evolution_account, api_key: nil), build(:evolution_account, instance_name: nil)]
+    accounts = [nil, build(:evolution_account, api_key: nil), build(:evolution_account)]
 
     expect(accounts.map { |account| helper.copilot_connection_partial(account) }).to eq(%w[not_configured not_configured connection])
   end

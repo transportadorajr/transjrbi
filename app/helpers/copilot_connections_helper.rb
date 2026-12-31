@@ -7,7 +7,7 @@ module CopilotConnectionsHelper
   COPILOT_QR_CODE_OPTIONS = { module_size: 6, offset: 24, fill: 'fff', color: '000', viewbox: true, use_path: true }.freeze
 
   def copilot_connection_partial(account)
-    account&.server_configured? ? 'connection' : 'not_configured'
+    account&.configured? ? 'connection' : 'not_configured'
   end
 
   def copilot_connection_status(connection)

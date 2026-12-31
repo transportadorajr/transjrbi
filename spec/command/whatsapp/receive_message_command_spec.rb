@@ -1,12 +1,13 @@
 require 'rails_helper'
 
 RSpec.describe Whatsapp::ReceiveMessageCommand do
-  let!(:tenant) { create(:tenant) }
+  let!(:instance) { create(:evolution_instance) }
+  let(:tenant) { instance.tenant }
   let(:payload) do
     {
       'id' => '3EB0C767D26A1D8F5B4A', 'from' => '5511999999999@s.whatsapp.net', 'phone' => '5511999999999',
       'pushName' => 'Maria', 'type' => 'conversation', 'text' => 'Olá!', 'timestamp' => 1_765_459_200,
-      'tenantId' => tenant.id, 'provider' => 'evolution'
+      'tenantId' => tenant.id, 'instanceId' => instance.id, 'provider' => 'evolution'
     }
   end
 
@@ -14,7 +15,8 @@ RSpec.describe Whatsapp::ReceiveMessageCommand do
     expect { described_class.call(payload) }.to change(Whatsapp::Message, :count).by(1)
     expect(Whatsapp::Message.last).to have_attributes(
       external_id: '3EB0C767D26A1D8F5B4A', sender: '5511999999999@s.whatsapp.net', phone: '5511999999999', sender_name: 'Maria',
-      content_type: 'conversation', body: 'Olá!', sent_at: Time.zone.at(1_765_459_200), tenant:, provider_type: 'evolution', status_type: nil
+      content_type: 'conversation', body: 'Olá!', sent_at: Time.zone.at(1_765_459_200), tenant:, evolution_instance: instance,
+      provider_type: 'evolution', status_type: nil
     )
     expect(Copilot::AnswerMessageJob).not_to have_been_enqueued
   end
@@ -30,12 +32,36 @@ RSpec.describe Whatsapp::ReceiveMessageCommand do
       .to raise_error(ActiveRecord::RecordInvalid).and not_change(Whatsapp::Message, :count)
   end
 
+  it 'stores a message enqueued by the previous version in the default number' do
+    expect(described_class.call(payload.except('instanceId'))).to have_attributes(tenant:, evolution_instance: instance)
+  end
+
+  context 'with a number of another tenant' do
+    let!(:other_instance) { create(:evolution_instance) }
+
+    it 'refuses the message' do
+      expect { described_class.call(payload.merge('instanceId' => other_instance.id)) }
+        .to raise_error(ActiveRecord::RecordInvalid).and not_change(Whatsapp::Message, :count)
+    end
+  end
+
   context 'with the AI configured' do
     let!(:open_ai_account) { create(:open_ai_account, tenant:) }
 
     it 'answers only the first delivery of the message' do
       expect { 2.times { described_class.call(payload) } }.to change(Whatsapp::Message, :count).by(1)
       expect(Copilot::AnswerMessageJob).to have_been_enqueued.with(Whatsapp::Message.last.id).once
+    end
+
+    context 'with a number answered only by the team' do
+      let!(:team_instance) { create(:evolution_instance, :team, tenant:) }
+
+      it 'stores the message without answering it' do
+        message = described_class.call(payload.merge('instanceId' => team_instance.id))
+
+        expect(message).to have_attributes(evolution_instance: team_instance)
+        expect(Copilot::AnswerMessageJob).not_to have_been_enqueued
+      end
     end
 
     it 'does not answer a hidden phone' do

@@ -1,23 +1,23 @@
 module Copilot
   class StartConnectionCommand
     class << self
-      def call(tenant)
-        new(tenant).call
+      def call(instance)
+        new(instance).call
       end
     end
 
-    def initialize(tenant)
-      @tenant = tenant
+    def initialize(instance)
+      @instance = instance
     end
 
     def call
-      Evolution::ProvisionInstanceCommand.call(tenant)
+      Evolution::ProvisionInstanceCommand.call(instance)
 
-      Whatsapp::Adapter.for(tenant).qr_code
+      Whatsapp::Adapter.for(instance).qr_code
     end
 
     private
 
-    attr_reader :tenant
+    attr_reader :instance
   end
 end

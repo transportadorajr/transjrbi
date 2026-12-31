@@ -2,19 +2,21 @@ require 'rails_helper'
 
 RSpec.describe Copilot::ReadMediaCommand do
   let!(:tenant) { create(:tenant) }
+  let!(:default_instance) { create(:evolution_instance, tenant:) }
+  let!(:instance) { create(:evolution_instance, tenant:, instance_name: 'motoristas', default_at: nil) }
   let!(:conversation) { create(:copilot_conversation, contact: create(:copilot_contact, tenant:)) }
   let!(:text) { create(:copilot_message, conversation:, whatsapp_message: create(:whatsapp_message, tenant:, provider_type: :evolution)) }
   let!(:audio) do
-    create(:copilot_message, conversation:, whatsapp_message: create(:whatsapp_message, tenant:, content_type: 'audioMessage', provider_type: :evolution))
+    create(:copilot_message, conversation:, whatsapp_message: create(:whatsapp_message, tenant:, evolution_instance: instance, content_type: 'audioMessage'))
   end
   let!(:image) do
-    create(:copilot_message, conversation:, whatsapp_message: create(:whatsapp_message, tenant:, content_type: 'imageMessage', provider_type: :evolution))
+    create(:copilot_message, conversation:, whatsapp_message: create(:whatsapp_message, tenant:, evolution_instance: instance, content_type: 'imageMessage'))
   end
   let(:adapter) { instance_double(Whatsapp::Adapter) }
 
   before do
     create(:open_ai_account, tenant:)
-    allow(Whatsapp::Adapter).to receive(:for).with(tenant).and_return(adapter)
+    allow(Whatsapp::Adapter).to receive(:for).with(instance).and_return(adapter)
     allow(Rails.error).to receive(:report)
   end
 

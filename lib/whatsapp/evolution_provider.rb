@@ -1,14 +1,15 @@
 module Whatsapp
   class EvolutionProvider
     class << self
-      def for(tenant)
-        new(Evolution::Client.for(tenant))
+      def for(instance)
+        new(Evolution::Client.for(instance))
       end
 
-      def incoming_message(message, tenant_id:)
+      def incoming_message(message, instance:)
         IncomingMessage.new(
-          provider: Adapter::EVOLUTION, tenant_id:, external_id: message.external_id, sender: message.sender, phone: message.phone,
-          sender_name: message.sender_name, content_type: message.content_type, body: message.body, timestamp: message.timestamp
+          provider: Adapter::EVOLUTION, tenant_id: instance.tenant_id, instance_id: instance.id, external_id: message.external_id,
+          sender: message.sender, phone: message.phone, sender_name: message.sender_name, content_type: message.content_type,
+          body: message.body, timestamp: message.timestamp
         )
       end
     end

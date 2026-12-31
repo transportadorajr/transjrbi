@@ -15,7 +15,7 @@ module CargoShipments
     end
 
     def call
-      return if version.whodunnit.nil? || !cargo_shipment.in_progress? || !Evolution::Account.ready?(tenant)
+      return if version.whodunnit.nil? || !cargo_shipment.in_progress? || !Evolution::Instance.ready?(tenant)
 
       notices.each { |kind, employee| notify(kind, employee) }
     end

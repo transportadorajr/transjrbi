@@ -1,6 +1,7 @@
 module Whatsapp
   class IncomingMessage < Entity
     attribute :tenant_id, field: 'tenantId', type: :integer
+    attribute :instance_id, field: 'instanceId', type: :integer
     attribute :provider, type: :enum, of: { evolution: 'evolution' }
     attribute :external_id, field: 'id', type: :string
     attribute :sender, field: 'from', type: :string

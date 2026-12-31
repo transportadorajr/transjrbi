@@ -3,41 +3,11 @@ module Evolution
     belongs_to :tenant
 
     encrypts :api_key
-    encrypts :instance_token
-    encrypts :webhook_token
-
-    enum :connection_status_type, %i[connecting open closed].index_with(&:to_s), prefix: :connection, validate: { allow_nil: true }
 
     validates :tenant_id, uniqueness: true
     validates :url, format: { with: URI::RFC2396_PARSER.make_regexp(%w[http https]) }, allow_blank: true
 
-    class << self
-      def ready?(tenant)
-        account = find_by(tenant:)
-
-        account.present? && account.configured? && account.instance_token.present?
-      end
-
-      def disconnected?(tenant)
-        !ready?(tenant) || find_by(tenant:).connection_closed?
-      end
-
-      def for_webhook(token, instance_name:)
-        return if token.blank? || instance_name.blank?
-
-        where(instance_name:).find_each.find { |account| account.webhook_token_matches?(token) }
-      end
-    end
-
-    def webhook_token_matches?(token)
-      webhook_token.present? && ActiveSupport::SecurityUtils.secure_compare(token, webhook_token)
-    end
-
     def configured?
-      server_configured? && instance_name.present?
-    end
-
-    def server_configured?
       url.present? && api_key.present?
     end
   end

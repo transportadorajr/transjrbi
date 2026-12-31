@@ -14,7 +14,7 @@ module IntegrationsHelper
   end
 
   def integration_secret_input(form, attribute, required: true, missing_hint: t('integrations.accounts.edit.secret_missing_hint'))
-    stored = form.object.account.public_send(attribute).present?
+    stored = form.object.stored?(attribute)
 
     form.input attribute, as: :password, required: required && !stored, hint: stored ? t('integrations.accounts.edit.secret_stored_hint') : missing_hint,
                           input_html: { class: 'form-control', autocomplete: 'new-password', value: nil }

@@ -12,9 +12,9 @@ describe 'Evolution webhook', :inline_jobs do
     page.driver.post("#{Capybara.app_host}/webhooks/evolution", payload.to_json, { 'CONTENT_TYPE' => 'application/json' })
   end
 
-  context 'with an Evolution account' do
+  context 'with an Evolution instance' do
     let!(:tenant) { create(:tenant) }
-    let!(:account) { create(:evolution_account, tenant:) }
+    let!(:instance) { create(:evolution_instance, tenant:) }
     let!(:send_request) do
       stub_request(:post, 'https://whatsapp.example.test/message/sendText/copiloto-jr')
         .to_return(status: 201, body: { key: { id: 'REPLY1' } }.to_json, headers: { 'Content-Type' => 'application/json' })
@@ -57,11 +57,11 @@ describe 'Evolution webhook', :inline_jobs do
 
       scenario 'records the connection and its drop' do
         deliver('connection.update', { state: 'open', statusReason: 200 })
-        expect(account.reload).to be_connection_open
+        expect(instance.reload).to be_connection_open
 
         deliver('connection.update', { state: 'close', statusReason: 401 }, date_time: '2026-12-21T10:01:00.000Z')
         expect(page.status_code).to eq(200)
-        expect(account.reload).to be_connection_closed
+        expect(instance.reload).to be_connection_closed
       end
 
       scenario 'refuses a wrong or missing token and another instance' do
@@ -73,14 +73,38 @@ describe 'Evolution webhook', :inline_jobs do
         end
       end
 
-      context 'with the account of another tenant' do
-        let!(:other_account) { create(:evolution_account, webhook_token: 'other-token') }
+      context 'with the instance of another tenant' do
+        let!(:other_instance) { create(:evolution_instance, webhook_token: 'other-token') }
 
         scenario 'stores the message in the tenant of the token' do
           deliver('messages.upsert', data, token: 'other-token')
 
-          expect(Whatsapp::Message.sole.tenant).to eq(other_account.tenant)
+          expect(Whatsapp::Message.sole.tenant).to eq(other_instance.tenant)
         end
+      end
+    end
+
+    context 'with a number of a team on the same tenant and the AI configured', :app do
+      let!(:open_ai_account) { create(:open_ai_account, tenant:) }
+      let!(:team_instance) { create(:evolution_instance, :team, tenant:) }
+
+      scenario 'stores the message in the number of the team, without answering it', inline_jobs: false do
+        perform_enqueued_jobs(only: Whatsapp::ReceiveMessageJob) { deliver('messages.upsert', data, instance: 'financeiro', token: 'team-webhook-token') }
+
+        expect(Whatsapp::Message.sole).to have_attributes(tenant:, evolution_instance: team_instance, direction_type: 'received')
+        expect(Copilot::AnswerMessageJob).not_to have_been_enqueued
+      end
+
+      scenario 'records the connection only of the number of the event' do
+        deliver('connection.update', { state: 'open', statusReason: 200 }, instance: 'financeiro', token: 'team-webhook-token')
+
+        expect(team_instance.reload).to be_connection_open
+        expect(instance.reload.connection_status_type).to be_nil
+      end
+
+      scenario 'refuses the token of another number' do
+        expect { deliver('messages.upsert', data, instance: 'financeiro') }.not_to change(Whatsapp::Message, :count)
+        expect(page.status_code).to eq(401)
       end
     end
 

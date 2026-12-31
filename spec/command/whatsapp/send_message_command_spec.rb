@@ -29,10 +29,21 @@ RSpec.describe Whatsapp::SendMessageCommand do
     end
   end
 
-  it 'sends the message through the adapter of the tenant' do
-    described_class.call(phone: '11999999999', text: 'Olá!', tenant:)
+  context 'with more than one number' do
+    let!(:default_instance) { create(:evolution_instance, tenant:) }
+    let!(:other_instance) { create(:evolution_instance, tenant:, instance_name: 'motoristas', default_at: nil) }
 
-    expect(Whatsapp::Adapter).to have_received(:for).with(tenant)
+    it 'sends through the default number of the tenant' do
+      described_class.call(phone: '11999999999', text: 'Olá!', tenant:)
+
+      expect(Whatsapp::Adapter).to have_received(:for).with(default_instance).once
+    end
+
+    it 'sends through the informed number' do
+      described_class.call(phone: '11999999999', text: 'Olá!', instance: other_instance)
+
+      expect(Whatsapp::Adapter).to have_received(:for).with(other_instance).once
+    end
   end
 
   it 'passes the delivery to the adapter, so the attempts of a job share one message' do

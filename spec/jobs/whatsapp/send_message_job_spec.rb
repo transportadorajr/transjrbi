@@ -40,18 +40,18 @@ RSpec.describe Whatsapp::SendMessageJob do
     expect(Rails.error).to have_received(:report).with(an_instance_of(Whatsapp::UnavailableError), severity: :error).once
   end
 
-  context 'with the account of the tenant' do
-    let!(:account) { create(:evolution_account) }
+  context 'with the instance of the tenant' do
+    let!(:instance) { create(:evolution_instance) }
 
     it 'keeps a single failed message after the last attempt' do
       allow(Rails.error).to receive(:report)
       stub_request(:post, 'https://whatsapp.example.test/message/sendText/copiloto-jr').to_return(status: 503, body: { error: 'offline' }.to_json)
 
-      expect { perform_enqueued_jobs { described_class.perform_later(**arguments, tenant_id: account.tenant_id) } }
+      expect { perform_enqueued_jobs { described_class.perform_later(**arguments, tenant_id: instance.tenant_id) } }
         .to raise_error(Minitest::UnexpectedError, /Whatsapp::UnavailableError/)
       expect(WebMock).to have_requested(:post, 'https://whatsapp.example.test/message/sendText/copiloto-jr').times(5)
       expect(Whatsapp::Message.sent.count).to eq(1)
-      expect(Whatsapp::Message.last).to have_attributes(tenant_id: account.tenant_id, status_type: 'failed', error_message: include('offline'))
+      expect(Whatsapp::Message.last).to have_attributes(tenant_id: instance.tenant_id, status_type: 'failed', error_message: include('offline'))
     end
   end
 

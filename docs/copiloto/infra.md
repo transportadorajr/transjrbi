@@ -65,7 +65,8 @@ aponta para o Traefik, o certificado continua válido e o Traefik só entrega a 
 `web` saudável. A chamada não sai do servidor.
 
 O webhook é configurado por instância (não pelo webhook global), com os eventos de mensagem e de
-conexão, pelo `Evolution::ProvisionInstanceCommand`. O token que o JR BI confere fica no `Evolution::Account` do tenant.
+conexão, pelo `Evolution::ProvisionInstanceCommand`. O token que o JR BI confere fica no
+`Evolution::Instance` do número.
 
 ## 2. Variáveis
 
@@ -167,10 +168,10 @@ produção: os passos criam a instância de verdade.
 
 1. Em **Integrações > Evolution API**, informe a URL (`https://whatsapp.<APP_DOMAIN>`) e a chave global
    (a `EVOLUTION_API_KEY` do VPS). O nome da instância é opcional: vazio, ele vira `copiloto-jr`. Trocar
-   o nome apaga da conta o token e a situação da instância anterior, que continua existindo na Evolution.
+   o nome apaga do JR BI o token e a situação da instância anterior, que continua existindo na Evolution.
 2. Abra **Copiloto JR > Conexão** e toque em **Gerar QR Code**. O botão cria a instância,
    configura o webhook e pode ser repetido sem duplicar nada. Os tokens da instância e do webhook são
-   gerados e guardados na conta. Se a instância já existir e o token dela não estiver na conta, a tela
+   gerados e guardados no número. Se a instância já existir e o token dela não estiver no JR BI, a tela
    mostra o erro e nada é alterado.
 3. Leia o QR Code da tela com o celular do chip da instância. Só quem pode alterar o recurso
    "Conexão do Copiloto" vê o código.

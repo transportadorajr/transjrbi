@@ -25,8 +25,8 @@ describe 'Evolution account' do
 
       expect(page).to have_current_path(edit_integrations_evolution_account_path)
       expect(page).to have_text('Integração com Evolution API salva com sucesso.')
-      expect(tenant.reload.evolution_account).to have_attributes(url: 'https://whatsapp.example.test', api_key: 'global-key',
-                                                                 instance_name: 'copiloto-jr', instance_token: nil)
+      expect(tenant.reload.evolution_account).to have_attributes(url: 'https://whatsapp.example.test', api_key: 'global-key')
+      expect(Evolution::Instance.default_for(tenant)).to have_attributes(name: 'Copiloto JR', instance_name: 'copiloto-jr', instance_token: nil)
       expect(other_tenant.reload.evolution_account).to be_nil
     end
 
@@ -66,7 +66,7 @@ describe 'Evolution account' do
   end
 
   context 'with an account', :app do
-    let!(:account) { create(:evolution_account, tenant:) }
+    let!(:instance) { create(:evolution_instance, tenant:) }
 
     before { login_as(owner, scope: :user) }
 
@@ -92,7 +92,8 @@ describe 'Evolution account' do
 
       expect { click_on 'Salvar Integração' }.not_to change(Evolution::Account, :count)
       expect(page).to have_text('Integração com Evolution API salva com sucesso.')
-      expect(account.reload).to have_attributes(url: 'https://new.example.test', api_key: 'global-api-key', instance_token: 'instance-token')
+      expect(tenant.reload.evolution_account).to have_attributes(url: 'https://new.example.test', api_key: 'global-api-key')
+      expect(instance.reload).to have_attributes(instance_name: 'copiloto-jr', instance_token: 'instance-token')
     end
   end
 

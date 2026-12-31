@@ -21,6 +21,7 @@ class Tenant < ApplicationRecord
   has_one :atua_session, class_name: 'Atua::Session', dependent: :destroy
   has_one :r2_account, class_name: 'R2::Account', dependent: :destroy
   has_one :tomtom_account, class_name: 'Tomtom::Account', dependent: :destroy
+  has_many :evolution_instances, class_name: 'Evolution::Instance', dependent: :delete_all
   has_one :evolution_account, class_name: 'Evolution::Account', dependent: :destroy
   has_one :open_ai_account, class_name: 'OpenAi::Account', dependent: :destroy
   has_many :gallery_items, class_name: 'Gallery::Item', dependent: :delete_all

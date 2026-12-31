@@ -1,5 +1,7 @@
 module Whatsapp
   class Message < ApplicationRecord
+    include SameTenant
+
     RETENTION = 180.days
     CONTENT_KINDS = {
       'conversation' => :text, 'extendedTextMessage' => :text, 'audioMessage' => :audio, 'imageMessage' => :image,
@@ -14,17 +16,20 @@ module Whatsapp
 
     belongs_to :tenant
     belongs_to :device, optional: true
+    belongs_to :evolution_instance, class_name: 'Evolution::Instance', optional: true
 
     has_one :copilot_message, class_name: 'Copilot::Message', foreign_key: :whatsapp_message_id, inverse_of: :whatsapp_message,
                               dependent: :delete
 
     enum :direction_type, %i[received sent].index_with(&:to_s), validate: true
+    enum :origin_type, %i[system device].index_with(&:to_s), prefix: :origin, validate: { allow_nil: true }
     enum :provider_type, { evolution: 'evolution' }, validate: { allow_nil: true }
     enum :status_type, %i[pending sent failed unknown].index_with(&:to_s), prefix: :status, validate: { allow_nil: true }
 
     validates :content_type, :sent_at, presence: true
     validates :external_id, :sender, presence: true, if: :received?
     validates :phone, :body, :status_type, presence: true, if: :sent?
+    validates_same_tenant :evolution_instance
 
     scope :expired, -> { where(sent_at: ...RETENTION.ago) }
     scope :by_conversation_key, ->(key) { where(CONVERSATION_KEY.in(Array(key))) }
@@ -68,6 +73,10 @@ module Whatsapp
       Copilot::Contact.normalize_phone("#{Copilot::Contact::INTERNATIONAL_PREFIX}#{phone}") || sender
     end
 
+    def instance
+      evolution_instance || Evolution::Instance.default_for(tenant)
+    end
+
     def delivery_error?
       status_failed? || status_unknown?
     end
@@ -78,37 +87,42 @@ end
 #
 # Table name: whatsapp_messages
 #
-#  id                :bigint           not null, primary key
-#  body              :text
-#  content_type      :string           not null
-#  direction_type    :enum             default("received"), not null
-#  error_message     :text
-#  phone             :string
-#  provider_type     :enum             default("evolution")
-#  sender            :string
-#  sender_name       :string
-#  sent_at           :datetime         not null
-#  status_type       :enum
-#  created_at        :datetime         not null
-#  updated_at        :datetime         not null
-#  delivery_id       :string
-#  device_id         :bigint
-#  external_id       :string
-#  first_delivery_id :string
-#  tenant_id         :bigint           not null
+#  id                    :bigint           not null, primary key
+#  body                  :text
+#  content_type          :string           not null
+#  direction_type        :enum             default("received"), not null
+#  error_message         :text
+#  origin_type           :enum
+#  phone                 :string
+#  provider_type         :enum             default("evolution")
+#  sender                :string
+#  sender_name           :string
+#  sent_at               :datetime         not null
+#  status_type           :enum
+#  created_at            :datetime         not null
+#  updated_at            :datetime         not null
+#  delivery_id           :string
+#  device_id             :bigint
+#  evolution_instance_id :bigint
+#  external_id           :string
+#  first_delivery_id     :string
+#  tenant_id             :bigint           not null
 #
 # Indexes
 #
-#  index_whatsapp_messages_on_delivery_id                    (delivery_id) UNIQUE WHERE (delivery_id IS NOT NULL)
-#  index_whatsapp_messages_on_device_id                      (device_id)
-#  index_whatsapp_messages_on_first_delivery_id              (first_delivery_id)
-#  index_whatsapp_messages_on_phone                          (phone)
-#  index_whatsapp_messages_on_sent_at                        (sent_at)
-#  index_whatsapp_messages_on_tenant_id                      (tenant_id)
-#  index_whatsapp_messages_on_tenant_sender_and_external_id  (tenant_id,sender,external_id) UNIQUE NULLS NOT DISTINCT WHERE ((external_id IS NOT NULL) AND (provider_type = 'evolution'::whatsapp_message_provider_type))
+#  index_whatsapp_messages_on_delivery_id                      (delivery_id) UNIQUE WHERE (delivery_id IS NOT NULL)
+#  index_whatsapp_messages_on_device_id                        (device_id)
+#  index_whatsapp_messages_on_evolution_instance_id            (evolution_instance_id)
+#  index_whatsapp_messages_on_first_delivery_id                (first_delivery_id)
+#  index_whatsapp_messages_on_instance_sender_and_external_id  (tenant_id,evolution_instance_id,sender,external_id) UNIQUE NULLS NOT DISTINCT WHERE ((external_id IS NOT NULL) AND (provider_type = 'evolution'::whatsapp_message_provider_type))
+#  index_whatsapp_messages_on_phone                            (phone)
+#  index_whatsapp_messages_on_sent_at                          (sent_at)
+#  index_whatsapp_messages_on_tenant_id                        (tenant_id)
+#  index_whatsapp_messages_on_tenant_sender_and_external_id    (tenant_id,sender,external_id) UNIQUE NULLS NOT DISTINCT WHERE ((external_id IS NOT NULL) AND (provider_type = 'evolution'::whatsapp_message_provider_type))
 #
 # Foreign Keys
 #
 #  fk_rails_...  (device_id => whatsapp_devices.id)
+#  fk_rails_...  (evolution_instance_id => evolution_instances.id)
 #  fk_rails_...  (tenant_id => tenants.id)
 #

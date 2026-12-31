@@ -23,7 +23,7 @@ RSpec.describe Evolution::ConnectionUpdate do
   it 'summarizes only the fields the connection needs' do
     payload = { 'apikey' => 'secret', 'date_time' => '2026-12-21T10:00:00.123Z', 'data' => { 'state' => 'close', 'statusReason' => 401, 'wuid' => '55' } }
 
-    expect(Entity.serialize(described_class.cast(payload).summary))
-      .to eq('date_time' => '2026-12-21T10:00:00.123Z', 'data' => { 'state' => 'close', 'statusReason' => '401' })
+    expect(Entity.serialize(described_class.cast(payload).summary(build_stubbed(:evolution_instance, id: 7))))
+      .to eq('instanceId' => 7, 'date_time' => '2026-12-21T10:00:00.123Z', 'data' => { 'state' => 'close', 'statusReason' => '401' })
   end
 end

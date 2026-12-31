@@ -5,7 +5,7 @@ RSpec.describe CargoShipments::NotifyDriverCommand do
 
   let!(:tenant) { create(:tenant, trade_name: 'TransJR') }
   let!(:user) { create(:user, tenant:) }
-  let!(:account) { create(:evolution_account, tenant:) }
+  let!(:instance) { create(:evolution_instance, tenant:) }
   let!(:maringa) { create(:city, tenant:, name: 'Maringá', state: 'PR') }
   let!(:carioca) { create(:employee, tenant:, name: 'JOSÉ DA SILVA', legal_id: nil, driver: create(:driver, tenant:)) }
   let!(:gilson) { create(:employee, tenant:, name: 'GILSON SOUZA', legal_id: nil, driver: create(:driver, tenant:)) }
@@ -129,7 +129,7 @@ RSpec.describe CargoShipments::NotifyDriverCommand do
     end
 
     it 'does not notify while the WhatsApp of the tenant is not ready' do
-      account.update!(instance_token: nil)
+      instance.update!(instance_token: nil)
 
       expect(messages { shipment.update!(weight_tons: 31) }).to eq([])
       expect(shipment).to be_driver_unreachable

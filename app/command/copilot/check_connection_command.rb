@@ -5,14 +5,14 @@ module Copilot
     Result = Data.define(:status, :qr_code, :since)
 
     class << self
-      def call(tenant, qr_code: false)
-        new(tenant, qr_code:).call
+      def call(instance, qr_code: false)
+        new(instance, qr_code:).call
       end
     end
 
-    def initialize(tenant, qr_code: false)
-      @account = tenant.evolution_account
-      @adapter = Whatsapp::Adapter.for(tenant)
+    def initialize(instance, qr_code: false)
+      @instance = instance
+      @adapter = Whatsapp::Adapter.for(instance)
       @with_qr_code = qr_code
     end
 
@@ -22,18 +22,18 @@ module Copilot
 
     private
 
-    attr_reader :account, :adapter, :with_qr_code
+    attr_reader :instance, :adapter, :with_qr_code
 
     def status
       @status ||= reconnecting? ? :reconnecting : provider_status
     end
 
     def reconnecting?
-      provider_status == :connecting && account.connection_lost_at.present?
+      provider_status == :connecting && instance.connection_lost_at.present?
     end
 
     def provider_status
-      @provider_status ||= account.instance_token.present? ? adapter.connection.status : :closed
+      @provider_status ||= instance&.instance_token.present? ? adapter.connection.status : :closed
     rescue Whatsapp::RequestError => e
       raise unless e.status == NOT_FOUND
 
@@ -45,7 +45,7 @@ module Copilot
     end
 
     def since
-      account.connection_changed_at if account.connection_status_type == provider_status.to_s
+      instance.connection_changed_at if instance&.connection_status_type == provider_status.to_s
     end
   end
 end
