@@ -6920,6 +6920,30 @@ pt-BR:
       driver_unreachable: >-
         %{driver} não recebe os avisos desta carga por WhatsApp. Confira o contato do motorista e a conexão no Copiloto JR,
         e avise por outro meio.
+      loading_order: Ordem de carregamento
+      pdf:
+        header: Ficha da Ordem de Carregamento - %{company}
+        order_number: 'Pedido nº %{number}'
+        legal_id: 'CNPJ %{number}'
+        filename: ordem_carregamento_%{id}.pdf
+        canceled: Uma carga cancelada não gera ordem de carregamento.
+        customer: Cliente
+        pickup: Coleta
+        unloading: Entrega
+        driver_and_vehicle: Motorista e veículo
+        third_party: Transportador terceiro
+        tractor_plate: Placa do cavalo
+        trailer_plate: Placa da carreta
+        checking: Conferência no carregamento
+        checking_fields:
+          arrived_at: Chegada
+          left_at: Saída
+          loaded_weight: Peso carregado
+          invoice_number: Nota fiscal
+        signatures:
+          driver: Motorista
+          loading: Responsável pelo carregamento
+          company: Transportadora
     new:
       title: Nova Carga
       back: Voltar para a programação

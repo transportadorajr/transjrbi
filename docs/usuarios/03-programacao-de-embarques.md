@@ -141,6 +141,23 @@ e a carga cancelada mostra o motivo abaixo da situação.
 Para trocar o motorista ou a placa, abra a carga, toque em **Alterar encaminhamento** e informe o
 motivo. Se os três campos ficarem em branco, a carga volta a ficar **Aberta**.
 
+## Ordem de carregamento
+
+Na página da carga, toque em **Ordem de carregamento** para abrir um PDF pronto para imprimir ou enviar.
+No celular, o botão mostra só o ícone de PDF.
+
+A ordem traz o cliente, o número do pedido, as datas, o peso, o remetente e a origem, o destinatário e o
+destino, o contato na descarga, o motorista com o CPF, a placa, os eixos, a carroceria e as observações.
+No fim ficam os espaços para assinatura.
+
+- A **Placa da carreta**, a **Chegada**, a **Saída**, o **Peso carregado** e a **Nota fiscal** são
+  preenchidos à mão.
+- Uma carga ainda aberta também gera a ordem, com linhas em branco para o motorista, o CPF e a placa.
+- Para um terceiro, aparece o que foi escrito em **Terceiro ou outro encaminhamento**.
+- O valor do frete, quem fechou a carga e o responsável nunca aparecem. As **Observações** saem como
+  foram escritas, então não escreva valores nelas.
+- Uma carga cancelada não gera a ordem.
+
 ## Aviso ao motorista
 
 O motorista da frota recebe uma mensagem no WhatsApp, enviada pelo número do Copiloto JR, quando:

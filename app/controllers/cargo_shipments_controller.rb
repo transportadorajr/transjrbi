@@ -60,9 +60,10 @@ class CargoShipmentsController < BaseController
   def show
     authorize!(:read, :cargo_shipments)
 
-    history = CargoShipmentHistory.new(@cargo_shipment, freight: can?(:read, :cargo_shipment_freight))
-    @history = listing_page(history.rows)
-    @traceability = CargoShipmentTraceability.new([@cargo_shipment])
+    respond_to do |format|
+      format.html { load_history }
+      format.pdf { render_loading_order }
+    end
   end
 
   def new
@@ -147,6 +148,18 @@ class CargoShipmentsController < BaseController
 
   def set_cargo_shipment
     @cargo_shipment = current_tenant.cargo_shipments.find(params.expect(:id))
+  end
+
+  def load_history
+    history = CargoShipmentHistory.new(@cargo_shipment, freight: can?(:read, :cargo_shipment_freight))
+    @history = listing_page(history.rows)
+    @traceability = CargoShipmentTraceability.new([@cargo_shipment])
+  end
+
+  def render_loading_order
+    return redirect_to(cargo_shipment_path(@cargo_shipment), alert: t('.pdf.canceled')) if @cargo_shipment.canceled?
+
+    render typst: nil, filename: t('.pdf.filename', id: @cargo_shipment.id)
   end
 
   def forwarding_params

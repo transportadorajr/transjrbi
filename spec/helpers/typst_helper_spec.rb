@@ -29,6 +29,40 @@ describe TypstHelper do
     end
   end
 
+  describe '#typst_document_header' do
+    it 'shows the logo, the title, the company and its document' do
+      header = helper.typst_document_header(title: 'Ordem - JR', company: 'JR Ltda', document: 'CNPJ 1')
+
+      expect(header).to include('format: "svg"', '"Ordem - JR"', '"JR Ltda"', '"CNPJ 1"')
+    end
+
+    it 'shows the subtitle only when there is one' do
+      expect(helper.typst_document_header(title: 'A', company: 'B', document: 'C', subtitle: 'Pedido 7')).to include('"Pedido 7"')
+      expect(helper.typst_document_header(title: 'A', company: 'B', document: 'C')).not_to include('text(10pt')
+    end
+  end
+
+  describe '#typst_cards' do
+    it 'places the cards side by side and skips the blank contents' do
+      cards = helper.typst_cards([['Coleta', ['#"A"', nil]], ['Entrega', ['#"B"']]])
+
+      expect(cards).to include('(1fr,) * 2', '"COLETA"', '[#"A"]', '"ENTREGA"', '[#"B"]')
+    end
+  end
+
+  describe '#typst_form_grid' do
+    it 'shows the escaped values and a line to fill in the blank ones by hand' do
+      grid = helper.typst_form_grid([['Placa', 'A "B"'], ['CPF', nil]])
+
+      expect(grid).to include('(1fr,) * 2', '"PLACA"', '"A \"B\""', '"CPF"')
+      expect(grid.scan('#line(').size).to eq(1)
+    end
+
+    it 'renders nothing without fields' do
+      expect(helper.typst_form_grid([])).to be_nil
+    end
+  end
+
   describe '#typst_table_row' do
     it 'turns every value into an escaped Typst string cell' do
       expect(helper.typst_table_row(['74130', 'R$ 555,04', 'A "B"'])).to eq('"74130", "R$ 555,04", "A \"B\"",')

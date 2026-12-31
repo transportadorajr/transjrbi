@@ -10,6 +10,7 @@
     </nav>
     <%= page_header_tag @cargo_shipment.customer_name, back_path: cargo_shipments_path, back_title: t('.back'), wrapper_class: 'mb-0' do %>
       <%= cargo_shipment_status_button(@cargo_shipment) %>
+      <%= cargo_shipment_pdf_button(@cargo_shipment) %>
       <%= cargo_shipment_edit_button(@cargo_shipment) %>
       <%= cargo_shipment_forward_button(@cargo_shipment) %>
     <% end %>
