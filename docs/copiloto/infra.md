@@ -167,9 +167,10 @@ O cadastro da conta, a instância e o QR Code são feitos pela tela, no host `ap
 produção: os passos criam a instância de verdade.
 
 1. Em **Integrações > Evolution API**, informe a URL (`https://whatsapp.<APP_DOMAIN>`) e a chave global
-   (a `EVOLUTION_API_KEY` do VPS). O nome da instância é opcional: vazio, ele vira `copiloto-jr`. Trocar
-   o nome apaga do JR BI o token e a situação da instância anterior, que continua existindo na Evolution.
-2. Abra **Copiloto JR > Conexão** e toque em **Gerar QR Code**. O botão cria a instância,
+   (a `EVOLUTION_API_KEY` do VPS). O número padrão é criado junto, com a instância `copiloto-jr`. Para outro setor,
+   use **Copiloto JR > Números do WhatsApp > Novo Número**. Trocar o nome da instância de um número apaga do JR BI
+   o token e a situação da instância anterior, que continua existindo na Evolution.
+2. Em **Copiloto JR > Números do WhatsApp**, abra a **Conexão** do número e toque em **Gerar QR Code**. O botão cria a instância,
    configura o webhook e pode ser repetido sem duplicar nada. Os tokens da instância e do webhook são
    gerados e guardados no número. Se a instância já existir e o token dela não estiver no JR BI, a tela
    mostra o erro e nada é alterado.
@@ -180,7 +181,7 @@ A remoção do provedor anterior, o river-whatsapp, está na seção 8.
 
 ### Desconectar o número
 
-Em **Copiloto JR > Conexão**, toque em **Desconectar** e confirme. A sessão do WhatsApp é encerrada, mas a
+Em **Copiloto JR > Números do WhatsApp**, abra a **Conexão** do número, toque em **Desconectar** e confirme. A sessão do WhatsApp é encerrada, mas a
 instância, os tokens e o webhook continuam: para voltar, basta gerar e ler um novo QR Code. A desconexão pelo
 botão não gera alerta no Discord. A desconexão feita pelo celular gera, e a tela aberta mostra a mudança em até
 um minuto.
@@ -253,7 +254,7 @@ Teste com o chip de homologação, em uma Evolution separada, com banco e volume
 o volume nem o chip de produção. Só siga se tudo funcionar:
 
 - [ ] O container sobe e os logs não têm erro de banco ou de Redis.
-- [ ] O QR Code é gerado e lido em **Copiloto JR > Conexão**.
+- [ ] O QR Code é gerado e lido em **Copiloto JR > Números do WhatsApp**.
 - [ ] Um texto, um áudio (também de um iPhone) e uma foto são recebidos e respondidos.
 - [ ] Reiniciar o container mantém a instância conectada, sem um novo QR Code.
 - [ ] **Desconectar** encerra a sessão, e um novo QR Code conecta de novo.
@@ -264,7 +265,7 @@ o volume nem o chip de produção. Só siga se tudo funcionar:
 2. Troque a tag da imagem `evolution` no `deploy/compose.yaml`, num PR, e faça o deploy. O WhatsApp fica
    alguns segundos sem conexão, e as mensagens desse intervalo chegam quando ela volta.
 3. Confira os itens da seção 4.
-4. Em **Copiloto JR > Conexão**, veja se o número continua conectado. Mande um texto e um áudio e espere a
+4. Em **Copiloto JR > Números do WhatsApp**, veja se o número continua conectado. Mande um texto e um áudio e espere a
    resposta.
 5. Acompanhe o Discord por 15 minutos. Uma troca rápida não gera aviso; um aviso de que a Evolution não
    responde significa que ela não voltou.
@@ -315,7 +316,7 @@ Falta, fora do sistema:
 
 ### Parar o Copiloto
 
-Se o número for bloqueado ou houver vazamento de dados, use **Copiloto JR > Conexão > Desconectar** e avise os
+Se o número for bloqueado ou houver vazamento de dados, use **Copiloto JR > Números do WhatsApp > Conexão > Desconectar** e avise os
 contatos para falar direto com o administrativo. Para retomar, gere um novo QR Code.
 
 ## 9. Arquivo das mensagens antigas

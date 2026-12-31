@@ -26,7 +26,7 @@ module Whatsapp
     attr_reader :incoming_message
 
     def answerable?(message)
-      instance.mode_copilot? && message.phone.present? && OpenAi.configured?(message.tenant)
+      instance.activated? && instance.mode_copilot? && message.phone.present? && OpenAi.configured?(message.tenant)
     end
 
     def instance

@@ -13,7 +13,7 @@ para quem tem permissão para alterar as Integrações.
   antigas de WhatsApp.
 - **OpenAI:** chave e modelo de inteligência artificial que o [Copiloto JR](/copiloto-jr) usa para
   responder às mensagens.
-- **Evolution API:** acesso ao servidor de WhatsApp usado pelo número do Copiloto JR.
+- **Evolution API:** acesso ao servidor de WhatsApp usado pelos números da empresa.
 
 O topo da tela diz se a integração está **Configurada** ou **Não configurada** e quando foi
 alterada pela última vez. A tela da Evolution API não mostra essa informação.
@@ -45,9 +45,8 @@ Os campos **Preço dos tokens de entrada** e **Preço dos tokens de saída** sã
 dois, em dólar por 1 milhão de tokens, como aparecem na tabela de preços da OpenAI. Com eles, a tela
 **Copiloto JR > Métricas** mostra o custo estimado. Ao trocar o modelo, atualize os preços também.
 
-Em **Integrações > Evolution API** você informa o endereço do servidor e a chave global. O nome
-da instância é opcional. O token da instância é gerado pelo sistema: preencha só se a instância já
-existir no servidor. Se você trocar o nome da instância, será preciso conectar o número de novo.
+Em **Integrações > Evolution API** você informa só o endereço do servidor e a chave global. Os números
+são cadastrados e conectados em **Copiloto JR > Números do WhatsApp**. Veja [Copiloto JR](/copiloto-jr).
 O fim da tela traz o aviso de que o sistema utiliza a Evolution API, com o link para a licença dela.
 
 Por segurança, senhas, tokens e chaves nunca são exibidos depois de salvos. Ao editar uma
@@ -62,4 +61,4 @@ trocá-lo.
 - **Cloudflare R2:** não é possível guardar novas imagens nem abrir as que já foram enviadas. As
   conversas antigas de WhatsApp não são arquivadas e continuam no sistema.
 - **OpenAI:** o Copiloto JR não consegue gerar respostas com inteligência artificial.
-- **Evolution API:** não é possível conectar o número do Copiloto JR.
+- **Evolution API:** não é possível conectar os números do WhatsApp.

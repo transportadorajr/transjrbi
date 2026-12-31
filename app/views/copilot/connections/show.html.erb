@@ -1,8 +1,17 @@
-<% content_for :title, t('.title') %>
+<% content_for :title, t('.title', name: @instance.name) %>
 <% turbo_exempts_page_from_cache %>
 
 <div class="page-shell">
-  <%= page_header_tag t('.title'), subtitle: t('.subtitle') %>
+  <div class="mb-3 page-breadcrumb">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><%= link_to t('copilot.numbers.index.title'), copilot_numbers_path %></li>
+        <li class="breadcrumb-item active" aria-current="page"><%= @instance.name %></li>
+      </ol>
+    </nav>
+    <%= page_header_tag t('.title', name: @instance.name), subtitle: t('.subtitle'), back_path: copilot_numbers_path, back_title: t('.back'),
+                                                           wrapper_class: 'mb-0' %>
+  </div>
 
-  <%= render copilot_connection_partial(@account) %>
+  <%= render copilot_connection_partial(@account), instance: @instance %>
 </div>

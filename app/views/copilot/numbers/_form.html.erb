@@ -1,0 +1,31 @@
+<div class="card form-card">
+  <div class="form-card-header">
+    <p class="form-card-title"><%= t('copilot.numbers.form.number_data') %></p>
+    <p class="form-card-subtitle"><%= t('copilot.numbers.form.number_data_text') %></p>
+  </div>
+  <%= simple_form_for(instance_form, url: copilot_number_form_url(instance_form)) do |f| %>
+    <div class="form-card-body">
+      <div class="row g-3">
+        <div class="col-12 col-lg-6">
+          <%= f.input :name, required: true, hint: t('copilot.numbers.form.name_hint'), input_html: { class: 'form-control', autocomplete: :off } %>
+        </div>
+        <div class="col-12 col-lg-6">
+          <%= f.input :mode_type, collection: Evolution::InstanceForm.enum_options_for_select(:mode_type), include_blank: false,
+                                  hint: copilot_number_mode_type_hint(instance_form), input_html: { class: 'form-select' } %>
+        </div>
+        <div class="col-12 col-lg-6">
+          <%= f.input :instance_name, required: false, hint: t('copilot.numbers.form.instance_name_hint'),
+                                      input_html: { class: 'form-control', autocomplete: :off } %>
+        </div>
+        <div class="col-12 col-lg-6">
+          <%= integration_secret_input(f, :instance_token, required: false, missing_hint: t('copilot.numbers.form.instance_token_hint')) %>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-card-footer">
+      <%= f.button :submit, copilot_number_form_submit_label(instance_form), class: 'btn btn-primary btn-primary-action px-4 btn-round' %>
+      <%= link_to t('helpers.links.cancel'), copilot_numbers_path, class: 'btn btn-outline-secondary px-4 btn-round' %>
+    </div>
+  <% end %>
+</div>

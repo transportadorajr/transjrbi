@@ -2,7 +2,7 @@
                       data: { controller: 'frame-polling', frame_polling_watch_interval_value: CopilotConnectionsHelper::COPILOT_WATCH_INTERVAL } do %>
   <div class="form-card-body">
     <%= turbo_frame_tag CopilotConnectionsHelper::COPILOT_CONNECTION_FRAME_ID,
-                        src: copilot_connection_status_path,
+                        src: copilot_number_connection_status_path(instance),
                         data: { frame_polling_target: 'frame', action: 'turbo:frame-load->frame-polling#schedule' } do %>
       <%= render 'copilot/connection_statuses/connecting' %>
     <% end %>

@@ -7,7 +7,7 @@ recebem dados da operação.
 Quem cuida do Copiloto usa o menu **Copiloto JR**, no endereço **app**. Cada tela tem a sua própria
 permissão:
 
-- **Conexão:** conecta o número de WhatsApp do Copiloto.
+- **Números do WhatsApp:** cadastra os números da empresa, um por setor, e conecta cada um.
 - **Contatos:** define quem pode usar o Copiloto.
 - **Perguntas frequentes:** guarda as respostas para as dúvidas do dia a dia.
 - **Métricas:** mostra quanto o Copiloto é usado e o que ele não conseguiu responder.
@@ -91,9 +91,40 @@ Para saber o que falta cadastrar, abra **Copiloto JR > Métricas** e veja **Dúv
 número de vezes **sem resposta** mostra o que as pessoas perguntaram e o Copiloto não encontrou. No
 celular, ele aparece embaixo de cada dúvida.
 
-## Como conectar ou reconectar o número
+## Números do WhatsApp
 
-Abra **Copiloto JR > Conexão** e veja a situação do número:
+Em **Copiloto JR > Números do WhatsApp** ficam os números da empresa, um por setor. A lista mostra quem responde e a
+situação de cada um. A permissão desta tela aparece como **Conexão do Copiloto**.
+
+Cada número tem um modo, no campo **Quem responde**:
+
+- **Só equipe:** o sistema só guarda as mensagens recebidas. As pessoas do setor respondem pelo próprio WhatsApp.
+- **Copiloto:** o Copiloto JR responde às mensagens.
+
+### Como cadastrar um número
+
+1. Toque em **Novo Número**.
+2. Informe o **Setor**, como Financeiro, e escolha **Quem responde**.
+3. Deixe o **Nome da instância** e o **Token da instância** em branco, a não ser que o time de suporte peça.
+4. Toque em **Cadastrar Número**.
+5. Na lista, abra a **Conexão** do número e leia o QR Code.
+
+Por enquanto, deixe só um número no modo **Copiloto**. Avise as pessoas do setor antes de conectar: quem tem a
+permissão **Conversas do WhatsApp** consegue ler as mensagens recebidas por todos os números.
+
+### Número padrão
+
+O número marcado como **Padrão** envia o aviso de carga ao motorista e o pedido de atendente. Ele não pode ser desativado
+nem passar para **Só equipe**. Para isso, escolha antes outro número ativo, no modo **Copiloto**, e use **Tornar padrão**.
+
+### Como desativar um número
+
+Na lista, abra as opções do número e toque em **Desativar**. A sessão do WhatsApp é encerrada e as mensagens já recebidas
+são mantidas. Para voltar a usar, toque em **Ativar** e leia um novo QR Code.
+
+## Como conectar ou reconectar um número
+
+Abra **Copiloto JR > Números do WhatsApp**, toque na **Conexão** do número e veja a situação:
 
 - **Conectado:** está tudo certo.
 - **Reconectando:** a conexão caiu e está voltando sozinha. Aguarde, sem ler o QR Code.
@@ -104,7 +135,7 @@ Abra **Copiloto JR > Conexão** e veja a situação do número:
   **Verificar novamente**. Se continuar, fale com o time de suporte.
 - **Não configurada:** falta preencher a integração. Veja [Integrações](/integracoes).
 
-Para ler o QR Code, tenha em mãos o celular com o número do Copiloto:
+Para ler o QR Code, tenha em mãos o celular com o número que será conectado:
 
 1. Toque em **Gerar QR Code**.
 2. No celular, abra o WhatsApp, toque em **Aparelhos conectados** e depois em **Conectar um aparelho**.
@@ -115,8 +146,8 @@ Se aparecer **O QR Code expirou**, toque em **Gerar novo código**.
 
 O QR Code dá acesso ao WhatsApp da empresa. Nunca tire foto nem envie o código para outra pessoa.
 
-O botão **Desconectar** faz o Copiloto parar de receber e enviar mensagens até que um novo QR Code seja
-lido. Use-o só quando quiser parar o Copiloto ou trocar o celular.
+O botão **Desconectar** faz o número parar de receber e enviar mensagens pelo sistema até que um novo QR Code
+seja lido. Use-o só quando quiser parar o número ou trocar o celular.
 
 ## Problemas comuns
 

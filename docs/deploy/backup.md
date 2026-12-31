@@ -250,7 +250,7 @@ O banco, o Redis e as sessões precisam ser da **mesma cópia**.
    docker compose up -d --no-deps evolution
    ```
 
-7. Em **Copiloto JR > Conexão**, veja se o número conectou. O WhatsApp pode recusar uma sessão antiga: nesse
+7. Em **Copiloto JR > Números do WhatsApp**, veja se o número conectou. O WhatsApp pode recusar uma sessão antiga: nesse
    caso, gere e leia um novo QR Code com o celular do chip.
 
 ### Arquivos e `.env`

@@ -2,6 +2,7 @@ require 'rails_helper'
 
 RSpec.describe CopilotConnectionsHelper do
   let(:manages) { true }
+  let(:instance) { build_stubbed(:evolution_instance) }
 
   before do
     allowed = manages
@@ -12,7 +13,7 @@ RSpec.describe CopilotConnectionsHelper do
   def status_text(status, since: nil)
     connection = Copilot::CheckConnectionCommand::Result.new(status:, qr_code: nil, since:)
 
-    Capybara.string(helper.copilot_connection_status(connection)).text.squish
+    Capybara.string(helper.copilot_connection_status(connection, instance)).text.squish
   end
 
   it 'shows the connection only when the server is configured' do
@@ -26,7 +27,7 @@ RSpec.describe CopilotConnectionsHelper do
     expect(status_text(:closed)).to include('Desconectado', 'Gerar QR Code')
     expect(status_text(:reconnecting)).to include('Reconectando', 'Verificar novamente')
     expect(status_text(:connecting)).to eq('Conectando ao WhatsApp…')
-    expect(Capybara.string(helper.copilot_connection_status(nil)).text).to include('Conexão indisponível', 'Verificar novamente')
+    expect(Capybara.string(helper.copilot_connection_status(nil, instance)).text).to include('Conexão indisponível', 'Verificar novamente')
   end
 
   it 'keeps watching only a connection that may change by itself' do
