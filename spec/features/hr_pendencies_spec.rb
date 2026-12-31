@@ -66,6 +66,24 @@ describe 'HR pendencies', :hr do
       expect(page).to have_no_text('FUNCIONÁRIO DE OUTRA')
     end
 
+    scenario 'opens the list of the last filter downwards over the modal', :js do
+      page.current_window.resize_to(1200, 480)
+      visit hr_pendencies_path
+      find(:link, href: '#filtersModal').click
+
+      within_modal('#filtersModal') { expect(page).to have_css('#area_type_select') }
+      expect_select2_over_modal('#area_type_select')
+    end
+
+    scenario 'opens the list of the last filter downwards over the modal on a phone screen', :js do
+      use_mobile_screen(width: 360, height: 480)
+      visit hr_pendencies_path
+      find(:link, href: '#filtersModal').click
+
+      within_modal('#filtersModal') { expect(page).to have_css('#area_type_select') }
+      expect_select2_over_modal('#area_type_select')
+    end
+
     scenario 'counts the employees of each pendency' do
       visit hr_pendencies_path
 

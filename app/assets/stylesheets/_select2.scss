@@ -85,9 +85,7 @@
 
 .select2-dropdown {
   display: none;
-  position: absolute;
-  left: 0;
-  right: 0;
+  position: fixed;
   z-index: 1060;
   overflow: hidden;
   background-color: var(--bs-body-bg);
@@ -98,6 +96,11 @@
   &.select2-dropdown--open {
     display: block;
   }
+}
+
+.select2-spacer {
+  flex-shrink: 0;
+  pointer-events: none;
 }
 
 .select2-search-box {
