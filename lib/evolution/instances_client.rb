@@ -8,10 +8,10 @@ module Evolution
     CREATED_SECRETS = [%w[hash], %w[qrcode code], %w[qrcode base64], %w[qrcode pairingCode]].freeze
 
     class << self
-      def for(tenant)
+      def for(instance)
         new(
-          api_key: Evolution.api_key(tenant), url: Evolution.url(tenant), instance_name: Evolution.instance_name(tenant),
-          instance_token: tenant.evolution_account.instance_token, webhook_token: tenant.evolution_account.webhook_token
+          api_key: Evolution.api_key(instance&.tenant), url: Evolution.url(instance&.tenant), instance_name: Evolution.instance_name(instance),
+          instance_token: instance.instance_token, webhook_token: instance.webhook_token
         )
       end
     end
@@ -39,7 +39,7 @@ module Evolution
     end
 
     def set_webhook(url:, events: WEBHOOK_EVENTS)
-      token = webhook_token.presence || raise(Evolution.missing_credential_error(:webhook_token))
+      token = webhook_token.presence || raise(Evolution.missing_credential_error(Instance, :webhook_token))
       body = Entity.serialize(
         WebhookRequest.new(enabled: true, url:, events:, by_events: false, base64: false, authorization: "Bearer #{token}"),
       )

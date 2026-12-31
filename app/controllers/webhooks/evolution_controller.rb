@@ -22,7 +22,7 @@ module Webhooks
 
     def authenticate
       authenticate_or_request_with_http_token do |token|
-        @account = ::Evolution::Account.for_webhook(token, instance_name: params[:instance].to_s)
+        @instance = ::Evolution::Instance.for_webhook(token, instance_name: params[:instance].to_s)
       end
     end
 
@@ -34,14 +34,14 @@ module Webhooks
       message = ::Evolution::ReceivedMessage.cast(payload)
       return unless message.private_conversation?
 
-      incoming_message = ::Whatsapp::EvolutionProvider.incoming_message(message, tenant_id: @account.tenant_id)
+      incoming_message = ::Whatsapp::EvolutionProvider.incoming_message(message, instance: @instance)
       ::Whatsapp::ReceiveMessageJob.perform_later(Entity.serialize(incoming_message))
     end
 
     def update_connection
       update = ::Evolution::ConnectionUpdate.cast(payload)
 
-      ::Evolution::UpdateConnectionJob.perform_later(@account, Entity.serialize(update.summary)) if update.status
+      ::Evolution::UpdateConnectionJob.perform_later(@instance.account, Entity.serialize(update.summary(@instance))) if update.status
     end
   end
 end

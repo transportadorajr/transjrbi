@@ -6,13 +6,13 @@ module Whatsapp
     delegate :connection, :qr_code, :disconnect, :media, :show_typing, to: :messaging_client
 
     class << self
-      def for(tenant)
-        new(tenant:)
+      def for(instance)
+        new(instance)
       end
     end
 
-    def initialize(tenant:)
-      @tenant = tenant
+    def initialize(instance)
+      @instance = instance
     end
 
     def provider
@@ -34,6 +34,7 @@ module Whatsapp
     def receive_message(incoming_message)
       Message.create_or_find_by!(tenant:, provider_type: provider, sender: incoming_message.sender, external_id: incoming_message.external_id) do |message|
         message.assign_attributes(
+          evolution_instance: instance,
           phone: incoming_message.phone,
           sender_name: incoming_message.sender_name,
           content_type: incoming_message.content_type,
@@ -45,19 +46,23 @@ module Whatsapp
 
     private
 
-    attr_reader :tenant
+    attr_reader :instance
+
+    def tenant
+      instance&.tenant
+    end
 
     def pending_message(phone:, text:, delivery_id:, first_delivery_id:)
       message = delivery_id ? Message.find_or_initialize_by(delivery_id:) : Message.new
       message.update!(
-        direction_type: :sent, tenant:, provider_type: provider, phone:, body: text, content_type: SENT_CONTENT_TYPE,
+        direction_type: :sent, origin_type: :system, tenant:, evolution_instance: instance, provider_type: provider, phone:, body: text, content_type: SENT_CONTENT_TYPE,
         sent_at: Time.current, status_type: :pending, error_message: nil, first_delivery_id:
       )
       message
     end
 
     def messaging_client
-      @messaging_client ||= EvolutionProvider.for(tenant)
+      @messaging_client ||= EvolutionProvider.for(instance)
     end
   end
 end

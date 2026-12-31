@@ -30,7 +30,7 @@ describe 'Copilot conversation', :app, :inline_jobs do
 
   context 'with the Evolution API and OpenAI accounts' do
     let!(:tenant) { create(:tenant) }
-    let!(:evolution_account) { create(:evolution_account, tenant:) }
+    let!(:evolution_instance) { create(:evolution_instance, tenant:) }
     let!(:open_ai_account) { create(:open_ai_account, tenant:) }
     let!(:send_request) do
       stub_request(:post, 'https://whatsapp.example.test/message/sendText/copiloto-jr')

@@ -1053,7 +1053,15 @@ pt-BR:
       evolution/account:
         url: URL da Evolution API
         api_key: Chave global da API
+      whatsapp/message:
+        evolution_instance: Número
+        origin_type: Origem
+      evolution/instance:
+        name: Nome do número
         instance_name: Nome da instância
+        mode_type: Quem responde
+        default_at: Número padrão desde
+        activated_at: Ativo desde
         instance_token: Token da instância
         webhook_token: Token do webhook
         connection_status_type: Situação da conexão
@@ -1211,6 +1219,10 @@ pt-BR:
             whatsapp_message:
               other_tenant: deve ser da mesma empresa da mensagem
             reply:
+              other_tenant: deve ser da mesma empresa da mensagem
+        whatsapp/message:
+          attributes:
+            evolution_instance:
               other_tenant: deve ser da mesma empresa da mensagem
         time_card:
           attributes:
@@ -2352,7 +2364,10 @@ pt-BR:
       precision_type:
         address: No endereço
         city: Aproximado (cidade)
-    evolution/account:
+    evolution/instance:
+      mode_type:
+        copilot: Copiloto
+        team: Só equipe
       connection_status_type:
         connecting: Conectando
         open: Conectado
@@ -2365,6 +2380,9 @@ pt-BR:
       direction_type:
         received: Recebida
         sent: Enviada
+      origin_type:
+        system: Sistema
+        device: Aparelho
       provider_type:
         evolution: Evolution API
       status_type:
@@ -7655,15 +7673,16 @@ pt-BR:
       last_position: Busca a última posição de um veículo. Com statusViagem true, traz também a viagem em andamento.
       position_history: Lista o histórico de posições de um veículo entre duas datas.
   evolution:
+    default_instance: Copiloto JR
     errors:
       missing_credential: 'Configuração da Evolution API incompleta: falta %{key}. Configure a integração no menu Integrações.'
       unauthorized: A Evolution API recusou a chave de acesso (HTTP 401).
       rejected: 'A Evolution API recusou a requisição em %{path} (HTTP %{status}): %{message}'
-      unknown_instance_token: 'A instância %{name} já existe na Evolution API, mas o token dela não está na conta. Informe o token da instância ou apague-a no manager.'
+      unknown_instance_token: 'A instância %{name} já existe na Evolution API, mas o token dela não está no JR BI. Informe o token da instância ou apague-a no manager.'
       request_failed: 'A requisição para a Evolution API em %{path} falhou: %{reason}.'
-      connection_closed: 'O WhatsApp da instância %{instance} da %{tenant} foi desconectado (motivo %{reason}) e não volta sozinho: leia o QR Code de novo.'
-      still_reconnecting: 'O WhatsApp da instância %{instance} da %{tenant} caiu em %{since} e ainda não conseguiu reconectar.'
-      unhealthy: 'A Evolution API da instância %{instance} da %{tenant} não responde como esperado desde %{since}. %{reason}'
+      connection_closed: 'O WhatsApp do número %{number} (instância %{instance}) da %{tenant} foi desconectado (motivo %{reason}) e não volta sozinho: leia o QR Code de novo.'
+      still_reconnecting: 'O WhatsApp do número %{number} (instância %{instance}) da %{tenant} caiu em %{since} e ainda não conseguiu reconectar.'
+      unhealthy: 'A Evolution API do número %{number} (instância %{instance}) da %{tenant} não responde como esperado desde %{since}. %{reason}'
   tomtom:
     errors:
       missing_api_key: 'Configuração do TomTom incompleta: falta a chave da API. Configure a integração no menu Integrações.'

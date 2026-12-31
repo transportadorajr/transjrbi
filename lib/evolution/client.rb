@@ -10,8 +10,8 @@ module Evolution
     QR_CODE_SECRETS = %w[code base64 pairingCode].freeze
 
     class << self
-      def for(tenant)
-        new(api_key: Evolution.instance_token(tenant), url: Evolution.url(tenant), instance_name: Evolution.instance_name(tenant))
+      def for(instance)
+        new(api_key: Evolution.instance_token(instance), url: Evolution.url(instance.tenant), instance_name: Evolution.instance_name(instance))
       end
     end
 

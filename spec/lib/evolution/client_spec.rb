@@ -17,34 +17,32 @@ RSpec.describe Evolution::Client do
   end
 
   describe '.for' do
-    context 'with a configured account' do
-      let!(:account) { create(:evolution_account) }
+    context 'with a provisioned instance' do
+      let!(:instance) { create(:evolution_instance) }
 
-      it 'uses the URL, the instance and the instance token of the account' do
+      it 'uses the URL, the name and the token of the instance' do
         stub_request(:get, state_url).to_return(status: 200, body: { instance: { instanceName: 'copiloto-jr', state: 'open' } }.to_json)
 
-        described_class.for(account.tenant).connection_state
+        described_class.for(instance).connection_state
 
         expect(WebMock).to have_requested(:get, state_url).with(headers: { 'apikey' => 'instance-token' }).once
       end
     end
 
-    context 'without an account' do
-      let!(:tenant) { create(:tenant) }
-
+    context 'without an instance' do
       it 'raises a configuration error' do
-        expect { described_class.for(tenant) }.to raise_error(Evolution::ConfigurationError) { |error|
+        expect { described_class.for(nil) }.to raise_error(Evolution::ConfigurationError) { |error|
           expect(error).to be_a(Whatsapp::ConfigurationError)
           expect(error.message).to eq('Configuração da Evolution API incompleta: falta Token da instância. Configure a integração no menu Integrações.')
         }
       end
     end
 
-    context 'with an account whose instance was not created yet' do
-      let!(:account) { create(:evolution_account, instance_token: nil) }
+    context 'with an instance not created yet on the API' do
+      let!(:instance) { create(:evolution_instance, instance_token: nil) }
 
       it 'raises a configuration error' do
-        expect { described_class.for(account.tenant) }.to raise_error(Evolution::ConfigurationError, /Token da instância/)
+        expect { described_class.for(instance) }.to raise_error(Evolution::ConfigurationError, /Token da instância/)
       end
     end
   end

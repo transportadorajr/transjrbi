@@ -72,7 +72,7 @@ describe 'Cargo shipment forwardings' do
     end
 
     context 'when the driver has a contact of the Copiloto' do
-      let!(:account) { create(:evolution_account, tenant:) }
+      let!(:instance) { create(:evolution_instance, tenant:) }
       let!(:contact) { create(:copilot_contact, tenant:, employee: carioca, phone: '44999990001') }
 
       scenario 'warns the driver by WhatsApp when the shipment is forwarded and when it is canceled' do

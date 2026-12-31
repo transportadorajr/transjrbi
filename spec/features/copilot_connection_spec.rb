@@ -30,7 +30,7 @@ describe 'Copiloto connection' do
   end
 
   context 'without the Evolution API configured', :app do
-    let!(:other_account) { create(:evolution_account, url: api_url) }
+    let!(:other_instance) { create(:evolution_instance, url: api_url) }
 
     before { login_as(owner, scope: :user) }
 
@@ -58,7 +58,7 @@ describe 'Copiloto connection' do
   end
 
   context 'without an instance', :app do
-    let!(:account) { create(:evolution_account, tenant:, url: api_url, instance_name: nil, instance_token: nil, webhook_token: nil) }
+    let!(:instance) { create(:evolution_instance, tenant:, url: api_url, instance_token: nil, webhook_token: nil) }
 
     before do
       stub_request(:get, state_url).to_return(status: 404, body: { error: 'Not Found' }.to_json)
@@ -78,7 +78,7 @@ describe 'Copiloto connection' do
 
       expect(page).to have_css('img.whatsapp-qr-code')
       expect(page.evaluate_script('document.documentElement.scrollWidth <= window.innerWidth')).to be(true)
-      expect(account.reload).to have_attributes(instance_name: 'copiloto-jr', instance_token: be_present, webhook_token: be_present)
+      expect(instance.reload).to have_attributes(instance_name: 'copiloto-jr', instance_token: be_present, webhook_token: be_present)
       expect(WebMock).to have_requested(:post, create_url).once
       expect(WebMock).to have_requested(:post, webhook_url).once
 
@@ -90,8 +90,8 @@ describe 'Copiloto connection' do
   end
 
   context 'with an instance', :app do
-    let!(:account) do
-      create(:evolution_account, tenant:, url: api_url, connection_status_type: :open, connection_changed_at: Time.zone.local(2026, 12, 20, 8))
+    let!(:instance) do
+      create(:evolution_instance, tenant:, url: api_url, connection_status_type: :open, connection_changed_at: Time.zone.local(2026, 12, 20, 8))
     end
 
     before { login_as(owner, scope: :user) }
@@ -119,7 +119,7 @@ describe 'Copiloto connection' do
       expect(page).to have_text('Número do Copiloto desconectado com sucesso.')
       expect(page).to have_button('Gerar QR Code')
       expect(page.evaluate_script('document.documentElement.scrollWidth <= window.innerWidth')).to be(true)
-      expect(account.reload).to have_attributes(connection_status_type: 'closed', instance_token: 'instance-token')
+      expect(instance.reload).to have_attributes(connection_status_type: 'closed', instance_token: 'instance-token')
       expect(WebMock).to have_requested(:delete, logout_url).once
     end
 
@@ -141,7 +141,7 @@ describe 'Copiloto connection' do
       page.driver.submit :delete, copilot_connection_path, {}
 
       expect(page).to have_text('Não foi possível desconectar o número do Copiloto.')
-      expect(account.reload).to be_connection_open
+      expect(instance.reload).to be_connection_open
     end
 
     scenario 'offers a new QR code when the number is disconnected, without starting the connection by itself' do
@@ -187,7 +187,7 @@ describe 'Copiloto connection' do
   end
 
   context 'with a lost connection being restored', :app do
-    let!(:account) { create(:evolution_account, tenant:, url: api_url, connection_status_type: :connecting, connection_lost_at: Time.current) }
+    let!(:instance) { create(:evolution_instance, tenant:, url: api_url, connection_status_type: :connecting, connection_lost_at: Time.current) }
 
     before do
       stub_state('connecting')
@@ -204,7 +204,7 @@ describe 'Copiloto connection' do
   end
 
   context 'when an operator can only read', :app do
-    let!(:account) { create(:evolution_account, tenant:, url: api_url) }
+    let!(:instance) { create(:evolution_instance, tenant:, url: api_url) }
     let!(:operator) { create(:user, tenant:) }
 
     before do
@@ -238,7 +238,7 @@ describe 'Copiloto connection' do
   end
 
   context 'when an operator can only read a connected number', :app do
-    let!(:account) { create(:evolution_account, tenant:, url: api_url, connection_status_type: :open) }
+    let!(:instance) { create(:evolution_instance, tenant:, url: api_url, connection_status_type: :open) }
     let!(:operator) { create(:user, tenant:) }
 
     before do

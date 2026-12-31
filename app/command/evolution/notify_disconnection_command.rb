@@ -3,13 +3,13 @@ module Evolution
     SOURCE = 'evolution.connection'.freeze
 
     class << self
-      def call(account, reason: nil)
-        new(account, reason:).call
+      def call(instance, reason: nil)
+        new(instance, reason:).call
       end
     end
 
-    def initialize(account, reason: nil)
-      @account = account
+    def initialize(instance, reason: nil)
+      @instance = instance
       @reason = reason
     end
 
@@ -18,20 +18,20 @@ module Evolution
       failure.set_backtrace(caller)
 
       Rails.logger.error("[Evolution] #{failure.message}")
-      Discord::NotifyErrorCommand.call(failure, handled: false, context: { tenant_id: account.tenant_id }, source: SOURCE) if Discord.enabled?
+      Discord::NotifyErrorCommand.call(failure, handled: false, context: { tenant_id: instance.tenant_id }, source: SOURCE) if Discord.enabled?
 
       failure
     end
 
     private
 
-    attr_reader :account, :reason
+    attr_reader :instance, :reason
 
     def message
-      names = { instance: account.instance_name, tenant: account.tenant.trade_name }
-      return I18n.t('evolution.errors.connection_closed', **names, reason: reason.presence || '-') if account.connection_closed?
+      names = { number: instance.name, instance: instance.instance_name, tenant: instance.tenant.trade_name }
+      return I18n.t('evolution.errors.connection_closed', **names, reason: reason.presence || '-') if instance.connection_closed?
 
-      I18n.t('evolution.errors.still_reconnecting', **names, since: I18n.l(account.connection_lost_at, format: :short))
+      I18n.t('evolution.errors.still_reconnecting', **names, since: I18n.l(instance.connection_lost_at, format: :short))
     end
   end
 end

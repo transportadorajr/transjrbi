@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_30_144019) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_30_235457) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -40,6 +40,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_144019) do
   create_enum "empty_leg_review_decision_type", ["confirmed", "disregarded"]
   create_enum "empty_leg_status_type", ["calculated", "unlocated", "unrouted"]
   create_enum "evolution_account_connection_status_type", ["connecting", "open", "closed"]
+  create_enum "evolution_instance_mode_type", ["copilot", "team"]
   create_enum "freight_expense_kind_type", ["commission", "tonnage", "insurance", "tarp_lining", "fuel", "advance_icms", "third_party_freight", "anticipation", "employer_inss"]
   create_enum "holiday_kind_type", ["holiday", "bridge_day", "optional"]
   create_enum "holiday_scope_type", ["national", "state", "municipal"]
@@ -69,6 +70,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_144019) do
   create_enum "vehicle_stop_source_type", ["tracker", "manual"]
   create_enum "weekday_type", ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday"]
   create_enum "whatsapp_message_direction_type", ["received", "sent"]
+  create_enum "whatsapp_message_origin_type", ["system", "device"]
   create_enum "whatsapp_message_provider_type", ["river_whatsapp", "evolution"]
   create_enum "whatsapp_message_status_type", ["pending", "sent", "failed", "unknown"]
   create_enum "work_schedule_day_kind_type", ["day_off", "leave"]
@@ -1022,6 +1024,27 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_144019) do
     t.datetime "health_failed_at"
     t.datetime "health_notified_at"
     t.index ["tenant_id"], name: "index_evolution_accounts_on_tenant_id", unique: true
+  end
+
+  create_table "evolution_instances", force: :cascade do |t|
+    t.bigint "tenant_id", null: false
+    t.string "name", null: false
+    t.string "instance_name", null: false
+    t.enum "mode_type", default: "team", null: false, enum_type: "evolution_instance_mode_type"
+    t.datetime "default_at"
+    t.datetime "activated_at", default: -> { "CURRENT_TIMESTAMP" }
+    t.text "instance_token"
+    t.text "webhook_token"
+    t.enum "connection_status_type", enum_type: "evolution_account_connection_status_type"
+    t.datetime "connection_changed_at"
+    t.datetime "connection_lost_at"
+    t.datetime "connection_reported_at"
+    t.datetime "health_failed_at"
+    t.datetime "health_notified_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["tenant_id", "instance_name"], name: "index_evolution_instances_on_tenant_id_and_instance_name", unique: true
+    t.index ["tenant_id"], name: "index_evolution_instances_on_default_of_tenant", unique: true, where: "(default_at IS NOT NULL)"
   end
 
   create_table "excluded_drivers", force: :cascade do |t|
@@ -2100,11 +2123,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_144019) do
     t.text "error_message"
     t.string "delivery_id"
     t.string "first_delivery_id"
+    t.bigint "evolution_instance_id"
+    t.enum "origin_type", enum_type: "whatsapp_message_origin_type"
     t.index ["delivery_id"], name: "index_whatsapp_messages_on_delivery_id", unique: true, where: "(delivery_id IS NOT NULL)"
     t.index ["device_id"], name: "index_whatsapp_messages_on_device_id"
+    t.index ["evolution_instance_id"], name: "index_whatsapp_messages_on_evolution_instance_id"
     t.index ["first_delivery_id"], name: "index_whatsapp_messages_on_first_delivery_id"
     t.index ["phone"], name: "index_whatsapp_messages_on_phone"
     t.index ["sent_at"], name: "index_whatsapp_messages_on_sent_at"
+    t.index ["tenant_id", "evolution_instance_id", "sender", "external_id"], name: "index_whatsapp_messages_on_instance_sender_and_external_id", unique: true, where: "((external_id IS NOT NULL) AND (provider_type = 'evolution'::whatsapp_message_provider_type))", nulls_not_distinct: true
     t.index ["tenant_id", "sender", "external_id"], name: "index_whatsapp_messages_on_tenant_sender_and_external_id", unique: true, where: "((external_id IS NOT NULL) AND (provider_type = 'evolution'::whatsapp_message_provider_type))", nulls_not_distinct: true
     t.index ["tenant_id"], name: "index_whatsapp_messages_on_tenant_id"
   end
@@ -2222,6 +2249,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_144019) do
   add_foreign_key "empty_legs", "road_routes"
   add_foreign_key "empty_legs", "tenants"
   add_foreign_key "evolution_accounts", "tenants"
+  add_foreign_key "evolution_instances", "tenants"
   add_foreign_key "excluded_drivers", "tenants"
   add_foreign_key "excluded_issuers", "tenants"
   add_foreign_key "export_plants", "customer_groups"
@@ -2333,6 +2361,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_144019) do
   add_foreign_key "vehicle_stops", "users", column: "adjusted_by_id", on_delete: :nullify
   add_foreign_key "whatsapp_devices", "tenants"
   add_foreign_key "whatsapp_devices", "users"
+  add_foreign_key "whatsapp_messages", "evolution_instances"
   add_foreign_key "whatsapp_messages", "tenants"
   add_foreign_key "whatsapp_messages", "whatsapp_devices", column: "device_id"
   add_foreign_key "work_schedule_days", "cities", on_delete: :nullify

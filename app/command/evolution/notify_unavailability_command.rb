@@ -3,13 +3,13 @@ module Evolution
     SOURCE = 'evolution.health'.freeze
 
     class << self
-      def call(account, reason:)
-        new(account, reason:).call
+      def call(instance, reason:)
+        new(instance, reason:).call
       end
     end
 
-    def initialize(account, reason:)
-      @account = account
+    def initialize(instance, reason:)
+      @instance = instance
       @reason = reason
     end
 
@@ -18,19 +18,20 @@ module Evolution
       failure.set_backtrace(caller)
 
       Rails.logger.error("[Evolution] #{failure.message}")
-      Discord::NotifyErrorCommand.call(failure, handled: false, context: { tenant_id: account.tenant_id }, source: SOURCE) if Discord.enabled?
+      Discord::NotifyErrorCommand.call(failure, handled: false, context: { tenant_id: instance.tenant_id }, source: SOURCE) if Discord.enabled?
 
       failure
     end
 
     private
 
-    attr_reader :account, :reason
+    attr_reader :instance, :reason
 
     def message
       I18n.t(
         'evolution.errors.unhealthy',
-        instance: account.instance_name, tenant: account.tenant.trade_name, since: I18n.l(account.health_failed_at, format: :short), reason:,
+        number: instance.name, instance: instance.instance_name, tenant: instance.tenant.trade_name,
+        since: I18n.l(instance.health_failed_at, format: :short), reason:
       )
     end
   end

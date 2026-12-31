@@ -33,6 +33,10 @@ class IntegrationAccountForm < BaseForm
     @account ||= self.class.account_class.find_or_initialize_by(tenant:)
   end
 
+  def stored?(attribute)
+    account.public_send(attribute).present?
+  end
+
   def submit
     account.update!(plain_values.merge(secret_values))
   end

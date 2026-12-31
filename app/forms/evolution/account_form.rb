@@ -1,5 +1,6 @@
 module Evolution
   class AccountForm < IntegrationAccountForm
+    INSTANCE_ATTRIBUTES = %i[instance_name instance_token].freeze
     INSTANCE_STATE = %i[instance_token connection_status_type connection_changed_at connection_lost_at connection_reported_at].freeze
 
     attribute :url, :string
@@ -17,28 +18,45 @@ module Evolution
       end
 
       def plain_attributes
-        %i[url instance_name]
+        %i[url]
       end
 
       def secret_attributes
-        %i[api_key instance_token]
+        %i[api_key]
+      end
+
+      def permitted_attributes
+        super + INSTANCE_ATTRIBUTES
+      end
+
+      def for_tenant(tenant)
+        super.tap { |form| form.instance_name = Instance.default_for(tenant)&.instance_name }
       end
     end
 
-    def submit
-      account.assign_attributes(INSTANCE_STATE.index_with(nil)) if instance_changed?
+    def instance
+      @instance ||= Instance.find_or_build_default(tenant)
+    end
 
-      super
+    def stored?(attribute)
+      INSTANCE_ATTRIBUTES.include?(attribute) ? instance.public_send(attribute).present? : super
+    end
+
+    def submit
+      account.transaction do
+        super
+        save_instance
+      end
     end
 
     private
 
-    def plain_values
-      super.merge(instance_name: instance_name.presence || ProvisionInstanceCommand::DEFAULT_INSTANCE_NAME)
-    end
+    def save_instance
+      instance.instance_name = instance_name.presence || Instance::DEFAULT_INSTANCE_NAME
+      instance.assign_attributes(INSTANCE_STATE.index_with(nil)) if instance.persisted? && instance.instance_name_changed?
+      instance.instance_token = instance_token if instance_token.present?
 
-    def instance_changed?
-      account.instance_name.present? && account.instance_name != plain_values[:instance_name]
+      instance.save!
     end
 
     def api_key_must_be_present

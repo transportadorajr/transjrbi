@@ -12,23 +12,23 @@ module Evolution
     end
 
     def url(tenant)
-      credential(tenant, :url)
+      credential(Account, tenant&.evolution_account, :url)
     end
 
     def api_key(tenant)
-      credential(tenant, :api_key)
+      credential(Account, tenant&.evolution_account, :api_key)
     end
 
-    def instance_name(tenant)
-      credential(tenant, :instance_name)
+    def instance_name(instance)
+      credential(Instance, instance, :instance_name)
     end
 
-    def instance_token(tenant)
-      credential(tenant, :instance_token)
+    def instance_token(instance)
+      credential(Instance, instance, :instance_token)
     end
 
-    def missing_credential_error(key)
-      ConfigurationError.new(I18n.t('evolution.errors.missing_credential', key: Account.human_attribute_name(key)))
+    def missing_credential_error(model, key)
+      ConfigurationError.new(I18n.t('evolution.errors.missing_credential', key: model.human_attribute_name(key)))
     end
 
     def table_name_prefix
@@ -37,8 +37,8 @@ module Evolution
 
     private
 
-    def credential(tenant, key)
-      tenant&.evolution_account&.public_send(key).presence || raise(missing_credential_error(key))
+    def credential(model, record, key)
+      record&.public_send(key).presence || raise(missing_credential_error(model, key))
     end
   end
 end

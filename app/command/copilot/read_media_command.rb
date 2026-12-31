@@ -47,7 +47,7 @@ module Copilot
     end
 
     def media
-      @media ||= Whatsapp::Adapter.for(tenant).media(whatsapp_message.external_id)
+      @media ||= Whatsapp::Adapter.for(whatsapp_message.instance).media(whatsapp_message.external_id)
     end
 
     def refused?(error)

@@ -249,7 +249,7 @@ RSpec.describe CargoShipment do
   end
 
   describe '#driver_unreachable?' do
-    let!(:account) { create(:evolution_account, tenant:, connection_status_type: 'open') }
+    let!(:instance) { create(:evolution_instance, tenant:, connection_status_type: 'open') }
     let!(:driver) { create(:employee, tenant:, legal_id: nil, driver: create(:driver, tenant:)) }
     let!(:contact) { create(:copilot_contact, tenant:, employee: driver) }
     let!(:shipment) { create(:cargo_shipment, tenant:, origin_city: maringa, employee: driver, loading_on: Date.current) }
@@ -259,10 +259,10 @@ RSpec.describe CargoShipment do
     end
 
     it 'is true when the WhatsApp is disconnected or the contact is deactivated, even for a canceled shipment' do
-      account.update!(connection_status_type: 'closed')
+      instance.update!(connection_status_type: 'closed')
       expect(shipment).to be_driver_unreachable
 
-      account.update!(connection_status_type: 'open')
+      instance.update!(connection_status_type: 'open')
       contact.update!(activated: false)
       shipment.validate_cancel(reason_type: 'customer_request')
       expect(shipment).to be_driver_unreachable

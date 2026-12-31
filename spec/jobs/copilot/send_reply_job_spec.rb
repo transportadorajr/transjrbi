@@ -29,7 +29,7 @@ RSpec.describe Copilot::SendReplyJob do
 
   context 'with the Evolution API out of the air' do
     before do
-      create(:evolution_account, tenant: whatsapp_message.tenant)
+      create(:evolution_instance, tenant: whatsapp_message.tenant)
       stub_request(:post, %r{\Ahttps://whatsapp.example.test/}).to_return(status: 503)
     end
 

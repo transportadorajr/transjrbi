@@ -44,7 +44,7 @@ module ThirdPartyReturnsHelper
   def third_party_return_paid(document)
     return tax_money(document.paid) unless document.pending?
 
-    safe_join([tax_money(document.paid), status_badge(t('third_party_returns.show.pending_badge'), kind: :warning)], ' ')
+    safe_join([tag.span(tax_money(document.paid), class: 'd-block'), third_party_return_warning_badge(:pending_badge)], ' ')
   end
 
   def third_party_return_notice(dashboard)
@@ -64,9 +64,7 @@ module ThirdPartyReturnsHelper
   end
 
   def third_party_return_missing_guide_badge(document)
-    return unless document.missing_guide?
-
-    status_badge(tag.span(t('third_party_returns.show.missing_guide_badge'), class: 'text-wrap'), kind: :warning)
+    third_party_return_warning_badge(:missing_guide_badge) if document.missing_guide?
   end
 
   def third_party_return_sortable_header(column, **)
@@ -83,6 +81,10 @@ module ThirdPartyReturnsHelper
   end
 
   private
+
+  def third_party_return_warning_badge(key)
+    status_badge(tag.span(t(key, scope: 'third_party_returns.show'), class: 'text-wrap'), kind: :warning)
+  end
 
   def third_party_return_missing_guides(documents)
     numbers = safe_join(documents.map { |document| third_party_return_missing_guide_number(document) }, ', ')

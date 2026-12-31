@@ -5,8 +5,8 @@ module Evolution
     after_discard { |_job, error| Rails.error.report(error, severity: :error) }
 
     def perform
-      Account.where.not(instance_token: nil).preload(:tenant).find_each do |account|
-        Rails.error.handle(severity: :error, context: { tenant_id: account.tenant_id }) { CheckHealthCommand.call(account) }
+      Instance.activated.where.not(instance_token: nil).preload(tenant: :evolution_account).find_each do |instance|
+        Rails.error.handle(severity: :error, context: { tenant_id: instance.tenant_id }) { CheckHealthCommand.call(instance) }
       end
     end
   end

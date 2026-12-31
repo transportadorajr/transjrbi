@@ -4,9 +4,9 @@ module Copilot
       authorize!(:read, :copilot_connection)
       no_store
 
-      return unless current_tenant.evolution_account&.server_configured?
+      return unless current_tenant.evolution_account&.configured?
 
-      @connection = CheckConnectionCommand.call(current_tenant, qr_code: can?(:update, :copilot_connection))
+      @connection = CheckConnectionCommand.call(Evolution::Instance.default_for(current_tenant), qr_code: can?(:update, :copilot_connection))
     rescue Whatsapp::Error => e
       Rails.error.report(e)
     end

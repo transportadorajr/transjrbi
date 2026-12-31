@@ -1,54 +1,48 @@
 module Evolution
   class ProvisionInstanceCommand
-    DEFAULT_INSTANCE_NAME = 'copiloto-jr'.freeze
     NAME_IN_USE = 403
 
     class << self
-      def call(tenant)
-        new(tenant).call
+      def call(instance)
+        new(instance).call
       end
     end
 
-    def initialize(tenant)
-      @tenant = tenant
+    def initialize(instance)
+      @instance = instance
     end
 
     def call
       require_server_access
-      account.update!(instance_name: DEFAULT_INSTANCE_NAME) if account.instance_name.blank?
 
       created = client.exists?
       save_tokens(created:)
       create_instance unless created
       client.set_webhook(url: webhook_url)
 
-      account
+      instance
     end
 
     private
 
-    attr_reader :tenant
-
-    def account
-      tenant.evolution_account
-    end
+    attr_reader :instance
 
     def require_server_access
-      Evolution.url(tenant)
-      Evolution.api_key(tenant)
+      Evolution.url(instance&.tenant)
+      Evolution.api_key(instance&.tenant)
     end
 
     def client
-      InstancesClient.for(tenant)
+      InstancesClient.for(instance)
     end
 
     def save_tokens(created:)
-      account.with_lock do
-        raise ConfigurationError, I18n.t('evolution.errors.unknown_instance_token', name: account.instance_name) if created && account.instance_token.blank?
+      instance.with_lock do
+        raise ConfigurationError, I18n.t('evolution.errors.unknown_instance_token', name: instance.instance_name) if created && instance.instance_token.blank?
 
-        account.update!(
-          instance_token: account.instance_token.presence || SecureRandom.hex(32),
-          webhook_token: account.webhook_token.presence || SecureRandom.hex(32),
+        instance.update!(
+          instance_token: instance.instance_token.presence || SecureRandom.hex(32),
+          webhook_token: instance.webhook_token.presence || SecureRandom.hex(32),
         )
       end
     end

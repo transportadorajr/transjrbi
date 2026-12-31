@@ -23,24 +23,22 @@ RSpec.describe Evolution::InstancesClient do
   end
 
   describe '.for' do
-    context 'with a configured account' do
-      let!(:account) { create(:evolution_account) }
+    context 'with an instance' do
+      let!(:instance) { create(:evolution_instance) }
 
-      it 'uses the global key, the URL and the instance of the account' do
+      it 'uses the global key, the URL and the name of the instance' do
         stub_request(:post, create_url).to_return(status: 201, body: created_payload.to_json)
 
-        described_class.for(account.tenant).create
+        described_class.for(instance).create
 
         expect(WebMock).to have_requested(:post, create_url)
           .with(body: hash_including(instanceName: 'copiloto-jr'), headers: { 'apikey' => 'global-api-key' }).once
       end
     end
 
-    context 'without an account' do
-      let!(:tenant) { create(:tenant) }
-
+    context 'without an instance' do
       it 'raises a configuration error' do
-        expect { described_class.for(tenant) }.to raise_error(Evolution::ConfigurationError, /Chave global da API/)
+        expect { described_class.for(nil) }.to raise_error(Evolution::ConfigurationError, /Chave global da API/)
       end
     end
   end
@@ -171,7 +169,7 @@ RSpec.describe Evolution::InstancesClient do
       expect(Admin::HttpRequest.last.attributes.to_json).not_to match(/global-api-key|webhook-token/)
     end
 
-    it 'raises a configuration error without calling the API when the account has no webhook token' do
+    it 'raises a configuration error without calling the API when the instance has no webhook token' do
       client = described_class.new(api_key: 'global-api-key', url: 'https://whatsapp.example.test', instance_name: 'copiloto-jr')
 
       expect { client.set_webhook(url: 'https://app.example.test/webhooks/evolution') }.to raise_error(Evolution::ConfigurationError, /Token do webhook/)

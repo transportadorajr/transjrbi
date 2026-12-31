@@ -4,62 +4,62 @@ module Evolution
     SETTLING_PERIOD = 1.minute
 
     class << self
-      def call(account)
-        new(account).call
+      def call(instance)
+        new(instance).call
       end
     end
 
-    def initialize(account)
-      @account = account
+    def initialize(instance)
+      @instance = instance
       @checked_at = Time.current
     end
 
     def call
-      return unless account.configured? && account.instance_token.present?
+      return unless instance.provisioned?
 
       status = adapter.connection.status
       recover
       fix_connection(status)
     rescue Whatsapp::RequestError => e
-      NotifyUnavailabilityCommand.call(account, reason: e.message) if register_failure
+      NotifyUnavailabilityCommand.call(instance, reason: e.message) if register_failure
     end
 
     private
 
-    attr_reader :account, :checked_at
+    attr_reader :instance, :checked_at
 
     def adapter
-      Whatsapp::Adapter.for(account.tenant)
+      Whatsapp::Adapter.for(instance)
     end
 
     def recover
-      account.update!(health_failed_at: nil, health_notified_at: nil) if account.health_failed_at
+      instance.update!(health_failed_at: nil, health_notified_at: nil) if instance.health_failed_at
     end
 
     def register_failure
-      account.with_lock do
-        account.health_failed_at ||= checked_at
-        notify = account.health_notified_at.nil? && account.health_failed_at <= TOLERANCE.before(checked_at)
-        account.health_notified_at = checked_at if notify
-        account.save!
+      instance.with_lock do
+        instance.health_failed_at ||= checked_at
+        notify = instance.health_notified_at.nil? && instance.health_failed_at <= TOLERANCE.before(checked_at)
+        instance.health_notified_at = checked_at if notify
+        instance.save!
 
         notify
       end
     end
 
     def fix_connection(status)
-      account.reload
+      instance.reload
       return if status == recorded_status || recently_changed?
 
-      UpdateConnectionCommand.call(account, Entity.serialize(ConnectionUpdate.new(state: status, reported_at: checked_at)))
+      UpdateConnectionCommand.call(instance, Entity.serialize(ConnectionUpdate.new(state: status, reported_at: checked_at)))
     end
 
     def recorded_status
-      account.connection_status_type&.to_sym || :closed
+      instance.connection_status_type&.to_sym || :closed
     end
 
     def recently_changed?
-      account.connection_changed_at.present? && account.connection_changed_at > SETTLING_PERIOD.before(checked_at)
+      instance.connection_changed_at.present? && instance.connection_changed_at > SETTLING_PERIOD.before(checked_at)
     end
   end
 end

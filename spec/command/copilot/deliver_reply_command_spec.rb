@@ -1,8 +1,8 @@
 require 'rails_helper'
 
 RSpec.describe Copilot::DeliverReplyCommand do
-  let!(:account) { create(:evolution_account) }
-  let!(:whatsapp_message) { create(:whatsapp_message, tenant: account.tenant, provider_type: :evolution) }
+  let!(:instance) { create(:evolution_instance) }
+  let!(:whatsapp_message) { create(:whatsapp_message, tenant: instance.tenant, provider_type: :evolution) }
   let(:presence_url) { 'https://whatsapp.example.test/chat/sendPresence/copiloto-jr' }
   let(:send_url) { 'https://whatsapp.example.test/message/sendText/copiloto-jr' }
   let(:parts) { ['a' * 400, 'b' * 400, 'c' * 400] }
@@ -53,6 +53,27 @@ RSpec.describe Copilot::DeliverReplyCommand do
 
     expect(Whatsapp::Message.sent.order(:id).pluck(:status_type)).to eq(%w[sent sent sent])
     expect(calls.count([:text, parts[0]])).to eq(1)
+  end
+
+  context 'with a message received by another number of the tenant' do
+    let!(:other_instance) do
+      create(:evolution_instance, tenant: instance.tenant, name: 'Motoristas', instance_name: 'motoristas', default_at: nil, instance_token: 'drivers-token')
+    end
+    let(:other_send_url) { 'https://whatsapp.example.test/message/sendText/motoristas' }
+
+    before do
+      whatsapp_message.update!(evolution_instance: other_instance)
+      stub_request(:post, 'https://whatsapp.example.test/chat/sendPresence/motoristas').to_return(status: 201, body: '{}')
+      stub_request(:post, other_send_url).to_return(status: 201, body: { key: { id: 'BAE5' } }.to_json)
+    end
+
+    it 'answers through the number the contact wrote to' do
+      deliver('Oi!')
+
+      expect(WebMock).to have_requested(:post, other_send_url).with(headers: { 'apikey' => 'drivers-token' }).once
+      expect(Whatsapp::Message.sent.sole).to have_attributes(evolution_instance: other_instance, status_type: 'sent')
+      expect(calls).to be_empty
+    end
   end
 
   it 'sends the reply even when the typing fails' do

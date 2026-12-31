@@ -1,9 +1,9 @@
 require 'rails_helper'
 
 RSpec.describe Whatsapp::Adapter do
-  let!(:account) { create(:evolution_account) }
-  let(:tenant) { account.tenant }
-  let(:adapter) { described_class.for(tenant) }
+  let!(:instance) { create(:evolution_instance) }
+  let(:tenant) { instance.tenant }
+  let(:adapter) { described_class.for(instance) }
 
   describe '#send_message' do
     let(:send_url) { 'https://whatsapp.example.test/message/sendText/copiloto-jr' }
@@ -20,7 +20,7 @@ RSpec.describe Whatsapp::Adapter do
         expect { expect(send_message).to have_attributes(success: true, external_id: 'BAE5F2A1') }.to change(Whatsapp::Message.sent, :count).by(1)
 
         expect(Whatsapp::Message.last).to have_attributes(
-          tenant:, provider_type: 'evolution', status_type: 'sent', external_id: 'BAE5F2A1', phone: '5511999999999', body: 'Olá!',
+          tenant:, evolution_instance: instance, origin_type: 'system', provider_type: 'evolution', status_type: 'sent', external_id: 'BAE5F2A1', phone: '5511999999999', body: 'Olá!',
           content_type: 'conversation', error_message: nil, sent_at: Time.current
         )
       end
@@ -62,11 +62,11 @@ RSpec.describe Whatsapp::Adapter do
       expect(Whatsapp::Message.last).to have_attributes(status_type: 'sent', error_message: nil)
     end
 
-    context 'with a tenant without the account' do
-      let!(:other_tenant) { create(:tenant) }
+    context 'with a number whose instance was not created yet' do
+      let!(:other_instance) { create(:evolution_instance, instance_token: nil) }
 
-      it 'refuses to send the message, as it does without a tenant' do
-        [other_tenant, nil].each do |sender|
+      it 'refuses to send the message, as it does without a number' do
+        [other_instance, nil].each do |sender|
           expect { described_class.for(sender).send_message(phone: '5511999999999', text: 'Olá!') }
             .to raise_error(Whatsapp::ConfigurationError).and not_change(Whatsapp::Message, :count)
         end
@@ -96,7 +96,7 @@ RSpec.describe Whatsapp::Adapter do
       expect { 2.times { adapter.receive_message(incoming_message) } }.to change(Whatsapp::Message.received, :count).by(1)
 
       expect(Whatsapp::Message.last).to have_attributes(
-        tenant:, provider_type: 'evolution', status_type: nil, external_id: '3EB0C767D26A1D8F5B4A',
+        tenant:, evolution_instance: instance, origin_type: nil, provider_type: 'evolution', status_type: nil, external_id: '3EB0C767D26A1D8F5B4A',
         sender: '5511999999999@s.whatsapp.net', body: 'Olá!', sent_at: Time.zone.at(1_765_459_200)
       )
     end
@@ -111,11 +111,21 @@ RSpec.describe Whatsapp::Adapter do
       end
     end
 
+    context 'with the message already stored by the previous version, without the number' do
+      let!(:message) { create(:whatsapp_message, tenant:, sender: incoming_message.sender, external_id: incoming_message.external_id) }
+
+      it 'returns the stored message' do
+        expect(adapter.receive_message(incoming_message)).to eq(message)
+        expect(Whatsapp::Message.count).to eq(1)
+      end
+    end
+
     context 'with another tenant' do
-      let!(:other_tenant) { create(:tenant) }
+      let!(:other_instance) { create(:evolution_instance) }
+      let(:other_tenant) { other_instance.tenant }
 
       it 'records the same message once for each tenant' do
-        expect { [tenant, other_tenant].each { |receiver| described_class.for(receiver).receive_message(incoming_message) } }
+        expect { [instance, other_instance].each { |receiver| described_class.for(receiver).receive_message(incoming_message) } }
           .to change(tenant.whatsapp_messages, :count).by(1).and change(other_tenant.whatsapp_messages, :count).by(1)
       end
     end

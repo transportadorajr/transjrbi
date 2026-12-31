@@ -1,10 +1,10 @@
 require 'rails_helper'
 
 RSpec.describe Evolution::CheckHealthJob do
-  context 'with accounts of several tenants' do
-    let!(:broken) { create(:evolution_account) }
-    let!(:healthy) { create(:evolution_account) }
-    let!(:without_instance) { create(:evolution_account, instance_token: nil) }
+  context 'with numbers of several tenants' do
+    let!(:broken) { create(:evolution_instance) }
+    let!(:healthy) { create(:evolution_instance) }
+    let!(:without_instance) { create(:evolution_instance, instance_token: nil) }
 
     it 'checks every instance even when one of them raises' do
       allow(Evolution::CheckHealthCommand).to receive(:call)
@@ -21,7 +21,7 @@ RSpec.describe Evolution::CheckHealthJob do
 
     it 'reports a failure of the job itself' do
       error = ActiveRecord::ConnectionNotEstablished.new
-      allow(Evolution::Account).to receive(:where).and_raise(error)
+      allow(Evolution::Instance).to receive(:activated).and_raise(error)
       allow(Rails.error).to receive(:report)
 
       expect { described_class.perform_now }.to raise_error(error)
