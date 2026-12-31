@@ -2,6 +2,7 @@ class ExportShipmentForm < BaseForm
   SHIPMENT_ATTRIBUTES = %i[sender_type recipient_type product_type arrived_on departed_on plate trailer_plate employee_id].freeze
   MONEY_ATTRIBUTES = %i[argentine_toll customs_cost freight].freeze
   INVOICE_NUMBER_SEPARATOR = /[\s,;]+/
+  INVOICE_NUMBER_WITH_THOUSANDS = /\A\d{1,3}(\.\d{3})+\z/
   INVOICE_NUMBER_FORMAT = /\A[1-9]\d{0,8}\z/
 
   attribute :sender_type, :string
@@ -90,7 +91,13 @@ class ExportShipmentForm < BaseForm
   end
 
   def invoice_numbers
-    national_invoice_numbers.to_s.delete('.').split(INVOICE_NUMBER_SEPARATOR).compact_blank.map { |number| number.sub(/\A0+/, '') }.uniq
+    national_invoice_numbers.to_s.split(INVOICE_NUMBER_SEPARATOR).compact_blank.map { |number| normalize_invoice_number(number) }.uniq
+  end
+
+  def normalize_invoice_number(number)
+    number = number.delete('.') if number.match?(INVOICE_NUMBER_WITH_THOUSANDS)
+
+    number.sub(/\A0+/, '')
   end
 
   def money_attributes

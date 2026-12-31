@@ -98,10 +98,13 @@ RSpec.describe ExportShipment do
   describe '#validate_cancel and #validate_reopen' do
     let(:shipment) { create(:export_shipment, tenant:) }
 
-    it 'cancels a shipment registered without the national invoice numbers' do
-      shipment.update!(national_invoice_numbers: [])
+    context 'when the shipment was registered without the national invoice numbers' do
+      let!(:shipment) { create(:export_shipment, tenant:, national_invoice_numbers: []) }
 
-      expect(shipment.validate_cancel).to be_truthy
+      it 'cancels the shipment' do
+        expect(shipment.validate_cancel).to be_truthy
+        expect(shipment.reload).to be_canceled
+      end
     end
 
     it 'cancels once and reopens once' do

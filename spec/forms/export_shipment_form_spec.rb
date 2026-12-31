@@ -32,13 +32,13 @@ RSpec.describe ExportShipmentForm do
   it 'saves every national invoice number once and without formatting' do
     form = form_with(national_invoice_numbers: ' 492.998, 000492997;492998  188082,')
 
-    expect(form.save).to be(true)
+    expect { expect(form.save).to be(true) }.to change(ExportShipment, :count).by(1)
     expect(ExportShipment.last.national_invoice_numbers).to eq(%w[492998 492997 188082])
     expect(described_class.for_export_shipment(ExportShipment.last).national_invoice_numbers).to eq('492998, 492997, 188082')
   end
 
   it 'refuses national invoice numbers that are not valid' do
-    ['NF 492998', '492998/97', '000', ',', '1234567890', '4' * 44].each do |national_invoice_numbers|
+    ['NF 492998', '492998/97', '1234.5678', '000', ',', '1234567890', '4' * 44].each do |national_invoice_numbers|
       form = form_with(national_invoice_numbers:)
 
       expect(form).not_to be_valid
@@ -47,11 +47,15 @@ RSpec.describe ExportShipmentForm do
     end
   end
 
-  it 'requires the national invoice numbers when changing a shipment registered without them' do
-    form = described_class.for_export_shipment(create(:export_shipment, tenant:, national_invoice_numbers: []))
+  context 'with a shipment registered without the national invoice numbers' do
+    let!(:shipment) { create(:export_shipment, tenant:, national_invoice_numbers: []) }
 
-    expect(form).not_to be_valid
-    expect(form.errors.attribute_names).to contain_exactly(:national_invoice_numbers)
+    it 'requires them when changing the shipment' do
+      form = described_class.for_export_shipment(shipment)
+
+      expect(form).not_to be_valid
+      expect(form.errors.attribute_names).to contain_exactly(:national_invoice_numbers)
+    end
   end
 
   it 'requires the driver and both plates once there is a departure' do
