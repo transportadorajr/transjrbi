@@ -308,9 +308,10 @@ describe 'Listing Excel exports' do
 
         expect_xlsx_download('ct-es')
         expect(Atua::TransportDocument.count).to eq(3)
-        expect(downloaded_xlsx_records.sole).to include('Número' => '74130', 'Placa' => 'EXU0F72', 'Frete' => 555.04, 'Lançado em' => Date.new(2026, 10, 1),
+        expect(downloaded_xlsx_records.sole).to include('Número' => '74130', 'Placa' => 'EXU0F72', 'Frete' => 555.04,
                                                         'Macrorregião de origem' => 'VALE DO AÇO/MG', 'Frete líquido' => 500)
         expect(downloaded_xlsx_rows.first).to include('Emitido em', 'Movimento da cobrança', 'Cobrança identificada no BI em')
+        expect(downloaded_xlsx_rows.first).not_to include('Lançado em')
       end
 
       context 'when a later manifest carries the transport document' do

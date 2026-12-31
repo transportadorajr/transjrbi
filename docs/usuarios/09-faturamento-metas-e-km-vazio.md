@@ -44,6 +44,11 @@ Para resolver:
 O alerta não muda nenhum valor. Só a decisão de desconsiderar tira o KM vazio da viagem. O histórico, com
 quem decidiu, quando e por quê, fica na página da viagem e na página do MDF-e.
 
+## Data dos CT-es
+
+A tela **CT-es** mostra e usa só a data de emissão, a mesma do **Faturamento**. A lista começa pelos emitidos mais
+recentemente, e os filtros de período, o PDF e o Excel seguem essa data.
+
 ## Troca de placa no CT-e
 
 Quando a placa ou o motorista do CT-e foi corrigido no Atua, a página do CT-e mostra a **Placa original**, a

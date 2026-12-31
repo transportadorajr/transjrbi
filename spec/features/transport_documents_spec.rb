@@ -39,12 +39,12 @@ describe 'Transport documents' do
     context 'when there are transport documents' do
       let!(:authorized) do
         create(:atua_transport_document, tenant:, number: '74130', sender_name: 'USIMINAS', issued_at: Time.zone.local(2026, 10, 1, 16, 45),
-                                         posted_on: Date.new(2026, 10, 1), origin_city: 'Ipatinga', origin_state: 'MG', destination_city: 'Betim', destination_state: 'MG',
+                                         origin_city: 'Ipatinga', origin_state: 'MG', destination_city: 'Betim', destination_state: 'MG',
                                          plate: 'EXU0F72', freight_cents: 55_504)
       end
       let!(:canceled) do
         create(:atua_transport_document, tenant:, number: '74131', sender_name: 'GERDAU', issued_at: Time.zone.local(2026, 10, 5, 8),
-                                         posted_on: Date.new(2026, 10, 5), canceled_at: Time.zone.local(2026, 10, 5, 9), plate: 'RHJ4E07', freight_cents: 120_000)
+                                         canceled_at: Time.zone.local(2026, 10, 5, 9), plate: 'RHJ4E07', freight_cents: 120_000)
       end
       let!(:removed) { create(:atua_transport_document, tenant:, number: '74132', removed_from_atua_at: Time.current) }
       let!(:stranger) { create(:atua_transport_document, tenant: other_tenant, number: '74133') }
@@ -60,8 +60,8 @@ describe 'Transport documents' do
         expect(Atua::TransportDocument.count).to eq(4)
         expect(html_table_to_rows).to eq(
           [
-            ['Número', 'Placa', 'Lançado em', 'Emitido em', 'Motorista', 'Origem', 'Destino', 'Grupo de clientes', 'Frete bruto', 'Ações'],
-            ['74130 - EXU0F72 Tipo do documento CT-e Lançado em 01/10/2026 Emitido em 01/10/2026 Frete bruto R$ 555,04 Motorista - Grupo de clientes - Origem Ipatinga/MG Destino Betim/MG', 'EXU0F72', '01/10/2026', '01/10/2026', '-', 'Ipatinga/MG', 'Betim/MG', '-', 'R$ 555,04', ''],
+            ['Número', 'Placa', 'Emitido em', 'Motorista', 'Origem', 'Destino', 'Grupo de clientes', 'Frete bruto', 'Ações'],
+            ['74130 - EXU0F72 Tipo do documento CT-e Emitido em 01/10/2026 Frete bruto R$ 555,04 Motorista - Grupo de clientes - Origem Ipatinga/MG Destino Betim/MG', 'EXU0F72', '01/10/2026', '-', 'Ipatinga/MG', 'Betim/MG', '-', 'R$ 555,04', ''],
           ],
         )
         expect(all('.counter-card').map { |card| card.text.squish }).to eq(['CT-es válidos 1'])
@@ -80,8 +80,8 @@ describe 'Transport documents' do
 
         expect(html_table_to_rows).to eq(
           [
-            ['Número', 'Placa', 'Lançado em', 'Emitido em', 'Motorista', 'Origem', 'Destino', 'Grupo de clientes', 'Frete bruto', 'Ações'],
-            ['74130 - EXU0F72 Tipo do documento CT-e Lançado em 01/10/2026 Emitido em 01/10/2026 Frete bruto R$ 555,04 Motorista - Grupo de clientes - Origem Ipatinga/MG Destino Betim/MG', 'EXU0F72', '01/10/2026', '01/10/2026', '-', 'Ipatinga/MG', 'Betim/MG', '-', 'R$ 555,04', ''],
+            ['Número', 'Placa', 'Emitido em', 'Motorista', 'Origem', 'Destino', 'Grupo de clientes', 'Frete bruto', 'Ações'],
+            ['74130 - EXU0F72 Tipo do documento CT-e Emitido em 01/10/2026 Frete bruto R$ 555,04 Motorista - Grupo de clientes - Origem Ipatinga/MG Destino Betim/MG', 'EXU0F72', '01/10/2026', '-', 'Ipatinga/MG', 'Betim/MG', '-', 'R$ 555,04', ''],
           ],
         )
       end
@@ -95,8 +95,8 @@ describe 'Transport documents' do
 
         expect(html_table_to_rows).to eq(
           [
-            ['Número', 'Placa', 'Lançado em', 'Emitido em', 'Motorista', 'Origem', 'Destino', 'Grupo de clientes', 'Frete bruto', 'Ações'],
-            ['74130 - EXU0F72 Tipo do documento CT-e Lançado em 01/10/2026 Emitido em 01/10/2026 Frete bruto R$ 555,04 Motorista - Grupo de clientes - Origem Ipatinga/MG Destino Betim/MG', 'EXU0F72', '01/10/2026', '01/10/2026', '-', 'Ipatinga/MG', 'Betim/MG', '-', 'R$ 555,04', ''],
+            ['Número', 'Placa', 'Emitido em', 'Motorista', 'Origem', 'Destino', 'Grupo de clientes', 'Frete bruto', 'Ações'],
+            ['74130 - EXU0F72 Tipo do documento CT-e Emitido em 01/10/2026 Frete bruto R$ 555,04 Motorista - Grupo de clientes - Origem Ipatinga/MG Destino Betim/MG', 'EXU0F72', '01/10/2026', '-', 'Ipatinga/MG', 'Betim/MG', '-', 'R$ 555,04', ''],
           ],
         )
         expect(all('.counter-card').map { |card| card.text.squish }).to eq(['CT-es válidos 1'])
@@ -145,21 +145,21 @@ describe 'Transport documents' do
       let!(:usiminas) { create(:customer_group, tenant:, name: 'USIMINAS') }
       let!(:usiminas_customer) { create(:atua_customer, tenant:, code: 7100, name: 'USIMINAS IPATINGA', customer_group: usiminas) }
       let!(:loose_customer) { create(:atua_customer, tenant:, code: 7300, name: 'AVULSO', customer_group: nil) }
-      let(:table_header) { ['Número', 'Placa', 'Lançado em', 'Emitido em', 'Motorista', 'Origem', 'Destino', 'Grupo de clientes', 'Frete bruto', 'Ações'] }
+      let(:table_header) { ['Número', 'Placa', 'Emitido em', 'Motorista', 'Origem', 'Destino', 'Grupo de clientes', 'Frete bruto', 'Ações'] }
       let(:groups_table) { find('#listing_groups table') }
       let(:documents_table) { find('.table-card:not(#listing_groups) table') }
 
       before do
-        create(:atua_transport_document, tenant:, number: '74201', posted_on: Date.new(2026, 10, 19), plate: 'EXU0F72', taker_code: 7100,
+        create(:atua_transport_document, tenant:, number: '74201', issued_at: Time.zone.local(2026, 10, 19, 9), plate: 'EXU0F72', taker_code: 7100,
                                          taker_name: 'USIMINAS IPATINGA', origin_city: 'Ipatinga', origin_state: 'MG', destination_city: 'Betim',
                                          destination_state: 'MG', freight_cents: 100_000)
-        create(:atua_transport_document, tenant:, number: '74202', posted_on: Date.new(2026, 10, 20), plate: 'RHJ4E07', taker_code: 7300,
+        create(:atua_transport_document, tenant:, number: '74202', issued_at: Time.zone.local(2026, 10, 20, 9), plate: 'RHJ4E07', taker_code: 7300,
                                          taker_name: 'AVULSO', origin_city: 'Ipatinga', origin_state: 'MG', destination_city: 'Betim',
                                          destination_state: 'MG', freight_cents: 300_000)
-        create(:atua_transport_document, tenant:, number: '74203', posted_on: Date.new(2026, 10, 12), plate: 'EXU0F72', taker_code: 7100,
+        create(:atua_transport_document, tenant:, number: '74203', issued_at: Time.zone.local(2026, 10, 12, 9), plate: 'EXU0F72', taker_code: 7100,
                                          taker_name: 'USIMINAS IPATINGA', origin_city: 'Ipatinga', origin_state: 'MG', destination_city: 'Betim',
                                          destination_state: 'MG', freight_cents: 50_000)
-        create(:atua_transport_document, tenant: other_tenant, number: '74204', posted_on: Date.new(2026, 10, 20), plate: 'EXU0F72', freight_cents: 900_000)
+        create(:atua_transport_document, tenant: other_tenant, number: '74204', issued_at: Time.zone.local(2026, 10, 20, 9), plate: 'EXU0F72', freight_cents: 900_000)
       end
 
       scenario 'filters the transport documents of the current week with one tap' do
@@ -173,15 +173,15 @@ describe 'Transport documents' do
           expect(html_table_to_rows).to eq(
             [
               table_header,
-              ['74202 - RHJ4E07 Tipo do documento CT-e Lançado em 20/10/2026 Emitido em 01/10/2026 Frete bruto R$ 3.000,00 Motorista - Grupo de clientes AVULSO Origem Ipatinga/MG Destino Betim/MG', 'RHJ4E07', '20/10/2026', '01/10/2026', '-', 'Ipatinga/MG', 'Betim/MG', 'AVULSO', 'R$ 3.000,00', ''],
-              ['74201 - EXU0F72 Tipo do documento CT-e Lançado em 19/10/2026 Emitido em 01/10/2026 Frete bruto R$ 1.000,00 Motorista - Grupo de clientes USIMINAS Origem Ipatinga/MG Destino Betim/MG', 'EXU0F72', '19/10/2026', '01/10/2026', '-', 'Ipatinga/MG', 'Betim/MG', 'USIMINAS', 'R$ 1.000,00', ''],
+              ['74202 - RHJ4E07 Tipo do documento CT-e Emitido em 20/10/2026 Frete bruto R$ 3.000,00 Motorista - Grupo de clientes AVULSO Origem Ipatinga/MG Destino Betim/MG', 'RHJ4E07', '20/10/2026', '-', 'Ipatinga/MG', 'Betim/MG', 'AVULSO', 'R$ 3.000,00', ''],
+              ['74201 - EXU0F72 Tipo do documento CT-e Emitido em 19/10/2026 Frete bruto R$ 1.000,00 Motorista - Grupo de clientes USIMINAS Origem Ipatinga/MG Destino Betim/MG', 'EXU0F72', '19/10/2026', '-', 'Ipatinga/MG', 'Betim/MG', 'USIMINAS', 'R$ 1.000,00', ''],
             ],
           )
 
           click_on 'Sem. passada'
 
           expect(html_table_to_rows).to eq(
-            [table_header, ['74203 - EXU0F72 Tipo do documento CT-e Lançado em 12/10/2026 Emitido em 01/10/2026 Frete bruto R$ 500,00 Motorista - Grupo de clientes USIMINAS Origem Ipatinga/MG Destino Betim/MG', 'EXU0F72', '12/10/2026', '01/10/2026', '-', 'Ipatinga/MG', 'Betim/MG', 'USIMINAS', 'R$ 500,00', '']],
+            [table_header, ['74203 - EXU0F72 Tipo do documento CT-e Emitido em 12/10/2026 Frete bruto R$ 500,00 Motorista - Grupo de clientes USIMINAS Origem Ipatinga/MG Destino Betim/MG', 'EXU0F72', '12/10/2026', '-', 'Ipatinga/MG', 'Betim/MG', 'USIMINAS', 'R$ 500,00', '']],
           )
         end
       end
@@ -205,7 +205,7 @@ describe 'Transport documents' do
         expect(page).to have_current_path(transport_documents_path(customer_group_id: usiminas.id, dimension: 'customer_group', end_date: '2026-10-24',
                                                                    start_date: '2026-10-18'))
         expect(html_table_to_rows(table: documents_table)).to eq(
-          [table_header, ['74201 - EXU0F72 Tipo do documento CT-e Lançado em 19/10/2026 Emitido em 01/10/2026 Frete bruto R$ 1.000,00 Motorista - Grupo de clientes USIMINAS Origem Ipatinga/MG Destino Betim/MG', 'EXU0F72', '19/10/2026', '01/10/2026', '-', 'Ipatinga/MG', 'Betim/MG', 'USIMINAS', 'R$ 1.000,00', '']],
+          [table_header, ['74201 - EXU0F72 Tipo do documento CT-e Emitido em 19/10/2026 Frete bruto R$ 1.000,00 Motorista - Grupo de clientes USIMINAS Origem Ipatinga/MG Destino Betim/MG', 'EXU0F72', '19/10/2026', '-', 'Ipatinga/MG', 'Betim/MG', 'USIMINAS', 'R$ 1.000,00', '']],
         )
         expect(all('.counter-card').map { |card| card.text.squish }).to eq(['CT-es válidos 1'])
       end
@@ -259,7 +259,7 @@ describe 'Transport documents' do
             expect(Atua::TransportDocument.count).to eq(4)
             expect(page).to have_current_path(listing_path)
             expect(listing_rows).to eq(
-              [table_header, ['74202 - RHJ4E07 Tipo do documento CT-e Lançado em 20/10/2026 Emitido em 01/10/2026 Frete bruto R$ 3.000,00 Motorista - Grupo de clientes AVULSO Origem Ipatinga/MG Destino Betim/MG', 'RHJ4E07', '20/10/2026', '01/10/2026', '-', 'Ipatinga/MG', 'Betim/MG', 'AVULSO', 'R$ 3.000,00', '']],
+              [table_header, ['74202 - RHJ4E07 Tipo do documento CT-e Emitido em 20/10/2026 Frete bruto R$ 3.000,00 Motorista - Grupo de clientes AVULSO Origem Ipatinga/MG Destino Betim/MG', 'RHJ4E07', '20/10/2026', '-', 'Ipatinga/MG', 'Betim/MG', 'AVULSO', 'R$ 3.000,00', '']],
             )
 
             click_on '74202 - RHJ4E07'
@@ -279,14 +279,14 @@ describe 'Transport documents' do
         context 'when the listing has more than one page' do
           let!(:cheaper_documents) do
             Array.new(8) do |index|
-              create(:atua_transport_document, tenant:, number: "7430#{index}", posted_on: Date.new(2026, 10, 14), plate: 'EXU0F72', taker_code: 7300,
+              create(:atua_transport_document, tenant:, number: "7430#{index}", issued_at: Time.zone.local(2026, 10, 14, 9), plate: 'EXU0F72', taker_code: 7300,
                                                taker_name: 'AVULSO', origin_city: 'Ipatinga', origin_state: 'MG', destination_city: 'Betim',
                                                destination_state: 'MG', freight_cents: (index + 1) * 1_000)
             end
           end
           let(:listing_path) { transport_documents_path(direction: 'desc', page: 2, sort: 'gross') }
           let(:second_page_rows) do
-            [table_header, ['74300 - EXU0F72 Tipo do documento CT-e Lançado em 14/10/2026 Emitido em 01/10/2026 Frete bruto R$ 10,00 Motorista - Grupo de clientes AVULSO Origem Ipatinga/MG Destino Betim/MG', 'EXU0F72', '14/10/2026', '01/10/2026', '-', 'Ipatinga/MG', 'Betim/MG', 'AVULSO', 'R$ 10,00', '']]
+            [table_header, ['74300 - EXU0F72 Tipo do documento CT-e Emitido em 14/10/2026 Frete bruto R$ 10,00 Motorista - Grupo de clientes AVULSO Origem Ipatinga/MG Destino Betim/MG', 'EXU0F72', '14/10/2026', '-', 'Ipatinga/MG', 'Betim/MG', 'AVULSO', 'R$ 10,00', '']]
           end
 
           scenario 'goes back to the same page and sort from the actions menu' do
@@ -400,12 +400,12 @@ describe 'Transport documents' do
 
     context 'when a truck of the company was sold' do
       let!(:freight) do
-        create(:atua_transport_document, tenant:, number: '74130', sender_name: 'USIMINAS', posted_on: Date.new(2026, 10, 1), plate: 'EXU0F72',
+        create(:atua_transport_document, tenant:, number: '74130', sender_name: 'USIMINAS', issued_at: Time.zone.local(2026, 10, 1, 9), plate: 'EXU0F72',
                                          freight_cents: 55_504)
       end
       let!(:vehicle_sale) do
         create(:atua_transport_document, tenant:, number: '3649', document_kind: 'ce', vehicle_sale: true, sender_name: 'TRANSJR TRANSPORTADORA LTDA',
-                                         taker_name: 'M J K TRANSPORTES & CIA LTDA', posted_on: Date.new(2026, 10, 5), plate: 'RHD5F24',
+                                         taker_name: 'M J K TRANSPORTES & CIA LTDA', issued_at: Time.zone.local(2026, 10, 5, 9), plate: 'RHD5F24',
                                          freight_cents: 71_818_500, goods_value_cents: 71_818_500)
       end
       let!(:freight_expenses_resource) { create(:resource, name: 'Despesas de frete', slug: 'freight_expenses', writable: false) }
@@ -416,8 +416,8 @@ describe 'Transport documents' do
         expect(Atua::TransportDocument.count).to eq(2)
         expect(html_table_to_rows).to eq(
           [
-            ['Número', 'Placa', 'Lançado em', 'Emitido em', 'Motorista', 'Origem', 'Destino', 'Grupo de clientes', 'Frete bruto', 'Frete líquido', 'Ações'],
-            ['74130 - EXU0F72 Tipo do documento CT-e Lançado em 01/10/2026 Emitido em 01/10/2026 Frete bruto R$ 555,04 Frete líquido R$ 555,04 Motorista - Grupo de clientes - Origem - Destino -', 'EXU0F72', '01/10/2026', '01/10/2026', '-', '-', '-', '-', 'R$ 555,04', 'R$ 555,04', ''],
+            ['Número', 'Placa', 'Emitido em', 'Motorista', 'Origem', 'Destino', 'Grupo de clientes', 'Frete bruto', 'Frete líquido', 'Ações'],
+            ['74130 - EXU0F72 Tipo do documento CT-e Emitido em 01/10/2026 Frete bruto R$ 555,04 Frete líquido R$ 555,04 Motorista - Grupo de clientes - Origem - Destino -', 'EXU0F72', '01/10/2026', '-', '-', '-', '-', 'R$ 555,04', 'R$ 555,04', ''],
           ],
         )
         expect(all('.counter-card').map { |card| card.text.squish }).to eq(['CT-es válidos 1'])
@@ -436,17 +436,17 @@ describe 'Transport documents' do
 
     context 'when there are CT-es and CEs' do
       let!(:cte) do
-        create(:atua_transport_document, tenant:, number: '74130', document_kind: 'cte', sender_name: 'USIMINAS', posted_on: Date.new(2026, 10, 2),
+        create(:atua_transport_document, tenant:, number: '74130', document_kind: 'cte', sender_name: 'USIMINAS', issued_at: Time.zone.local(2026, 10, 2, 9),
                                          plate: 'EXU0F72', freight_cents: 55_504)
       end
       let!(:ce) do
-        create(:atua_transport_document, tenant:, number: '4526', document_kind: 'ce', sender_name: 'GERDAU', posted_on: Date.new(2026, 10, 1),
+        create(:atua_transport_document, tenant:, number: '4526', document_kind: 'ce', sender_name: 'GERDAU', issued_at: Time.zone.local(2026, 10, 1, 9),
                                          plate: 'RHJ4E07', freight_cents: 120_000)
       end
 
-      let(:table_header) { ['Número', 'Placa', 'Lançado em', 'Emitido em', 'Motorista', 'Origem', 'Destino', 'Grupo de clientes', 'Frete bruto', 'Ações'] }
-      let(:cte_row) { ['74130 - EXU0F72 Tipo do documento CT-e Lançado em 02/10/2026 Emitido em 01/10/2026 Frete bruto R$ 555,04 Motorista - Grupo de clientes - Origem - Destino -', 'EXU0F72', '02/10/2026', '01/10/2026', '-', '-', '-', '-', 'R$ 555,04', ''] }
-      let(:ce_row) { ['4526 - RHJ4E07 Tipo do documento CE Lançado em 01/10/2026 Emitido em 01/10/2026 Frete bruto R$ 1.200,00 Motorista - Grupo de clientes - Origem - Destino -', 'RHJ4E07', '01/10/2026', '01/10/2026', '-', '-', '-', '-', 'R$ 1.200,00', ''] }
+      let(:table_header) { ['Número', 'Placa', 'Emitido em', 'Motorista', 'Origem', 'Destino', 'Grupo de clientes', 'Frete bruto', 'Ações'] }
+      let(:cte_row) { ['74130 - EXU0F72 Tipo do documento CT-e Emitido em 02/10/2026 Frete bruto R$ 555,04 Motorista - Grupo de clientes - Origem - Destino -', 'EXU0F72', '02/10/2026', '-', '-', '-', '-', 'R$ 555,04', ''] }
+      let(:ce_row) { ['4526 - RHJ4E07 Tipo do documento CE Emitido em 01/10/2026 Frete bruto R$ 1.200,00 Motorista - Grupo de clientes - Origem - Destino -', 'RHJ4E07', '01/10/2026', '-', '-', '-', '-', 'R$ 1.200,00', ''] }
 
       scenario 'identifies the type of each document on the listing' do
         visit transport_documents_path
@@ -487,22 +487,22 @@ describe 'Transport documents' do
       let!(:usiminas_customer) { create(:atua_customer, tenant:, code: 7100, customer_group: usiminas) }
       let!(:gerdau_customer) { create(:atua_customer, tenant:, code: 7200, customer_group: gerdau) }
       let!(:jose_trip) do
-        create(:atua_transport_document, tenant:, number: '75001', posted_on: Date.new(2026, 10, 3), plate: 'RVR2C34', freight_cents: 10_000,
+        create(:atua_transport_document, tenant:, number: '75001', issued_at: Time.zone.local(2026, 10, 3, 9), plate: 'RVR2C34', freight_cents: 10_000,
                                          driver_code: 10, driver_name: 'JOSE SILVA', taker_code: usiminas_customer.code)
       end
       let!(:maria_usiminas_trip) do
-        create(:atua_transport_document, tenant:, number: '75002', posted_on: Date.new(2026, 10, 2), plate: 'RVR8J90', freight_cents: 20_000,
+        create(:atua_transport_document, tenant:, number: '75002', issued_at: Time.zone.local(2026, 10, 2, 9), plate: 'RVR8J90', freight_cents: 20_000,
                                          driver_code: 20, driver_name: 'MARIA SOUZA', taker_code: usiminas_customer.code)
       end
       let!(:maria_gerdau_trip) do
-        create(:atua_transport_document, tenant:, number: '75003', posted_on: Date.new(2026, 10, 1), plate: 'RVR8J90', freight_cents: 30_000,
+        create(:atua_transport_document, tenant:, number: '75003', issued_at: Time.zone.local(2026, 10, 1, 9), plate: 'RVR8J90', freight_cents: 30_000,
                                          driver_code: 20, driver_name: 'MARIA SOUZA', taker_code: gerdau_customer.code)
       end
 
-      let(:table_header) { ['Número', 'Placa', 'Lançado em', 'Emitido em', 'Motorista', 'Origem', 'Destino', 'Grupo de clientes', 'Frete bruto', 'Ações'] }
-      let(:jose_row) { ['75001 - RVR2C34 Tipo do documento CT-e Lançado em 03/10/2026 Emitido em 01/10/2026 Frete bruto R$ 100,00 Motorista JOSE SILVA Grupo de clientes USIMINAS Origem - Destino -', 'RVR2C34', '03/10/2026', '01/10/2026', 'JOSE SILVA', '-', '-', 'USIMINAS', 'R$ 100,00', ''] }
-      let(:maria_usiminas_row) { ['75002 - RVR8J90 Tipo do documento CT-e Lançado em 02/10/2026 Emitido em 01/10/2026 Frete bruto R$ 200,00 Motorista MARIA SOUZA Grupo de clientes USIMINAS Origem - Destino -', 'RVR8J90', '02/10/2026', '01/10/2026', 'MARIA SOUZA', '-', '-', 'USIMINAS', 'R$ 200,00', ''] }
-      let(:maria_gerdau_row) { ['75003 - RVR8J90 Tipo do documento CT-e Lançado em 01/10/2026 Emitido em 01/10/2026 Frete bruto R$ 300,00 Motorista MARIA SOUZA Grupo de clientes GERDAU Origem - Destino -', 'RVR8J90', '01/10/2026', '01/10/2026', 'MARIA SOUZA', '-', '-', 'GERDAU', 'R$ 300,00', ''] }
+      let(:table_header) { ['Número', 'Placa', 'Emitido em', 'Motorista', 'Origem', 'Destino', 'Grupo de clientes', 'Frete bruto', 'Ações'] }
+      let(:jose_row) { ['75001 - RVR2C34 Tipo do documento CT-e Emitido em 03/10/2026 Frete bruto R$ 100,00 Motorista JOSE SILVA Grupo de clientes USIMINAS Origem - Destino -', 'RVR2C34', '03/10/2026', 'JOSE SILVA', '-', '-', 'USIMINAS', 'R$ 100,00', ''] }
+      let(:maria_usiminas_row) { ['75002 - RVR8J90 Tipo do documento CT-e Emitido em 02/10/2026 Frete bruto R$ 200,00 Motorista MARIA SOUZA Grupo de clientes USIMINAS Origem - Destino -', 'RVR8J90', '02/10/2026', 'MARIA SOUZA', '-', '-', 'USIMINAS', 'R$ 200,00', ''] }
+      let(:maria_gerdau_row) { ['75003 - RVR8J90 Tipo do documento CT-e Emitido em 01/10/2026 Frete bruto R$ 300,00 Motorista MARIA SOUZA Grupo de clientes GERDAU Origem - Destino -', 'RVR8J90', '01/10/2026', 'MARIA SOUZA', '-', '-', 'GERDAU', 'R$ 300,00', ''] }
 
       scenario 'filters the transport documents by driver' do
         visit transport_documents_path(driver_code: 20)
@@ -547,8 +547,8 @@ describe 'Transport documents' do
           expect(html_table_to_rows).to eq(
             [
               table_header,
-              ['75002 - RVR8J90 Tipo do documento CT-e Lançado em 02/10/2026 Emitido em 01/10/2026 Frete bruto R$ 200,00 Motorista MARIA Grupo de clientes USIMINAS Origem - Destino -', 'RVR8J90', '02/10/2026', '01/10/2026', 'MARIA', '-', '-', 'USIMINAS', 'R$ 200,00', ''],
-              ['75003 - RVR8J90 Tipo do documento CT-e Lançado em 01/10/2026 Emitido em 01/10/2026 Frete bruto R$ 300,00 Motorista MARIA Grupo de clientes GERDAU Origem - Destino -', 'RVR8J90', '01/10/2026', '01/10/2026', 'MARIA', '-', '-', 'GERDAU', 'R$ 300,00', ''],
+              ['75002 - RVR8J90 Tipo do documento CT-e Emitido em 02/10/2026 Frete bruto R$ 200,00 Motorista MARIA Grupo de clientes USIMINAS Origem - Destino -', 'RVR8J90', '02/10/2026', 'MARIA', '-', '-', 'USIMINAS', 'R$ 200,00', ''],
+              ['75003 - RVR8J90 Tipo do documento CT-e Emitido em 01/10/2026 Frete bruto R$ 300,00 Motorista MARIA Grupo de clientes GERDAU Origem - Destino -', 'RVR8J90', '01/10/2026', 'MARIA', '-', '-', 'GERDAU', 'R$ 300,00', ''],
             ],
           )
         end
@@ -576,21 +576,21 @@ describe 'Transport documents' do
         create(:atua_transport_document, tenant:, number: '74142', issued_at: Time.zone.local(2026, 10, 10, 9), posted_on: Date.new(2026, 10, 10))
       end
 
-      scenario 'lists the most recently launched transport documents first' do
+      scenario 'lists the most recently issued transport documents first, without the launch date' do
         visit transport_documents_path
 
         expect(Atua::TransportDocument.count).to eq(3)
         expect(html_table_to_rows).to eq(
           [
-            ['Número', 'Placa', 'Lançado em', 'Emitido em', 'Motorista', 'Origem', 'Destino', 'Grupo de clientes', 'Frete bruto', 'Ações'],
-            ['74140 Tipo do documento CT-e Lançado em 20/10/2026 Emitido em 01/10/2026 Frete bruto R$ 555,04 Motorista - Grupo de clientes - Origem - Destino -', '-', '20/10/2026', '01/10/2026', '-', '-', '-', '-', 'R$ 555,04', ''],
-            ['74142 Tipo do documento CT-e Lançado em 10/10/2026 Emitido em 10/10/2026 Frete bruto R$ 555,04 Motorista - Grupo de clientes - Origem - Destino -', '-', '10/10/2026', '10/10/2026', '-', '-', '-', '-', 'R$ 555,04', ''],
-            ['74141 Tipo do documento CT-e Lançado em 03/10/2026 Emitido em 15/10/2026 Frete bruto R$ 555,04 Motorista - Grupo de clientes - Origem - Destino -', '-', '03/10/2026', '15/10/2026', '-', '-', '-', '-', 'R$ 555,04', ''],
+            ['Número', 'Placa', 'Emitido em', 'Motorista', 'Origem', 'Destino', 'Grupo de clientes', 'Frete bruto', 'Ações'],
+            ['74141 Tipo do documento CT-e Emitido em 15/10/2026 Frete bruto R$ 555,04 Motorista - Grupo de clientes - Origem - Destino -', '-', '15/10/2026', '-', '-', '-', '-', 'R$ 555,04', ''],
+            ['74142 Tipo do documento CT-e Emitido em 10/10/2026 Frete bruto R$ 555,04 Motorista - Grupo de clientes - Origem - Destino -', '-', '10/10/2026', '-', '-', '-', '-', 'R$ 555,04', ''],
+            ['74140 Tipo do documento CT-e Emitido em 01/10/2026 Frete bruto R$ 555,04 Motorista - Grupo de clientes - Origem - Destino -', '-', '01/10/2026', '-', '-', '-', '-', 'R$ 555,04', ''],
           ],
         )
       end
 
-      scenario 'filters the transport documents by the launch period instead of the emission' do
+      scenario 'filters the transport documents by the emission period instead of the launch' do
         visit transport_documents_path
         fill_in 'Data inicial', with: '2026-10-01'
         fill_in 'Data final', with: '2026-10-12'
@@ -599,33 +599,12 @@ describe 'Transport documents' do
         expect(Atua::TransportDocument.count).to eq(3)
         expect(html_table_to_rows).to eq(
           [
-            ['Número', 'Placa', 'Lançado em', 'Emitido em', 'Motorista', 'Origem', 'Destino', 'Grupo de clientes', 'Frete bruto', 'Ações'],
-            ['74142 Tipo do documento CT-e Lançado em 10/10/2026 Emitido em 10/10/2026 Frete bruto R$ 555,04 Motorista - Grupo de clientes - Origem - Destino -', '-', '10/10/2026', '10/10/2026', '-', '-', '-', '-', 'R$ 555,04', ''],
-            ['74141 Tipo do documento CT-e Lançado em 03/10/2026 Emitido em 15/10/2026 Frete bruto R$ 555,04 Motorista - Grupo de clientes - Origem - Destino -', '-', '03/10/2026', '15/10/2026', '-', '-', '-', '-', 'R$ 555,04', ''],
+            ['Número', 'Placa', 'Emitido em', 'Motorista', 'Origem', 'Destino', 'Grupo de clientes', 'Frete bruto', 'Ações'],
+            ['74142 Tipo do documento CT-e Emitido em 10/10/2026 Frete bruto R$ 555,04 Motorista - Grupo de clientes - Origem - Destino -', '-', '10/10/2026', '-', '-', '-', '-', 'R$ 555,04', ''],
+            ['74140 Tipo do documento CT-e Emitido em 01/10/2026 Frete bruto R$ 555,04 Motorista - Grupo de clientes - Origem - Destino -', '-', '01/10/2026', '-', '-', '-', '-', 'R$ 555,04', ''],
           ],
         )
-      end
-
-      scenario 'filters the transport documents by the emission period and keeps the choice on the quick filters' do
-        visit transport_documents_path
-        select 'Data de emissão', from: 'Período por'
-        fill_in 'Data inicial', with: '2026-10-10'
-        fill_in 'Data final', with: '2026-10-15'
-        click_on 'Aplicar Filtros'
-
-        expect(Atua::TransportDocument.count).to eq(3)
-        expect(html_table_to_rows).to eq(
-          [
-            ['Número', 'Placa', 'Lançado em', 'Emitido em', 'Motorista', 'Origem', 'Destino', 'Grupo de clientes', 'Frete bruto', 'Ações'],
-            ['74142 Tipo do documento CT-e Lançado em 10/10/2026 Emitido em 10/10/2026 Frete bruto R$ 555,04 Motorista - Grupo de clientes - Origem - Destino -', '-', '10/10/2026', '10/10/2026', '-', '-', '-', '-', 'R$ 555,04', ''],
-            ['74141 Tipo do documento CT-e Lançado em 03/10/2026 Emitido em 15/10/2026 Frete bruto R$ 555,04 Motorista - Grupo de clientes - Origem - Destino -', '-', '03/10/2026', '15/10/2026', '-', '-', '-', '-', 'R$ 555,04', ''],
-          ],
-        )
-        expect(page).to have_select('Período por', selected: 'Data de emissão')
-
-        click_on 'Sem. atual'
-
-        expect(page).to have_current_path(/period_type=issued/)
+        expect(page).to have_no_field('Período por')
       end
 
       context 'when a transport document was launched the day before it was issued' do
@@ -634,30 +613,38 @@ describe 'Transport documents' do
                                            issued_at: Time.zone.local(2026, 11, 26, 8))
         end
 
-        scenario 'finds it on each date only by the matching period type' do
+        scenario 'finds it only on the emission date' do
           expect(Atua::TransportDocument.count).to eq(4)
-          { 'posted' => '2026-11-25', 'issued' => '2026-11-26' }.each do |period_type, date|
-            visit transport_documents_path(period_type:, start_date: date, end_date: date)
-            expect(html_table_to_rows).to eq(
-              [
-                ['Número', 'Placa', 'Lançado em', 'Emitido em', 'Motorista', 'Origem', 'Destino', 'Grupo de clientes', 'Frete bruto', 'Ações'],
-                ['75840 - BAO4A07 Tipo do documento CT-e Lançado em 25/11/2026 Emitido em 26/11/2026 Frete bruto R$ 555,04 Motorista - Grupo de clientes - Origem - Destino -', 'BAO4A07', '25/11/2026', '26/11/2026', '-', '-', '-', '-', 'R$ 555,04', ''],
-              ],
-            )
-          end
+          visit transport_documents_path(start_date: '2026-11-26', end_date: '2026-11-26')
+          expect(html_table_to_rows).to eq(
+            [
+              ['Número', 'Placa', 'Emitido em', 'Motorista', 'Origem', 'Destino', 'Grupo de clientes', 'Frete bruto', 'Ações'],
+              ['75840 - BAO4A07 Tipo do documento CT-e Emitido em 26/11/2026 Frete bruto R$ 555,04 Motorista - Grupo de clientes - Origem - Destino -', 'BAO4A07', '26/11/2026', '-', '-', '-', '-', 'R$ 555,04', ''],
+            ],
+          )
 
-          { 'posted' => '2026-11-26', 'issued' => '2026-11-25' }.each do |period_type, date|
-            visit transport_documents_path(period_type:, start_date: date, end_date: date)
-            expect(page).to have_text('Nenhum registro encontrado')
-          end
+          visit transport_documents_path(start_date: '2026-11-25', end_date: '2026-11-25')
+          expect(page).to have_text('Nenhum registro encontrado')
         end
 
-        scenario 'shows both dates on a phone without scrolling the page sideways', :js do
+        scenario 'filters by the emission date on an old link that asked for the launch date' do
+          visit transport_documents_path(period_type: 'posted', start_date: '2026-11-26', end_date: '2026-11-26')
+
+          expect(Atua::TransportDocument.count).to eq(4)
+          expect(html_table_to_rows).to eq(
+            [
+              ['Número', 'Placa', 'Emitido em', 'Motorista', 'Origem', 'Destino', 'Grupo de clientes', 'Frete bruto', 'Ações'],
+              ['75840 - BAO4A07 Tipo do documento CT-e Emitido em 26/11/2026 Frete bruto R$ 555,04 Motorista - Grupo de clientes - Origem - Destino -', 'BAO4A07', '26/11/2026', '-', '-', '-', '-', 'R$ 555,04', ''],
+            ],
+          )
+        end
+
+        scenario 'shows only the emission date on a phone without scrolling the page sideways', :js do
           visit transport_documents_path(number: launched_before.number)
           use_mobile_screen
 
           expect(dl_to_hash('.transport-document-mobile-details')).to eq(
-            'Tipo do documento' => 'CT-e', 'Lançado em' => '25/11/2026', 'Emitido em' => '26/11/2026', 'Frete bruto' => 'R$ 555,04',
+            'Tipo do documento' => 'CT-e', 'Emitido em' => '26/11/2026', 'Frete bruto' => 'R$ 555,04',
             'Motorista' => '-', 'Grupo de clientes' => '-', 'Origem' => '-', 'Destino' => '-'
           )
           expect(page.evaluate_script('document.documentElement.scrollWidth <= window.innerWidth')).to be(true)
@@ -695,7 +682,6 @@ describe 'Transport documents' do
         expect(dl_to_hash('#document_data')).to eq(
           'Número' => '74130',
           'Tipo do documento' => 'CT-e',
-          'Lançado em' => '02/10/2026',
           'Emitido em' => '01/10/2026 16:45',
           'Situação' => 'Válido',
           'Situação na SEFAZ' => 'Autorizado',
@@ -1207,7 +1193,7 @@ describe 'Transport documents' do
       expect(Atua::TransportDocument.count).to eq(1)
       expect(html_table_to_rows).to eq(
         [['NÚMERO', 'AÇÕES'],
-         ['74130 - EXU0F72 Tipo do documento CT-e Lançado em 01/10/2026 Emitido em 01/10/2026 Frete bruto R$ 555,04 Motorista - Grupo de clientes - Origem - Destino -', '']],
+         ['74130 - EXU0F72 Tipo do documento CT-e Emitido em 01/10/2026 Frete bruto R$ 555,04 Motorista - Grupo de clientes - Origem - Destino -', '']],
       )
     end
 
@@ -1236,7 +1222,7 @@ describe 'Transport documents' do
         expect(find("#atua_transport_document_#{listed.id} .table-identity a").text).to eq('74140 - RVR8J90')
         details = find("#atua_transport_document_#{listed.id} .transport-document-mobile-details")
         expect(details.all('dt').map(&:text).zip(details.all('dd').map(&:text))).to eq(
-          [['Tipo do documento', 'CT-e'], ['Lançado em', '02/10/2026'], ['Emitido em', '01/10/2026'], ['Frete bruto', 'R$ 10.000,00'], ['Frete líquido', 'R$ 9.000,00'],
+          [['Tipo do documento', 'CT-e'], ['Emitido em', '01/10/2026'], ['Frete bruto', 'R$ 10.000,00'], ['Frete líquido', 'R$ 9.000,00'],
            ['Motorista', 'MARIA'], ['Grupo de clientes', 'USIMINAS'], ['Origem', 'Ipatinga/MG'], ['Destino', 'Santos/SP']],
         )
         expect(page.evaluate_script('document.documentElement.scrollWidth <= window.innerWidth')).to be(true)

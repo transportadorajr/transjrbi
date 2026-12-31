@@ -31,9 +31,6 @@
             <dt class="col-12 col-md-5"><%= Atua::TransportDocument.human_attribute_name(:document_kind) %></dt>
             <dd class="col-12 col-md-7"><%= transport_document_kind(@transport_document) %></dd>
 
-            <dt class="col-12 col-md-5"><%= Atua::TransportDocument.human_attribute_name(:posted_on) %></dt>
-            <dd class="col-12 col-md-7"><%= tax_date(@transport_document.posted_on) %></dd>
-
             <dt class="col-12 col-md-5"><%= Atua::TransportDocument.human_attribute_name(:issued_at) %></dt>
             <dd class="col-12 col-md-7"><%= tax_time(@transport_document.issued_at) %></dd>
 
