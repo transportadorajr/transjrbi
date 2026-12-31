@@ -33,27 +33,12 @@ RSpec.describe Evolution::AccountForm do
         create(:evolution_instance, tenant:, connection_status_type: :open, connection_changed_at: 1.day.ago, connection_reported_at: 1.day.ago)
       end
 
-      it 'keeps the secrets left blank and the connection of the instance' do
-        form.assign_attributes(url: 'https://other.example.test', api_key: '', instance_token: '')
+      it 'keeps the key left blank and the default number' do
+        form.assign_attributes(url: 'https://other.example.test', api_key: '')
 
         expect { expect(form.save).to be(true) }.not_to change { [Evolution::Account.count, Evolution::Instance.count] }
         expect(tenant.reload.evolution_account).to have_attributes(url: 'https://other.example.test', api_key: 'global-api-key')
         expect(instance.reload).to have_attributes(instance_token: 'instance-token', webhook_token: 'webhook-token', connection_status_type: 'open')
-      end
-
-      it 'forgets the token and the connection of the previous instance when the name changes' do
-        form.assign_attributes(instance_name: 'homologacao')
-
-        expect(form.save).to be(true)
-        expect(instance.reload).to have_attributes(instance_name: 'homologacao', instance_token: nil, webhook_token: 'webhook-token',
-                                                   connection_status_type: nil, connection_changed_at: nil, connection_reported_at: nil)
-      end
-
-      it 'saves the token informed for another instance' do
-        form.assign_attributes(instance_name: 'homologacao', instance_token: 'other-token')
-
-        expect(form.save).to be(true)
-        expect(instance.reload).to have_attributes(instance_name: 'homologacao', instance_token: 'other-token')
       end
     end
   end

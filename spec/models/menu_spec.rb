@@ -134,7 +134,7 @@ RSpec.describe Menu do
 
       expect(copilot.name).to eq('Copiloto JR')
       expect(copilot.menus.map { |menu| [menu.name, menu.url, menu.resource] }).to eq(
-        [['Conexão', '/copilot/connection', 'copilot_connection'], ['Contatos', '/copilot/contacts', 'copilot_contacts'],
+        [['Números do WhatsApp', '/copilot/numbers', 'copilot_connection'], ['Contatos', '/copilot/contacts', 'copilot_contacts'],
          ['Perguntas frequentes', '/copilot/faqs', 'copilot_faqs'], ['Métricas', '/copilot/metrics', 'copilot_metrics']],
       )
       %i[logistics maintenance hr].each do |namespace|

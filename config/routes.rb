@@ -144,8 +144,12 @@ Rails.application.routes.draw do
     end
 
     namespace :copilot do
-      resource :connection, only: %i[show create destroy]
-      resource :connection_status, only: :show
+      get 'connection', to: redirect('/copilot/numbers', status: 302)
+      resources :numbers, except: %i[show destroy], concerns: :activatable do
+        patch :make_default, on: :member
+        resource :connection, only: %i[show create destroy]
+        resource :connection_status, only: :show
+      end
       resources :contacts, except: %i[show destroy], concerns: :activatable
       resources :faqs, except: %i[show destroy], concerns: :activatable
       resource :metrics, only: :show

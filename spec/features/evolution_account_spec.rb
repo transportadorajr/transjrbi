@@ -49,8 +49,8 @@ describe 'Evolution account' do
       end
     end
 
-    scenario 'is reached from the connection screen' do
-      visit copilot_connection_path
+    scenario 'is reached from the screen of the numbers' do
+      visit copilot_numbers_path
       click_on 'Configurar Evolution API'
 
       expect(page).to have_current_path(edit_integrations_evolution_account_path)
@@ -83,9 +83,9 @@ describe 'Evolution account' do
       visit edit_integrations_evolution_account_path
 
       expect(page).to have_field('URL da Evolution API', with: 'https://whatsapp.example.test')
-      expect(page).to have_field('Nome da instância', with: 'copiloto-jr')
+      expect(page).to have_no_field('Nome da instância')
       expect(find_field('Chave global da API').value).to be_blank
-      expect(find_field('Token da instância').value).to be_blank
+      expect(page).to have_no_field('Token da instância')
       %w[global-api-key instance-token webhook-token].each { |secret| expect(page.body).not_to include(secret) }
 
       fill_in 'URL da Evolution API', with: 'https://new.example.test'
@@ -108,7 +108,7 @@ describe 'Evolution account' do
     end
 
     scenario 'sees neither the submenu nor the link and cannot change the access' do
-      visit copilot_connection_path
+      visit copilot_numbers_path
 
       expect(page).to have_text('Não configurada')
       expect(page).to have_no_link('Configurar Evolution API')

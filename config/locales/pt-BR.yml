@@ -1057,7 +1057,9 @@ pt-BR:
         evolution_instance: Número
         origin_type: Origem
       evolution/instance:
-        name: Nome do número
+        name: Setor
+        situation: Situação
+        status: Status
         instance_name: Nome da instância
         mode_type: Quem responde
         default_at: Número padrão desde
@@ -1220,6 +1222,15 @@ pt-BR:
               other_tenant: deve ser da mesma empresa da mensagem
             reply:
               other_tenant: deve ser da mesma empresa da mensagem
+        evolution/instance:
+          attributes:
+            base:
+              default_deactivation: O número padrão não pode ser desativado. Antes, escolha outro número padrão.
+              default_not_allowed: Só um número ativo no modo Copiloto pode ser o padrão.
+            mode_type:
+              inclusion: do número padrão precisa ser o Copiloto. Antes, escolha outro número padrão.
+            activated_at:
+              blank: é obrigatório no número padrão
         whatsapp/message:
           attributes:
             evolution_instance:
@@ -1293,6 +1304,7 @@ pt-BR:
   activemodel:
     models:
       docs/changelog_entry: Novidade
+      evolution/instance_form: Número do WhatsApp
       copilot/contact_form: Contato do Copiloto
       copilot/faq_form: Pergunta frequente
       user_confirmation_form: Confirmação de conta
@@ -1426,6 +1438,9 @@ pt-BR:
       evolution/account_form:
         url: URL da Evolution API
         api_key: Chave global da API
+      evolution/instance_form:
+        name: Setor
+        mode_type: Quem responde
         instance_name: Nome da instância
         instance_token: Token da instância
       r2/account_form:
@@ -2726,6 +2741,9 @@ pt-BR:
       export_plant:
         create: Cadastrar Planta
         update: Salvar Alterações
+      evolution_instance:
+        create: Cadastrar Número
+        update: Salvar Alterações
       copilot_contact:
         create: Cadastrar Contato
         update: Salvar Alterações
@@ -2821,6 +2839,12 @@ pt-BR:
       revenue_goals:
         update: Salvar Metas
     tooltips:
+      evolution/instance:
+        connection: Conexão
+        edit: Alterar
+        make_default: Tornar padrão
+        activate: Ativar
+        deactivate: Desativar
       gallery/item:
         destroy: Excluir
       copilot/contact:
@@ -3112,7 +3136,7 @@ pt-BR:
       tomtom: Chave da API usada para calcular as distâncias e os trechos vazios das viagens.
       r2: Conta e bucket do Cloudflare R2 onde ficam as imagens desta empresa e o arquivo das conversas antigas de WhatsApp.
       open_ai: Chave e modelo de inteligência artificial usados pelo Copiloto JR para responder às mensagens.
-      evolution: Acesso ao servidor de WhatsApp usado pelo número do Copiloto JR.
+      evolution: Acesso ao servidor de WhatsApp usado pelos números da empresa.
     status:
       configured: Configurada
       not_configured: Não configurada
@@ -3149,8 +3173,6 @@ pt-BR:
     evolution_accounts:
       edit:
         url_hint: 'Ex.: https://whatsapp.suaempresa.com.br'
-        instance_name_hint: Deixe em branco para usar %{name}. Ao trocar o nome, será preciso ler um novo QR Code.
-        instance_token_hint: Gerado ao conectar o Copiloto. Informe só se a instância já existir na Evolution API.
         usage_notice_title: Uso da Evolution API
         usage_notice: Este sistema utiliza a Evolution API para a comunicação do Copiloto JR com o WhatsApp.
         usage_notice_license: Ver a licença da Evolution API
@@ -7187,7 +7209,7 @@ pt-BR:
     open_ai_account: OpenAI
     evolution_account: Evolution API
     copilot: Copiloto JR
-    copilot_connection: Conexão
+    copilot_numbers: Números do WhatsApp
     copilot_contacts: Contatos
     copilot_faqs: Perguntas frequentes
     copilot_metrics: Métricas
@@ -7901,11 +7923,12 @@ pt-BR:
       reply_failed: 'A resposta do Copiloto à mensagem %{message} da empresa %{tenant} não foi entregue. Falhou a parte %{part} de %{total}: %{reason}'
     connections:
       show:
-        title: Conexão do Copiloto
-        subtitle: Acompanhe e conecte o número de WhatsApp usado pelo Copiloto JR.
+        title: 'Conexão: %{name}'
+        subtitle: Acompanhe e conecte este número ao WhatsApp.
+        back: Voltar para os números
       connection:
         expired: O QR Code expirou
-        expired_text: Gere um novo código quando estiver com o celular do Copiloto em mãos.
+        expired_text: Gere um novo código quando estiver com o celular deste número em mãos.
         renew: Gerar novo código
       not_configured:
         status: Não configurada
@@ -7914,8 +7937,8 @@ pt-BR:
       create:
         failure: Não foi possível gerar o QR Code. Tente novamente em alguns minutos.
       destroy:
-        success: Número do Copiloto desconectado com sucesso.
-        failure: Não foi possível desconectar o número do Copiloto. Tente novamente em alguns minutos.
+        success: Número desconectado com sucesso.
+        failure: Não foi possível desconectar o número. Tente novamente em alguns minutos.
     connection_statuses:
       connecting:
         text: Conectando ao WhatsApp…
@@ -7931,9 +7954,10 @@ pt-BR:
         waiting: Aguardando leitura
         reconnecting: Reconectando
         failed: Conexão indisponível
+        inactive: Inativo
       text:
-        open: O número do Copiloto está conectado ao WhatsApp.
-        closed: O número do Copiloto está desconectado. Para conectar, é preciso ler um QR Code com o celular dele.
+        open: O número está conectado ao WhatsApp.
+        closed: O número está desconectado. Para conectar, é preciso ler um QR Code com o celular dele.
         waiting: Alguém com permissão para alterar a conexão precisa ler o QR Code.
         reconnecting: A conexão caiu e está sendo refeita automaticamente. Não é preciso ler o QR Code.
         failed: Não foi possível consultar a conexão. Tente novamente em alguns minutos.
@@ -7943,7 +7967,47 @@ pt-BR:
       starting: Gerando QR Code…
       disconnect: Desconectar
       disconnecting: Desconectando…
-      confirm_disconnect: Deseja desconectar o número do Copiloto? Ele deixa de receber e enviar mensagens até que um novo QR Code seja lido.
+      confirm_disconnect: Deseja desconectar o número %{name}? Ele deixa de receber e enviar mensagens até que um novo QR Code seja lido.
+    numbers:
+      status:
+        active: Ativo
+        inactive: Inativo
+      index:
+        title: Números do WhatsApp
+        subtitle: Números da empresa conectados ao sistema, um por setor.
+        new_number: Novo Número
+        total: Total de números
+        active: Números ativos
+        inactive: Números inativos
+        default: Padrão
+        confirm_activate: Deseja ativar o número %{name}? Depois será preciso ler um novo QR Code.
+        confirm_deactivate: Deseja desativar o número %{name}? A sessão do WhatsApp é encerrada e as mensagens já recebidas são mantidas.
+        confirm_make_default: Deseja usar o número %{name} como padrão? Os avisos aos motoristas e os pedidos de atendente passam a sair por ele.
+      new:
+        title: Novo número
+        back: Voltar para os números
+      edit:
+        title: Alterar número
+        back: Voltar para os números
+      create:
+        success: Número cadastrado com sucesso. Abra a conexão dele para ler o QR Code.
+      update:
+        success: Número atualizado com sucesso.
+      activate:
+        success: Número ativado com sucesso. Abra a conexão dele para ler o QR Code.
+      deactivate:
+        success: Número desativado com sucesso.
+        failure: Não foi possível encerrar a sessão do número, que continua ativo. Tente novamente em alguns minutos.
+      make_default:
+        success: Número padrão alterado com sucesso.
+      form:
+        number_data: Dados do número
+        number_data_text: Cadastre um número para cada setor. A conexão é feita depois, com o QR Code.
+        name_hint: 'Ex.: Financeiro'
+        mode_type_hint: Em Só equipe, o sistema apenas guarda as mensagens. Em Copiloto, a inteligência artificial responde.
+        default_mode_type_hint: O número padrão é sempre respondido pelo Copiloto. Para mudar, escolha antes outro número padrão.
+        instance_name_hint: Opcional. Identifica o número na Evolution API. Ao trocar o nome, será preciso ler um novo QR Code.
+        instance_token_hint: Gerado ao conectar o número. Informe só se a instância já existir na Evolution API.
     contacts:
       status:
         active: Ativo

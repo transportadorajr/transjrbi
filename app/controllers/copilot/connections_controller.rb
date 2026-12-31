@@ -1,5 +1,7 @@
 module Copilot
   class ConnectionsController < BaseController
+    before_action :set_instance
+
     def show
       authorize!(:read, :copilot_connection)
 
@@ -9,29 +11,35 @@ module Copilot
     def create
       authorize!(:update, :copilot_connection)
 
-      StartConnectionCommand.call(Evolution::Instance.default_for(current_tenant))
+      StartConnectionCommand.call(@instance)
 
-      redirect_to copilot_connection_path, status: :see_other
+      redirect_to copilot_number_connection_path(@instance), status: :see_other
     rescue Whatsapp::ConfigurationError => e
-      redirect_to copilot_connection_path, alert: e.message, status: :see_other
+      redirect_to copilot_number_connection_path(@instance), alert: e.message, status: :see_other
     rescue Whatsapp::Error => e
       Rails.error.report(e)
 
-      redirect_to copilot_connection_path, alert: t('.failure'), status: :see_other
+      redirect_to copilot_number_connection_path(@instance), alert: t('.failure'), status: :see_other
     end
 
     def destroy
       authorize!(:update, :copilot_connection)
 
-      DisconnectCommand.call(Evolution::Instance.default_for(current_tenant))
+      DisconnectCommand.call(@instance)
 
-      redirect_to copilot_connection_path, notice: t('.success'), status: :see_other
+      redirect_to copilot_number_connection_path(@instance), notice: t('.success'), status: :see_other
     rescue Whatsapp::ConfigurationError => e
-      redirect_to copilot_connection_path, alert: e.message, status: :see_other
+      redirect_to copilot_number_connection_path(@instance), alert: e.message, status: :see_other
     rescue Whatsapp::Error => e
       Rails.error.report(e)
 
-      redirect_to copilot_connection_path, alert: t('.failure'), status: :see_other
+      redirect_to copilot_number_connection_path(@instance), alert: t('.failure'), status: :see_other
+    end
+
+    private
+
+    def set_instance
+      @instance = current_tenant.evolution_instances.activated.find(params.expect(:number_id))
     end
   end
 end

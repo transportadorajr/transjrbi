@@ -2,5 +2,5 @@
   <%= copilot_connection_badge(state) %>
   <p class="text-muted mb-0"><%= t(state, scope: 'copilot.connection_statuses.text') %></p>
   <%= copilot_connection_since(connection) %>
-  <%= copilot_connection_action(state) %>
+  <%= copilot_connection_action(state, instance) %>
 <% end %>

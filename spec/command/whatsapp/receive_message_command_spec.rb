@@ -53,6 +53,15 @@ RSpec.describe Whatsapp::ReceiveMessageCommand do
       expect(Copilot::AnswerMessageJob).to have_been_enqueued.with(Whatsapp::Message.last.id).once
     end
 
+    context 'with a deactivated number' do
+      let!(:inactive_instance) { create(:evolution_instance, :team, tenant:, mode_type: :copilot, activated_at: nil) }
+
+      it 'stores the message without answering it' do
+        expect(described_class.call(payload.merge('instanceId' => inactive_instance.id))).to be_persisted
+        expect(Copilot::AnswerMessageJob).not_to have_been_enqueued
+      end
+    end
+
     context 'with a number answered only by the team' do
       let!(:team_instance) { create(:evolution_instance, :team, tenant:) }
 

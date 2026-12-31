@@ -101,7 +101,7 @@ com os dados do cenário. Os totais, as perguntas mais comuns e o custo ficam em
 
 ### Parar na hora
 
-Se alguém receber um dado de outra pessoa ou de outra empresa, use **Copiloto JR > Conexão > Desconectar** e
+Se alguém receber um dado de outra pessoa ou de outra empresa, use **Copiloto JR > Números do WhatsApp > Conexão > Desconectar** e
 avise o desenvolvimento. O piloto só volta depois da correção, com um caso de teste novo e a rodada aprovada.
 
 ### Etapa 2: número definitivo

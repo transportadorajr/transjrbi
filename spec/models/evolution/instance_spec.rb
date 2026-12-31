@@ -17,7 +17,16 @@ RSpec.describe Evolution::Instance do
     it 'allows a single default number per tenant, always answered by the Copiloto' do
       expect(build(:evolution_instance, tenant: instance.tenant, instance_name: 'other')).not_to be_valid
       expect(build(:evolution_instance, mode_type: :team)).not_to be_valid
+      expect(build(:evolution_instance, activated_at: nil)).not_to be_valid
     end
+  end
+
+  it 'summarizes the situation from the recorded connection' do
+    situations = [{ connection_status_type: :open }, { connection_status_type: :connecting }, { connection_status_type: :connecting, connection_lost_at: Time.current },
+                  { connection_status_type: :closed }, {}, { connection_status_type: :open, health_notified_at: Time.current },
+                  { connection_status_type: :closed, activated_at: nil }].map { |attributes| build(:evolution_instance, :team, **attributes).situation }
+
+    expect(situations).to eq(%i[open waiting reconnecting closed closed failed inactive])
   end
 
   it 'translates the modes' do

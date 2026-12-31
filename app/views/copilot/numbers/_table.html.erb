@@ -1,0 +1,22 @@
+<div class="table-responsive">
+  <table class="table app-table align-middle mb-0">
+    <thead>
+      <tr>
+        <%= sortable_header(Evolution::Instance.human_attribute_name(:name), :name) %>
+        <th class="d-none d-md-table-cell"><%= Evolution::Instance.human_attribute_name(:mode_type) %></th>
+        <th><%= Evolution::Instance.human_attribute_name(:situation) %></th>
+        <th class="d-none d-lg-table-cell"><%= Evolution::Instance.human_attribute_name(:connection_changed_at) %></th>
+        <th class="text-end"><%= t('shared.actions') %></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% collection.each do |item| %>
+        <%= render 'row', item: %>
+      <% end %>
+    </tbody>
+  </table>
+</div>
+
+<div class="table-pagination">
+  <%= paginate collection %>
+</div>

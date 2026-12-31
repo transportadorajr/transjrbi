@@ -1,0 +1,13 @@
+<tr id="<%= dom_id(item) %>">
+  <td>
+    <span class="fw-semibold"><%= item.name %></span>
+    <%= copilot_number_default_badge(item) %>
+    <span class="d-block d-md-none small text-muted"><%= item.mode_type_name %></span>
+  </td>
+  <td class="d-none d-md-table-cell"><%= item.mode_type_name %></td>
+  <td><%= copilot_number_situation_badge(item) %></td>
+  <td class="d-none d-lg-table-cell text-nowrap"><%= copilot_number_since(item) %></td>
+  <td class="text-end text-nowrap">
+    <%= responsive_actions_menu(copilot_numbers_menu(item)) %>
+  </td>
+</tr>

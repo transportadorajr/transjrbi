@@ -1,7 +1,8 @@
 # Vários números de WhatsApp por setor: plano
 
 Plano para conectar pelo menos 5 números da empresa ao JR BI, um por setor. Definido em 2026-12-30.
-Situação: entregas 1.1 e 1.2 desenvolvidas, ainda sem deploy. As demais não foram iniciadas.
+Situação: entregas 1.1 e 1.2 e os itens 1 a 5 da etapa 2 desenvolvidos, ainda sem deploy. Faltam o item 6 da etapa 2
+e a etapa 3.
 
 ## 1. O que foi definido
 
@@ -93,6 +94,11 @@ empresa.
 5. A tela de integração da Evolution fica só com a URL e a chave, e mantém o aviso de uso exigido pela licença.
 6. O Copiloto ignora mensagens vindas de outro número da própria empresa, para dois números com IA não
    conversarem entre si. Para isso, o telefone conectado é guardado na instância.
+
+Os itens 1 a 5 foram desenvolvidos. A tela usa a permissão que já existia, "Conexão do Copiloto" (`copilot_connection`), e o
+endereço antigo da conexão leva para a lista. Enquanto o item 6 não for feito, só um número deve ficar no modo Copiloto.
+
+Até a etapa 3, quem lê as **Conversas do WhatsApp** vê as conversas de todos os números, sem separação por setor.
 
 **Pronto quando:** um segundo número conecta e cai sem afetar o primeiro.
 

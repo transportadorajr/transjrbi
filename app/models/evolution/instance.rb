@@ -1,8 +1,11 @@
 module Evolution
   class Instance < ApplicationRecord
     include Activatable
+    include Sortable
 
     DEFAULT_INSTANCE_NAME = 'copiloto-jr'.freeze
+
+    sortable :name
 
     belongs_to :tenant
 
@@ -18,8 +21,19 @@ module Evolution
     validates :instance_name, uniqueness: { scope: :tenant_id }
     validates :tenant_id, uniqueness: { conditions: -> { default } }, if: :default?
     validates :mode_type, inclusion: { in: %w[copilot] }, if: :default?
+    validates :activated_at, presence: true, if: :default?
+
+    scope :by_name, ->(name) { where(arel_table[:name].matches("%#{sanitize_sql_like(name)}%")) }
+    scope :by_mode_type, ->(mode_type) { where(mode_type:) }
 
     class << self
+      def statuses
+        {
+          I18n.t('copilot.numbers.status.active') => :active,
+          I18n.t('copilot.numbers.status.inactive') => :deactivated,
+        }
+      end
+
       def default_for(tenant)
         default.find_by(tenant:) if tenant
       end
@@ -49,6 +63,18 @@ module Evolution
 
     def account
       tenant.evolution_account
+    end
+
+    def situation
+      return :inactive unless activated?
+      return :failed if health_notified_at?
+      return connection_lost_at? ? :reconnecting : :waiting if connection_connecting?
+
+      connection_open? ? :open : :closed
+    end
+
+    def default_allowed?
+      activated? && mode_copilot? && !default?
     end
 
     def provisioned?

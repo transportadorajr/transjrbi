@@ -1,7 +1,7 @@
 # Conversas do WhatsApp
 
-O botão do **WhatsApp**, na barra do topo, abre as conversas do número da empresa que está
-conectado ao Copiloto JR. Ele aparece nos endereços **app**, **logística** e **manutenção**, só para
+O botão do **WhatsApp**, na barra do topo, abre as conversas dos números da empresa
+conectados ao sistema, todas na mesma lista. Ele aparece nos endereços **app**, **logística** e **manutenção**, só para
 quem tem a permissão **Conversas do WhatsApp**.
 
 A tela é **somente leitura**: serve para consultar o histórico, e não envia mensagens. Para saber o que o
