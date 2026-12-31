@@ -134,11 +134,11 @@ describe 'Export shipments' do
         expect(html_table_to_rows).to eq(
           [
             ['Chegada', 'Saída', 'Remetente', 'Destinatário', 'Produto', 'Toneladas', 'Cavalo / carreta', 'Situação', 'Ações'],
-            ['13/12/2026', '', 'Arcelor Acindar Tablada 13/12/2026', 'Acindar Tablada Argentina', 'Fio máquina', '37,5 t', '', 'No terminal',
+            ['13/12/2026', '', 'Arcelor Acindar Tablada 13/12/2026 No terminal', 'Acindar Tablada Argentina', 'Fio máquina', '37,5 t', '', 'No terminal',
              'Opções Visualizar Alterar Cancelar'],
-            ['11/12/2026', '12/12/2026', 'Usiminas Ferropar PY 11/12/2026', 'Ferropar PY Paraguai', 'Bobina', '30 t', 'RHJ4E07 / SEB1A22 JOSÉ DA SILVA (CARIOCA)', 'Saiu',
+            ['11/12/2026', '12/12/2026', 'Usiminas Ferropar PY 11/12/2026 Saiu', 'Ferropar PY Paraguai', 'Bobina', '30 t', 'RHJ4E07 / SEB1A22 JOSÉ DA SILVA (CARIOCA)', 'Saiu',
              'Opções Visualizar Alterar Cancelar'],
-            ['10/12/2026', '', 'Arcelor Ferrosider 10/12/2026', 'Ferrosider Argentina', 'Fio máquina', '30 t', '', 'Cancelada', 'Opções Visualizar Alterar Reabrir'],
+            ['10/12/2026', '', 'Arcelor Ferrosider 10/12/2026 Cancelada', 'Ferrosider Argentina', 'Fio máquina', '30 t', '', 'Cancelada', 'Opções Visualizar Alterar Reabrir'],
           ],
         )
         expect(page).to have_css('.counter-card', text: "Cargas\n3")
@@ -285,7 +285,8 @@ describe 'Export shipments' do
 
         within('#export_shipments_listing') do
           expect(page).to have_css('th', text: 'REMETENTE')
-          expect(page).to have_css('th', text: 'SITUAÇÃO')
+          expect(page).to have_css('.badge', text: 'No terminal')
+          expect(page).to have_no_css('th', text: 'SITUAÇÃO')
           expect(page).to have_css('small', text: 'Ferropar PY')
           expect(page).to have_no_css('th', text: 'DESTINATÁRIO')
           expect(page).to have_no_css('th', text: 'CHEGADA')
@@ -337,7 +338,7 @@ describe 'Export shipments' do
         expect(html_table_to_rows).to eq(
           [
             ['Chegada', 'Saída', 'Remetente', 'Destinatário', 'Produto', 'Toneladas', 'Cavalo / carreta', 'Situação', 'Ações'],
-            ['14/12/2026', '', 'Arcelor Acindar Tablada 14/12/2026', 'Acindar Tablada Argentina', 'Fio máquina', '30 t', '', 'No terminal', ''],
+            ['14/12/2026', '', 'Arcelor Acindar Tablada 14/12/2026 No terminal', 'Acindar Tablada Argentina', 'Fio máquina', '30 t', '', 'No terminal', ''],
           ],
         )
         expect(page).to have_no_link('Nova Carga de Exportação')

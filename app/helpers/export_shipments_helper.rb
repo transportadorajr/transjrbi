@@ -50,7 +50,8 @@ module ExportShipmentsHelper
   def export_shipment_phone_summary(export_shipment)
     lines = [export_shipment.recipient_type_name, l(export_shipment.arrived_on)]
 
-    safe_join(lines.map { |line| tag.small(line, class: 'd-block d-md-none text-body-secondary') }, ' ')
+    safe_join([*lines.map { |line| tag.small(line, class: 'd-block d-md-none text-body-secondary') },
+               tag.span(export_shipment_status_badge(export_shipment), class: 'd-inline-block d-md-none mt-1')], ' ')
   end
 
   def export_shipments_sort_columns
