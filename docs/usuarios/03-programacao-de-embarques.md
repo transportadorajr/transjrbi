@@ -257,7 +257,11 @@ saída, contando fila e pernoite no local. Os quadros no topo mostram o tempo m�
 paradas já encerradas.
 
 O sistema acompanha o rastreador e descobre o cliente pelo remetente e pelo destinatário do CT-e. A
-coluna **Precisão** diz quanto confiar em cada tempo:
+chegada na descarga considera sempre o endereço do destinatário da nota fiscal, como está no cadastro do
+Atua, mesmo quando o CT-e traz outra cidade de destino. Quando o destinatário fica no exterior, vale a
+cidade de destino do CT-e.
+
+A coluna **Precisão** diz quanto confiar em cada tempo:
 
 - **No endereço**: o caminhão parou a até 2 km do endereço do cliente.
 - **Aproximado (cidade)**: ele não foi visto no endereço, e o tempo é o da parada mais longa na cidade.
