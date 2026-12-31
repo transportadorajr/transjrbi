@@ -3,6 +3,8 @@ class FreightSplitRule < ApplicationRecord
   include Sortable
   include Exportable
 
+  RATE_TARGETS = %i[international fleet].freeze
+
   export_field(:customer_group) { |rule| rule.customer_group.name }
 
   sortable :name
@@ -10,6 +12,8 @@ class FreightSplitRule < ApplicationRecord
   belongs_to :tenant
   belongs_to :customer_group, inverse_of: :freight_split_rules
   has_many :freight_splits, dependent: :delete_all, inverse_of: :freight_split_rule
+
+  enum :rate_target_type, RATE_TARGETS.index_with(&:to_s), prefix: true, validate: true
 
   monetize :rate_cents
 
@@ -55,7 +59,17 @@ class FreightSplitRule < ApplicationRecord
     TonnageRate.origin_key(origin_city, origin_state)
   end
 
-  def international_amount_cents(weight_tons)
+  def split_amounts(weight_tons, freight_cents)
+    rated_cents = [amount_cents(weight_tons), freight_cents].min
+    remaining_cents = freight_cents - rated_cents
+    return { fleet_amount_cents: rated_cents, international_amount_cents: remaining_cents } if rate_target_type_fleet?
+
+    { fleet_amount_cents: remaining_cents, international_amount_cents: rated_cents }
+  end
+
+  private
+
+  def amount_cents(weight_tons)
     (weight_tons.to_d * rate_cents).round(0, BigDecimal::ROUND_HALF_UP).to_i
   end
 end
@@ -73,6 +87,7 @@ end
 #  origin_city               :string           not null
 #  origin_state              :string           not null
 #  rate_cents                :bigint           not null
+#  rate_target_type          :enum             default("international"), not null
 #  recipient_terms           :string           default([]), not null, is an Array
 #  valid_month               :date             not null
 #  created_at                :datetime         not null

@@ -51,12 +51,13 @@ describe 'Freight split rules' do
         expect(FreightSplitRule.count).to eq(4)
         expect(html_table_to_rows).to eq(
           [
-            ['Nome', 'Grupo do pagador', 'Origem', 'Vigência', 'Valor da exportação por tonelada', 'Placa internacional', 'Status', 'Ações'],
-            ['Usiminas x Ferrosider', 'USIMINAS', 'Ipatinga/MG', '01/2027', 'R$ 550,00', 'INT6R01', 'Ativo',
+            ['Nome', 'Grupo do pagador', 'Origem', 'Vigência', 'Valor por tonelada', 'Valor por tonelada vai para',
+             'Placa internacional', 'Status', 'Ações'],
+            ['Usiminas x Ferrosider', 'USIMINAS', 'Ipatinga/MG', '01/2027', 'R$ 550,00', 'Exportação', 'INT6R01', 'Ativo',
              'Opções Visualizar Alterar Inativar Excluir'],
-            ['Usiminas x Ferrosider', 'USIMINAS', 'Ipatinga/MG', '12/2026', 'R$ 500,00', 'INT6R01', 'Ativo',
+            ['Usiminas x Ferrosider', 'USIMINAS', 'Ipatinga/MG', '12/2026', 'R$ 500,00', 'Exportação', 'INT6R01', 'Ativo',
              'Opções Visualizar Alterar Inativar Excluir'],
-            ['Usiminas x Paraguai', 'USIMINAS', 'Ipatinga/MG', '12/2026', 'R$ 500,00', 'INT6R01', 'Inativo',
+            ['Usiminas x Paraguai', 'USIMINAS', 'Ipatinga/MG', '12/2026', 'R$ 500,00', 'Exportação', 'INT6R01', 'Inativo',
              'Opções Visualizar Alterar Ativar Excluir'],
           ],
         )
@@ -76,8 +77,9 @@ describe 'Freight split rules' do
 
         expect(html_table_to_rows).to eq(
           [
-            ['Nome', 'Grupo do pagador', 'Origem', 'Vigência', 'Valor da exportação por tonelada', 'Placa internacional', 'Status', 'Ações'],
-            ['Usiminas x Paraguai', 'USIMINAS', 'Ipatinga/MG', '12/2026', 'R$ 500,00', 'INT6R01', 'Inativo',
+            ['Nome', 'Grupo do pagador', 'Origem', 'Vigência', 'Valor por tonelada', 'Valor por tonelada vai para',
+             'Placa internacional', 'Status', 'Ações'],
+            ['Usiminas x Paraguai', 'USIMINAS', 'Ipatinga/MG', '12/2026', 'R$ 500,00', 'Exportação', 'INT6R01', 'Inativo',
              'Opções Visualizar Alterar Ativar Excluir'],
           ],
         )
@@ -99,7 +101,8 @@ describe 'Freight split rules' do
             'Origem' => 'Ipatinga/MG',
             'Destinatários' => 'FERROSIDER',
             'Vigência' => '12/2026',
-            'Valor da exportação por tonelada' => 'R$ 500,00',
+            'Valor por tonelada' => 'R$ 500,00',
+            'Valor por tonelada vai para' => 'Exportação',
             'Placa internacional' => 'INT6R01 · JECI FERREIRA DE SOUZA JUNIOR',
             'Status' => 'Ativo',
             'CT-es rateados' => '2',
@@ -139,7 +142,7 @@ describe 'Freight split rules' do
         fill_in 'UF de origem', with: 'mg'
         fill_in 'Destinatários', with: 'FERROSIDER'
         fill_in 'Vigência', with: '2026-12'
-        fill_in 'Valor da exportação por tonelada', with: '500,00'
+        fill_in 'Valor por tonelada', with: '500,00'
         fill_in 'Placa internacional', with: 'INT6R01'
         fill_in 'Motorista internacional', with: 'JECI FERREIRA DE SOUZA JUNIOR'
 
@@ -151,7 +154,31 @@ describe 'Freight split rules' do
         expect(page).to have_text('Rateio cadastrado com sucesso. Os CT-es serão rateados em segundo plano.')
         expect(rule).to have_attributes(tenant:, customer_group: usiminas, name: 'Usiminas x Ferrosider', origin_city: 'Ipatinga', origin_state: 'MG',
                                         recipient_terms: %w[FERROSIDER], valid_month: Date.new(2026, 12, 1), rate_cents: 50_000,
-                                        international_plate: 'INT6R01', international_driver_code: 3, activated?: true)
+                                        rate_target_type: 'international', international_plate: 'INT6R01', international_driver_code: 3,
+                                        activated?: true)
+      end
+
+      scenario 'creates a rule whose rate per ton goes to the fleet' do
+        visit new_freight_split_rule_path
+        fill_in 'Nome', with: 'Usiminas Cubatão x Ferrosider'
+        select 'USIMINAS', from: 'Grupo do pagador'
+        fill_in 'Cidade de origem', with: 'Cubatão'
+        fill_in 'UF de origem', with: 'SP'
+        fill_in 'Destinatários', with: 'FERROSIDER'
+        fill_in 'Vigência', with: '2026-12'
+        fill_in 'Valor por tonelada', with: '420,00'
+        select 'Frota', from: 'Valor por tonelada vai para'
+        fill_in 'Placa internacional', with: 'INT6R01'
+        fill_in 'Motorista internacional', with: 'JECI FERREIRA DE SOUZA JUNIOR'
+
+        expect { click_on 'Cadastrar Rateio' }.to change(FreightSplitRule, :count).by(1)
+          .and have_enqueued_job(FreightExpenses::CalculateJob).with(tenant.id)
+
+        expect(FreightSplitRule.last).to have_attributes(tenant:, customer_group: usiminas, name: 'Usiminas Cubatão x Ferrosider',
+                                                         origin_city: 'Cubatão', origin_state: 'SP', recipient_terms: %w[FERROSIDER],
+                                                         valid_month: Date.new(2026, 12, 1), rate_cents: 42_000, rate_target_type: 'fleet',
+                                                         international_plate: 'INT6R01', international_driver_code: 3, activated?: true)
+        expect(dl_to_hash('#freight_split_rule_data')).to include('Valor por tonelada' => 'R$ 420,00', 'Valor por tonelada vai para' => 'Frota')
       end
 
       scenario 'shows the errors of the required fields' do
@@ -170,13 +197,22 @@ describe 'Freight split rules' do
       scenario 'updates the rate and recalculates the splits' do
         visit freight_split_rule_path(rule)
         click_on 'Alterar'
-        fill_in 'Valor da exportação por tonelada', with: '520,00'
+        fill_in 'Valor por tonelada', with: '520,00'
 
         expect { click_on 'Salvar Alterações' }.to have_enqueued_job(FreightExpenses::CalculateJob).with(tenant.id)
 
         expect(page).to have_current_path(freight_split_rule_path(rule))
         expect(page).to have_text('Rateio atualizado com sucesso.')
-        expect(rule.reload.rate_cents).to eq(52_000)
+        expect(rule.reload).to have_attributes(rate_cents: 52_000, rate_target_type: 'international')
+      end
+
+      scenario 'gives the rate per ton to the fleet' do
+        visit edit_freight_split_rule_path(rule)
+        select 'Frota', from: 'Valor por tonelada vai para'
+
+        expect { click_on 'Salvar Alterações' }.to have_enqueued_job(FreightExpenses::CalculateJob).with(tenant.id)
+
+        expect(rule.reload).to have_attributes(rate_cents: 50_000, rate_target_type: 'fleet')
       end
     end
 
@@ -221,7 +257,7 @@ describe 'Freight split rules' do
         visit freight_split_rules_path
 
         expect(FreightSplitRule.count).to eq(1)
-        expect(html_table_to_rows.last).to eq(['Usiminas x Ferrosider', 'USIMINAS', 'Ipatinga/MG', '12/2026', 'R$ 500,00', 'INT6R01', 'Ativo', ''])
+        expect(html_table_to_rows.last).to eq(['Usiminas x Ferrosider', 'USIMINAS', 'Ipatinga/MG', '12/2026', 'R$ 500,00', 'Exportação', 'INT6R01', 'Ativo', ''])
         expect(page).to have_no_link('Novo Rateio')
       end
 
@@ -253,6 +289,7 @@ describe 'Freight split rules' do
       end
 
       expect(page).to have_current_path(edit_freight_split_rule_path(rule))
+      expect(page).to have_select('Valor por tonelada vai para', selected: 'Exportação')
       expect(page.evaluate_script('document.documentElement.scrollWidth <= window.innerWidth')).to be(true)
     end
   end

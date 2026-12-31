@@ -24,13 +24,19 @@
           <%= f.input :recipient_terms, as: :text, required: true, hint: t('freight_split_rules.form.recipient_terms_hint'),
                                         input_html: { class: 'form-control', rows: 3, autocomplete: 'off', spellcheck: false } %>
         </div>
-        <div class="col-12 col-lg-6">
+        <div class="col-12 col-lg-4">
           <%= f.input :valid_month, as: :string, required: true, hint: t('freight_split_rules.form.valid_month_hint'),
                                     input_html: { class: 'form-control', type: :month } %>
         </div>
-        <div class="col-12 col-lg-6">
+        <div class="col-12 col-lg-4">
           <%= f.input :rate, as: :money, required: true, hint: t('freight_split_rules.form.rate_hint'),
                              input_html: { class: 'form-control' } %>
+        </div>
+        <div class="col-12 col-lg-4">
+          <%= f.input :rate_target_type, collection: FreightSplitRuleForm.enum_options_for_select(:rate_target_type),
+                                         required: true, include_blank: t('helpers.select.prompt'),
+                                         hint: t('freight_split_rules.form.rate_target_type_hint'),
+                                         input_html: { class: 'form-select' } %>
         </div>
         <div class="col-12 col-lg-4">
           <%= f.input :international_plate, required: true, input_html: { class: 'form-control', autocomplete: 'off' } %>

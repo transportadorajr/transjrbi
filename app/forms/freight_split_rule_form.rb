@@ -6,14 +6,18 @@ class FreightSplitRuleForm < BaseForm
   attribute :recipient_terms, :string
   attribute :valid_month, :string
   attribute :rate, :string
+  attribute :rate_target_type, :string, default: 'international'
   attribute :international_plate, :string
   attribute :international_driver_name, :string
   attribute :active, :boolean, default: true
 
+  enum :rate_target_type, FreightSplitRule::RATE_TARGETS
+
   before_validation :normalize_fields
 
-  validates :customer_group_id, :name, :origin_city, :origin_state, :recipient_terms, :valid_month, :international_plate,
-            :international_driver_name, presence: true
+  validates :customer_group_id, :name, :origin_city, :origin_state, :recipient_terms, :valid_month, :rate_target_type,
+            :international_plate, :international_driver_name, presence: true
+  validates :rate_target_type, inclusion: { in: FreightSplitRule::RATE_TARGETS.map(&:to_s) }, allow_blank: true
   validates :origin_state, length: { is: 2 }, allow_blank: true
   validate :customer_group_must_belong_to_tenant
   validate :valid_month_must_be_a_month
@@ -30,7 +34,7 @@ class FreightSplitRuleForm < BaseForm
       form = new(
         customer_group_id: rule.customer_group_id, name: rule.name, origin_city: rule.origin_city, origin_state: rule.origin_state,
         recipient_terms: rule.recipient_terms.join("\n"), valid_month: rule.valid_month.strftime('%Y-%m'),
-        rate: TonnageRateForm.format_rate(rule.rate_cents), international_plate: rule.international_plate,
+        rate: TonnageRateForm.format_rate(rule.rate_cents), rate_target_type: rule.rate_target_type, international_plate: rule.international_plate,
         international_driver_name: rule.international_driver_name, active: rule.activated?, tenant: rule.tenant
       )
       form.freight_split_rule = rule
@@ -64,7 +68,7 @@ class FreightSplitRuleForm < BaseForm
     transaction do
       freight_split_rule.update!(
         customer_group_id:, name:, origin_city:, origin_state:, recipient_terms: recipient_term_list, valid_month: valid_month_value,
-        rate_cents:, international_plate:, international_driver_name:,
+        rate_cents:, rate_target_type:, international_plate:, international_driver_name:,
         international_driver_code: FreightSplitRule.driver_code_for(tenant, international_driver_name), activated: active
       )
     end

@@ -93,8 +93,8 @@ module FreightSplitSummariesHelper
   end
 
   def freight_split_summary_explanation_rule(rule)
-    text = t('freight_split_summaries.show.explanation.rule', rate: tax_money(rule.rate), plate: rule.international_plate,
-                                                              driver: rule.international_driver_name)
+    text = t(rule.rate_target_type, scope: 'freight_split_summaries.show.explanation.rules',
+                                    rate: tax_money(rule.rate), plate: rule.international_plate, driver: rule.international_driver_name)
 
     freight_split_summary_explanation_item(t('freight_split_summaries.show.explanation.rule_label', name: rule.name), text)
   end
