@@ -96,10 +96,14 @@ describe 'Export shipments' do
         fill_in 'Pedágio argentino', with: '35000'
         fill_in 'Valor do frete', with: '900000'
         expect(page.evaluate_script('document.documentElement.scrollWidth <= window.innerWidth')).to be(true)
-        click_on 'Cadastrar Carga'
 
-        expect(page).to have_text('Carga de exportação cadastrada com sucesso.')
-        expect(ExportShipment.last).to have_attributes(recipient_type: 'acindar_mercedes', departed_on: Date.new(2026, 12, 14), employee: carioca,
+        expect do
+          click_on 'Cadastrar Carga'
+          expect(page).to have_text('Carga de exportação cadastrada com sucesso.')
+        end.to change(ExportShipment, :count).by(1)
+
+        expect(ExportShipment.last).to have_attributes(sender_type: 'arcelor', recipient_type: 'acindar_mercedes', product_type: 'rebar', weight_tons: 30,
+                                                       arrived_on: Date.new(2026, 12, 12), departed_on: Date.new(2026, 12, 14), employee: carioca,
                                                        plate: 'RHJ4E07', trailer_plate: 'SEB1A22', argentine_toll_cents: 35_000,
                                                        freight_cents: 900_000)
       end
@@ -130,11 +134,11 @@ describe 'Export shipments' do
         expect(html_table_to_rows).to eq(
           [
             ['Chegada', 'Saída', 'Remetente', 'Destinatário', 'Produto', 'Toneladas', 'Cavalo / carreta', 'Situação', 'Ações'],
-            ['13/12/2026', '', 'Arcelor Acindar Tablada', 'Acindar Tablada Argentina', 'Fio máquina', '37,5 t', '', 'No terminal',
+            ['13/12/2026', '', 'Arcelor Acindar Tablada 13/12/2026', 'Acindar Tablada Argentina', 'Fio máquina', '37,5 t', '', 'No terminal',
              'Opções Visualizar Alterar Cancelar'],
-            ['11/12/2026', '12/12/2026', 'Usiminas Ferropar PY', 'Ferropar PY Paraguai', 'Bobina', '30 t', 'RHJ4E07 / SEB1A22 JOSÉ DA SILVA (CARIOCA)', 'Saiu',
+            ['11/12/2026', '12/12/2026', 'Usiminas Ferropar PY 11/12/2026', 'Ferropar PY Paraguai', 'Bobina', '30 t', 'RHJ4E07 / SEB1A22 JOSÉ DA SILVA (CARIOCA)', 'Saiu',
              'Opções Visualizar Alterar Cancelar'],
-            ['10/12/2026', '', 'Arcelor Ferrosider', 'Ferrosider Argentina', 'Fio máquina', '30 t', '', 'Cancelada', 'Opções Visualizar Alterar Reabrir'],
+            ['10/12/2026', '', 'Arcelor Ferrosider 10/12/2026', 'Ferrosider Argentina', 'Fio máquina', '30 t', '', 'Cancelada', 'Opções Visualizar Alterar Reabrir'],
           ],
         )
         expect(page).to have_css('.counter-card', text: "Cargas\n3")
@@ -162,11 +166,13 @@ describe 'Export shipments' do
         select 'Saiu', from: 'Situação'
         click_on 'Aplicar Filtros'
 
+        expect(ExportShipment.count).to eq(4)
         expect(html_table_to_rows.drop(1).map(&:first)).to eq(['11/12/2026'])
         expect(page).to have_css('.counter-card', text: "Cargas\n1")
       end
 
       scenario 'sorts by each column of the header' do
+        expect(ExportShipment.count).to eq(4)
         { arrived_on: ['Ferrosider Argentina', 'Ferropar PY Paraguai', 'Acindar Tablada Argentina'],
           departed_on: ['Ferropar PY Paraguai', 'Acindar Tablada Argentina', 'Ferrosider Argentina'],
           sender: ['Acindar Tablada Argentina', 'Ferrosider Argentina', 'Ferropar PY Paraguai'],
@@ -179,7 +185,12 @@ describe 'Export shipments' do
 
       scenario 'shows and changes a shipment without messaging the driver' do
         visit export_shipment_path(departed)
-        expect(dl_to_hash('#export_shipment_data')).to include('Motorista' => 'JOSÉ DA SILVA (CARIOCA)', 'Valor do frete' => 'R$ 9.000,00')
+        expect(dl_to_hash('#export_shipment_data')).to eq(
+          'Origem' => 'Foz do Iguaçu/PR', 'Remetente' => 'Usiminas', 'Destinatário' => 'Ferropar PY', 'País' => 'Paraguai', 'Produto' => 'Bobina',
+          'Toneladas' => '30 t', 'Chegada no terminal' => '11/12/2026', 'Saída do veículo' => '12/12/2026', 'Placa do cavalo' => 'RHJ4E07',
+          'Placa da carreta' => 'SEB1A22', 'Motorista' => 'JOSÉ DA SILVA (CARIOCA)', 'Custo aduaneiro' => 'R$ 300,00',
+          'Valor do frete' => 'R$ 9.000,00', 'Situação' => 'Saiu', 'Cadastrada por' => '14/12/2026 09:00'
+        )
         click_on 'Alterar'
         expect(page).to have_field('Valor do frete', with: '9.000,00')
         fill_in 'Toneladas', with: '32'
@@ -255,6 +266,19 @@ describe 'Export shipments' do
         )
       end
 
+      scenario 'sorts from the menu of the card on a phone screen', :js do
+        use_mobile_screen
+        visit export_shipments_path
+        within('#export_shipments_listing .table-card-header') do
+          click_on 'Ordenar por'
+          click_on 'Destinatário'
+        end
+
+        expect(page).to have_current_path(export_shipments_path(sort: 'recipient', direction: 'asc'))
+        expect(all('#export_shipments_listing tbody tr').pluck(:id))
+          .to eq([waiting, departed, canceled].map { |shipment| "export_shipment_#{shipment.id}" })
+      end
+
       scenario 'shows only the essential columns on a phone screen', :js do
         use_mobile_screen(width: 360, height: 800)
         visit export_shipments_path
@@ -264,6 +288,8 @@ describe 'Export shipments' do
           expect(page).to have_css('th', text: 'SITUAÇÃO')
           expect(page).to have_css('small', text: 'Ferropar PY')
           expect(page).to have_no_css('th', text: 'DESTINATÁRIO')
+          expect(page).to have_no_css('th', text: 'CHEGADA')
+          expect(page.evaluate_script("(table => table.scrollWidth <= table.clientWidth)(document.querySelector('.table-responsive'))")).to be(true)
           expect(page).to have_no_css('th', text: 'PRODUTO')
           expect(page).to have_no_css('th', text: 'CAVALO / CARRETA')
         end
@@ -275,6 +301,7 @@ describe 'Export shipments' do
       before { create_list(:export_shipment, Kaminari.config.default_per_page + 1, tenant:) }
 
       scenario 'paginates the listing' do
+        expect(ExportShipment.count).to eq(Kaminari.config.default_per_page + 1)
         visit export_shipments_path(sender: 'arcelor')
         expect(html_table_to_rows.size).to eq(Kaminari.config.default_per_page + 1)
 
@@ -306,7 +333,13 @@ describe 'Export shipments' do
 
       scenario 'sees the shipments without the actions that change them' do
         visit export_shipments_path
-        expect(html_table_to_rows.last.last).to eq('')
+        expect(ExportShipment.count).to eq(1)
+        expect(html_table_to_rows).to eq(
+          [
+            ['Chegada', 'Saída', 'Remetente', 'Destinatário', 'Produto', 'Toneladas', 'Cavalo / carreta', 'Situação', 'Ações'],
+            ['14/12/2026', '', 'Arcelor Acindar Tablada 14/12/2026', 'Acindar Tablada Argentina', 'Fio máquina', '30 t', '', 'No terminal', ''],
+          ],
+        )
         expect(page).to have_no_link('Nova Carga de Exportação')
 
         page.driver.submit :patch, cancel_export_shipment_path(shipment), {}

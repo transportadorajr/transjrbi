@@ -47,6 +47,17 @@ module ExportShipmentsHelper
     safe_join([export_shipment.recipient_type_name, tag.small(export_shipment.country_name, class: 'd-block text-body-secondary')], ' ')
   end
 
+  def export_shipment_phone_summary(export_shipment)
+    lines = [export_shipment.recipient_type_name, l(export_shipment.arrived_on)]
+
+    safe_join(lines.map { |line| tag.small(line, class: 'd-block d-md-none text-body-secondary') }, ' ')
+  end
+
+  def export_shipments_sort_columns
+    [[ExportShipment.human_attribute_name(:arrival), :arrived_on, :desc], [ExportShipment.human_attribute_name(:departure), :departed_on, :desc],
+     [ExportShipment.human_attribute_name(:sender_type), :sender], [ExportShipment.human_attribute_name(:recipient_type), :recipient]]
+  end
+
   def export_shipment_detail_items(export_shipment)
     {
       origin: t('export_shipments.origin'), sender_type: export_shipment.sender_type_name, recipient_type: export_shipment.recipient_type_name,
