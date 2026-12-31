@@ -233,6 +233,7 @@ Rails.application.routes.draw do
       collection do
         get :forwarding
         post :forward
+        get :origin_city
       end
       member do
         get :cancellation

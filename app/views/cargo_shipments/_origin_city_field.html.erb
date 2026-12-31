@@ -1,0 +1,7 @@
+<%= turbo_frame_tag CargoShipmentsHelper::ORIGIN_CITY_FRAME_ID, data: { dependent_frame_target: 'frame' } do %>
+  <%= f.hidden_field :suggested_origin_city_id %>
+  <%= f.input :origin_city_id, collection: cargo_shipment_form.origin_cities, label_method: ->(city) { cargo_shipment_origin_city_label(city) },
+                               value_method: :id, required: true, include_blank: t('helpers.select.prompt'),
+                               hint: cargo_shipment_origin_city_hint(cargo_shipment_form),
+                               input_html: { class: 'form-select' } %>
+<% end %>

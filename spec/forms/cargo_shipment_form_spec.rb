@@ -211,6 +211,40 @@ RSpec.describe CargoShipmentForm do
       end
     end
 
+    context 'when the city of the customer is registered' do
+      let!(:monlevade) { create(:city, tenant:, name: 'João Monlevade', state: 'MG') }
+      let!(:shipment) { create(:cargo_shipment, tenant:, origin_city: maringa, customer: consolata) }
+
+      def suggested_with(**attributes)
+        form = described_class.new(tenant:, customer_code: consolata.code, **attributes)
+        form.suggest_origin_city
+        form
+      end
+
+      it 'suggests it as the origin of a new shipment' do
+        expect(suggested_with).to have_attributes(origin_city_id: monlevade.id, suggested_origin_city_id: monlevade.id)
+      end
+
+      it 'replaces the previous suggestion and clears it when the customer has none' do
+        previous = { origin_city_id: maringa.id, suggested_origin_city_id: maringa.id }
+
+        expect(suggested_with(**previous)).to have_attributes(origin_city_id: monlevade.id, suggested_origin_city_id: monlevade.id)
+        expect(suggested_with(**previous, customer_code: nil)).to have_attributes(origin_city_id: nil, suggested_origin_city_id: nil)
+      end
+
+      it 'keeps the city chosen by the user' do
+        expect(suggested_with(origin_city_id: maringa.id)).to have_attributes(origin_city_id: maringa.id, suggested_origin_city_id: nil)
+        expect(suggested_with(origin_city_id: maringa.id, suggested_origin_city_id: monlevade.id))
+          .to have_attributes(origin_city_id: maringa.id, suggested_origin_city_id: nil)
+      end
+
+      it 'never changes the origin of a stored shipment' do
+        form = described_class.for_cargo_shipment(shipment)
+
+        expect { form.suggest_origin_city }.not_to change(form, :attributes)
+      end
+    end
+
     it 'limits the length of the order number' do
       expect(form_with(order_number: '1' * 60)).to be_valid
 

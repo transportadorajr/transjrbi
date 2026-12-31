@@ -6974,6 +6974,7 @@ pt-BR:
         outros, pelo nome ou pelo CNPJ, com ou sem pontuação.
       customer_city: "%{group} - %{city}"
       order_number_hint: Obrigatório para os clientes que exigem o pedido, como marcado em Grupos de clientes.
+      origin_city_hint: Sugerida pela cidade do tomador quando ele costuma carregar nela. Confira antes de salvar.
       delivery_on_hint: Opcional. Quando a carga precisa chegar ao destino.
       delivery_time_hint: 'Opcional. Ex.: 07:00.'
       axles_placeholder: Selecione os eixos aceitos

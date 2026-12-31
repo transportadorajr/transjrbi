@@ -65,7 +65,11 @@ estar em uma região cadastrada; sem viagem, o motorista não pode estar de folg
 6. Toque em **Cadastrar Carga**. Não é preciso informar motorista nem placa: a carga fica
    disponível na aba **Encaminhamento**.
 
-A cidade de origem é escolhida entre as cidades cadastradas em **Cadastros > Cidades**.
+A cidade de origem é escolhida entre as cidades cadastradas em **Cadastros > Cidades**. Em uma carga nova,
+ela já vem preenchida com a cidade do **Cliente tomador** quando ele costuma carregar nela, ou seja, quando
+pelo menos 20% dos CT-es dele saem dessa cidade, ou quando ele ainda não tem CT-e. Nos outros casos o campo
+fica em branco. Confira a sugestão e troque a cidade se precisar: a que você escolher não muda quando o tomador
+é trocado. Na edição de uma carga, a cidade de origem nunca muda sozinha.
 
 O **Cliente tomador** mostra os clientes dos grupos marcados como **Principal tomador na
 programação de embarques**, no cadastro do grupo de clientes. Para incluir outro cliente, marque
