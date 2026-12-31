@@ -151,7 +151,7 @@ module WorkSchedulesHelper
   end
 
   def work_schedule_area_type_options
-    options_for_select(JobPosition.enum_options_for_select(:area_type), params[:area_type])
+    options_for_select(JobPosition.staff_area_type_options, params[:area_type])
   end
 
   private

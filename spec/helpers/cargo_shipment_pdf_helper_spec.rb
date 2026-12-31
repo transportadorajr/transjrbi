@@ -32,6 +32,15 @@ describe CargoShipmentPdfHelper do
     end
   end
 
+  describe '#cargo_shipment_pdf_vehicle_fields' do
+    it 'shows both plates and leaves the one of the trailer blank when it is missing' do
+      complete = build(:cargo_shipment, tenant:, plate: 'RHJ4E07', trailer_plate: 'BBB2B22')
+
+      expect(helper.cargo_shipment_pdf_vehicle_fields(complete).first(2)).to eq([['Placa do cavalo', 'RHJ4E07'], ['Placa da carreta', 'BBB2B22']])
+      expect(helper.cargo_shipment_pdf_vehicle_fields(build(:cargo_shipment, tenant:)).second).to eq(['Placa da carreta', nil])
+    end
+  end
+
   describe '#cargo_shipment_pdf_button' do
     it 'is not offered for a canceled shipment' do
       expect(helper.cargo_shipment_pdf_button(build(:cargo_shipment, tenant:, canceled_at: Time.current))).to be_nil

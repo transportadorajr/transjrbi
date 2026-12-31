@@ -31,6 +31,12 @@ RSpec.describe CargoShipmentForwardingForm do
       expect(shipment.reload).to have_attributes(employee: carioca, plate: 'RHJ4E07', status: :forwarded)
     end
 
+    it 'saves the normalized plate of the trailer and refuses an invalid one' do
+      expect(form_with(cargo_shipment_id: shipment.id, trailer_plate: 'ABC').save).to be_falsey
+      expect(form_with(cargo_shipment_id: shipment.id, trailer_plate: 'bbb-2b22').save).to be(true)
+      expect(shipment.reload).to have_attributes(plate: 'RHJ4E07', trailer_plate: 'BBB2B22')
+    end
+
     it 'accepts another plate and refuses an invalid one' do
       expect(form_with(cargo_shipment_id: shipment.id, plate: 'ABC').save).to be_falsey
       expect(form_with(cargo_shipment_id: shipment.id, plate: 'bbb-2b22').save).to be(true)

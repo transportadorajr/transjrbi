@@ -13,6 +13,11 @@
                         input_html: { class: 'form-control bg-light text-uppercase', autocomplete: 'off', list: 'forwarding_plates' } %>
     <%= cargo_shipment_plate_datalist(forwarding_form.vehicles, id: 'forwarding_plates') %>
   </div>
+  <div class="col-12">
+    <%= f.input :trailer_plate, required: false, hint: t('cargo_shipment_forwardings.form.trailer_plate_hint'),
+                                input_html: { class: 'form-control bg-light text-uppercase', autocomplete: 'off', list: 'forwarding_trailer_plates' } %>
+    <%= cargo_shipment_plate_datalist(forwarding_form.trailers, id: 'forwarding_trailer_plates') %>
+  </div>
 </div>
 
 <div class="d-flex flex-column gap-2 mt-4">

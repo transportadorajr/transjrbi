@@ -9,7 +9,8 @@
     </div>
     <div class="form-card-body">
       <div class="row g-3">
-        <div class="col-12 col-lg-5">
+        <%= cargo_shipment_previous_third_party(assignment_form.cargo_shipment) %>
+        <div class="col-12 col-lg-6">
           <%= f.label :employee_id, for: nil, id: 'cargo_shipment_employee_select_label', class: 'form-label' %>
           <%= cargo_shipment_driver_field(assignment_form, f) %>
           <%= tag.div t('cargo_shipment_forwardings.form.driver_hint'), class: 'form-text' %>
@@ -19,8 +20,10 @@
                               input_html: { class: 'form-control text-uppercase', autocomplete: 'off', list: 'assignment_plates' } %>
           <%= cargo_shipment_plate_datalist(assignment_form.vehicles, id: 'assignment_plates') %>
         </div>
-        <div class="col-12 col-lg-4">
-          <%= f.input :forwarding_note, input_html: { class: 'form-control', autocomplete: 'off' } %>
+        <div class="col-12 col-lg-3">
+          <%= f.input :trailer_plate, required: false, hint: t('cargo_shipment_forwardings.form.trailer_plate_hint'),
+                                      input_html: { class: 'form-control text-uppercase', autocomplete: 'off', list: 'assignment_trailer_plates' } %>
+          <%= cargo_shipment_plate_datalist(assignment_form.trailers, id: 'assignment_trailer_plates') %>
         </div>
         <%= cargo_shipment_change_reason_section(assignment_form, f) %>
       </div>

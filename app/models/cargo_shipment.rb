@@ -56,7 +56,7 @@ class CargoShipment < ApplicationRecord
   validates :destination_state, format: { with: /\A[A-Z]{2}\z/ }
   validates :weight_tons, numericality: { greater_than: 0 }, allow_nil: true
   validates :delivery_time, format: { with: DELIVERY_TIME_FORMAT }, allow_nil: true
-  validates :plate, format: { with: PLATE_FORMAT }, allow_nil: true
+  validates :plate, :trailer_plate, format: { with: PLATE_FORMAT }, allow_nil: true
   validates_same_tenant :employee, :negotiator, :operator, :created_by
   validate :axles_must_be_known, :body_type_must_be_known
 
@@ -125,7 +125,7 @@ class CargoShipment < ApplicationRecord
   end
 
   def driver_unreachable?
-    employee.present? && in_progress? && (Evolution::Instance.disconnected?(tenant) || employee.whatsapp_contacts.empty?)
+    employee.present? && !employee.third_party_driver? && in_progress? && (Evolution::Instance.disconnected?(tenant) || employee.whatsapp_contacts.empty?)
   end
 
   def body_type_names
@@ -217,6 +217,7 @@ end
 #  prioritized_at          :datetime
 #  recipient_name          :string
 #  sender_name             :string
+#  trailer_plate           :string
 #  unloading_contact_name  :string
 #  unloading_contact_phone :string
 #  weight_tons             :decimal(10, 3)

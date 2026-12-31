@@ -95,14 +95,15 @@ describe 'Fleet positions' do
       within('#fleet_position_AAA1A01') { click_link 'Encaminhar carga' }
 
       within('#cargo_shipment_forwarding_modal') do
-        expect(page).to have_field('Placa', with: 'AAA1A01')
+        expect(page).to have_field('Placa do cavalo', with: 'AAA1A01')
         select '16/12/2026 · GERDAU · São Paulo - SP', from: 'Carga'
+        fill_in 'Placa da carreta', with: 'bbb-2b22'
         click_on 'Encaminhar'
       end
 
       expect(page).to have_text('Carga de GERDAU encaminhada com sucesso.')
       expect(page).to have_current_path(fleet_positions_path)
-      expect(open_shipment.reload).to have_attributes(employee: carioca, plate: 'AAA1A01', status: :forwarded)
+      expect(open_shipment.reload).to have_attributes(employee: carioca, plate: 'AAA1A01', trailer_plate: 'BBB2B22', status: :forwarded)
       within('#fleet_position_AAA1A01') do
         expect(page).to have_text('GERDAU em 16/12/2026')
         expect(page).to have_no_link('Encaminhar carga')
@@ -171,7 +172,7 @@ describe 'Fleet positions' do
       visit fleet_positions_path
       within('#fleet_position_PAR1A11') { click_link 'Encaminhar carga' }
 
-      within('#cargo_shipment_forwarding_modal') { expect(page).to have_field('Placa', with: 'PAR1A11') }
+      within('#cargo_shipment_forwarding_modal') { expect(page).to have_field('Placa do cavalo', with: 'PAR1A11') }
     end
   end
 

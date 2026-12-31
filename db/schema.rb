@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_31_151135) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_31_204217) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -48,7 +48,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_151135) do
   create_enum "freight_split_rule_rate_target_type", ["international", "fleet"]
   create_enum "holiday_kind_type", ["holiday", "bridge_day", "optional"]
   create_enum "holiday_scope_type", ["national", "state", "municipal"]
-  create_enum "job_position_area_type", ["driver", "mechanic", "administrative"]
+  create_enum "job_position_area_type", ["driver", "mechanic", "administrative", "third_party_driver"]
   create_enum "location_precision_type", ["address", "city"]
   create_enum "maintenance_order_affected_system_type", ["engine", "cooling", "fuel", "clutch", "transmission", "axles", "brakes", "suspension", "steering", "tires", "electrical", "pneumatic", "cab_body", "implement", "lubrication", "other"]
   create_enum "maintenance_order_equipment_type", ["truck_tractor", "trailer", "b_train", "road_train", "rigid_truck", "light_vehicle", "other"]
@@ -765,6 +765,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_151135) do
     t.bigint "created_by_id"
     t.string "order_number"
     t.string "sender_name"
+    t.string "trailer_plate"
     t.index ["created_by_id"], name: "index_cargo_shipments_on_created_by_id"
     t.index ["employee_id"], name: "index_cargo_shipments_on_employee_id"
     t.index ["negotiator_id"], name: "index_cargo_shipments_on_negotiator_id"

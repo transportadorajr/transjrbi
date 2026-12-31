@@ -35,7 +35,7 @@ RSpec.describe Copilot::FindNextShipmentsCommand do
       create_shipment(order_number: '2', loading_on: Date.new(2026, 12, 18))
       create_shipment(
         order_number: '1', loading_on: Date.new(2026, 12, 15), delivery_on: Date.new(2026, 12, 17), delivery_time: '08:00', recipient_name: 'TUBOS SA',
-        unloading_contact_name: 'João', unloading_contact_phone: '11999990000', weight_tons: 27.5, notes: 'Levar lona', negotiator:, operator: negotiator,
+        unloading_contact_name: 'João', unloading_contact_phone: '11999990000', weight_tons: 27.5, trailer_plate: 'CCC3C33', notes: 'Levar lona', negotiator:, operator: negotiator,
         freight_rate_type: :full, freight_total_cents: 987_654
       )
       create_shipment(order_number: '3', employee: baiano, plate: 'BBB2B02', loading_on: Date.new(2026, 12, 15))
@@ -52,7 +52,7 @@ RSpec.describe Copilot::FindNextShipmentsCommand do
       expect(result[:shipments].first).to eq(
         order_number: '1', customer: 'CONSOLATA MARIALVA', loading_on: Date.new(2026, 12, 15), origin: 'Maringá/PR', destination: 'São Paulo/SP',
         delivery_on: Date.new(2026, 12, 17), delivery_time: '08:00', recipient: 'TUBOS SA', unloading_contact_name: 'João',
-        unloading_contact_phone: '11999990000', weight_tons: 27.5, plate: 'AAA1A01', notes: 'Levar lona'
+        unloading_contact_phone: '11999990000', weight_tons: 27.5, plate: 'AAA1A01', trailer_plate: 'CCC3C33', notes: 'Levar lona'
       )
     end
 

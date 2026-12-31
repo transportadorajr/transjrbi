@@ -284,6 +284,24 @@ RSpec.describe Employee do
     end
   end
 
+  describe 'third party drivers' do
+    let!(:driver) { create(:employee, tenant:, legal_id: nil, job_position: create(:job_position, tenant:, area_type: 'driver')) }
+    let!(:third_party) { create(:employee, tenant:, legal_id: nil, job_position: create(:job_position, tenant:, area_type: 'third_party_driver')) }
+    let!(:without_position) { create(:employee, tenant:, legal_id: nil) }
+
+    it 'takes them only as drivers of the shipments, never as drivers of the fleet' do
+      expect(described_class.active_shipment_drivers).to contain_exactly(driver, third_party)
+      expect(described_class.active_drivers).to contain_exactly(driver)
+      expect([driver, third_party, without_position].map(&:third_party_driver?)).to eq([false, true, false])
+    end
+
+    it 'keeps them out of the staff, the days off and the life insurance' do
+      expect(described_class.staff).to contain_exactly(driver, without_position)
+      expect(described_class.scheduled_in(Date.current.all_week)).to contain_exactly(driver, without_position)
+      expect(described_class.without_life_insurance).to contain_exactly(driver, without_position)
+    end
+  end
+
   describe '#driver_code' do
     let!(:driver) { create(:driver, tenant:, code: 4321) }
 

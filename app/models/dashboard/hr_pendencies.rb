@@ -56,6 +56,7 @@ module Dashboard
     attr_reader :tenant, :today
 
     def listed_employees(employees)
+      employees = employees.staff
       return employees.activated unless kinds.intersect?(INACTIVE_EMPLOYEE_KINDS)
 
       employees.activated.or(employees.severance_pending)

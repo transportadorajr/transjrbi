@@ -110,7 +110,7 @@ Quem não tem a permissão não vê os valores na tela, no histórico, no PDF ne
 Para mudar os dados, abra a carga e toque em **Alterar**. Quando um dado já preenchido muda ou é apagado,
 aparece o quadro **Motivo da alteração**, e a carga só é salva com o motivo. Vale para todos os campos:
 cliente, datas, origem, destino, peso, frete, contato, responsáveis e observações. Trocar o motorista, a
-placa ou o terceiro, ou remover o encaminhamento, também pede o motivo.
+placa do cavalo ou a da carreta, ou remover o encaminhamento, também pede o motivo.
 
 Não pedem motivo: preencher um campo que estava em branco, encaminhar uma carga aberta e reabrir uma carga.
 
@@ -133,13 +133,27 @@ e a carga cancelada mostra o motivo abaixo da situação.
 1. Abra a aba **Encaminhamento** e toque no ícone de caminhão (**Encaminhar carga**) na linha da
    carga.
 2. Confira os dados da carga, o remetente, o destinatário, o valor do frete, o horário de entrega e o contato na descarga.
-3. Escolha o **Motorista** da frota e a **Placa**. Para um terceiro, escreva no campo **Terceiro
-   ou outro encaminhamento**; nesse caso a placa é opcional.
+3. Escolha o **Motorista** e informe a **Placa do cavalo** e, se houver, a **Placa da carreta**. Os campos sugerem
+   os veículos da frota própria, mas aceitam outra placa. No rodotrem, informe uma das carretas.
 4. Toque em **Salvar encaminhamento**. A carga passa de **Aberta** para **Encaminhada** e os
    dados do cadastro são mantidos.
 
-Para trocar o motorista ou a placa, abra a carga, toque em **Alterar encaminhamento** e informe o
+Para trocar o motorista ou uma placa, abra a carga, toque em **Alterar encaminhamento** e informe o
 motivo. Se os três campos ficarem em branco, a carga volta a ficar **Aberta**.
+
+### Motorista terceiro
+
+O terceiro é escolhido no campo **Motorista**, onde aparece com a palavra **terceiro** ao lado do nome. Antes,
+cadastre-o no RH:
+
+1. Em **Cargos**, crie uma vez o cargo **MOTORISTA TERCEIRO** com a função **Motoristas terceiros**.
+2. Em **Funcionários**, cadastre o motorista com esse cargo.
+
+O motorista terceiro não entra nas pendências do RH, na escala de folgas, na lista de funcionários sem seguro de
+vida, em **Caminhões a alocar**, em **Frota agora** nem em **Onde estarão**.
+
+As cargas antigas, com o terceiro escrito em texto, continuam mostrando o nome. Ao alterar o encaminhamento, o
+motorista escolhido entra no lugar do texto, que fica no histórico.
 
 ## Ordem de carregamento
 
@@ -147,13 +161,13 @@ Na página da carga, toque em **Ordem de carregamento** para abrir um PDF pronto
 No celular, o botão mostra só o ícone de PDF.
 
 A ordem traz o cliente, o número do pedido, as datas, o peso, o remetente e a origem, o destinatário e o
-destino, o contato na descarga, o motorista com o CPF, a placa, os eixos, a carroceria e as observações.
+destino, o contato na descarga, o motorista com o CPF, as placas do cavalo e da carreta, os eixos, a carroceria e as observações.
 No fim ficam os espaços para assinatura.
 
-- A **Placa da carreta**, a **Chegada**, a **Saída**, o **Peso carregado** e a **Nota fiscal** são
-  preenchidos à mão.
-- Uma carga ainda aberta também gera a ordem, com linhas em branco para o motorista, o CPF e a placa.
-- Para um terceiro, aparece o que foi escrito em **Terceiro ou outro encaminhamento**.
+- A **Chegada**, a **Saída**, o **Peso carregado** e a **Nota fiscal** são preenchidos à mão. A **Placa da
+  carreta** também, quando não foi informada no encaminhamento.
+- Uma carga ainda aberta também gera a ordem, com linhas em branco para o motorista, o CPF e as placas.
+- Em uma carga antiga, com o terceiro escrito em texto, aparece esse texto.
 - O valor do frete, quem fechou a carga e o responsável nunca aparecem. As **Observações** saem como
   foram escritas, então não escreva valores nelas.
 - Uma carga cancelada não gera a ordem.
@@ -164,7 +178,7 @@ O motorista da frota recebe uma mensagem no WhatsApp, enviada pelo número do Co
 
 - a carga é encaminhada para ele, ou passa para outro motorista;
 - muda um dado da carga: cliente, datas, horário, remetente, origem, destinatário, destino,
-  contato na descarga, toneladas, placa ou observações;
+  contato na descarga, toneladas, placa do cavalo, placa da carreta ou observações;
 - a carga é cancelada ou reaberta.
 
 A mensagem mostra o que mudou e os dados atuais da carga. O valor do frete, quem fechou a carga e o
@@ -172,8 +186,9 @@ responsável nunca são enviados. As **Observações** vão na mensagem, então 
 
 Para receber, o motorista precisa de um contato ativo no **Copiloto JR**, ligado ao cadastro dele.
 Quando falta o contato ou o WhatsApp está desconectado, a página da carga mostra um alerta,
-inclusive se ela foi cancelada: avise por outro meio. Terceiros
-não recebem a mensagem. Uma carga já entregue também não gera aviso; sem data de entrega, os avisos
+inclusive se ela foi cancelada: avise por outro meio. Um
+motorista terceiro só recebe a mensagem se também tiver um contato no Copiloto JR, e a página
+da carga dele não mostra o alerta. Uma carga já entregue também não gera aviso; sem data de entrega, os avisos
 param três dias depois do carregamento.
 
 ## Caminhões a alocar
@@ -212,7 +227,7 @@ A região é a escolhida no filtro **Região de origem**. Sem filtro, o quadro u
 cidades marcadas como base em **Cadastros > Cidades**.
 
 Para dar uma carga a um caminhão, toque no ícone de caminhão (**Encaminhar carga**) na linha do
-motorista. Aparecem só as cargas abertas da região, com carregamento de hoje em diante. Escolha a carga, confira a **Placa** e toque em **Encaminhar**: a
+motorista. Aparecem só as cargas abertas da região, com carregamento de hoje em diante. Escolha a carga, confira a **Placa do cavalo**, informe a **Placa da carreta**, se houver, e toque em **Encaminhar**: a
 carga passa para **Encaminhada** e o motorista deixa de contar em **Caminhões a alocar**.
 
 Motoristas em viagem que não têm cadastro de funcionário aparecem com o nome do CT-e, mas não
@@ -251,7 +266,7 @@ escolher outro, de até 31 dias, a região e o tipo de conjunto. Toque em **Moto
 ## Situações
 
 - **Aberta:** a carga ainda não tem motorista encaminhado.
-- **Encaminhada:** a carga já tem um motorista ou um terceiro definido.
+- **Encaminhada:** a carga já tem um motorista definido, da frota ou terceiro.
 - **Cancelada:** a carga não vai mais ser carregada. Uma carga não é excluída, para manter
   o histórico, e uma carga cancelada pode ser reaberta.
 

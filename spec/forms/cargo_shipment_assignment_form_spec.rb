@@ -15,19 +15,25 @@ RSpec.describe CargoShipmentAssignmentForm do
     expect(shipment.reload).to have_attributes(employee: carioca, plate: 'RHJ4E07', delivery_time: '07:00', status: :forwarded)
   end
 
-  it 'requires the plate for a driver but not for a third party' do
+  it 'saves the normalized plate of the trailer, which is optional' do
+    expect(form_with(employee_id: carioca.id, plate: 'RHJ4E07', trailer_plate: 'bbb-2b22').save).to be(true)
+    expect(shipment.reload.trailer_plate).to eq('BBB2B22')
+    expect(form_with(employee_id: carioca.id, plate: 'RHJ4E07', trailer_plate: 'ABC').tap(&:validate).errors.full_messages)
+      .to include('Placa da carreta não é uma placa válida')
+  end
+
+  it 'requires the plate for a driver' do
     form = form_with(employee_id: carioca.id)
 
     expect(form).not_to be_valid
     expect(form.errors.attribute_names).to eq([:plate])
-    expect(form_with(forwarding_note: 'AMARAL BIGOLIN')).to be_valid
   end
 
-  it 'requires a driver or a third party for an open shipment' do
+  it 'requires a driver for an open shipment' do
     form = form_with(plate: 'RHJ4E07')
 
     expect(form).not_to be_valid
-    expect(form.errors.full_messages).to eq(['Escolha um motorista da frota ou escreva o terceiro que vai carregar.'])
+    expect(form.errors.full_messages).to eq(['Escolha o motorista que vai carregar.'])
   end
 
   context 'with employees who are not active drivers of the tenant' do
@@ -76,6 +82,53 @@ RSpec.describe CargoShipmentAssignmentForm do
     end
   end
 
+  context 'when there is a third party driver' do
+    let!(:third_party) do
+      create(:employee, tenant:, legal_id: nil, job_position: create(:job_position, tenant:, area_type: 'third_party_driver'))
+    end
+
+    it 'offers and accepts the third party like a driver of the fleet' do
+      expect(form_with.drivers).to include(third_party)
+      expect(form_with(employee_id: third_party.id, plate: 'TER1A11').save).to be(true)
+      expect(shipment.reload).to have_attributes(employee: third_party, plate: 'TER1A11', status: :forwarded)
+    end
+
+    it 'does not offer the third party after being deactivated' do
+      third_party.update!(activated: false)
+
+      expect(form_with(employee_id: third_party.id, plate: 'TER1A11')).not_to be_valid
+    end
+  end
+
+  context 'when the third party was written in the shipment before' do
+    let(:shipment) { create(:cargo_shipment, tenant:, forwarding_note: 'AMARAL BIGOLIN') }
+
+    it 'replaces it by the driver only with the reason' do
+      form = form_with(employee_id: carioca.id, plate: 'RHJ4E07')
+
+      expect(form.stored_values).to eq('forwarding_note' => 'AMARAL BIGOLIN')
+      expect(form.save).to be_nil
+      form.change_reason_type = 'logistics_adjustment'
+      expect(form.save).to be(true)
+      expect(shipment.reload).to have_attributes(employee: carioca, forwarding_note: nil)
+    end
+
+    it 'does not lose it when only the plate of the trailer is informed' do
+      expect(form_with(trailer_plate: 'BBB2B22', change_reason_type: 'logistics_adjustment').save).to be_falsey
+      expect(shipment.reload.forwarding_note).to eq('AMARAL BIGOLIN')
+    end
+  end
+
+  context 'when the shipment has the plate of the trailer' do
+    let(:shipment) { create(:cargo_shipment, tenant:, employee: carioca, plate: 'RHJ4E07') }
+
+    it 'requires the reason to replace it but not to fill it in' do
+      expect(form_with(employee_id: carioca.id, plate: 'RHJ4E07', trailer_plate: 'BBB2B22').save).to be(true)
+      expect(form_with(employee_id: carioca.id, plate: 'RHJ4E07', trailer_plate: 'CCC3C33').save).to be_nil
+      expect(shipment.reload.trailer_plate).to eq('BBB2B22')
+    end
+  end
+
   context 'when the shipment is forwarded to a driver dismissed later' do
     let(:shipment) { create(:cargo_shipment, tenant:, employee: carioca, plate: 'RHJ4E07') }
 
@@ -90,7 +143,7 @@ RSpec.describe CargoShipmentAssignmentForm do
     end
 
     it 'opens the shipment again when everything is cleared' do
-      expect(form_with(employee_id: '', plate: '', forwarding_note: '', change_reason_type: 'driver_request').save).to be(true)
+      expect(form_with(employee_id: '', plate: '', trailer_plate: '', change_reason_type: 'driver_request').save).to be(true)
       expect(shipment.reload.status).to eq(:open)
     end
   end

@@ -50,7 +50,7 @@ module HrPendenciesHelper
   end
 
   def hr_pendency_area_type_options
-    JobPosition.enum_options_for_select(:area_type)
+    JobPosition.staff_area_type_options
   end
 
   def hr_pendency_selected_area_types

@@ -29,7 +29,7 @@ RSpec.describe CargoShipments::NotifyDriverCommand do
   end
 
   it 'sends the whole load to the forwarded driver without the freight' do
-    sent = messages { shipment.update!(employee: carioca, plate: 'RHJ4E07', delivery_on: Date.new(2026, 12, 16), delivery_time: '07:00') }
+    sent = messages { shipment.update!(employee: carioca, plate: 'RHJ4E07', trailer_plate: 'BBB2B22', delivery_on: Date.new(2026, 12, 16), delivery_time: '07:00') }
 
     expect(sent).to eq([['+5544999990001', <<~TEXT.chomp, tenant.id]])
       *TransJR*: uma carga foi programada para você.
@@ -40,7 +40,8 @@ RSpec.describe CargoShipments::NotifyDriverCommand do
       *Destino:* SP
       *Entrega:* 16/12/2026 07h00
       *Toneladas:* 30 t
-      *Placa:* RHJ4E07
+      *Placa do cavalo:* RHJ4E07
+      *Placa da carreta:* BBB2B22
       *Observações:* Retirar na Alameda
 
       Em caso de dúvida, fale com a programação.
@@ -61,6 +62,10 @@ RSpec.describe CargoShipments::NotifyDriverCommand do
       expect(sent.sole.second).to start_with('*TransJR*: a sua carga mudou.')
       expect(sent.sole.second).to include('Cidade de destino: de não informado para Santos', 'Data de carregamento: de 15/12/2026 para 17/12/2026',
                                           '*Destino:* Santos - SP')
+    end
+
+    it 'tells the driver when the trailer changes' do
+      expect(messages { shipment.update!(trailer_plate: 'BBB2B22') }.sole.second).to include('Placa da carreta: de não informado para BBB2B22')
     end
 
     it 'tells the driver when the sender and the recipient change' do

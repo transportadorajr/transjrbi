@@ -592,7 +592,8 @@ pt-BR:
         vehicle: Veículo
         axles: Eixos
         body_type: Carroceria
-        plate: Placa
+        plate: Placa do cavalo
+        trailer_plate: Placa da carreta
         freight_rate_type: Modalidade do frete
         freight_rate: Valor por tonelada
         freight_total: Valor total do frete
@@ -1608,14 +1609,15 @@ pt-BR:
         change_reason_note: Detalhes do motivo
       cargo_shipment_assignment_form:
         employee_id: Motorista
-        plate: Placa
-        forwarding_note: Terceiro ou outro encaminhamento
+        plate: Placa do cavalo
+        trailer_plate: Placa da carreta
         change_reason_type: Motivo
         change_reason_note: Detalhes do motivo
       cargo_shipment_forwarding_form:
         employee_id: Motorista
         cargo_shipment_id: Carga
-        plate: Placa
+        plate: Placa do cavalo
+        trailer_plate: Placa da carreta
       freight_split_rule_form:
         customer_group_id: Grupo do pagador
         name: Nome
@@ -2019,13 +2021,17 @@ pt-BR:
               invalid: não está aberta ou não aceita este caminhão
             plate:
               invalid: não é uma placa válida
+            trailer_plate:
+              invalid: não é uma placa válida
         cargo_shipment_assignment_form:
           attributes:
             base:
-              blank_forwarding: Escolha um motorista da frota ou escreva o terceiro que vai carregar.
+              blank_forwarding: Escolha o motorista que vai carregar.
             employee_id:
               invalid: não é um motorista ativo
             plate:
+              invalid: não é uma placa válida
+            trailer_plate:
               invalid: não é uma placa válida
         export_shipment_form:
           attributes:
@@ -2564,6 +2570,7 @@ pt-BR:
         driver: Motoristas
         mechanic: Mecânicos
         administrative: Administrativo
+        third_party_driver: Motoristas terceiros
       fixed_day_off_type:
         monday: Segunda-feira
         tuesday: Terça-feira
@@ -5263,7 +5270,9 @@ pt-BR:
     form:
       job_position_data: Dados do Cargo
       job_position_data_text: O nome do cargo aparece no cadastro e na listagem dos funcionários.
-      area_type_hint: Separa os funcionários do cargo nos filtros das pendências e da escala de folgas.
+      area_type_hint: >-
+        Separa os funcionários do cargo nos filtros das pendências e da escala de folgas. Motoristas terceiros só aparecem no
+        encaminhamento de cargas e ficam fora das pendências, da escala e do seguro de vida.
       no_fixed_day_off: Sem folga fixa
       fixed_day_off_hint: Dia da semana, além do domingo, em que a folga dos funcionários do cargo é lançada toda semana na escala.
       active_hint: Cargos inativos deixam de aparecer para escolha no cadastro dos funcionários.
@@ -6854,6 +6863,7 @@ pt-BR:
     freight: 'Frete: %{value}'
     freight_per_ton: '%{value} por t'
     driver_with_nickname: '%{name} (%{nickname})'
+    third_party_driver: '%{driver} · terceiro'
     axles: '%{axles} eixos'
     or: ' ou '
     created_by: '%{user} em %{time}'
@@ -7047,10 +7057,12 @@ pt-BR:
       opened: Encaminhamento removido. A carga voltou a ficar aberta.
     form:
       forwarding_data: Motorista e veículo
-      forwarding_data_text: Escolha o motorista da frota e a placa. Para terceiros, escreva no campo de texto; a placa é opcional.
+      forwarding_data_text: Escolha o motorista e as placas. O terceiro aparece na lista depois de cadastrado como funcionário, com um cargo da função Motoristas terceiros.
       driver_placeholder: Selecione o motorista
       driver_hint: Apenas um motorista por carga.
-      plate_hint: Obrigatória para o motorista da frota.
+      plate_hint: Obrigatória.
+      trailer_plate_hint: Opcional. Escolha uma carreta da frota ou digite outra placa.
+      previous_third_party: 'Encaminhada para o terceiro %{name}. Ao salvar, o motorista escolhido entra no lugar dele.'
       submit: Salvar encaminhamento
   vehicle_stops:
     index:
@@ -8021,7 +8033,7 @@ pt-BR:
         description: Consulta as ordens de serviço abertas, a última manutenção e a próxima preventiva dos veículos. Sem placa, um motorista recebe os veículos dele. O perfil administrativo precisa informar a placa.
         plate: Placa do veículo, só letras e números. Use null quando a pessoa não informar.
       proxima_carga:
-        description: Consulta as próximas cargas já programadas, em ordem de carregamento, com cliente, origem, destino, datas, placa e contato da descarga. Não inclui a carga que já está no caminhão. Sem placa, um motorista recebe as cargas dele. O perfil administrativo precisa informar a placa. A programação é a atual; last_synced_at diz só de quando são as viagens usadas para saber o que já foi carregado.
+        description: Consulta as próximas cargas já programadas, em ordem de carregamento, com cliente, origem, destino, datas, placa do cavalo, placa da carreta e contato da descarga. Não inclui a carga que já está no caminhão. Sem placa, um motorista recebe as cargas dele. O perfil administrativo precisa informar a placa. A programação é a atual; last_synced_at diz só de quando são as viagens usadas para saber o que já foi carregado.
         plate: Placa do cavalo, só letras e números. Use null quando a pessoa não informar.
       duvidas_frequentes:
         description: Procura a resposta de uma dúvida do dia a dia na lista de perguntas frequentes da empresa.

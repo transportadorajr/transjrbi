@@ -52,6 +52,11 @@ class Employee < ApplicationRecord
   scope :by_company_type, ->(company_type) { where(company_type:) }
   scope :by_area_type, ->(area_type) { where(job_position: JobPosition.by_area_type(area_type)) }
   scope :active_drivers, -> { activated.where(dismissed_on: nil).by_area_type(JobPosition.area_types[:driver]) }
+  scope :active_shipment_drivers, -> {
+    activated.where(dismissed_on: nil).by_area_type(JobPosition.area_types.values_at(:driver, :third_party_driver))
+  }
+  scope :third_party_drivers, -> { by_area_type(JobPosition.area_types[:third_party_driver]) }
+  scope :staff, -> { where(job_position_id: nil).or(where.not(job_position_id: JobPosition.third_party_driver.select(:id))) }
   scope :active_administrative, -> { activated.where(dismissed_on: nil).by_area_type(JobPosition.area_types[:administrative]) }
   scope :cargo_shipment_staff, -> {
     listed = activated.where(dismissed_on: nil).in_cargo_shipments
@@ -64,7 +69,7 @@ class Employee < ApplicationRecord
   }
   scope :by_work_schedule_type, ->(work_schedule_type) { where(work_schedule_type:) }
   scope :without_life_insurance, ->(date = Date.current) {
-    activated.where.not(id: LifeInsurance.covered_on(date).select(:employee_id))
+    staff.activated.where.not(id: LifeInsurance.covered_on(date).select(:employee_id))
   }
   scope :without_emergency_contact, -> { where.not(id: EmergencyContact.select(:employee_id)) }
   scope :by_emergency_contact, ->(value) { value == 'missing' ? without_emergency_contact : where(id: EmergencyContact.select(:employee_id)) }
@@ -80,7 +85,9 @@ class Employee < ApplicationRecord
   }
   scope :severance_pending, -> { where.not(dismissed_on: nil).where(severance_paid_on: nil) }
   scope :scheduled_in, ->(dates) {
-    activated.five_two.where(admitted_on: nil).or(activated.five_two.where(admitted_on: ..dates.last))
+    scheduled = staff.activated.five_two
+
+    scheduled.where(admitted_on: nil).or(scheduled.where(admitted_on: ..dates.last))
   }
 
   class << self
@@ -90,6 +97,10 @@ class Employee < ApplicationRecord
         I18n.t('employees.status.inactive') => :deactivated,
       }
     end
+  end
+
+  def third_party_driver?
+    job_position&.third_party_driver? || false
   end
 
   def driver_code

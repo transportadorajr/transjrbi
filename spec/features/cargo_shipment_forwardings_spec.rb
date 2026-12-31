@@ -57,18 +57,22 @@ describe 'Cargo shipment forwardings' do
         find('.select2-trigger').click
         find('.select2-option', text: 'JOSÉ DA SILVA (CARIOCA)').click
       end
-      fill_in 'Placa', with: 'rhj-4e07'
+      fill_in 'Placa do cavalo', with: 'rhj-4e07'
+      fill_in 'Placa da carreta', with: 'bbb-2b22'
       expect { click_on 'Salvar encaminhamento' }.not_to change(CargoShipment, :count)
 
       expect(page).to have_text('Carga encaminhada com sucesso.')
-      expect(gerdau.reload).to have_attributes(employee: carioca, plate: 'RHJ4E07', status: :forwarded, delivery_time: '07:00',
+      expect(gerdau.reload).to have_attributes(employee: carioca, plate: 'RHJ4E07', trailer_plate: 'BBB2B22', status: :forwarded, delivery_time: '07:00',
                                                unloading_contact_name: 'Paulo', unloading_contact_phone: '44999990000',
                                                weight_tons: BigDecimal('30'), axles: [5, 6])
       within('#cargo_shipment_history') do
         expect(page).to have_text('Motorista')
         expect(page).to have_text('JOSÉ DA SILVA')
         expect(page).to have_text('RHJ4E07')
+        expect(page).to have_text('Placa da carreta')
+        expect(page).to have_text('BBB2B22')
       end
+      expect(page).to have_text('CARIOCA · RHJ4E07 · BBB2B22')
     end
 
     context 'when the driver has a contact of the Copiloto' do
@@ -78,7 +82,7 @@ describe 'Cargo shipment forwardings' do
       scenario 'warns the driver by WhatsApp when the shipment is forwarded and when it is canceled' do
         visit edit_cargo_shipment_forwarding_path(gerdau)
         find('input[name="cargo_shipment_assignment[employee_id]"]', visible: :hidden).set(carioca.id)
-        fill_in 'Placa', with: 'RHJ4E07'
+        fill_in 'Placa do cavalo', with: 'RHJ4E07'
 
         expect { click_on 'Salvar encaminhamento' }
           .to not_change(CargoShipment, :count)
@@ -95,7 +99,7 @@ describe 'Cargo shipment forwardings' do
     scenario 'alerts that the driver without a contact does not receive the notices' do
       visit edit_cargo_shipment_forwarding_path(gerdau)
       find('input[name="cargo_shipment_assignment[employee_id]"]', visible: :hidden).set(carioca.id)
-      fill_in 'Placa', with: 'RHJ4E07'
+      fill_in 'Placa do cavalo', with: 'RHJ4E07'
 
       expect { click_on 'Salvar encaminhamento' }
         .to not_change(CargoShipment, :count)
@@ -115,22 +119,73 @@ describe 'Cargo shipment forwardings' do
       find('input[name="cargo_shipment_assignment[employee_id]"]', visible: :hidden).set(carioca.id)
       expect { click_on 'Salvar encaminhamento' }.not_to change(CargoShipment, :count)
 
-      expect(page).to have_text('Placa não pode ficar em branco')
+      expect(page).to have_text('Placa do cavalo não pode ficar em branco')
       expect(gerdau.reload.employee).to be_nil
     end
 
-    scenario 'forwards to a third party without a plate' do
+    scenario 'forwards without the plate of the trailer' do
       visit edit_cargo_shipment_forwarding_path(gerdau)
-      fill_in 'Terceiro ou outro encaminhamento', with: 'AMARAL BIGOLIN'
+      find('input[name="cargo_shipment_assignment[employee_id]"]', visible: :hidden).set(carioca.id)
+      fill_in 'Placa do cavalo', with: 'RHJ4E07'
       expect { click_on 'Salvar encaminhamento' }.not_to change(CargoShipment, :count)
 
-      expect(gerdau.reload).to have_attributes(forwarding_note: 'AMARAL BIGOLIN', plate: nil, status: :forwarded)
+      expect(gerdau.reload).to have_attributes(employee: carioca, plate: 'RHJ4E07', trailer_plate: nil, status: :forwarded)
     end
 
-    scenario 'opens the shipment again when the forwarding is cleared' do
+    context 'when the fleet has trailers' do
+      let!(:trailer) { create(:atua_vehicle, tenant:, plate: 'CAR1A01', ownership: 'Próprio', category: 'Carreta') }
+      let!(:third_party_trailer) { create(:atua_vehicle, tenant:, plate: 'TER1A01', ownership: 'Terceiro', category: 'Carreta') }
+      let!(:stranger_trailer) { create(:atua_vehicle, tenant: other_tenant, plate: 'OUT1A01', ownership: 'Próprio', category: 'Carreta') }
+
+      scenario 'suggests only the trailers of the own fleet' do
+        visit edit_cargo_shipment_forwarding_path(gerdau)
+
+        expect(all('#assignment_trailer_plates option', visible: :all).map(&:value)).to eq(%w[CAR1A01])
+      end
+    end
+
+    context 'when there is a third party driver' do
+      let!(:third_party_position) { create(:job_position, tenant:, name: 'MOTORISTA TERCEIRO', area_type: 'third_party_driver') }
+      let!(:amaral) { create(:employee, tenant:, name: 'AMARAL BIGOLIN', legal_id: nil, job_position: third_party_position) }
+
+      scenario 'chooses the third party in the list of drivers', :js do
+        visit edit_cargo_shipment_forwarding_path(gerdau)
+        expect(page).to have_field('Placa da carreta')
+        expect(page).to have_no_field('Terceiro ou outro encaminhamento')
+        within('#cargo_shipment_employee_select') do
+          find('.select2-trigger').click
+          find('.select2-option', text: 'AMARAL BIGOLIN · terceiro').click
+        end
+        fill_in 'Placa do cavalo', with: 'TER2B22'
+        fill_in 'Placa da carreta', with: 'TER3C33'
+        expect { click_on 'Salvar encaminhamento' }.not_to change(CargoShipment, :count)
+
+        expect(page).to have_text('Carga encaminhada com sucesso.')
+        expect(page).to have_no_css('#cargo_shipment_driver_alert')
+        expect(gerdau.reload).to have_attributes(employee: amaral, plate: 'TER2B22', trailer_plate: 'TER3C33', status: :forwarded)
+      end
+
+      scenario 'replaces the third party written before by a driver, with the reason', :js do
+        visit edit_cargo_shipment_forwarding_path(forwarded)
+        expect(page).to have_css('#cargo_shipment_previous_third_party', text: 'Encaminhada para o terceiro GILSON.')
+        expect(page).to have_css('#cargo_shipment_change_reason')
+        within('#cargo_shipment_employee_select') do
+          find('.select2-trigger').click
+          find('.select2-option', text: 'AMARAL BIGOLIN').click
+        end
+        fill_in 'Placa do cavalo', with: 'TER2B22'
+        select 'Ajuste de logística', from: 'Motivo'
+        click_on 'Salvar encaminhamento'
+
+        expect(page).to have_text('Carga encaminhada com sucesso.')
+        expect(forwarded.reload).to have_attributes(employee: amaral, plate: 'TER2B22', forwarding_note: nil)
+        within('#cargo_shipment_history') { expect(page).to have_text('GILSON') }
+      end
+    end
+
+    scenario 'opens the shipment again when the forwarding is removed' do
       visit cargo_shipment_path(forwarded)
       click_on 'Alterar encaminhamento'
-      fill_in 'Terceiro ou outro encaminhamento', with: ''
       select 'Solicitação do motorista', from: 'Motivo'
       expect { click_on 'Salvar encaminhamento' }.not_to change(CargoShipment, :count)
 
@@ -183,10 +238,10 @@ describe 'Cargo shipment forwardings' do
     end
 
     scenario 'does not forward a shipment of another tenant through a forged request' do
-      page.driver.submit :patch, cargo_shipment_forwarding_path(stranger), { cargo_shipment_assignment: { forwarding_note: 'GILSON' } }
+      page.driver.submit :patch, cargo_shipment_forwarding_path(stranger), { cargo_shipment_assignment: { employee_id: carioca.id, plate: 'RHJ4E07' } }
 
       expect(page.status_code).to eq(404)
-      expect(stranger.reload.forwarding_note).to be_nil
+      expect(stranger.reload).to have_attributes(employee: nil, plate: nil)
     end
 
     scenario 'keeps the forward button visible on a computer', :js do
@@ -209,7 +264,8 @@ describe 'Cargo shipment forwardings' do
 
       click_link 'Encaminhar carga'
 
-      expect(page).to have_field('Placa')
+      expect(page).to have_field('Placa do cavalo')
+      expect(page).to have_field('Placa da carreta')
       expect(page.evaluate_script('document.documentElement.scrollWidth <= window.innerWidth')).to be(true)
     end
   end
