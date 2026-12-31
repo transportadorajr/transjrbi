@@ -40,13 +40,13 @@ Regras:
 ### Manager
 
 O manager vem dentro da própria imagem e é servido em `/manager`, na mesma porta da API. O
-Traefik publica o host `whatsapp.<APP_DOMAIN>` com HTTPS (Let's Encrypt), num roteador próprio,
+Traefik publica o host `evolution.<APP_DOMAIN>` com HTTPS (Let's Encrypt), num roteador próprio,
 separado do roteador do `web`. O host não tem restrição por IP: a API e o manager só respondem a
 quem envia a `EVOLUTION_API_KEY` (cabeçalho `apikey`, ou o login do manager), então ela precisa ser
 um segredo longo e aleatório. Se a diretoria preferir uma camada a mais, dá para somar um
 `basicAuth` no roteador, que não conflita com a Evolution.
 
-O `whatsapp` não é um subdomínio do JR BI: não entra no `HostModule`, no `config.hosts` nem na regra do roteador do `web`.
+O `evolution` não é um subdomínio do JR BI: não entra no `HostModule`, no `config.hosts` nem na regra do roteador do `web`.
 
 O manager chama a API pelo navegador. Por isso o host inteiro é publicado, e não só o caminho
 `/manager`.
@@ -95,7 +95,7 @@ do `.env` do VPS:
 
 | Variável | Valor |
 | --- | --- |
-| `SERVER_URL` | `https://whatsapp.${APP_DOMAIN}` |
+| `SERVER_URL` | `https://evolution.${APP_DOMAIN}` |
 | `AUTHENTICATION_API_KEY` | `${EVOLUTION_API_KEY}` |
 | `AUTHENTICATION_EXPOSE_IN_FETCH_INSTANCES` | `false` (não lista os tokens das instâncias) |
 | `TELEMETRY_ENABLED` | `false` (o padrão da imagem é `true`) |
@@ -125,7 +125,7 @@ token do webhook são cadastrados no submenu da Evolution, no menu Integrações
 ## 3. Preparar o VPS (uma vez)
 
 1. Adicione as variáveis da seção 2 ao `.env` do VPS.
-2. Crie o registro DNS `whatsapp.<APP_DOMAIN>` apontando para o VPS.
+2. Crie o registro DNS `evolution.<APP_DOMAIN>` apontando para o VPS.
 3. Confira a folga de memória antes de subir (`free -h` e `docker stats --no-stream`). A medição de
    2026-12-18 está em [decisoes.md](decisoes.md).
 
@@ -150,8 +150,8 @@ Na primeira subida, a imagem cria as tabelas no banco da Evolution sozinha (scri
 
 Depois de subir, confira:
 
-1. `https://whatsapp.<APP_DOMAIN>/` responde.
-2. O manager (`https://whatsapp.<APP_DOMAIN>/manager`) pede a chave e não entra sem ela.
+1. `https://evolution.<APP_DOMAIN>/` responde.
+2. O manager (`https://evolution.<APP_DOMAIN>/manager`) pede a chave e não entra sem ela.
 3. Os logs não têm erro de banco ou de Redis:
 
    ```bash
@@ -166,7 +166,7 @@ seguintes. O QR Code dá acesso ao número: nunca o registre em log nem o compar
 O cadastro da conta, a instância e o QR Code são feitos pela tela, no host `app`. Combine antes de fazer em
 produção: os passos criam a instância de verdade.
 
-1. Em **Integrações > Evolution API**, informe a URL (`https://whatsapp.<APP_DOMAIN>`) e a chave global
+1. Em **Integrações > Evolution API**, informe a URL (`https://evolution.<APP_DOMAIN>`) e a chave global
    (a `EVOLUTION_API_KEY` do VPS). O número padrão é criado junto, com a instância `copiloto-jr`. Para outro setor,
    use **Copiloto JR > Números do WhatsApp > Novo Número**. Trocar o nome da instância de um número apaga do JR BI
    o token e a situação da instância anterior, que continua existindo na Evolution.

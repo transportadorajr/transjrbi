@@ -66,7 +66,7 @@ services:
   evolution:
     image: evoapicloud/evolution-api:v2.3.8
     environment:
-      SERVER_URL: https://whatsapp.${APP_DOMAIN}
+      SERVER_URL: https://evolution.${APP_DOMAIN}
       AUTHENTICATION_API_KEY: ${EVOLUTION_API_KEY:?EVOLUTION_API_KEY must be set in .env}
       AUTHENTICATION_EXPOSE_IN_FETCH_INSTANCES: "false"
       TELEMETRY_ENABLED: "false"
@@ -100,7 +100,7 @@ services:
           cpus: "1"
     labels:
       traefik.enable: "true"
-      traefik.http.routers.evolution.rule: "Host(`whatsapp.${APP_DOMAIN}`)"
+      traefik.http.routers.evolution.rule: "Host(`evolution.${APP_DOMAIN}`)"
       traefik.http.routers.evolution.entrypoints: websecure
       traefik.http.routers.evolution.tls.certresolver: letsencrypt
       traefik.http.services.evolution.loadbalancer.server.port: "8080"

@@ -24,7 +24,7 @@ primeira entrega, de propósito).
 | Perfis e usuários iniciais | Pendente | Operação |
 | Prazo de retenção (LGPD) | Pendente de confirmação (limpeza mensal, com 180 dias) | Jurídico / RH |
 | Fonte da próxima carga | Decidido em 2026-12-29: a Programação de embarques do JR BI | Desenvolvimento |
-| Subdomínio do manager da Evolution | Decidido em 2026-12-18: `whatsapp.<APP_DOMAIN>` | Desenvolvimento |
+| Subdomínio do manager da Evolution | Decidido em 2026-12-31: `evolution.<APP_DOMAIN>` | Desenvolvimento |
 | Onde ficam as chaves da Evolution | Decidido em 2026-12-18 | Desenvolvimento |
 | Recursos do servidor | Decidido em 2026-12-18: o VPS atual comporta | Desenvolvimento |
 | Canal do "falar com atendente" | Decidido em 2026-12-23: WhatsApp, para os contatos administrativos | Desenvolvimento |
@@ -127,13 +127,16 @@ dela que a ferramenta `proxima_carga` lê.
 - A carga que já está no caminhão não conta, pela mesma regra da aba Frota agora.
 - O frete, o negociador, o responsável e o nome do motorista nunca são informados.
 
-### 2.8 Subdomínio do manager: decidido em 2026-12-18, `whatsapp.<APP_DOMAIN>`
+### 2.8 Subdomínio do manager: decidido em 2026-12-31, `evolution.<APP_DOMAIN>`
 
 O manager da Evolution fica num subdomínio próprio, com HTTPS emitido pelo Traefik. Em
 2026-12-21 a restrição por IP (`ipAllowList`) foi retirada: o acesso não será controlado por
 faixas de IP, e o host fica protegido pela chave global da Evolution (`apikey`). Como o manager
 chama a API pelo navegador, o host inteiro é publicado; fora dele a API não é publicada, e o JR BI
 fala com ela pela rede interna do Docker. Precisa de um registro DNS novo apontando para o VPS.
+
+O endereço decidido em 2026-12-18 era `whatsapp.<APP_DOMAIN>`. Foi trocado em 2026-12-31 para dizer qual serviço responde
+nele.
 
 ### 2.9 Onde ficam as chaves da Evolution: decidido em 2026-12-18
 
