@@ -100,6 +100,12 @@ class CargoShipmentForm < BaseForm
     tenant.cities.activated.or(tenant.cities.where(id: cargo_shipment.origin_city_id)).order(:name, :state)
   end
 
+  def suggested_origin_cities
+    return {} if persisted?
+
+    CargoShipmentOriginCities.new(tenant, customers).by_customer_code
+  end
+
   def staff
     tenant.employees.cargo_shipment_staff.or(tenant.employees.where(id: [cargo_shipment.negotiator_id, cargo_shipment.operator_id].compact))
       .order(:name, :id)

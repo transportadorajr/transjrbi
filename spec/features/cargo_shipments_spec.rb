@@ -560,6 +560,73 @@ describe 'Cargo shipments' do
       end
     end
 
+    context 'when the customers load in the city of their register' do
+      let!(:group) { create(:customer_group, tenant:, name: 'INDEMIL', in_cargo_shipments_at: Time.current) }
+      let!(:indemil) do
+        create(:atua_customer, tenant:, code: 341, name: 'INDEMIL', city: 'PARANAVAI', state: 'PR', document: '61.887.899/0001-09',
+                               document_digits: '61887899000109', customer_group: group)
+      end
+      let!(:virginia) do
+        create(:atua_customer, tenant:, code: 342, name: 'VIRGINIA', city: 'MARINGA', state: 'PR', document: '45.678.901/0001-23',
+                               document_digits: '45678901000123', customer_group: group)
+      end
+      let!(:document) { create(:atua_transport_document, tenant:, taker_code: 341, origin_city: 'PARANAVAI', origin_state: 'PR') }
+      let!(:other_document) { create(:atua_transport_document, tenant:, taker_code: 342, origin_city: 'AGUDOS', origin_state: 'SP') }
+
+      def choose_customer(name)
+        within('#cargo_shipment_customer_select') do
+          find('.select2-trigger').click
+          find('.select2-option', text: name).click
+        end
+      end
+
+      %w[desktop phone].each do |device|
+        scenario "fills the origin city when the customer is chosen on a #{device}", :js do
+          visit new_cargo_shipment_path
+          use_mobile_screen if device == 'phone'
+
+          choose_customer('INDEMIL')
+          expect(page).to have_select('Cidade de origem', selected: 'Paranavaí - PR')
+          choose_customer('VIRGINIA')
+          expect(page).to have_select('Cidade de origem', selected: 'Selecione')
+          choose_customer('INDEMIL')
+          expect(page).to have_select('Cidade de origem', selected: 'Paranavaí - PR')
+          fill_in 'UF de destino', with: 'SP'
+
+          expect do
+            click_on 'Cadastrar Carga'
+            expect(page).to have_text('Carga cadastrada com sucesso.')
+          end.to change(CargoShipment, :count).by(1)
+
+          expect(CargoShipment.last).to have_attributes(customer_code: 341, origin_city: paranavai, destination_state: 'SP')
+        end
+      end
+
+      scenario 'keeps the origin city chosen by the user when the customer changes', :js do
+        visit new_cargo_shipment_path
+
+        select 'Maringá - PR', from: 'Cidade de origem'
+        choose_customer('INDEMIL')
+
+        expect(page).to have_css('#cargo_shipment_customer_select .select2-single-value', text: 'INDEMIL')
+        expect(page).to have_select('Cidade de origem', selected: 'Maringá - PR')
+      end
+
+      context 'with a shipment already registered' do
+        let!(:shipment) { create(:cargo_shipment, tenant:, origin_city: maringa, customer: virginia) }
+
+        scenario 'keeps the stored origin city when the customer of the shipment changes', :js do
+          visit edit_cargo_shipment_path(shipment)
+
+          choose_customer('INDEMIL')
+
+          expect(page).to have_css('#cargo_shipment_customer_select .select2-single-value', text: 'INDEMIL')
+          expect(page).to have_select('Cidade de origem', selected: 'Maringá - PR')
+          expect(page).to have_no_text('Sugerida pela cidade do tomador')
+        end
+      end
+    end
+
     context 'when the customer requires the order number' do
       let!(:group) do
         create(:customer_group, tenant:, name: 'INDEMIL', in_cargo_shipments_at: Time.current, requires_order_number_at: Time.current)

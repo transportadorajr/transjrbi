@@ -7,7 +7,7 @@
     </div>
     <div class="form-card-body">
       <div class="row g-3">
-        <div class="col-12 col-lg-8" data-order-number-target="customer">
+        <div class="col-12 col-lg-8" data-order-number-target="customer" data-origin-city-target="customer">
           <%= f.label :customer_code, required: true, for: nil, id: 'cargo_shipment_customer_select_label', class: 'form-label' %>
           <%= cargo_shipment_customer_field(cargo_shipment_form, f) %>
           <%= tag.div t('cargo_shipments.form.customer_hint'), class: 'form-text' %>
@@ -33,7 +33,8 @@
         <div class="col-12 col-lg-6">
           <%= f.input :origin_city_id, collection: cargo_shipment_form.origin_cities, label_method: ->(city) { cargo_shipment_origin_city_label(city) },
                                        value_method: :id, required: true, include_blank: t('helpers.select.prompt'),
-                                       input_html: { class: 'form-select' } %>
+                                       hint: cargo_shipment_origin_city_hint(cargo_shipment_form),
+                                       input_html: { class: 'form-select', data: { origin_city_target: 'field' } } %>
         </div>
         <div class="col-12 col-lg-5">
           <%= f.input :recipient_name, hint: t('cargo_shipments.form.recipient_name_hint'), input_html: { class: 'form-control', autocomplete: 'off' } %>

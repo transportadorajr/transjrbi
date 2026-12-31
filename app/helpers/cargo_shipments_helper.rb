@@ -110,10 +110,12 @@ module CargoShipmentsHelper
   def cargo_shipment_form_data(cargo_shipment_form)
     hidden = can?(:update, :cargo_shipment_freight) ? [] : %w[freight_rate_type freight_rate freight_total]
 
-    { controller: 'cargo-freight order-number change-reason', order_number_customer_codes_value: cargo_shipment_form.order_number_customer_codes,
+    { controller: 'cargo-freight order-number origin-city change-reason',
+      order_number_customer_codes_value: cargo_shipment_form.order_number_customer_codes,
+      origin_city_suggestions_value: cargo_shipment_form.suggested_origin_cities,
       **cargo_shipment_change_reason_values(cargo_shipment_form, except: hidden),
       action: 'input->cargo-freight#update change->cargo-freight#update change->order-number#update ' \
-              'input->change-reason#update change->change-reason#update' }
+              'change->origin-city#update input->change-reason#update change->change-reason#update' }
   end
 
   def cargo_shipment_assignment_form_data(assignment_form)
@@ -129,6 +131,10 @@ module CargoShipmentsHelper
 
   def cargo_shipment_origin_city_label(city)
     t('cargo_shipments.city_state', city: city.name, state: city.state)
+  end
+
+  def cargo_shipment_origin_city_hint(cargo_shipment_form)
+    t('cargo_shipments.form.origin_city_hint') unless cargo_shipment_form.persisted?
   end
 
   def cargo_shipment_driver_label(employee)
