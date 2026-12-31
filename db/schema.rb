@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_31_144935) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_31_151135) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -45,6 +45,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_144935) do
   create_enum "export_shipment_recipient_type", ["acindar_tablada", "acindar_mercedes", "ferrosider", "aceros_py", "ferropar_py"]
   create_enum "export_shipment_sender_type", ["arcelor", "usiminas"]
   create_enum "freight_expense_kind_type", ["commission", "tonnage", "insurance", "tarp_lining", "fuel", "advance_icms", "third_party_freight", "anticipation", "employer_inss"]
+  create_enum "freight_split_rule_rate_target_type", ["international", "fleet"]
   create_enum "holiday_kind_type", ["holiday", "bridge_day", "optional"]
   create_enum "holiday_scope_type", ["national", "state", "municipal"]
   create_enum "job_position_area_type", ["driver", "mechanic", "administrative"]
@@ -1189,6 +1190,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_144935) do
     t.datetime "activated_at", default: -> { "CURRENT_TIMESTAMP" }
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.enum "rate_target_type", default: "international", null: false, enum_type: "freight_split_rule_rate_target_type"
     t.index ["customer_group_id"], name: "index_freight_split_rules_on_customer_group_id"
     t.index ["tenant_id"], name: "index_freight_split_rules_on_tenant_id"
   end

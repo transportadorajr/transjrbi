@@ -57,5 +57,14 @@ RSpec.describe FreightSplitSummariesHelper do
         ],
       )
     end
+
+    it 'explains a rule whose rate per ton stays with the fleet' do
+      cubatao = build(:freight_split_rule, name: 'Usiminas Cubatão x Ferrosider', rate_cents: 42_000, rate_target_type: 'fleet')
+
+      expect(items([cubatao]).first).to eq(
+        'Usiminas Cubatão x Ferrosider: R$ 420,00 por tonelada ficam com a frota (caminhão e motorista do CT-e). O resto do frete vai ' \
+        'para a exportação (placa INT6R01, motorista JECI FERREIRA DE SOUZA JUNIOR).',
+      )
+    end
   end
 end

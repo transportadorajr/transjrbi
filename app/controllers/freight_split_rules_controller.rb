@@ -89,7 +89,7 @@ class FreightSplitRulesController < BaseController
   end
 
   def freight_split_rule_params
-    params.expect(freight_split_rule: %i[customer_group_id name origin_city origin_state recipient_terms valid_month rate international_plate
-                                         international_driver_name active])
+    params.expect(freight_split_rule: %i[customer_group_id name origin_city origin_state recipient_terms valid_month rate rate_target_type
+                                         international_plate international_driver_name active])
   end
 end

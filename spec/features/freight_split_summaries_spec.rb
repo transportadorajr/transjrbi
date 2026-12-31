@@ -532,6 +532,23 @@ describe 'Freight split summary' do
       end
     end
 
+    context 'with a rule whose rate per ton stays with the fleet' do
+      let!(:cubatao_rule) do
+        create(:freight_split_rule, tenant:, customer_group: usiminas, name: 'Usiminas Cubatão x Ferrosider', origin_city: 'Cubatão',
+                                    origin_state: 'SP', rate_cents: 42_000, rate_target_type: 'fleet')
+      end
+
+      scenario 'explains that the rest of the freight goes to the export' do
+        visit freight_split_summary_path(month: '2026-12')
+
+        expect(FreightSplitRule.count).to eq(1)
+        expect(explanation_items.first).to eq(
+          'Usiminas Cubatão x Ferrosider: R$ 420,00 por tonelada ficam com a frota (caminhão e motorista do CT-e). O resto do frete vai ' \
+          'para a exportação (placa INT6R01, motorista JECI FERREIRA DE SOUZA JUNIOR).',
+        )
+      end
+    end
+
     context 'without an active split rule' do
       let!(:deactivated_rule) { create(:freight_split_rule, tenant:, customer_group: usiminas, activated_at: nil) }
 

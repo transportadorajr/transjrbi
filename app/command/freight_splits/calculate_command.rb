@@ -44,11 +44,10 @@ module FreightSplits
       documents(rules).each_with_object({}) do |(document_id, issued_at, freight_cents, city, state, recipient_name, weight_tons, weight_kg, group_id), splits|
         weight = TonnageRate.weight_in_tons(weight_tons, weight_kg)
         candidates = rules.select { |rule| rule.serves?(group_id, city, state, recipient_name) }
-        next if weight.nil? || candidates.empty? || issued_at.nil?
+        next if weight.nil? || candidates.empty? || issued_at.nil? || !freight_cents.to_i.positive?
 
         rule = TonnageRate.for_month(candidates, issued_at.to_date.beginning_of_month)
-        attributes = split_attributes(rule, weight, freight_cents.to_i)
-        splits[document_id] = attributes if attributes[:international_amount_cents].positive?
+        splits[document_id] = split_attributes(rule, weight, freight_cents)
       end
     end
 
@@ -59,11 +58,9 @@ module FreightSplits
     end
 
     def split_attributes(rule, weight, freight_cents)
-      international_amount_cents = [rule.international_amount_cents(weight), freight_cents].min
-
       {
         freight_split_rule_id: rule.id, weight_tons: weight, rate_cents: rule.rate_cents,
-        fleet_amount_cents: freight_cents - international_amount_cents, international_amount_cents:, international_plate: rule.international_plate,
+        **rule.split_amounts(weight, freight_cents), international_plate: rule.international_plate,
         international_driver_code: rule.international_driver_code, international_driver_name: rule.international_driver_name
       }
     end

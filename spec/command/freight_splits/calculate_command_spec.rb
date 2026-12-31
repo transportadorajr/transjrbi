@@ -77,6 +77,58 @@ RSpec.describe FreightSplits::CalculateCommand do
       end
     end
 
+    context 'with a rule from Cubatao whose rate per ton goes to the fleet' do
+      let!(:cubatao_rule) do
+        create(:freight_split_rule, tenant:, customer_group: usiminas, name: 'Usiminas Cubatão x Ferrosider', origin_city: 'Cubatão',
+                                    origin_state: 'SP', rate_cents: 42_000, rate_target_type: 'fleet')
+      end
+      let(:cubatao) { { **ferrosider, origin_city: 'CUBATAO', origin_state: 'SP' } }
+      let!(:cubatao_freight) do
+        create(:atua_transport_document, tenant:, number: '76880', freight_cents: 3_104_097, weight_tons: BigDecimal('18.581'), **cubatao)
+      end
+      let!(:cubatao_cheap) { create(:atua_transport_document, tenant:, number: '76881', freight_cents: 1_000_000, weight_tons: 30, **cubatao) }
+      let!(:cubatao_old) do
+        create(:atua_transport_document, tenant:, number: '65935', freight_cents: 3_240_000, weight_tons: BigDecimal('11.692'),
+                                         **cubatao, issued_at: Time.zone.local(2025, 12, 19, 8))
+      end
+
+      before { other_origin.update!(canceled_at: Time.current) }
+
+      it 'gives the fleet the rate per ton and the export the rest, also before the first valid month' do
+        described_class.call(tenant)
+
+        expect(cubatao_rule.freight_splits.order(:transport_document_id).map { |split| split_values(split) }).to eq(
+          [
+            ['76880', BigDecimal('18.581'), 780_402, 2_323_695],
+            ['76881', BigDecimal('30'), 1_000_000, 0],
+            ['65935', BigDecimal('11.692'), 491_064, 2_748_936],
+          ],
+        )
+        expect(cubatao_freight.reload.freight_split).to have_attributes(rate_cents: 42_000, international_plate: 'INT6R01')
+      end
+
+      it 'keeps the rate of the Ipatinga rule with the export' do
+        described_class.call(tenant)
+
+        expect(full_freight.reload.freight_split).to have_attributes(freight_split_rule: rule, fleet_amount_cents: 1_800_000,
+                                                                     international_amount_cents: 1_500_000)
+      end
+
+      it 'recalculates the splits when the rate changes sides' do
+        described_class.call(tenant)
+        cubatao_rule.update!(rate_target_type: 'international')
+
+        expect(described_class.call(tenant)).to eq(described_class::Result.new(saved: 3, removed: 0))
+        expect(cubatao_freight.reload.freight_split).to have_attributes(fleet_amount_cents: 2_323_695, international_amount_cents: 780_402)
+      end
+
+      it 'can run again without changing the splits' do
+        described_class.call(tenant)
+
+        expect(described_class.call(tenant)).to eq(described_class::Result.new(saved: 0, removed: 0))
+      end
+    end
+
     context 'with a transport document issued before the first valid month' do
       let!(:november) do
         create(:atua_transport_document, tenant:, number: '75151', freight_cents: 3_300_000, weight_tons: 30,

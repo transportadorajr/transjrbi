@@ -37,6 +37,9 @@
         <dt class="col-12 col-md-3"><%= FreightSplitRule.human_attribute_name(:rate) %></dt>
         <dd class="col-12 col-md-9"><%= tax_money(@freight_split_rule.rate) %></dd>
 
+        <dt class="col-12 col-md-3"><%= FreightSplitRule.human_attribute_name(:rate_target_type) %></dt>
+        <dd class="col-12 col-md-9"><%= @freight_split_rule.rate_target_type_name %></dd>
+
         <dt class="col-12 col-md-3"><%= FreightSplitRule.human_attribute_name(:international_plate) %></dt>
         <dd class="col-12 col-md-9"><%= freight_split_rule_international(@freight_split_rule) %></dd>
 

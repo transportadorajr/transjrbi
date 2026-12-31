@@ -30,9 +30,36 @@ RSpec.describe FreightSplitRule do
     end
   end
 
-  describe '#international_amount_cents' do
-    it 'multiplies the weight by the rate per ton' do
-      expect(build(:freight_split_rule, rate_cents: 50_000).international_amount_cents(BigDecimal('28.733'))).to eq(1_436_650)
+  describe '#rate_target_type' do
+    it 'gives the rate per ton to the export unless told otherwise' do
+      expect(described_class.new).to be_rate_target_type_international
+      expect(build(:freight_split_rule, rate_target_type: 'unknown')).not_to be_valid
+    end
+  end
+
+  describe '#split_amounts' do
+    context 'when the rate per ton goes to the export' do
+      let(:rule) { build(:freight_split_rule, rate_cents: 50_000) }
+
+      it 'gives the weight times the rate to the export and the rest to the fleet' do
+        expect(rule.split_amounts(BigDecimal('28.733'), 3_000_000)).to eq(fleet_amount_cents: 1_563_350, international_amount_cents: 1_436_650)
+      end
+
+      it 'never gives more than the freight to the export' do
+        expect(rule.split_amounts(BigDecimal('30'), 1_000_000)).to eq(fleet_amount_cents: 0, international_amount_cents: 1_000_000)
+      end
+    end
+
+    context 'when the rate per ton goes to the fleet' do
+      let(:rule) { build(:freight_split_rule, rate_cents: 42_000, rate_target_type: 'fleet') }
+
+      it 'gives the weight times the rate to the fleet and the rest to the export' do
+        expect(rule.split_amounts(BigDecimal('18.581'), 3_104_097)).to eq(fleet_amount_cents: 780_402, international_amount_cents: 2_323_695)
+      end
+
+      it 'never gives more than the freight to the fleet' do
+        expect(rule.split_amounts(BigDecimal('30'), 1_000_000)).to eq(fleet_amount_cents: 1_000_000, international_amount_cents: 0)
+      end
     end
   end
 
@@ -52,8 +79,8 @@ RSpec.describe FreightSplitRule do
 
   describe 'export columns' do
     it 'has a header for every exported column' do
-      columns = %w[name origin_city origin_state recipient_terms rate_cents valid_month international_plate international_driver_code
-                   international_driver_name activated_at]
+      columns = %w[name origin_city origin_state recipient_terms rate_cents rate_target_type valid_month international_plate
+                   international_driver_code international_driver_name activated_at]
 
       expect(columns.map { |name| Export::Column.for(described_class, name) }).to all(be_translated)
     end

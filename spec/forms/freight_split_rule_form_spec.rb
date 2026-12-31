@@ -22,7 +22,7 @@ RSpec.describe FreightSplitRuleForm do
 
       expect(FreightSplitRule.last).to have_attributes(
         tenant:, customer_group: usiminas, name: 'Usiminas x Ferrosider', origin_city: 'Ipatinga', origin_state: 'MG',
-        recipient_terms: %w[FERROSIDER ACINDAR], valid_month: Date.new(2026, 12, 1), rate_cents: 50_000, international_plate: 'INT6R01',
+        recipient_terms: %w[FERROSIDER ACINDAR], valid_month: Date.new(2026, 12, 1), rate_cents: 50_000, rate_target_type: 'international', international_plate: 'INT6R01',
         international_driver_name: 'JECI FERREIRA DE SOUZA JUNIOR', international_driver_code: 3, activated?: true
       )
     end
@@ -33,12 +33,12 @@ RSpec.describe FreightSplitRuleForm do
       it 'updates the rule and loads it back into the form' do
         form = described_class.for_freight_split_rule(rule)
 
-        expect(form).to have_attributes(valid_month: '2026-12', rate: '500,00', recipient_terms: 'FERROSIDER', active: true)
+        expect(form).to have_attributes(valid_month: '2026-12', rate: '500,00', recipient_terms: 'FERROSIDER', rate_target_type: 'international', active: true)
 
-        form.assign_attributes(rate: '550,00', active: '0')
+        form.assign_attributes(rate: '550,00', rate_target_type: 'fleet', active: '0')
 
         expect(form.save).to be(true)
-        expect(rule.reload).to have_attributes(rate_cents: 55_000, activated?: false)
+        expect(rule.reload).to have_attributes(rate_cents: 55_000, rate_target_type: 'fleet', activated?: false)
       end
     end
   end
@@ -51,6 +51,17 @@ RSpec.describe FreightSplitRuleForm do
       expect(form.errors.attribute_names).to contain_exactly(:customer_group_id, :name, :origin_city, :origin_state, :recipient_terms,
                                                              :valid_month, :rate, :international_plate, :international_driver_name)
       expect(form.errors[:valid_month]).to eq(['não é um mês válido'])
+    end
+
+    it 'requires a known target for the rate per ton' do
+      expect(described_class.new(tenant:, **attributes, rate_target_type: 'fleet')).to be_valid
+
+      ['', 'unknown'].each do |rate_target_type|
+        form = described_class.new(tenant:, **attributes, rate_target_type:)
+
+        expect(form).not_to be_valid
+        expect(form.errors.attribute_names).to eq([:rate_target_type])
+      end
     end
 
     context 'with a group of another tenant' do

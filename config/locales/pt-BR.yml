@@ -626,7 +626,8 @@ pt-BR:
         origin_state: UF de origem
         recipient_terms: Destinatários
         valid_month: Vigência
-        rate: Valor da exportação por tonelada
+        rate: Valor por tonelada
+        rate_target_type: Valor por tonelada vai para
         international_plate: Placa internacional
         international_driver_code: Código do motorista internacional
         international_driver_name: Motorista internacional
@@ -1622,7 +1623,8 @@ pt-BR:
         origin_state: UF de origem
         recipient_terms: Destinatários
         valid_month: Vigência
-        rate: Valor da exportação por tonelada
+        rate: Valor por tonelada
+        rate_target_type: Valor por tonelada vai para
         international_plate: Placa internacional
         international_driver_name: Motorista internacional
         active: Ativo
@@ -2676,6 +2678,10 @@ pt-BR:
       base_type:
         freight: Frete bruto
         freight_without_icms: Frete bruto sem ICMS
+    freight_split_rule:
+      rate_target_type:
+        international: Exportação
+        fleet: Frota
     freight_expense:
       kind_type:
         commission: Comissão
@@ -3973,15 +3979,17 @@ pt-BR:
     form:
       freight_split_rule_data: Dados do Rateio
       freight_split_rule_data_text: >-
-        Vale para os CT-es normais com origem na cidade informada, pagador do grupo e destinatário com um dos termos. A
-        placa e o motorista internacionais ficam com o valor por tonelada × peso do CT-e, e o saldo vai para o veículo e o
-        motorista do CT-e. O total do CT-e não muda. CEs, complementos de valores e CT-es sem peso não são rateados.
+        Vale para os CT-es normais com origem na cidade informada, pagador do grupo e destinatário com um dos termos. O
+        lado escolhido (exportação ou frota) fica com o valor por tonelada × peso do CT-e, e o saldo vai para o outro. A
+        exportação é a placa e o motorista internacionais; a frota é o veículo e o motorista do CT-e. O total do
+        CT-e não muda. CEs, complementos de valores e CT-es sem peso não são rateados.
       customer_group_hint: Grupo de clientes do pagador do CT-e.
       recipient_terms_hint: Um termo por linha com o nome do destinatário (acentos, espaços e pontuação são ignorados).
       valid_month_hint: >-
         A partir deste mês. Para reajustar, cadastre um novo rateio com a nova vigência; os CT-es anteriores à primeira
         vigência usam o valor mais antigo.
-      rate_hint: Valor por tonelada que vai para a exportação (placa e motorista internacionais).
+      rate_hint: Valor fixo por tonelada, multiplicado pelo peso do CT-e.
+      rate_target_type_hint: Quem fica com o valor por tonelada. O outro lado fica com o resto do frete.
       international_driver_name_hint: Nome como aparece nos CT-es do Atua.
       active_hint: Desmarque para deixar de ratear. Toda alteração recalcula o rateio de todos os CT-es.
   freight_split_summary_months:
@@ -4042,9 +4050,13 @@ pt-BR:
       explanation:
         title: Como funciona o rateio
         rule_label: '%{name}:'
-        rule: >-
-          %{rate} por tonelada vão para a exportação (placa %{plate}, motorista %{driver}). O resto do frete fica com a frota
-          (caminhão e motorista do CT-e).
+        rules:
+          international: >-
+            %{rate} por tonelada vão para a exportação (placa %{plate}, motorista %{driver}). O resto do frete fica com a frota
+            (caminhão e motorista do CT-e).
+          fleet: >-
+            %{rate} por tonelada ficam com a frota (caminhão e motorista do CT-e). O resto do frete vai para a exportação (placa
+            %{plate}, motorista %{driver}).
         arcelor_label: 'Arcelor:'
         arcelor: >-
           o CT-e é o trecho nacional e todo o seu frete fica com a frota. O CE é o trecho internacional, conta como exportação e
