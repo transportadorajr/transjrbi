@@ -6,8 +6,7 @@
     </div>
   </td>
   <td class="d-none d-md-table-cell text-nowrap"><%= tax_value(item.plate) %></td>
-  <td class="d-none d-md-table-cell text-nowrap"><%= tax_date(item.posted_on) %></td>
-  <td class="d-none d-lg-table-cell text-nowrap"><%= tax_date(item.issued_at&.to_date) %></td>
+  <td class="d-none d-md-table-cell text-nowrap"><%= tax_date(item.issued_at&.to_date) %></td>
   <td class="d-none d-lg-table-cell text-break"><%= tax_value(item.driver_display_name) %></td>
   <td class="d-none d-lg-table-cell text-break"><%= tax_city(item.origin_city, item.origin_state) %></td>
   <td class="d-none d-lg-table-cell text-break"><%= tax_city(item.destination_city, item.destination_state) %></td>

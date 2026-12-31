@@ -3513,12 +3513,8 @@ pt-BR:
       driver_code: Motorista
       customer_group_id: Grupo de clientes
       customer_code: Cliente
-      period_type: Período por
       start_date: Data inicial
       end_date: Data final
-    period_types:
-      posted: Data de lançamento
-      issued: Data de emissão
     show:
       unknown_original_plate: Não informada
       title: '%{kind} %{number}'

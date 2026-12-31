@@ -12,8 +12,6 @@ module Atua
     FREIGHT_PARTS = %i[weight_freight_cents ad_valorem_cents other_charges_cents toll_cents icms_cents].freeze
     INTERNAL_TAKER_DOCUMENTS = %w[10212838000100 10212838000283 10212838000364 51628145000172 27676883000100 39622838000152].freeze
     CARGO_DESTINATIONS = %i[national export import].freeze
-    ISSUED_PERIOD = 'issued'.freeze
-    PERIOD_TYPES = ['posted', ISSUED_PERIOD].freeze
     CORRECTION_PATTERN = /(?:VE[IÍ]CULO|MOTORISTA|CARRETA \d+) ALTERAD[OA] PARA.*/i
     CORRECTION_IDENTIFIERS = /\s*(?:\(CPF[^)]*\)|-\s*RENAVAM\s*\S*)/i
     MANIFEST_ASSOCIATIONS = [{ transport_document_manifests: :manifest, manifest_documents: :manifest }].freeze
@@ -206,10 +204,6 @@ module Atua
 
       def document_kinds
         MapTransportDocumentsCommand::DOCUMENT_KINDS.values.index_by { |kind| I18n.t(kind, scope: 'transport_documents.document_kinds') }
-      end
-
-      def period_types
-        PERIOD_TYPES.index_by { |type| I18n.t(type, scope: 'transport_documents.period_types') }
       end
 
       def vehicle_sale?(record)

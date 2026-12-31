@@ -8,10 +8,8 @@ class TransportDocumentsController < BaseController
   has_scope :by_driver, as: :driver_code
   has_scope :by_customer_group, as: :customer_group_id
   has_scope :by_taker, as: :customer_code
-  has_scope :by_period_start, as: :start_date, unless: :issued_period?
-  has_scope :by_period_end, as: :end_date, unless: :issued_period?
-  has_scope :by_issued_start, as: :start_date, if: :issued_period?
-  has_scope :by_issued_end, as: :end_date, if: :issued_period?
+  has_scope :by_issued_start, as: :start_date
+  has_scope :by_issued_end, as: :end_date
 
   def index
     authorize!(:read, :transport_documents)
@@ -73,14 +71,10 @@ class TransportDocumentsController < BaseController
 
   private
 
-  def issued_period?
-    params[:period_type] == Atua::TransportDocument::ISSUED_PERIOD
-  end
-
   def transport_documents_sheet
     transport_documents = @transport_documents.with_trip_manifest(current_tenant.id).preload(*Atua::TransportDocument::MANIFEST_ASSOCIATIONS)
 
-    Export::Sheet.for(transport_documents, name: t('.title'), except: hidden_sort_columns)
+    Export::Sheet.for(transport_documents, name: t('.title'), except: ['posted_on', *hidden_sort_columns])
   end
 
   def redirect_after_empty_leg_change(transport_document, changed)
@@ -93,7 +87,6 @@ class TransportDocumentsController < BaseController
 
   def sorted_transport_documents(transport_documents)
     apply_sort(transport_documents.with_freight_totals,
-               Atua::TransportDocument.arel_table[:posted_on].desc.nulls_last,
                Atua::TransportDocument.arel_table[:issued_at].desc.nulls_last,
                id: :desc, except: hidden_sort_columns)
       .preload(:driver, :origin_macro_region, :product_group, :complemented_transport_document, taker: :customer_group)
