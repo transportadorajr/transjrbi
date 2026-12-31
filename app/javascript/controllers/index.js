@@ -87,3 +87,6 @@ application.register('change-reason', ChangeReasonController);
 
 import NestedRowsController from './nested_rows_controller';
 application.register('nested-rows', NestedRowsController);
+
+import ExportTollController from './export_toll_controller';
+application.register('export-toll', ExportTollController);

@@ -31,6 +31,7 @@ class Employee < ApplicationRecord
   has_many :time_cards, dependent: :delete_all
   has_many :disciplinary_actions, dependent: :delete_all
   has_many :cargo_shipments, inverse_of: :employee, dependent: :nullify
+  has_many :export_shipments, inverse_of: :employee, dependent: :nullify
   has_many :negotiated_cargo_shipments, class_name: 'CargoShipment', foreign_key: :negotiator_id, inverse_of: :negotiator, dependent: :nullify
   has_many :operated_cargo_shipments, class_name: 'CargoShipment', foreign_key: :operator_id, inverse_of: :operator, dependent: :nullify
   has_many :copilot_contacts, class_name: 'Copilot::Contact', dependent: :nullify

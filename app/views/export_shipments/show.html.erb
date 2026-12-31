@@ -1,0 +1,30 @@
+<% content_for :title, export_shipment_title(@export_shipment) %>
+
+<div class="page-shell">
+  <div class="mb-3 page-breadcrumb">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><%= link_to t('export_shipments.index.title'), export_shipments_path %></li>
+        <li class="breadcrumb-item active" aria-current="page"><%= export_shipment_title(@export_shipment) %></li>
+      </ol>
+    </nav>
+    <%= page_header_tag export_shipment_title(@export_shipment), back_path: export_shipments_path, back_title: t('.back'), wrapper_class: 'mb-0' do %>
+      <%= export_shipment_status_button(@export_shipment) %>
+      <%= export_shipment_edit_button(@export_shipment) %>
+    <% end %>
+  </div>
+
+  <div class="card detail-card">
+    <div class="detail-card-header">
+      <p class="detail-card-title"><%= t('.export_shipment_data') %></p>
+    </div>
+    <div class="detail-card-body">
+      <dl class="row detail-list mb-0" id="export_shipment_data">
+        <% export_shipment_detail_items(@export_shipment).each do |name, value| %>
+          <dt class="col-12 col-md-3"><%= ExportShipment.human_attribute_name(name) %></dt>
+          <dd class="col-12 col-md-9 text-break"><%= value.presence || t('tax.blank') %></dd>
+        <% end %>
+      </dl>
+    </div>
+  </div>
+</div>

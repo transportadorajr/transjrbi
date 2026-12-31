@@ -65,6 +65,7 @@ end
   'logistics_absences' => { name: 'Folgas e férias (logística)', writable: false },
   'driver_availability' => { name: 'Disponibilidade de motoristas', writable: false },
   'cargo_shipments' => { name: 'Programação de embarques', writable: true },
+  'export_shipments' => { name: 'Cargas de exportação', writable: true },
   'cargo_shipment_freight' => { name: 'Valores do frete da carga', writable: true },
   'hr' => { name: 'Módulo de RH', writable: false },
   'hr_pendencies' => { name: 'Pendências do RH', writable: false },

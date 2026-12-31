@@ -1,0 +1,18 @@
+<%# locals: (item:) %>
+
+<tr id="<%= dom_id(item) %>">
+  <td class="text-nowrap"><%= l(item.arrived_on) %></td>
+  <td class="d-none d-md-table-cell text-nowrap"><%= export_shipment_departure(item) %></td>
+  <td>
+    <%= link_to item.sender_type_name, export_shipment_path(item), class: 'fw-semibold text-decoration-none text-body' %>
+    <%= tag.small item.recipient_type_name, class: 'd-block d-md-none text-body-secondary' %>
+  </td>
+  <td class="d-none d-md-table-cell"><%= export_shipment_recipient_and_country(item) %></td>
+  <td class="d-none d-xl-table-cell"><%= item.product_type_name %></td>
+  <td class="d-none d-md-table-cell text-nowrap"><%= export_shipment_weight(item) %></td>
+  <td class="d-none d-lg-table-cell"><%= export_shipment_vehicle_and_driver(item) %></td>
+  <td><%= export_shipment_status_badge(item) %></td>
+  <td class="text-end text-nowrap">
+    <%= responsive_actions_menu(export_shipments_menu(item)) %>
+  </td>
+</tr>

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_31_001338) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_31_131214) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -41,6 +41,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_001338) do
   create_enum "empty_leg_status_type", ["calculated", "unlocated", "unrouted"]
   create_enum "evolution_account_connection_status_type", ["connecting", "open", "closed"]
   create_enum "evolution_instance_mode_type", ["copilot", "team"]
+  create_enum "export_shipment_product_type", ["wire_rod", "coil", "rebar", "palletized_wire", "angle_bar"]
+  create_enum "export_shipment_recipient_type", ["acindar_tablada", "acindar_mercedes", "ferrosider", "aceros_py", "ferropar_py"]
+  create_enum "export_shipment_sender_type", ["arcelor", "usiminas"]
   create_enum "freight_expense_kind_type", ["commission", "tonnage", "insurance", "tarp_lining", "fuel", "advance_icms", "third_party_freight", "anticipation", "employer_inss"]
   create_enum "holiday_kind_type", ["holiday", "bridge_day", "optional"]
   create_enum "holiday_scope_type", ["national", "state", "municipal"]
@@ -1079,6 +1082,30 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_001338) do
     t.index ["customer_group_id"], name: "index_export_plants_on_customer_group_id"
     t.index ["tenant_id", "customer_group_id", "name"], name: "idx_on_tenant_id_customer_group_id_name_f57016730f", unique: true
     t.index ["tenant_id"], name: "index_export_plants_on_tenant_id"
+  end
+
+  create_table "export_shipments", force: :cascade do |t|
+    t.bigint "tenant_id", null: false
+    t.enum "sender_type", null: false, enum_type: "export_shipment_sender_type"
+    t.enum "recipient_type", null: false, enum_type: "export_shipment_recipient_type"
+    t.enum "product_type", null: false, enum_type: "export_shipment_product_type"
+    t.date "arrived_on", null: false
+    t.date "departed_on"
+    t.decimal "weight_tons", precision: 10, scale: 3, null: false
+    t.string "plate"
+    t.string "trailer_plate"
+    t.bigint "employee_id"
+    t.bigint "argentine_toll_cents"
+    t.bigint "customs_cost_cents"
+    t.bigint "freight_cents"
+    t.datetime "canceled_at"
+    t.bigint "created_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_by_id"], name: "index_export_shipments_on_created_by_id"
+    t.index ["employee_id"], name: "index_export_shipments_on_employee_id"
+    t.index ["tenant_id", "arrived_on"], name: "index_export_shipments_on_tenant_id_and_arrived_on"
+    t.index ["tenant_id"], name: "index_export_shipments_on_tenant_id"
   end
 
   create_table "export_shortcuts", force: :cascade do |t|
@@ -2253,6 +2280,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_001338) do
   add_foreign_key "excluded_issuers", "tenants"
   add_foreign_key "export_plants", "customer_groups"
   add_foreign_key "export_plants", "tenants"
+  add_foreign_key "export_shipments", "employees"
+  add_foreign_key "export_shipments", "tenants"
+  add_foreign_key "export_shipments", "users", column: "created_by_id"
   add_foreign_key "export_shortcuts", "customer_groups"
   add_foreign_key "export_shortcuts", "tenants"
   add_foreign_key "freight_expenses", "anticipation_rates"
