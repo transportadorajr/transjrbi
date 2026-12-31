@@ -138,6 +138,28 @@ describe 'Cargo shipment forwardings' do
       expect(forwarded.reload.status).to eq(:open)
     end
 
+    context 'when the fleet has many drivers' do
+      let!(:drivers) do
+        Array.new(10) { |index| create(:employee, tenant:, name: "MOTORISTA #{index}", legal_id: nil, job_position: driver_position) }
+      end
+
+      scenario 'opens the list of drivers downwards over the card', :js do
+        page.current_window.resize_to(1366, 768)
+        visit edit_cargo_shipment_forwarding_path(gerdau)
+
+        expect_select2_over_modal('#cargo_shipment_employee_select')
+        expect(page).to have_css('#cargo_shipment_employee_select .select2-option', count: drivers.size + 1)
+      end
+
+      scenario 'opens the list of drivers downwards over the card on a phone screen', :js do
+        use_mobile_screen(width: 360, height: 480)
+        visit edit_cargo_shipment_forwarding_path(gerdau)
+
+        expect_select2_over_modal('#cargo_shipment_employee_select')
+        expect(page).to have_css('#cargo_shipment_employee_select .select2-option', count: drivers.size + 1)
+      end
+    end
+
     context 'when the shipment is forwarded to a driver of the fleet' do
       let!(:gilson) { create(:employee, tenant:, name: 'GILSON SOUZA', legal_id: nil, job_position: driver_position) }
       let!(:forwarded) { create(:cargo_shipment, tenant:, origin_city: maringa, customer_name: 'USIMINAS', employee: carioca, plate: 'RHJ4E07') }
