@@ -12,12 +12,6 @@ RSpec.describe Evolution::CheckReconnectionJob do
     expect(Evolution::NotifyDisconnectionCommand).to have_received(:call).with(instance).once
   end
 
-  it 'alerts about the default number when the check was enqueued by the previous version' do
-    described_class.perform_now(instance.account, lost_at)
-
-    expect(Evolution::NotifyDisconnectionCommand).to have_received(:call).with(instance).once
-  end
-
   it 'does not alert when the connection came back or dropped again later' do
     [nil, lost_at + 1.minute].each do |time|
       instance.update!(connection_lost_at: time)

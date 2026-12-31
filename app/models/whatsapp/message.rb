@@ -118,7 +118,6 @@ end
 #  index_whatsapp_messages_on_phone                            (phone)
 #  index_whatsapp_messages_on_sent_at                          (sent_at)
 #  index_whatsapp_messages_on_tenant_id                        (tenant_id)
-#  index_whatsapp_messages_on_tenant_sender_and_external_id    (tenant_id,sender,external_id) UNIQUE NULLS NOT DISTINCT WHERE ((external_id IS NOT NULL) AND (provider_type = 'evolution'::whatsapp_message_provider_type))
 #
 # Foreign Keys
 #

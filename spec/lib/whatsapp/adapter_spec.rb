@@ -111,12 +111,16 @@ RSpec.describe Whatsapp::Adapter do
       end
     end
 
-    context 'with the message already stored by the previous version, without the number' do
-      let!(:message) { create(:whatsapp_message, tenant:, sender: incoming_message.sender, external_id: incoming_message.external_id) }
+    context 'with another number of the tenant' do
+      let!(:team_instance) { create(:evolution_instance, :team, tenant:) }
 
-      it 'returns the stored message' do
-        expect(adapter.receive_message(incoming_message)).to eq(message)
-        expect(Whatsapp::Message.count).to eq(1)
+      it 'records the same message once for each number' do
+        messages = [instance, team_instance].map do |receiver|
+          Array.new(2) { described_class.for(receiver).receive_message(incoming_message) }.uniq.sole
+        end
+
+        expect(messages.map(&:evolution_instance)).to eq([instance, team_instance])
+        expect(Whatsapp::Message.count).to eq(2)
       end
     end
 

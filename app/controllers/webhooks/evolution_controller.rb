@@ -41,7 +41,7 @@ module Webhooks
     def update_connection
       update = ::Evolution::ConnectionUpdate.cast(payload)
 
-      ::Evolution::UpdateConnectionJob.perform_later(@instance.account, Entity.serialize(update.summary(@instance))) if update.status
+      ::Evolution::UpdateConnectionJob.perform_later(@instance, Entity.serialize(update.summary(@instance))) if update.status
     end
   end
 end

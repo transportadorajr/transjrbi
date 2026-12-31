@@ -4,18 +4,16 @@ module Evolution
     queue_as :default
     after_discard { |_job, error| Rails.error.report(error, severity: :error) }
 
-    def perform(account, payload)
-      instance = instance_of(account, ConnectionUpdate.cast(payload).instance_id)
+    def perform(record, payload)
+      instance = record.is_a?(Account) ? instance_of(record, payload) : record
 
       UpdateConnectionCommand.call(instance, payload) if instance
     end
 
     private
 
-    def instance_of(account, id)
-      return Instance.default_for(account.tenant) if id.nil?
-
-      Instance.find_by(tenant_id: account.tenant_id, id:)
+    def instance_of(account, payload)
+      Instance.find_by(tenant_id: account.tenant_id, id: ConnectionUpdate.cast(payload).instance_id)
     end
   end
 end

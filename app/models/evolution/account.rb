@@ -1,5 +1,10 @@
 module Evolution
   class Account < ApplicationRecord
+    self.ignored_columns += %w[
+      instance_name instance_token webhook_token connection_status_type connection_changed_at connection_lost_at connection_reported_at
+      health_failed_at health_notified_at
+    ]
+
     belongs_to :tenant
 
     encrypts :api_key
@@ -17,21 +22,12 @@ end
 #
 # Table name: evolution_accounts
 #
-#  id                     :bigint           not null, primary key
-#  api_key                :text
-#  connection_changed_at  :datetime
-#  connection_lost_at     :datetime
-#  connection_reported_at :datetime
-#  connection_status_type :enum
-#  health_failed_at       :datetime
-#  health_notified_at     :datetime
-#  instance_name          :string
-#  instance_token         :text
-#  url                    :string
-#  webhook_token          :text
-#  created_at             :datetime         not null
-#  updated_at             :datetime         not null
-#  tenant_id              :bigint           not null
+#  id         :bigint           not null, primary key
+#  api_key    :text
+#  url        :string
+#  created_at :datetime         not null
+#  updated_at :datetime         not null
+#  tenant_id  :bigint           not null
 #
 # Indexes
 #

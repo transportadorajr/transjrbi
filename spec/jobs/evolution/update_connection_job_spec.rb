@@ -7,21 +7,21 @@ RSpec.describe Evolution::UpdateConnectionJob do
     let!(:team_instance) { create(:evolution_instance, :team, tenant: instance.tenant) }
 
     it 'updates only the connection of the number of the event' do
-      described_class.perform_now(instance.account, { 'data' => { 'state' => 'open' }, 'instanceId' => team_instance.id })
+      described_class.perform_now(team_instance, { 'data' => { 'state' => 'open' }, 'instanceId' => team_instance.id })
 
       expect(team_instance.reload).to be_connection_open
       expect(instance.reload.connection_status_type).to be_nil
     end
 
-    it 'updates the default number when the event was enqueued by the previous version' do
-      described_class.perform_now(instance.account, { 'data' => { 'state' => 'open' } })
+    it 'updates the number of the event enqueued with the account by the previous version' do
+      described_class.perform_now(instance.account, { 'data' => { 'state' => 'open' }, 'instanceId' => team_instance.id })
 
-      expect(instance.reload).to be_connection_open
-      expect(team_instance.reload.connection_status_type).to be_nil
+      expect(team_instance.reload).to be_connection_open
+      expect(instance.reload.connection_status_type).to be_nil
     end
   end
 
-  context 'with a number of another tenant' do
+  context 'with an account and a number of another tenant' do
     let!(:other_instance) { create(:evolution_instance) }
 
     it 'changes no number' do

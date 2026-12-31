@@ -1,5 +1,6 @@
 require 'rails_helper'
 require Rails.root.join('db/migrate/20261224132605_drop_river_whatsapp_access')
+require Rails.root.join('db/migrate/20261231001338_remove_tenant_uniqueness_from_whatsapp_messages')
 
 RSpec.describe DropRiverWhatsappAccess do
   let(:connection) { ActiveRecord::Base.connection }
@@ -10,6 +11,7 @@ RSpec.describe DropRiverWhatsappAccess do
   let!(:messages) { create_list(:whatsapp_message, 3, tenant:) }
 
   before do
+    RemoveTenantUniquenessFromWhatsappMessages.new.tap { |later_migration| later_migration.verbose = false }.migrate(:down)
     migration.migrate(:down)
     messages.zip([*devices, nil]).each do |message, device|
       connection.execute(<<~SQL.squish)
