@@ -3977,7 +3977,8 @@ pt-BR:
       freight_split_rule_data_text: >-
         Vale para os CT-es normais com origem na cidade informada, pagador do grupo e destinatário com um dos termos. O
         lado escolhido (exportação ou frota) fica com o valor por tonelada × peso do CT-e, e o saldo vai para o outro. A
-        exportação é a placa e o motorista internacionais; a frota é o veículo e o motorista do CT-e. O total do CT-e não muda. CEs, complementos de valores e CT-es sem peso não são rateados.
+        exportação é a placa e o motorista internacionais; a frota é o veículo e o motorista do CT-e. O total do
+        CT-e não muda. CEs, complementos de valores e CT-es sem peso não são rateados.
       customer_group_hint: Grupo de clientes do pagador do CT-e.
       recipient_terms_hint: Um termo por linha com o nome do destinatário (acentos, espaços e pontuação são ignorados).
       valid_month_hint: >-
