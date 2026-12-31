@@ -59,7 +59,7 @@ CSS/JS ao container antigo, que não tem esses arquivos.
    traz o serviço correspondente.
 
    O Traefik atende `app.<APP_DOMAIN>`, `logistica.<APP_DOMAIN>`, `admin.<APP_DOMAIN>`, `manutencao.<APP_DOMAIN>`,
-   `rh.<APP_DOMAIN>`, `docs.<APP_DOMAIN>` e `whatsapp.<APP_DOMAIN>` (o manager da Evolution, protegido pela
+   `rh.<APP_DOMAIN>`, `docs.<APP_DOMAIN>` e `evolution.<APP_DOMAIN>` (o manager da Evolution, protegido pela
    `EVOLUTION_API_KEY`). Os sete registros DNS precisam apontar para a VPS. O `logistica` é o endereço da equipe da
    logística; o `app` reúne todos os módulos e só aceita quem tem o acesso `app` (os proprietários já têm).
 
