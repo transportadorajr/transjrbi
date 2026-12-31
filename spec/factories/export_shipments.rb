@@ -6,5 +6,6 @@ FactoryBot.define do
     product_type { 'wire_rod' }
     arrived_on { Date.current }
     weight_tons { 30 }
+    national_invoice_numbers { %w[492998] }
   end
 end

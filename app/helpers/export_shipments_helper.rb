@@ -25,6 +25,10 @@ module ExportShipmentsHelper
     t('export_shipments.weight', weight:)
   end
 
+  def export_shipment_invoice_numbers(export_shipment)
+    export_shipment.national_invoice_numbers.join(', ')
+  end
+
   def export_shipment_departure(export_shipment)
     l(export_shipment.departed_on) if export_shipment.departed_on
   end
@@ -63,7 +67,8 @@ module ExportShipmentsHelper
     {
       origin: t('export_shipments.origin'), sender_type: export_shipment.sender_type_name, recipient_type: export_shipment.recipient_type_name,
       country: export_shipment.country_name, product_type: export_shipment.product_type_name,
-      weight_tons: export_shipment_weight(export_shipment), arrived_on: l(export_shipment.arrived_on),
+      weight_tons: export_shipment_weight(export_shipment),
+      national_invoice_numbers: export_shipment_invoice_numbers(export_shipment), arrived_on: l(export_shipment.arrived_on),
       departed_on: export_shipment_departure(export_shipment), plate: export_shipment.plate, trailer_plate: export_shipment.trailer_plate,
       employee: export_shipment_driver(export_shipment), **export_shipment_cost_items(export_shipment),
       status: export_shipment_status_badge(export_shipment), created_by: cargo_shipment_created_by(export_shipment)
@@ -164,6 +169,7 @@ module ExportShipmentsHelper
   def export_shipment_pdf_row(shipment)
     [l(shipment.arrived_on), export_shipment_departure(shipment), shipment.sender_type_name,
      [shipment.recipient_type_name, shipment.country_name].join(' · '), shipment.product_type_name, export_shipment_weight(shipment),
+     export_shipment_invoice_numbers(shipment),
      export_shipment_plates(shipment), export_shipment_driver(shipment), export_shipment_pdf_money(shipment.argentine_toll),
      export_shipment_pdf_money(shipment.customs_cost), *(export_shipment_pdf_money(shipment.freight) if cargo_shipment_freight_visible?),
      shipment.status_name]
@@ -178,6 +184,7 @@ module ExportShipmentsHelper
       export_shipment_pdf_column(:arrived_on, '1.2fr'), export_shipment_pdf_column(:departed_on, '1.2fr'),
       export_shipment_pdf_column(:sender_type, '1.1fr'), export_shipment_pdf_column(:recipient_type, '1.6fr'),
       export_shipment_pdf_column(:product_type, '1.2fr'), export_shipment_pdf_column(:weight_tons, '1fr', align: :right),
+      export_shipment_pdf_column(:national_invoice_numbers, '1.3fr'),
       export_shipment_pdf_column(:vehicle, '1.2fr'), export_shipment_pdf_column(:employee, '1.6fr'),
       export_shipment_pdf_column(:argentine_toll, '1.3fr', align: :right), export_shipment_pdf_column(:customs_cost, '1.3fr', align: :right),
       *(export_shipment_pdf_column(:freight, '1.4fr', align: :right) if cargo_shipment_freight_visible?),

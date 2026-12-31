@@ -1103,6 +1103,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_151135) do
     t.bigint "created_by_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "national_invoice_numbers", default: [], null: false, array: true
     t.index ["created_by_id"], name: "index_export_shipments_on_created_by_id"
     t.index ["employee_id"], name: "index_export_shipments_on_employee_id"
     t.index ["tenant_id", "arrived_on"], name: "index_export_shipments_on_tenant_id_and_arrived_on"

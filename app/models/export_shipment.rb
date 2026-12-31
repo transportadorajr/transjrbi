@@ -124,24 +124,25 @@ end
 #
 # Table name: export_shipments
 #
-#  id                   :bigint           not null, primary key
-#  argentine_toll_cents :bigint
-#  arrived_on           :date             not null
-#  canceled_at          :datetime
-#  customs_cost_cents   :bigint
-#  departed_on          :date
-#  freight_cents        :bigint
-#  plate                :string
-#  product_type         :enum             not null
-#  recipient_type       :enum             not null
-#  sender_type          :enum             not null
-#  trailer_plate        :string
-#  weight_tons          :decimal(10, 3)   not null
-#  created_at           :datetime         not null
-#  updated_at           :datetime         not null
-#  created_by_id        :bigint
-#  employee_id          :bigint
-#  tenant_id            :bigint           not null
+#  id                       :bigint           not null, primary key
+#  argentine_toll_cents     :bigint
+#  arrived_on               :date             not null
+#  canceled_at              :datetime
+#  customs_cost_cents       :bigint
+#  departed_on              :date
+#  freight_cents            :bigint
+#  national_invoice_numbers :string           default([]), not null, is an Array
+#  plate                    :string
+#  product_type             :enum             not null
+#  recipient_type           :enum             not null
+#  sender_type              :enum             not null
+#  trailer_plate            :string
+#  weight_tons              :decimal(10, 3)   not null
+#  created_at               :datetime         not null
+#  updated_at               :datetime         not null
+#  created_by_id            :bigint
+#  employee_id              :bigint
+#  tenant_id                :bigint           not null
 #
 # Indexes
 #
