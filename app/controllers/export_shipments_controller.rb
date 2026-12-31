@@ -1,6 +1,6 @@
 class ExportShipmentsController < BaseController
   PERMITTED_ATTRIBUTES = %i[sender_type recipient_type product_type arrived_on departed_on weight_tons plate trailer_plate employee_id
-                            argentine_toll customs_cost].freeze
+                            national_invoice_numbers argentine_toll customs_cost].freeze
 
   has_scope :arrived_from
   has_scope :arrived_until

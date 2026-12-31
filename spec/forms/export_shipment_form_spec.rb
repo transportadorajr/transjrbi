@@ -10,7 +10,7 @@ RSpec.describe ExportShipmentForm do
 
   def form_with(**attributes)
     described_class.new(tenant:, sender_type: 'arcelor', recipient_type: 'acindar_tablada', product_type: 'wire_rod', weight_tons: '37,5',
-                        arrived_on: '2026-12-14', **attributes)
+                        arrived_on: '2026-12-14', national_invoice_numbers: '492998', **attributes)
   end
 
   it 'saves a shipment still waiting at the terminal' do
@@ -18,6 +18,7 @@ RSpec.describe ExportShipmentForm do
 
     expect { expect(form_with(user:).save).to be(true) }.to change(ExportShipment, :count).by(1)
     expect(ExportShipment.last).to have_attributes(tenant:, created_by: user, weight_tons: 37.5, arrived_on: Date.new(2026, 12, 14),
+                                                   national_invoice_numbers: %w[492998],
                                                    departed_on: nil, plate: nil, trailer_plate: nil, employee: nil, freight_cents: nil)
   end
 
@@ -25,7 +26,32 @@ RSpec.describe ExportShipmentForm do
     form = described_class.new(tenant:)
 
     expect(form).not_to be_valid
-    expect(form.errors.attribute_names).to contain_exactly(:sender_type, :recipient_type, :product_type, :arrived_on, :weight_tons)
+    expect(form.errors.attribute_names).to contain_exactly(:sender_type, :recipient_type, :product_type, :arrived_on, :weight_tons, :national_invoice_numbers)
+  end
+
+  it 'saves every national invoice number once and without formatting' do
+    form = form_with(national_invoice_numbers: ' 492.998, 000492997;492998  188082,')
+
+    expect(form.save).to be(true)
+    expect(ExportShipment.last.national_invoice_numbers).to eq(%w[492998 492997 188082])
+    expect(described_class.for_export_shipment(ExportShipment.last).national_invoice_numbers).to eq('492998, 492997, 188082')
+  end
+
+  it 'refuses national invoice numbers that are not valid' do
+    ['NF 492998', '492998/97', '000', ',', '1234567890', '4' * 44].each do |national_invoice_numbers|
+      form = form_with(national_invoice_numbers:)
+
+      expect(form).not_to be_valid
+      expect(form.errors.full_messages)
+        .to eq(['Notas fiscais nacionais deve ter só os números das notas, com até 9 dígitos, separados por vírgula'])
+    end
+  end
+
+  it 'requires the national invoice numbers when changing a shipment registered without them' do
+    form = described_class.for_export_shipment(create(:export_shipment, tenant:, national_invoice_numbers: []))
+
+    expect(form).not_to be_valid
+    expect(form.errors.attribute_names).to contain_exactly(:national_invoice_numbers)
   end
 
   it 'requires the driver and both plates once there is a departure' do

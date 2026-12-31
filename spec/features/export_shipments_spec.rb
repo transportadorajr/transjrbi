@@ -43,6 +43,7 @@ describe 'Export shipments' do
         select 'Aceros PY', from: 'Destinatário'
         select 'Bobina', from: 'Produto'
         fill_in 'Toneladas', with: '37,5'
+        fill_in 'Notas fiscais nacionais', with: '492998, 492997'
         fill_in 'Chegada no terminal', with: '2026-12-12'
         fill_in 'Custo aduaneiro', with: '1.250,00'
 
@@ -51,11 +52,12 @@ describe 'Export shipments' do
         shipment = ExportShipment.last
         expect(page).to have_text('Carga de exportação cadastrada com sucesso.')
         expect(shipment).to have_attributes(tenant:, created_by: owner, sender_type: 'usiminas', recipient_type: 'aceros_py', product_type: 'coil',
-                                            weight_tons: 37.5, arrived_on: Date.new(2026, 12, 12), departed_on: nil, plate: nil, trailer_plate: nil,
+                                            weight_tons: 37.5, national_invoice_numbers: %w[492998 492997], arrived_on: Date.new(2026, 12, 12),
+                                            departed_on: nil, plate: nil, trailer_plate: nil,
                                             employee: nil, argentine_toll_cents: nil, customs_cost_cents: 125_000, freight_cents: nil)
         expect(dl_to_hash('#export_shipment_data')).to eq(
           'Origem' => 'Foz do Iguaçu/PR', 'Remetente' => 'Usiminas', 'Destinatário' => 'Aceros PY', 'País' => 'Paraguai', 'Produto' => 'Bobina',
-          'Toneladas' => '37,5 t', 'Chegada no terminal' => '12/12/2026', 'Saída do veículo' => '-', 'Placa do cavalo' => '-',
+          'Toneladas' => '37,5 t', 'Notas fiscais nacionais' => '492998, 492997', 'Chegada no terminal' => '12/12/2026', 'Saída do veículo' => '-', 'Placa do cavalo' => '-',
           'Placa da carreta' => '-', 'Motorista' => '-', 'Custo aduaneiro' => 'R$ 1.250,00', 'Valor do frete' => '-',
           'Situação' => 'No terminal', 'Cadastrada por' => 'Bruna Dona em 14/12/2026 09:00'
         )
@@ -69,6 +71,7 @@ describe 'Export shipments' do
         expect { click_on 'Cadastrar Carga' }.not_to change(ExportShipment, :count)
 
         expect(page).to have_text('Destinatário não pode ficar em branco')
+        expect(page).to have_text('Notas fiscais nacionais não pode ficar em branco')
         expect(page).to have_text('Placa do cavalo não pode ficar em branco')
         expect(page).to have_text('Saída do veículo não pode ser antes da chegada no terminal')
         expect(page).to have_select('Remetente', selected: 'Arcelor')
@@ -85,6 +88,7 @@ describe 'Export shipments' do
         select 'Acindar Mercedes', from: 'Destinatário'
         select 'Vergalhão', from: 'Produto'
         fill_in 'Toneladas', with: '30'
+        fill_in 'Notas fiscais nacionais', with: '188082'
         page.execute_script("document.getElementById('export_shipment_arrived_on').value = '2026-12-12'")
         page.execute_script("document.getElementById('export_shipment_departed_on').value = '2026-12-14'")
         { employee_id: 'JOSÉ DA SILVA (CARIOCA)', plate: 'RHJ4E07', trailer_plate: 'SEB1A22' }.each do |field, option|
@@ -103,6 +107,7 @@ describe 'Export shipments' do
         end.to change(ExportShipment, :count).by(1)
 
         expect(ExportShipment.last).to have_attributes(sender_type: 'arcelor', recipient_type: 'acindar_mercedes', product_type: 'rebar', weight_tons: 30,
+                                                       national_invoice_numbers: %w[188082],
                                                        arrived_on: Date.new(2026, 12, 12), departed_on: Date.new(2026, 12, 14), employee: carioca,
                                                        plate: 'RHJ4E07', trailer_plate: 'SEB1A22', argentine_toll_cents: 35_000,
                                                        freight_cents: 900_000)
@@ -114,7 +119,7 @@ describe 'Export shipments' do
       let!(:departed) do
         create(:export_shipment, tenant:, sender_type: 'usiminas', recipient_type: 'ferropar_py', product_type: 'coil', arrived_on: Date.new(2026, 12, 11),
                                  departed_on: Date.new(2026, 12, 12), employee: carioca, plate: 'RHJ4E07', trailer_plate: 'SEB1A22',
-                                 customs_cost_cents: 300_00, freight_cents: 9_000_00)
+                                 customs_cost_cents: 300_00, freight_cents: 9_000_00, national_invoice_numbers: %w[876481 876482])
       end
       let!(:canceled) { create(:export_shipment, tenant:, recipient_type: 'ferrosider', arrived_on: Date.new(2026, 12, 10), canceled_at: Time.current) }
       let!(:stranger) { create(:export_shipment, tenant: other_tenant, product_type: 'angle_bar') }
@@ -187,18 +192,20 @@ describe 'Export shipments' do
         visit export_shipment_path(departed)
         expect(dl_to_hash('#export_shipment_data')).to eq(
           'Origem' => 'Foz do Iguaçu/PR', 'Remetente' => 'Usiminas', 'Destinatário' => 'Ferropar PY', 'País' => 'Paraguai', 'Produto' => 'Bobina',
-          'Toneladas' => '30 t', 'Chegada no terminal' => '11/12/2026', 'Saída do veículo' => '12/12/2026', 'Placa do cavalo' => 'RHJ4E07',
+          'Toneladas' => '30 t', 'Notas fiscais nacionais' => '876481, 876482', 'Chegada no terminal' => '11/12/2026', 'Saída do veículo' => '12/12/2026', 'Placa do cavalo' => 'RHJ4E07',
           'Placa da carreta' => 'SEB1A22', 'Motorista' => 'JOSÉ DA SILVA (CARIOCA)', 'Custo aduaneiro' => 'R$ 300,00',
           'Valor do frete' => 'R$ 9.000,00', 'Situação' => 'Saiu', 'Cadastrada por' => '14/12/2026 09:00'
         )
         click_on 'Alterar'
         expect(page).to have_field('Valor do frete', with: '9.000,00')
+        expect(page).to have_field('Notas fiscais nacionais', with: '876481, 876482')
         fill_in 'Toneladas', with: '32'
+        fill_in 'Notas fiscais nacionais', with: '876481, 876483'
 
         expect { click_on 'Salvar Alterações' }.to not_change(ExportShipment, :count).and not_have_enqueued_job(Whatsapp::SendMessageJob)
 
         expect(page).to have_text('Carga de exportação atualizada com sucesso.')
-        expect(departed.reload).to have_attributes(weight_tons: 32, employee: carioca, plate: 'RHJ4E07', trailer_plate: 'SEB1A22',
+        expect(departed.reload).to have_attributes(weight_tons: 32, national_invoice_numbers: %w[876481 876483], employee: carioca, plate: 'RHJ4E07', trailer_plate: 'SEB1A22',
                                                    customs_cost_cents: 300_00, freight_cents: 9_000_00)
       end
 
@@ -252,7 +259,7 @@ describe 'Export shipments' do
         visit export_shipments_path(format: :pdf)
 
         text = PDF::Inspector::Text.analyze(page.body).strings.join
-        expect(text).to include('Relatório de Cargas de exportação', 'Ferrosider', 'RHJ4E07', '9.000,00')
+        expect(text).to include('Relatório de Cargas de exportação', 'Ferrosider', 'RHJ4E07', '9.000,00', '876481, 876482')
         expect(text).not_to include('Cantoneira')
       end
 
@@ -262,7 +269,7 @@ describe 'Export shipments' do
         expect(downloaded_xlsx_records.size).to eq(3)
         expect(downloaded_xlsx_records.second).to include(
           'Origem' => 'Foz do Iguaçu/PR', 'Remetente' => 'Usiminas', 'Destinatário' => 'Ferropar PY', 'País' => 'Paraguai', 'Produto' => 'Bobina',
-          'Motorista' => 'JOSÉ DA SILVA', 'Custo aduaneiro' => 300, 'Valor do frete' => 9000, 'Situação' => 'Saiu'
+          'Notas fiscais nacionais' => '876481, 876482', 'Motorista' => 'JOSÉ DA SILVA', 'Custo aduaneiro' => 300, 'Valor do frete' => 9000, 'Situação' => 'Saiu'
         )
       end
 

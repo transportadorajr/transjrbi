@@ -558,6 +558,7 @@ pt-BR:
         country: País
         product_type: Produto
         weight_tons: Toneladas
+        national_invoice_numbers: Notas fiscais nacionais
         arrival: Chegada
         arrived_on: Chegada no terminal
         departure: Saída
@@ -1561,6 +1562,7 @@ pt-BR:
         recipient_type: Destinatário
         product_type: Produto
         weight_tons: Toneladas
+        national_invoice_numbers: Notas fiscais nacionais
         arrived_on: Chegada no terminal
         departed_on: Saída do veículo
         plate: Placa do cavalo
@@ -2025,6 +2027,8 @@ pt-BR:
               invalid: não é uma placa válida
         export_shipment_form:
           attributes:
+            national_invoice_numbers:
+              invalid: deve ter só os números das notas, com até 9 dígitos, separados por vírgula
             departed_on:
               before_arrived_on: não pode ser antes da chegada no terminal
             plate:
@@ -6818,6 +6822,7 @@ pt-BR:
       cargo_data: Dados da Carga
       cargo_data_text: A origem é sempre Foz do Iguaçu. As cargas nacionais ficam na Programação de embarques.
       weight_tons_hint: 'Ex.: 38 ou 37,5.'
+      national_invoice_numbers_hint: 'Se houver mais de uma nota, separe por vírgula. Ex.: 492998, 492997.'
       departure_data: Saída do veículo
       departure_data_text: Opcional enquanto o produto está no terminal. Com a data de saída, informe o motorista, o cavalo e a carreta.
       cost_data: Valores

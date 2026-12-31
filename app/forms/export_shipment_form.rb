@@ -1,6 +1,8 @@
 class ExportShipmentForm < BaseForm
   SHIPMENT_ATTRIBUTES = %i[sender_type recipient_type product_type arrived_on departed_on plate trailer_plate employee_id].freeze
   MONEY_ATTRIBUTES = %i[argentine_toll customs_cost freight].freeze
+  INVOICE_NUMBER_SEPARATOR = /[\s,;]+/
+  INVOICE_NUMBER_FORMAT = /\A[1-9]\d{0,8}\z/
 
   attribute :sender_type, :string
   attribute :recipient_type, :string
@@ -8,6 +10,7 @@ class ExportShipmentForm < BaseForm
   attribute :arrived_on, :date
   attribute :departed_on, :date
   attribute :weight_tons, :string
+  attribute :national_invoice_numbers, :string
   attribute :plate, :string
   attribute :trailer_plate, :string
   attribute :employee_id, :integer
@@ -17,12 +20,13 @@ class ExportShipmentForm < BaseForm
 
   before_validation :normalize_fields
 
-  validates :sender_type, :recipient_type, :product_type, :arrived_on, :weight_tons, presence: true
+  validates :sender_type, :recipient_type, :product_type, :arrived_on, :weight_tons, :national_invoice_numbers, presence: true
   validates :sender_type, inclusion: { in: ExportShipment.sender_types.keys }, allow_blank: true
   validates :recipient_type, inclusion: { in: ExportShipment.recipient_types.keys }, allow_blank: true
   validates :product_type, inclusion: { in: ExportShipment.product_types.keys }, allow_blank: true
   validates :plate, :trailer_plate, :employee_id, presence: true, if: :departed_on
   validate :weight_tons_must_be_positive
+  validate :national_invoice_numbers_must_be_valid
   validate :departed_on_must_not_precede_arrived_on
   validate :vehicles_must_belong_to_the_fleet
   validate :employee_must_be_a_driver
@@ -36,6 +40,7 @@ class ExportShipmentForm < BaseForm
   class << self
     def for_export_shipment(shipment)
       new(**shipment.slice(*SHIPMENT_ATTRIBUTES).symbolize_keys, weight_tons: format_decimal(shipment.weight_tons),
+                                                                 national_invoice_numbers: shipment.national_invoice_numbers.join(', '),
                                                                  argentine_toll: format_cents(shipment.argentine_toll_cents),
                                                                  customs_cost: format_cents(shipment.customs_cost_cents),
                                                                  freight: format_cents(shipment.freight_cents),
@@ -64,7 +69,8 @@ class ExportShipmentForm < BaseForm
   end
 
   def submit
-    export_shipment.update!(**attributes.symbolize_keys.slice(*SHIPMENT_ATTRIBUTES), weight_tons: weight_tons_value, **money_attributes)
+    export_shipment.update!(**attributes.symbolize_keys.slice(*SHIPMENT_ATTRIBUTES), weight_tons: weight_tons_value,
+                                                                                     national_invoice_numbers: invoice_numbers, **money_attributes)
   end
 
   private
@@ -83,6 +89,10 @@ class ExportShipmentForm < BaseForm
     self.class.parse_decimal(weight_tons)
   end
 
+  def invoice_numbers
+    national_invoice_numbers.to_s.delete('.').split(INVOICE_NUMBER_SEPARATOR).compact_blank.map { |number| number.sub(/\A0+/, '') }.uniq
+  end
+
   def money_attributes
     MONEY_ATTRIBUTES.to_h { |name| [:"#{name}_cents", self.class.parse_cents(public_send(name))] }
   end
@@ -91,6 +101,13 @@ class ExportShipmentForm < BaseForm
     return if weight_tons.blank? || weight_tons_value&.positive?
 
     errors.add(:weight_tons, :greater_than, count: 0)
+  end
+
+  def national_invoice_numbers_must_be_valid
+    return if national_invoice_numbers.blank?
+    return if invoice_numbers.any? && invoice_numbers.all?(INVOICE_NUMBER_FORMAT)
+
+    errors.add(:national_invoice_numbers, :invalid)
   end
 
   def departed_on_must_not_precede_arrived_on
