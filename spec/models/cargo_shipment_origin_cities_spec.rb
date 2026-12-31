@@ -19,14 +19,22 @@ RSpec.describe CargoShipmentOriginCities do
     expect(suggestions).to eq(10 => sabara.id)
   end
 
-  it 'suggests nothing when the city is deactivated, not registered or of another state' do
-    create(:atua_customer, tenant:, code: 20, city: 'TAUBATE', state: 'SP')
-    create(:atua_customer, tenant:, code: 30, city: 'SABARA', state: 'SP')
-    create(:atua_customer, tenant:, code: 40, city: nil, state: nil)
-    expect(suggestions.keys).to eq([10])
+  context 'when the city of the customer is deactivated' do
+    before { sabara.update!(activated: false) }
 
-    sabara.update!(activated: false)
-    expect(suggestions).to eq({})
+    it 'suggests nothing' do
+      expect(suggestions).to eq({})
+    end
+  end
+
+  context 'when the city of the customer is not registered, is of another state or is blank' do
+    let!(:unregistered) { create(:atua_customer, tenant:, code: 20, city: 'TAUBATE', state: 'SP') }
+    let!(:other_state) { create(:atua_customer, tenant:, code: 30, city: 'SABARA', state: 'SP') }
+    let!(:without_city) { create(:atua_customer, tenant:, code: 40, city: nil, state: nil) }
+
+    it 'suggests nothing for those customers' do
+      expect(suggestions).to eq(10 => sabara.id)
+    end
   end
 
   context 'when 20% of the CT-es leave from the city of the customer' do
@@ -36,17 +44,23 @@ RSpec.describe CargoShipmentOriginCities do
       expect(suggestions).to eq(10 => sabara.id)
     end
 
-    it 'stops suggesting it below that share' do
-      create_documents(1, 'CONFINS')
+    context 'with CT-es of another tenant and sales of vehicles from other cities' do
+      let!(:stranger_documents) do
+        create_list(:atua_transport_document, 3, tenant: other_tenant, taker_code: 10, origin_city: 'CONFINS', origin_state: 'MG')
+      end
+      let!(:vehicle_sales) { create_documents(3, 'CONFINS', vehicle_sale: true) }
 
-      expect(suggestions).to eq({})
+      it 'ignores them' do
+        expect(suggestions).to eq(10 => sabara.id)
+      end
     end
+  end
 
-    it 'ignores the CT-es of another tenant and the sales of vehicles' do
-      create_list(:atua_transport_document, 3, tenant: other_tenant, taker_code: 10, origin_city: 'CONFINS', origin_state: 'MG')
-      create_documents(3, 'CONFINS', vehicle_sale: true)
+  context 'when less than 20% of the CT-es leave from the city of the customer' do
+    let!(:documents) { create_documents(1, 'SABARA') + create_documents(5, 'CONFINS') }
 
-      expect(suggestions).to eq(10 => sabara.id)
+    it 'suggests nothing' do
+      expect(suggestions).to eq({})
     end
   end
 end

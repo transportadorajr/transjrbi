@@ -211,12 +211,14 @@ RSpec.describe CargoShipmentForm do
       end
     end
 
-    it 'suggests the city of the customer only for a new shipment' do
-      city = create(:city, tenant:, name: 'João Monlevade', state: 'MG')
-      shipment = create(:cargo_shipment, tenant:, origin_city: maringa, customer: consolata)
+    context 'when the city of the customer is registered' do
+      let!(:monlevade) { create(:city, tenant:, name: 'João Monlevade', state: 'MG') }
+      let!(:shipment) { create(:cargo_shipment, tenant:, origin_city: maringa, customer: consolata) }
 
-      expect(described_class.new(tenant:).suggested_origin_cities).to eq(7101 => city.id)
-      expect(described_class.for_cargo_shipment(shipment).suggested_origin_cities).to eq({})
+      it 'suggests it as the origin only for a new shipment' do
+        expect(described_class.new(tenant:).suggested_origin_cities).to eq(7101 => monlevade.id)
+        expect(described_class.for_cargo_shipment(shipment).suggested_origin_cities).to eq({})
+      end
     end
 
     it 'limits the length of the order number' do

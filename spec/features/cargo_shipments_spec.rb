@@ -32,6 +32,13 @@ describe 'Cargo shipments' do
 
     before { login_as(owner, scope: :user) }
 
+    def choose_customer(name)
+      within('#cargo_shipment_customer_select') do
+        find('.select2-trigger').click
+        find('.select2-option', text: name).click
+      end
+    end
+
     context 'when there are no shipments' do
       scenario 'shows the empty state message' do
         visit cargo_shipments_path
@@ -573,13 +580,6 @@ describe 'Cargo shipments' do
       let!(:document) { create(:atua_transport_document, tenant:, taker_code: 341, origin_city: 'PARANAVAI', origin_state: 'PR') }
       let!(:other_document) { create(:atua_transport_document, tenant:, taker_code: 342, origin_city: 'AGUDOS', origin_state: 'SP') }
 
-      def choose_customer(name)
-        within('#cargo_shipment_customer_select') do
-          find('.select2-trigger').click
-          find('.select2-option', text: name).click
-        end
-      end
-
       %w[desktop phone].each do |device|
         scenario "fills the origin city when the customer is chosen on a #{device}", :js do
           visit new_cargo_shipment_path
@@ -639,13 +639,6 @@ describe 'Cargo shipments' do
       let!(:gerdau) do
         create(:atua_customer, tenant:, code: 7301, name: 'GERDAU', document: '45.678.901/0001-23', document_digits: '45678901000123',
                                customer_group: gerdau_group)
-      end
-
-      def choose_customer(name)
-        within('#cargo_shipment_customer_select') do
-          find('.select2-trigger').click
-          find('.select2-option', text: name).click
-        end
       end
 
       scenario 'marks the number as required when the customer is chosen and saves only with it', :js do
