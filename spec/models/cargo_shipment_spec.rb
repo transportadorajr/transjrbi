@@ -273,5 +273,15 @@ RSpec.describe CargoShipment do
 
       expect(shipment).not_to be_driver_unreachable
     end
+
+    context 'when the driver is a third party' do
+      let!(:third_party) { create(:employee, tenant:, legal_id: nil, job_position: create(:job_position, tenant:, area_type: 'third_party_driver')) }
+
+      it 'is false even without a contact' do
+        shipment.update!(employee: third_party)
+
+        expect(shipment).not_to be_driver_unreachable
+      end
+    end
   end
 end

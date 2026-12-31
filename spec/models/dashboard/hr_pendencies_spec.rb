@@ -53,11 +53,13 @@ RSpec.describe Dashboard::HrPendencies do
     )
   end
 
-  it 'does not list a third party driver' do
-    third_party_position = create(:job_position, tenant:, area_type: 'third_party_driver')
-    create(:employee, tenant:, name: 'AMARAL', legal_id: nil, job_position: third_party_position)
+  context 'when there is a third party driver' do
+    let!(:third_party_position) { create(:job_position, tenant:, area_type: 'third_party_driver') }
+    let!(:third_party) { create(:employee, tenant:, name: 'AMARAL', legal_id: nil, job_position: third_party_position) }
 
-    expect(rows.map { |row| row.employee.name }).to eq(%w[BRUNO CARLOS DIEGO EDSON FABIO GUSTAVO JULIA KLEBER])
+    it 'does not list the third party' do
+      expect(rows.map { |row| row.employee.name }).to eq(%w[BRUNO CARLOS DIEGO EDSON FABIO GUSTAVO JULIA KLEBER])
+    end
   end
 
   it 'filters and counts the employees by pendency' do
