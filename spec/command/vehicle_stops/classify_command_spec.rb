@@ -40,6 +40,96 @@ RSpec.describe VehicleStops::ClassifyCommand do
                                                 state: 'RJ', manifest_code: manifest.code)
   end
 
+  context 'when the recipient is not in the destination city of the document' do
+    let!(:recipient) { create(:atua_customer, tenant:, name: 'GERDAU', street: 'Rua da Nota', city: 'Nova Iguaçu', state: 'RJ') }
+    let!(:destination_stop) do
+      create(:vehicle_stop, tenant:, arrived_at: Time.zone.local(2026, 12, 13, 1), left_at: Time.zone.local(2026, 12, 13, 9),
+                            address: 'Rua C, Rio de Janeiro - RJ', latitude: -22.9, longitude: -43.2)
+    end
+    let!(:recipient_stop) do
+      create(:vehicle_stop, tenant:, arrived_at: Time.zone.local(2026, 12, 13, 12), left_at: Time.zone.local(2026, 12, 13, 15),
+                            address: 'Rua D, Nova Iguaçu - RJ', latitude: -22.75, longitude: -43.45)
+    end
+
+    context 'when the truck stopped at the address of the recipient' do
+      let!(:recipient_location) { create_location('Rua da Nota', 'Nova Iguaçu', 'RJ', -22.75, -43.45) }
+
+      it 'finds the unloading at the address of the recipient' do
+        classify
+
+        expect(recipient_stop.reload).to have_attributes(kind_type: 'unloading', precision_type: 'address', customer_name: 'GERDAU', city: 'Nova Iguaçu',
+                                                         state: 'RJ', manifest_code: manifest.code)
+        expect(destination_stop.reload.kind_type).to be_nil
+      end
+    end
+
+    context 'when the truck stopped only in the city of the recipient' do
+      let!(:recipient_location) { create_location('Rua da Nota', 'Nova Iguaçu', 'RJ', -22.6, -43.45) }
+
+      it 'takes the stop in the city of the recipient' do
+        classify
+
+        expect(recipient_stop.reload).to have_attributes(kind_type: 'unloading', precision_type: 'city', city: 'Nova Iguaçu')
+        expect(destination_stop.reload.kind_type).to be_nil
+      end
+    end
+
+    context 'when the recipient is abroad' do
+      let!(:recipient) { create(:atua_customer, tenant:, name: 'GERDAU', street: 'Rua da Nota', city: 'ASUNCION', state: 'EX') }
+
+      it 'keeps the destination of the document' do
+        classify
+
+        expect(destination_stop.reload).to have_attributes(kind_type: 'unloading', precision_type: 'city', customer_name: 'GERDAU', city: 'Rio de Janeiro')
+        expect(recipient_stop.reload.kind_type).to be_nil
+      end
+    end
+
+    context 'when the recipient has no city' do
+      let!(:recipient) { create(:atua_customer, tenant:, name: 'GERDAU', street: 'Rua da Nota', city: nil, state: 'RJ') }
+
+      it 'keeps the destination of the document' do
+        classify
+
+        expect(destination_stop.reload).to have_attributes(kind_type: 'unloading', precision_type: 'city', customer_name: 'GERDAU', city: 'Rio de Janeiro')
+        expect(recipient_stop.reload.kind_type).to be_nil
+      end
+    end
+
+    context 'when the recipient has no state' do
+      let!(:recipient) { create(:atua_customer, tenant:, name: 'GERDAU', street: 'Rua da Nota', city: 'Nova Iguaçu', state: nil) }
+
+      it 'keeps the destination of the document' do
+        classify
+
+        expect(destination_stop.reload).to have_attributes(kind_type: 'unloading', precision_type: 'city', customer_name: 'GERDAU', city: 'Rio de Janeiro')
+        expect(recipient_stop.reload.kind_type).to be_nil
+      end
+    end
+
+    context 'when the recipient is not registered' do
+      let!(:recipient) { build(:atua_customer, tenant:) }
+
+      it 'keeps the destination of the document' do
+        classify
+
+        expect(destination_stop.reload).to have_attributes(kind_type: 'unloading', precision_type: 'city', customer_name: nil, city: 'Rio de Janeiro')
+        expect(recipient_stop.reload.kind_type).to be_nil
+      end
+    end
+  end
+
+  context 'when the sender is not in the origin city of the document' do
+    let!(:sender) { create(:atua_customer, tenant:, name: 'USIMINAS', street: 'Rua do Aço', city: 'Betim', state: 'MG') }
+    let!(:loading) { create_loading }
+
+    it 'keeps the loading in the origin city of the document' do
+      classify
+
+      expect(loading.reload).to have_attributes(kind_type: 'loading', precision_type: 'city', customer_name: 'USIMINAS', city: 'Ipatinga')
+    end
+  end
+
   it 'takes the longest stop in the city when none was at the address' do
     short = create_loading(latitude: -19.6, arrived_at: Time.zone.local(2026, 12, 12, 1), left_at: Time.zone.local(2026, 12, 12, 2))
     long = create_loading(latitude: -19.7)

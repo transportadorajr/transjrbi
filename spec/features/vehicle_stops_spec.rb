@@ -134,6 +134,38 @@ describe 'Vehicle stops' do
     end
   end
 
+  context 'when the recipient of the trip is not in the destination city of the document' do
+    let!(:recipient) { create(:atua_customer, tenant:, name: 'EMPORIO DO TRIGO', street: 'Rua da Nota', city: 'Nova Iguaçu', state: 'RJ') }
+    let!(:manifest) { create(:atua_manifest, tenant:, plate: 'RHJ4E07', trip_started_at: Time.zone.local(2026, 12, 12, 12), closed_at: nil) }
+    let!(:document) do
+      create(:atua_transport_document, tenant:, recipient_code: recipient.code, destination_city: 'Rio de Janeiro', destination_state: 'RJ')
+    end
+    let!(:manifest_document) { create(:atua_manifest_document, tenant:, manifest_code: manifest.code, transport_document_number: document.number) }
+    let!(:location) do
+      create(:location, lookup_key: Location.lookup_key_for(street: 'Rua da Nota', city: 'Nova Iguaçu', state: 'RJ'), street: 'Rua da Nota',
+                        city: 'Nova Iguaçu', state: 'RJ', latitude: -22.75, longitude: -43.45, precision_type: 'address')
+    end
+    let!(:stop) do
+      create(:vehicle_stop, tenant:, arrived_at: Time.zone.local(2026, 12, 13, 12), left_at: Time.zone.local(2026, 12, 13, 15),
+                            address: 'Rua D, Nova Iguaçu - RJ', latitude: -22.75, longitude: -43.45)
+    end
+
+    before { VehicleStops::ClassifyCommand.call(tenant, client: instance_double(Tomtom::Client)) }
+
+    scenario 'shows the arrival at the address of the recipient' do
+      visit vehicle_stops_path
+
+      expect(VehicleStop.count).to eq(1)
+      expect(html_table_to_rows).to eq(
+        [
+          ['Cliente', 'Placa', 'Chegada', 'Saída', 'Tempo', 'Precisão', 'Ações'],
+          ['EMPORIO DO TRIGO Nova Iguaçu - RJ RHJ4E07 · 13/12/2026 12:00', 'RHJ4E07', '13/12/2026 12:00', '13/12/2026 15:00', '3h00 Descarga',
+           'No endereço', ''],
+        ],
+      )
+    end
+  end
+
   context 'when there is no stop' do
     scenario 'includes one by hand' do
       visit vehicle_stops_path

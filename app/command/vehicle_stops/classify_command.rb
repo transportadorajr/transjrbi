@@ -152,14 +152,23 @@ module VehicleStops
     end
 
     def place_of(manifest, document, kind)
-      side, party = kind == :loading ? %i[origin sender] : %i[destination recipient]
-      city = document.public_send(:"#{side}_city")
-      state = document.public_send(:"#{side}_state")
+      customer = kind == :loading ? document.sender : document.recipient
+      city, state = kind == :loading ? [document.origin_city, document.origin_state] : unloading_city(document)
       return if city.blank? || state.blank?
 
-      customer = document.public_send(party)
       Place.new(kind:, plate: manifest.plate, period: period_of(manifest, kind), reference_at: reference_of(manifest, kind),
                 customer_name: customer&.name, street: street_of(customer, city, state), city:, state:, manifest_code: manifest.code)
+    end
+
+    def unloading_city(document)
+      recipient = document.recipient
+      return [recipient.city, recipient.state] if recipient_in_brazil?(recipient)
+
+      [document.destination_city, document.destination_state]
+    end
+
+    def recipient_in_brazil?(recipient)
+      recipient.present? && recipient.city.present? && recipient.state.present? && !recipient.foreign?
     end
 
     def period_of(manifest, kind)
