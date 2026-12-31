@@ -168,7 +168,7 @@ module VehicleStops
     end
 
     def recipient_in_brazil?(recipient)
-      recipient.present? && recipient.city.present? && recipient.state.present? && !CommissionRule.foreign_destination?(recipient.state)
+      recipient.present? && recipient.city.present? && recipient.state.present? && !recipient.foreign?
     end
 
     def period_of(manifest, kind)

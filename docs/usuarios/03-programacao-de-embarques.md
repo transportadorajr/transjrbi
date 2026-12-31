@@ -258,8 +258,8 @@ paradas já encerradas.
 
 O sistema acompanha o rastreador e descobre o cliente pelo remetente e pelo destinatário do CT-e. A
 chegada na descarga considera sempre o endereço do destinatário da nota fiscal, como está no cadastro do
-Atua, mesmo quando o CT-e traz outra cidade de destino. Quando o destinatário fica no exterior, vale a
-cidade de destino do CT-e.
+Atua, mesmo quando o CT-e traz outra cidade de destino. Quando o destinatário fica no exterior
+ou está sem cidade ou estado no cadastro, vale a cidade de destino do CT-e.
 
 A coluna **Precisão** diz quanto confiar em cada tempo:
 
