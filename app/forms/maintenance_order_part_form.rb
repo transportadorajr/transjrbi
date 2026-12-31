@@ -1,5 +1,6 @@
 class MaintenanceOrderPartForm < MaintenanceOrderItemizableForm
   PERMITTED_ATTRIBUTES = %i[maintenance_part_id code description quantity unit source_type document_number unit_price notes].freeze
+  CATALOG_ATTRIBUTES = %i[code description unit unit_price].freeze
 
   attribute :maintenance_part_id, :integer
   attribute :code, :string
@@ -30,6 +31,13 @@ class MaintenanceOrderPartForm < MaintenanceOrderItemizableForm
 
   def maintenance_parts
     tenant.maintenance_parts.active.or(tenant.maintenance_parts.where(id: itemizable.maintenance_part_id)).order(:description)
+  end
+
+  def suggest_catalog_values
+    return unless catalog_part
+
+    assign_attributes({ code: catalog_part.code, description: catalog_part.description, unit: catalog_part.unit,
+                        unit_price: self.class.format_cents(catalog_part.unit_price_cents) }.compact_blank)
   end
 
   def quantity_value

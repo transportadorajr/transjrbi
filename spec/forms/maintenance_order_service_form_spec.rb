@@ -6,6 +6,34 @@ RSpec.describe MaintenanceOrderServiceForm do
   let!(:supplier) { create(:supplier, tenant:, name: 'RETÍFICA IPATINGA') }
   let!(:part) { create(:maintenance_order_part, maintenance_order:, total_cents: 10_000) }
 
+  describe '#suggest_catalog_values' do
+    let!(:grinding) { create(:maintenance_service, tenant:, description: 'RETÍFICA DO TAMBOR', price_cents: 45_000) }
+    let!(:welding) { create(:maintenance_service, tenant:, description: 'SOLDA', price_cents: 0) }
+    let!(:stranger) { create(:maintenance_service, description: 'SOLDA DE OUTRA') }
+
+    def suggested(maintenance_service_id, quoted: nil)
+      form = described_class.new(maintenance_order:, maintenance_service_id:, description: 'Outro', quoted:)
+      form.suggest_catalog_values
+      form.attributes.symbolize_keys.slice(*described_class::CATALOG_ATTRIBUTES)
+    end
+
+    it 'replaces the description and fills the blank quoted value' do
+      expect(suggested(grinding.id)).to eq(description: 'RETÍFICA DO TAMBOR', quoted: '450,00')
+    end
+
+    it 'keeps the quoted value already typed' do
+      expect(suggested(grinding.id, quoted: '420,00')).to eq(description: 'RETÍFICA DO TAMBOR', quoted: '420,00')
+    end
+
+    it 'leaves the quoted value blank for a service without price' do
+      expect(suggested(welding.id)).to eq(description: 'SOLDA', quoted: nil)
+    end
+
+    it 'keeps the values without a service or with one of another tenant' do
+      expect([nil, stranger.id].map { |id| suggested(id, quoted: '1,00') }).to all(eq(description: 'Outro', quoted: '1,00'))
+    end
+  end
+
   describe '#save' do
     context 'when the service is registered' do
       let!(:grinding) { create(:maintenance_service, tenant:, description: 'RETÍFICA DO TAMBOR', price_cents: 45_000) }

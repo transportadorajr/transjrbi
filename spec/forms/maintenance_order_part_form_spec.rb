@@ -4,6 +4,43 @@ RSpec.describe MaintenanceOrderPartForm do
   let(:tenant) { create(:tenant) }
   let!(:maintenance_order) { create(:maintenance_order, tenant:) }
 
+  describe '#suggest_catalog_values' do
+    let!(:lining) { create(:maintenance_part, tenant:, code: 'LF-123', description: 'LONA DE FREIO', unit: 'UN', unit_price_cents: 8_500) }
+    let!(:bolt) { create(:maintenance_part, tenant:, code: nil, description: 'PARAFUSO', unit: nil, unit_price_cents: 0) }
+    let!(:inactive) { create(:maintenance_part, tenant:, description: 'LONA ANTIGA', active: false) }
+    let!(:stranger) { create(:maintenance_part, description: 'LONA DE OUTRA') }
+    let(:typed) { { code: 'X-1', description: 'OUTRA', unit: 'KG', unit_price: '90,00' } }
+
+    def suggested(maintenance_part_id)
+      form = described_class.new(maintenance_order:, maintenance_part_id:, **typed)
+      form.suggest_catalog_values
+      form.attributes.symbolize_keys.slice(*described_class::CATALOG_ATTRIBUTES)
+    end
+
+    it 'replaces the values with the ones of the chosen part' do
+      expect(suggested(lining.id)).to eq(code: 'LF-123', description: 'LONA DE FREIO', unit: 'UN', unit_price: '85,00')
+    end
+
+    it 'keeps the values the part does not have' do
+      expect(suggested(bolt.id)).to eq(code: 'X-1', description: 'PARAFUSO', unit: 'KG', unit_price: '0,00')
+    end
+
+    it 'keeps every value without a part, with an inactive one or with one of another tenant' do
+      expect([nil, inactive.id, stranger.id].map { |id| suggested(id) }).to all(eq(typed))
+    end
+
+    context 'when an inactive part is already used on the item' do
+      let!(:part) { create(:maintenance_order_part, maintenance_order:, maintenance_part: inactive, description: 'OUTRA') }
+
+      it 'suggests its values' do
+        form = described_class.for_item(part.item)
+        form.suggest_catalog_values
+
+        expect(form.description).to eq('LONA ANTIGA')
+      end
+    end
+  end
+
   describe '#save' do
     it 'adds the part to the order and recalculates the totals' do
       form = described_class.new(maintenance_order:, code: ' lf-123 ', description: ' lona  de freio ', quantity: '2,5',

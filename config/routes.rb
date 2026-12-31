@@ -79,6 +79,7 @@ Rails.application.routes.draw do
       resources :services, controller: 'maintenance_order_services', only: %i[new create edit update destroy]
       resources :attachments, controller: 'maintenance_order_attachments', only: %i[show destroy]
     end
+    resources :maintenance_order_catalog_fields, only: :show, param: :kind, constraints: { kind: /parts|services/ }
     resources :workshop_employees, except: %i[show destroy], concerns: :activatable
     resources :suppliers, except: %i[show destroy], concerns: :activatable
     resources :maintenance_parts, except: %i[show destroy], concerns: :activatable

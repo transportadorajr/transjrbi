@@ -64,20 +64,6 @@ module MaintenanceCatalogHelper
     items.map { |item| [item.label, item.id.to_s] }
   end
 
-  def maintenance_order_part_catalog(item_form)
-    item_form.maintenance_parts.to_h do |part|
-      [part.id.to_s, { code: part.code, description: part.description, unit: part.unit,
-                       unit_price: MaintenanceOrderPartForm.format_cents(part.unit_price_cents) }]
-    end
-  end
-
-  def maintenance_order_service_catalog(item_form)
-    item_form.maintenance_services.to_h do |service|
-      [service.id.to_s, { description: service.description,
-                          price: (MaintenanceOrderServiceForm.format_cents(service.price_cents) if service.price_cents.positive?) }]
-    end
-  end
-
   def maintenance_catalog_value(value)
     value.presence || t('tax.blank')
   end

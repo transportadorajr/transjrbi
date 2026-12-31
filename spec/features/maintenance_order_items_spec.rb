@@ -191,6 +191,85 @@ describe 'Maintenance order items', :maintenance, flipper: :maintenance do
         expect(MaintenanceOrderService.last.item).to have_attributes(maintenance_order:, description: 'RETÍFICA DO TAMBOR', total_cents: 45_000)
       end
 
+      scenario 'keeps the quantity and the quoted value typed before choosing from the register', :js do
+        visit maintenance_order_path(maintenance_order)
+        click_on 'Adicionar peça'
+        within_modal('#maintenance_order_item_modal') do
+          fill_in 'Quantidade', with: '3'
+          fill_in 'Descrição', with: 'Outra'
+          within('#maintenance_part_select') do
+            find('.select2-trigger').click
+            find('.select2-option', text: 'LONA DE FREIO').click
+          end
+
+          expect(page).to have_field('Descrição', with: 'LONA DE FREIO')
+          expect(page).to have_field('Quantidade', with: '3')
+          click_on 'Cancelar'
+        end
+        expect(page).to have_no_css('#maintenance_order_item_modal.show')
+
+        click_on 'Adicionar serviço'
+        within_modal('#maintenance_order_item_modal') do
+          fill_in 'Valor orçado', with: '42000'
+          within('#maintenance_service_select') do
+            find('.select2-trigger').click
+            find('.select2-option', text: 'RETÍFICA DO TAMBOR').click
+          end
+
+          expect(page).to have_field('Serviço', with: 'RETÍFICA DO TAMBOR')
+          expect(page).to have_field('Valor orçado', with: '420,00')
+        end
+      end
+
+      scenario 'answers only the fields of the chosen part, never the register or a part of another tenant' do
+        visit maintenance_order_catalog_field_path('parts', maintenance_order_id: maintenance_order.id,
+                                                            maintenance_order_part: { maintenance_part_id: lining.id })
+        expect(page).to have_field('maintenance_order_part[code]', with: 'LF-123')
+
+        visit maintenance_order_catalog_field_path('parts', maintenance_order_id: maintenance_order.id,
+                                                            maintenance_order_part: { maintenance_part_id: stranger_part.id, code: 'X-1' })
+        expect(page).to have_field('maintenance_order_part[code]', with: 'X-1')
+        expect(page.body).not_to include('LONA')
+      end
+
+      context 'when an inactive part is used on an item' do
+        let!(:part) { create(:maintenance_order_part, maintenance_order:, maintenance_part: old_lining, description: 'OUTRA') }
+        let!(:other_order) { create(:maintenance_order, tenant:) }
+        let!(:stranger_order) { create(:maintenance_order, tenant: other_tenant) }
+
+        scenario 'fills its fields again when it is chosen on that item', :js do
+          visit maintenance_order_path(maintenance_order)
+          within("#maintenance_order_part_#{part.id} .inline-actions") { click_on 'Alterar' }
+
+          within_modal('#maintenance_order_item_modal') do
+            within('#maintenance_part_select') do
+              find('.select2-trigger').click
+              find('.select2-option', text: 'LONA DE FREIO').click
+            end
+            expect(page).to have_field('Descrição', with: 'LONA DE FREIO')
+            within('#maintenance_part_select') do
+              find('.select2-trigger').click
+              find('.select2-option', text: 'LONA ANTIGA').click
+            end
+            expect(page).to have_field('Descrição', with: 'LONA ANTIGA')
+          end
+        end
+
+        scenario 'does not reach an order of another tenant' do
+          visit maintenance_order_catalog_field_path('parts', maintenance_order_id: stranger_order.id,
+                                                              maintenance_order_part: { maintenance_part_id: lining.id })
+
+          expect(page.status_code).to eq(404)
+        end
+
+        scenario 'does not reach an item through another order' do
+          visit maintenance_order_catalog_field_path('parts', maintenance_order_id: other_order.id, item_id: part.id,
+                                                              maintenance_order_part: { maintenance_part_id: old_lining.id })
+
+          expect(page.status_code).to eq(404)
+        end
+      end
+
       scenario 'does not add a part registered by another tenant' do
         page.driver.submit :post, maintenance_order_parts_path(maintenance_order),
                            { maintenance_order_part: { maintenance_part_id: stranger_part.id, quantity: '1', source_type: 'stock' } }
@@ -375,6 +454,20 @@ describe 'Maintenance order items', :maintenance, flipper: :maintenance do
         page.driver.submit :post, maintenance_order_parts_path(maintenance_order),
                            { maintenance_order_part: { description: 'FILTRO', quantity: '1' } }
       end.not_to change(MaintenanceOrderPart, :count)
+    end
+
+    context 'when a part is registered' do
+      let!(:lining) { create(:maintenance_part, tenant:, code: 'LF-123', description: 'LONA DE FREIO') }
+
+      scenario 'is denied the fields of the register, for an existing order and for a new one' do
+        [{ maintenance_order_id: maintenance_order.id, maintenance_order_part: { maintenance_part_id: lining.id } },
+         { maintenance_order: { parts_attributes: { '0' => { maintenance_part_id: lining.id } } } }].each do |query|
+          visit maintenance_order_catalog_field_path('parts', **query)
+
+          expect(page).to have_text('Você não possui acesso a esta funcionalidade.')
+          expect(page.body).not_to include('LF-123')
+        end
+      end
     end
   end
 

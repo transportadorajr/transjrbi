@@ -30,6 +30,19 @@ module MaintenanceOrderItemsHelper
     "maintenance_order_#{maintenance_order_item_kind(item_form).pluralize}/fields"
   end
 
+  def maintenance_order_catalog_fields_partial(item_form)
+    "maintenance_order_#{maintenance_order_item_kind(item_form).pluralize}/catalog_fields"
+  end
+
+  def maintenance_order_catalog_data(form_builder)
+    item_form = form_builder.object
+    kind = maintenance_order_item_kind(item_form)
+
+    { controller: 'dependent-frame', dependent_frame_url_value: maintenance_order_catalog_url(item_form),
+      dependent_frame_param_value: form_builder.field_name(:"maintenance_#{kind}_id"),
+      dependent_frame_selected_param_value: item_form.class::CATALOG_ATTRIBUTES.map { |attribute| form_builder.field_name(attribute) }.join(' ') }
+  end
+
   def maintenance_order_item_submit_label(item_form)
     t("helpers.submit.maintenance_order_item.#{item_form.persisted? ? :update : :create}")
   end
@@ -76,6 +89,13 @@ module MaintenanceOrderItemsHelper
 
   def maintenance_order_item_kind(item_form)
     item_form.class.model_name.param_key.delete_prefix('maintenance_order_')
+  end
+
+  def maintenance_order_catalog_url(item_form)
+    order = item_form.maintenance_order
+
+    maintenance_order_catalog_field_path(maintenance_order_item_kind(item_form).pluralize, maintenance_order_id: order.id,
+                                                                                           item_id: (item_form.id if item_form.persisted?))
   end
 
   def maintenance_order_item_edit_menu(order, item, kind)

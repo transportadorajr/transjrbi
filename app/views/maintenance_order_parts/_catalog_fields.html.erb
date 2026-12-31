@@ -1,0 +1,16 @@
+<%= turbo_frame_tag f.field_id(:catalog_fields), class: 'col-12', data: { dependent_frame_target: 'frame' } do %>
+  <div class="row g-3">
+    <div class="col-12 col-lg-2">
+      <%= f.input :code, input_html: { class: 'form-control text-uppercase bg-light', autocomplete: 'off' } %>
+    </div>
+    <div class="col-12 col-lg-5">
+      <%= f.input :description, required: true, input_html: { class: 'form-control text-uppercase bg-light', autocomplete: 'off' } %>
+    </div>
+    <div class="col-12 col-lg-2">
+      <%= f.input :unit, input_html: { class: 'form-control text-uppercase bg-light', autocomplete: 'off' } %>
+    </div>
+    <div class="col-12 col-lg-3">
+      <%= f.input :unit_price, as: :money, input_html: { class: 'form-control bg-light', data: { order_items_role: 'price' } } %>
+    </div>
+  </div>
+<% end %>
