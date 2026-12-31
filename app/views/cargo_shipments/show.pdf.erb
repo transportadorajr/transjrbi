@@ -1,0 +1,30 @@
+<%= typst_page_setup(margin: '(x: 1.4cm, top: 1.2cm, bottom: 1.4cm)') %>
+
+#set text(size: 9pt)
+
+<%= cargo_shipment_pdf_header(@cargo_shipment) %>
+
+<%= typst_highlights(cargo_shipment_pdf_highlights(@cargo_shipment)) %>
+
+<%= typst_cards([[t('.pdf.customer'), [typst_form_grid(cargo_shipment_pdf_customer_fields(@cargo_shipment))]]]) %>
+
+<%= typst_cards([
+  [t('.pdf.pickup'), [typst_form_grid(cargo_shipment_pdf_pickup_fields(@cargo_shipment), columns: 1)]],
+  [t('.pdf.unloading'), [typst_form_grid(cargo_shipment_pdf_delivery_fields(@cargo_shipment), columns: 1)]],
+]) %>
+
+<%= typst_cards([[t('.pdf.driver_and_vehicle'), [
+  typst_form_grid(cargo_shipment_pdf_third_party_fields(@cargo_shipment), columns: 1),
+  typst_form_grid(cargo_shipment_pdf_driver_fields(@cargo_shipment)),
+  typst_form_grid(cargo_shipment_pdf_vehicle_fields(@cargo_shipment), columns: 4),
+]]]) %>
+
+<%= typst_cards([[CargoShipment.human_attribute_name(:notes), [typst_paragraph(tax_value(@cargo_shipment.notes))]]]) %>
+
+<%= typst_cards([[t('.pdf.checking'), [typst_form_grid(cargo_shipment_pdf_checking_fields, columns: 4)]]]) %>
+
+<%= typst_signatures(cargo_shipment_pdf_signatures(@cargo_shipment), columns: 3) %>
+
+#v(0.4em)
+
+#align(right, text(8pt, style: "italic", <%= typst_generated_at %>))

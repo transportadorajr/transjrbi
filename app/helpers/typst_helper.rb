@@ -2,6 +2,9 @@ module TypstHelper
   TYPST_HEADER_FILL = '#1a2a3a'.freeze
   TYPST_BORDER_COLOR = '#cccccc'.freeze
   TYPST_MUTED_COLOR = '#555555'.freeze
+  TYPST_BRAND_COLOR = '#2f3095'.freeze
+  TYPST_CARD_FILL = '#eef0f8'.freeze
+  TYPST_LOGO_PATH = 'app/assets/images/brand/logo-light.svg'.freeze
   TYPST_HIGHLIGHT_COLUMNS = 4
   TYPST_SIGNATURE_HEIGHT = '36pt'.freeze
   NO_BREAK_SPACE = "\u00A0".freeze
@@ -122,6 +125,37 @@ module TypstHelper
     typst_markup("#grid(columns: (1fr,) * #{columns}, row-gutter: 2pt, #{cells.join(', ')})")
   end
 
+  def typst_document_header(title:, company:, document:, subtitle: nil)
+    details = [typst_header_line(company, size: 9, weight: :bold), typst_header_line(document, size: 8)]
+    heading = [typst_header_line(title, size: 15, weight: :bold, color: TYPST_BRAND_COLOR), (typst_header_line(subtitle, size: 10) if subtitle.present?)]
+
+    typst_markup("#grid(columns: (auto, 1fr), column-gutter: 12pt, align: horizon, #{typst_logo}, " \
+                 "stack(spacing: 6pt, #{[*heading, *details].compact.join(', ')}))\n\n" \
+                 "#line(length: 100%, stroke: 1.5pt + rgb(\"#{TYPST_BRAND_COLOR}\"))\n\n#v(0.2em)")
+  end
+
+  def typst_cards(cards)
+    cells = cards.map do |title, contents|
+      "grid.cell(stroke: 0.6pt + rgb(\"#{TYPST_BORDER_COLOR}\"), [" \
+        "#block(width: 100%, inset: (x: 8pt, y: 5pt), below: 4pt, fill: rgb(\"#{TYPST_CARD_FILL}\"), " \
+        "text(8pt, weight: \"bold\", fill: rgb(\"#{TYPST_BRAND_COLOR}\"), #{typst_text(typst_plain(title).upcase)})) " \
+        "#block(width: 100%, inset: (x: 4pt, bottom: 5pt), [#{contents.compact_blank.join("\n\n")}])])"
+    end
+
+    typst_markup("#grid(columns: (1fr,) * #{cards.size}, column-gutter: 8pt, #{cells.join(', ')})")
+  end
+
+  def typst_form_grid(fields, columns: 2)
+    return if fields.empty?
+
+    cells = fields.map do |label, value|
+      "block(width: 100%, inset: (x: 4pt, y: 3pt), [#text(7pt, weight: \"bold\", fill: rgb(\"#{TYPST_MUTED_COLOR}\"), " \
+        "#{typst_text(typst_plain(label).upcase)}) #linebreak() #{typst_form_value(value)}])"
+    end
+
+    typst_markup("#grid(columns: (1fr,) * #{columns}, row-gutter: 5pt, #{cells.join(', ')})")
+  end
+
   def typst_paragraph(value)
     typst_markup("#block(width: 100%, inset: (x: 4pt, y: 2pt), text(9pt, #{typst_text(value.to_s.strip)}))")
   end
@@ -146,6 +180,20 @@ module TypstHelper
   end
 
   private
+
+  def typst_logo
+    "image(bytes(#{typst_text(Rails.root.join(TYPST_LOGO_PATH).read)}), format: \"svg\", height: 52pt)"
+  end
+
+  def typst_header_line(value, size:, weight: :regular, color: TYPST_MUTED_COLOR)
+    "text(#{size}pt, weight: \"#{weight}\", fill: rgb(\"#{color}\"), #{typst_text(typst_plain(value))})"
+  end
+
+  def typst_form_value(value)
+    return "#v(12pt) #line(length: 100%, stroke: 0.5pt + rgb(\"#{TYPST_MUTED_COLOR}\"))" if value.blank?
+
+    "#text(10pt, #{typst_text(typst_plain(value))})"
+  end
 
   def typst_signature_image(svg)
     return '' if svg.blank?
