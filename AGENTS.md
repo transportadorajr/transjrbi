@@ -354,6 +354,12 @@ end
   - Input fields should use `bg-light` class for better contrast.
   - Labels should use `fw-medium` class for consistency.
 
+- A Select2 (`components/select2`) always opens over the element that contains it and always downwards, never upwards, inside a modal or on a page, so its list is never cut or squeezed:
+  - `select2_controller.js` places the list with `position: fixed` (`.select2-dropdown` in `_select2.scss`), at least 320px wide where the screen allows it. When there is no room below the field, it scrolls the modal or the page, adding a temporary space at its end while the list is open. Never bring back the upward opening of the `hotwire-select2` package nor `position: absolute`.
+  - Never work around a cut list in a screen with a fixed height, `overflow`, `z-index` or extra padding: fix the shared controller or stylesheet.
+  - Never put a `transform`, `filter`, `backdrop-filter`, `perspective` or `contain` on an open modal or on another container of a Select2: it changes the origin of `position: fixed` and misplaces the list.
+  - Open a Select2 of a modal in a `js: true` feature spec with `expect_select2_over_modal` (`spec/support/select2.rb`) when the layout of that modal is not the usual one of the filters.
+
 - When formatting CPF and CNPJ input fields, always use the Stimulus `mask` controller with the specific patterns. The standard implementation is: `data: { controller: 'mask', mask_pattern_value: %w[000.000.000-00 00.000.000/0000-00] }`. Do not use arbitrary string masks like `mask: 'cpf_cnpj'`. When the field only accepts a CPF (e.g. a driver's `legal_id`, validated as CPF by its form object), use the CPF pattern alone: `mask_pattern_value: %w[000.000.000-00]`.
 
 - Do not use inline styles (`style="..."`) in view templates or helpers. Always prefer using Bootstrap classes (e.g. `d-none` instead of `display: none`, grid classes for widths). If a custom style is needed that cannot be achieved with Bootstrap utilities, define it in a stylesheet file.

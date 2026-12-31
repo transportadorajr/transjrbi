@@ -1,0 +1,53 @@
+<%= render layout: 'components/new_modal',
+           locals: { id: 'filtersModal', title: t('shared.filters'), title_icon: :filter,
+                     dialog_class: 'modal-fullscreen-sm-down', show_footer: false } do %>
+  <%= form_with url: export_shipments_path, method: :get do |f| %>
+    <%= sort_fields %>
+    <div class="row g-3">
+      <div class="col-12 col-lg-6">
+        <%= f.label :arrived_from, t('export_shipments.filters.arrived_from'), class: 'form-label fw-medium' %>
+        <%= f.date_field :arrived_from, value: params[:arrived_from], class: 'form-control bg-light' %>
+      </div>
+
+      <div class="col-12 col-lg-6">
+        <%= f.label :arrived_until, t('export_shipments.filters.arrived_until'), class: 'form-label fw-medium' %>
+        <%= f.date_field :arrived_until, value: params[:arrived_until], class: 'form-control bg-light' %>
+      </div>
+
+      <div class="col-12 col-lg-6">
+        <%= f.label :sender, ExportShipment.human_attribute_name(:sender_type), class: 'form-label fw-medium' %>
+        <%= f.select :sender, ExportShipment.enum_options_for_select(:sender_type), { include_blank: t('shared.all'), selected: params[:sender] },
+                     { class: 'form-select bg-light' } %>
+      </div>
+
+      <div class="col-12 col-lg-6">
+        <%= f.label :recipient, ExportShipment.human_attribute_name(:recipient_type), class: 'form-label fw-medium' %>
+        <%= f.select :recipient, ExportShipment.enum_options_for_select(:recipient_type),
+                     { include_blank: t('shared.all'), selected: params[:recipient] }, { class: 'form-select bg-light' } %>
+      </div>
+
+      <div class="col-12 col-lg-6">
+        <%= f.label :country, ExportShipment.human_attribute_name(:country), class: 'form-label fw-medium' %>
+        <%= f.select :country, ExportShipment.countries, { include_blank: t('shared.all'), selected: params[:country] },
+                     { class: 'form-select bg-light' } %>
+      </div>
+
+      <div class="col-12 col-lg-6">
+        <%= f.label :product, ExportShipment.human_attribute_name(:product_type), class: 'form-label fw-medium' %>
+        <%= f.select :product, ExportShipment.enum_options_for_select(:product_type), { include_blank: t('shared.all'), selected: params[:product] },
+                     { class: 'form-select bg-light' } %>
+      </div>
+
+      <div class="col-12">
+        <%= f.label :status, ExportShipment.human_attribute_name(:status), class: 'form-label fw-medium' %>
+        <%= f.select :status, ExportShipment.statuses, { include_blank: t('shared.all'), selected: params[:status] },
+                     { class: 'form-select bg-light' } %>
+      </div>
+    </div>
+
+    <div class="d-flex flex-column gap-2 mt-4">
+      <%= f.button t('shared.apply_filters'), class: 'btn btn-primary w-100 btn-round' %>
+      <%= link_to t('shared.clear_filters'), export_shipments_path, class: 'btn btn-light w-100 btn-round' %>
+    </div>
+  <% end %>
+<% end %>

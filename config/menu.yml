@@ -27,6 +27,11 @@ shared:
     - name: exports
       icon: globe-americas
       menus:
+        - name: export_shipments
+          resource: export_shipments
+          url: /export_shipments
+          controllers:
+            - export_shipments
         - name: freight_split_summary
           resource: freight_split_summary
           url: /freight_split_summary

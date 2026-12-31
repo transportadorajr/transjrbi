@@ -74,6 +74,83 @@ describe('Select2Controller', () => {
     expect(noResults().hidden).toBe(false);
   });
 
+  describe('when the dropdown opens', () => {
+    const wrapper = () => document.querySelector('[data-controller="select2"]');
+    const dropdown = () => document.querySelector('[data-select2-target="dropdown"]');
+    const controller = (element = wrapper()) => application.getControllerForElementAndIdentifier(element, 'select2');
+    const open = element => controller(element).toggleDropdown(new Event('click'));
+    const placeTrigger = rect => {
+      wrapper().getBoundingClientRect = () => ({ top: rect.bottom - 38, ...rect });
+      dropdown().getBoundingClientRect = () => ({ bottom: parseFloat(dropdown().style.top) + 300 });
+    };
+
+    beforeEach(() => {
+      Object.defineProperty(document.documentElement, 'clientWidth', { value: 1000, configurable: true });
+    });
+
+    afterEach(() => {
+      delete document.documentElement.clientWidth;
+    });
+
+    it('opens below the field even at the bottom of the screen', () => {
+      placeTrigger({ left: 100, bottom: window.innerHeight - 10, width: 400 });
+      open();
+
+      expect(dropdown().style.top).toBe(`${window.innerHeight - 6}px`);
+      expect(dropdown().style.bottom).toBe('');
+    });
+
+    it('makes room at the end of the modal only while it is open', () => {
+      const modal = document.createElement('div');
+      modal.className = 'modal';
+      wrapper().before(modal);
+      modal.append(wrapper());
+      placeTrigger({ left: 100, bottom: window.innerHeight - 10, width: 400 });
+      open();
+
+      expect(modal.lastElementChild.className).toBe('select2-spacer');
+
+      document.body.click();
+
+      expect(modal.querySelector('.select2-spacer')).toBeNull();
+    });
+
+    it('is wider than a narrow field', () => {
+      placeTrigger({ left: 100, bottom: 200, width: 120 });
+      open();
+
+      expect(dropdown().style.width).toBe('320px');
+      expect(dropdown().style.left).toBe('100px');
+    });
+
+    it('stays inside the screen when the field is close to its right edge', () => {
+      placeTrigger({ left: 900, bottom: 200, width: 90 });
+      open();
+
+      expect(dropdown().style.left).toBe('672px');
+    });
+
+    it('follows the field while the container scrolls', () => {
+      placeTrigger({ left: 100, bottom: 200, width: 400 });
+      open();
+      placeTrigger({ left: 100, bottom: 150, width: 400 });
+      window.dispatchEvent(new Event('scroll'));
+
+      expect(dropdown().style.top).toBe('154px');
+    });
+
+    it('closes the one that was open when another one opens', async () => {
+      document.body.insertAdjacentHTML('beforeend', html);
+      await tick();
+      const [first, second] = document.querySelectorAll('[data-controller="select2"]');
+      open(first);
+      open(second);
+
+      expect(first.querySelector('.select2-dropdown--open')).toBeNull();
+      expect(second.querySelector('.select2-dropdown--open')).not.toBeNull();
+    });
+  });
+
   describe('with multiple values', () => {
     const multipleHtml = `
       <div data-controller="select2" data-select2-name="product_names[]" data-select2-multiple-value="true"

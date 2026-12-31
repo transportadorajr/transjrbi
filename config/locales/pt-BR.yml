@@ -97,6 +97,9 @@ pt-BR:
       cargo_shipment:
         one: Carga programada
         other: Programação de embarques
+      export_shipment:
+        one: Carga de exportação
+        other: Cargas de exportação
       export_plant:
         one: Planta de exportação
         other: Plantas de exportação
@@ -548,6 +551,29 @@ pt-BR:
         duration_hours: Tempo (horas)
         adjusted_by: Ajustado por
         adjusted_at: Ajustado em
+      export_shipment:
+        origin: Origem
+        sender_type: Remetente
+        recipient_type: Destinatário
+        country: País
+        product_type: Produto
+        weight_tons: Toneladas
+        arrival: Chegada
+        arrived_on: Chegada no terminal
+        departure: Saída
+        departed_on: Saída do veículo
+        vehicle: Cavalo / carreta
+        plate: Placa do cavalo
+        trailer_plate: Placa da carreta
+        employee: Motorista
+        argentine_toll: Pedágio argentino
+        customs_cost: Custo aduaneiro
+        freight: Valor do frete
+        canceled: Cancelada
+        canceled_at: Cancelada em
+        status: Situação
+        created_by: Cadastrada por
+        created_at: Cadastrada em
       cargo_shipment:
         customer_name: Cliente tomador
         customer_code: CNPJ do cliente
@@ -1252,6 +1278,14 @@ pt-BR:
           attributes:
             base:
               transition_not_allowed: A OS não pode mudar de situação porque está %{status}.
+        export_shipment:
+          attributes:
+            departed_on:
+              before_arrived_on: não pode ser antes da chegada no terminal
+            employee:
+              other_tenant: deve ser da mesma empresa da carga
+            created_by:
+              other_tenant: deve ser da mesma empresa da carga
         empty_leg_review:
           attributes:
             user:
@@ -1522,6 +1556,19 @@ pt-BR:
         cities: Cidades de destino
         recipient_terms: Clientes de destino
         active: Ativa
+      export_shipment_form:
+        sender_type: Remetente
+        recipient_type: Destinatário
+        product_type: Produto
+        weight_tons: Toneladas
+        arrived_on: Chegada no terminal
+        departed_on: Saída do veículo
+        plate: Placa do cavalo
+        trailer_plate: Placa da carreta
+        employee_id: Motorista
+        argentine_toll: Pedágio argentino
+        customs_cost: Custo aduaneiro
+        freight: Valor do frete
       cargo_shipment_form:
         customer_code: Cliente tomador
         order_number: Número do pedido
@@ -1976,6 +2023,16 @@ pt-BR:
               invalid: não é um motorista ativo
             plate:
               invalid: não é uma placa válida
+        export_shipment_form:
+          attributes:
+            departed_on:
+              before_arrived_on: não pode ser antes da chegada no terminal
+            plate:
+              invalid: não é um cavalo ativo da frota própria
+            trailer_plate:
+              invalid: não é uma carreta ativa da frota própria
+            employee_id:
+              invalid: não é um motorista ativo
         cargo_shipment_form:
           attributes:
             customer_code:
@@ -2353,6 +2410,22 @@ pt-BR:
               same_as_current: deve ser diferente da senha atual
   enums:
   enums:
+    export_shipment:
+      sender_type:
+        arcelor: Arcelor
+        usiminas: Usiminas
+      recipient_type:
+        acindar_tablada: Acindar Tablada
+        acindar_mercedes: Acindar Mercedes
+        ferrosider: Ferrosider
+        aceros_py: Aceros PY
+        ferropar_py: Ferropar PY
+      product_type:
+        wire_rod: Fio máquina
+        coil: Bobina
+        rebar: Vergalhão
+        palletized_wire: Arame em pallet
+        angle_bar: Cantoneira
     cargo_shipment:
       body_type:
         sider: Sider
@@ -2732,6 +2805,9 @@ pt-BR:
       vehicle_stop:
         create: Incluir Tempo
         update: Salvar Alterações
+      export_shipment:
+        create: Cadastrar Carga
+        update: Salvar Alterações
       cargo_shipment:
         create: Cadastrar Carga
         update: Salvar Alterações
@@ -2936,6 +3012,11 @@ pt-BR:
         destroy: Excluir
       vehicle_stop:
         edit: Ajustar
+      export_shipment:
+        show: Visualizar
+        edit: Alterar
+        cancel: Cancelar
+        reopen: Reabrir
       cargo_shipment:
         show: Visualizar
         edit: Alterar
@@ -3290,6 +3371,7 @@ pt-BR:
         title: Sem acesso à manutenção
         description: Seu usuário ainda não tem acesso às telas da manutenção. Peça a liberação ao responsável pela sua empresa.
   resource_names:
+    export_shipments: Cargas de exportação
     cargo_shipments: Programação de embarques
     cargo_shipment_freight: Valores do frete da carga
     time_cards: Cartão ponto
@@ -6682,6 +6764,65 @@ pt-BR:
         title: Disponibilidade de motoristas
         subtitle: Situação dos motoristas ativos em %{date}
         drivers: Motoristas ativos
+  export_shipments:
+    origin: Foz do Iguaçu/PR
+    weight: '%{weight} t'
+    statuses:
+      at_terminal: No terminal
+      departed: Saiu
+      canceled: Cancelada
+    countries:
+      argentina: Argentina
+      paraguay: Paraguai
+    errors:
+      already_canceled: Esta carga já está cancelada.
+      not_canceled: Esta carga não está cancelada.
+    index:
+      title: Cargas de exportação
+      subtitle: As cargas que a frota leva de Foz do Iguaçu para a Argentina e o Paraguai.
+      new_export_shipment: Nova Carga de Exportação
+      counters:
+        total: Cargas
+        at_terminal: No terminal
+        departed: Saíram
+        canceled: Canceladas
+      pdf:
+        header: Relatório de Cargas de exportação
+        filename: cargas_de_exportacao_%{time}.pdf
+    filters:
+      arrived_from: Chegada de
+      arrived_until: Chegada até
+    show:
+      heading: '%{sender} para %{recipient}'
+      back: Voltar para as cargas de exportação
+      export_shipment_data: Dados da carga
+      edit: Alterar
+      cancel: Cancelar carga
+      reopen: Reabrir carga
+      confirm_cancel: Deseja cancelar esta carga de exportação? Ela pode ser reaberta depois.
+    new:
+      title: Nova Carga de Exportação
+      back: Voltar para as cargas de exportação
+    create:
+      success: Carga de exportação cadastrada com sucesso.
+    edit:
+      title: Alterar Carga de Exportação
+      back: Voltar para as cargas de exportação
+    update:
+      success: Carga de exportação atualizada com sucesso.
+    cancel:
+      success: Carga de exportação cancelada com sucesso.
+    reopen:
+      success: Carga de exportação reaberta com sucesso.
+    form:
+      cargo_data: Dados da Carga
+      cargo_data_text: A origem é sempre Foz do Iguaçu. As cargas nacionais ficam na Programação de embarques.
+      weight_tons_hint: 'Ex.: 38 ou 37,5.'
+      departure_data: Saída do veículo
+      departure_data_text: Opcional enquanto o produto está no terminal. Com a data de saída, informe o motorista, o cavalo e a carreta.
+      cost_data: Valores
+      cost_data_text: Opcional. Valores totais da viagem, em reais. O pedágio argentino aparece só nas cargas para a Argentina.
+      freight_hint: Valor total. Pode ficar em branco até ser definido.
   cargo_shipments:
     statuses:
       open: Aberta
@@ -7258,6 +7399,7 @@ pt-BR:
     freight_billing: Faturamento
     cargo_shipments: Programação de embarques
     trips: Viagens
+    export_shipments: Cargas de exportação
     export_summary: Resumo
     fleet_productivity: Produtividade de frota
     third_party_return: Retorno dos terceiros

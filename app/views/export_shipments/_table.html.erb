@@ -1,0 +1,28 @@
+<%# locals: (collection:) %>
+
+<div class="table-responsive">
+  <table class="table app-table align-middle mb-0">
+    <thead>
+      <tr>
+        <%= sortable_header(ExportShipment.human_attribute_name(:arrival), :arrived_on, first_direction: :desc, class: 'd-none d-md-table-cell') %>
+        <%= sortable_header(ExportShipment.human_attribute_name(:departure), :departed_on, first_direction: :desc, class: 'd-none d-md-table-cell') %>
+        <%= sortable_header(ExportShipment.human_attribute_name(:sender_type), :sender) %>
+        <%= sortable_header(ExportShipment.human_attribute_name(:recipient_type), :recipient, class: 'd-none d-md-table-cell') %>
+        <th class="d-none d-xl-table-cell"><%= ExportShipment.human_attribute_name(:product_type) %></th>
+        <th class="d-none d-md-table-cell"><%= ExportShipment.human_attribute_name(:weight_tons) %></th>
+        <th class="d-none d-lg-table-cell"><%= ExportShipment.human_attribute_name(:vehicle) %></th>
+        <th class="d-none d-md-table-cell"><%= ExportShipment.human_attribute_name(:status) %></th>
+        <th class="text-end"><%= t('shared.actions') %></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% collection.each do |item| %>
+        <%= render 'row', item: %>
+      <% end %>
+    </tbody>
+  </table>
+</div>
+
+<div class="table-pagination">
+  <%= paginate collection %>
+</div>

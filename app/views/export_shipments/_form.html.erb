@@ -1,0 +1,87 @@
+<%# locals: (export_shipment_form:) %>
+
+<%= simple_form_for(export_shipment_form, url: export_shipment_form_url(export_shipment_form), data: export_shipment_form_data) do |f| %>
+  <div class="card form-card mb-4">
+    <div class="form-card-header">
+      <p class="form-card-title"><%= t('export_shipments.form.cargo_data') %></p>
+      <p class="form-card-subtitle"><%= t('export_shipments.form.cargo_data_text') %></p>
+    </div>
+    <div class="form-card-body">
+      <div class="row g-3">
+        <div class="col-12 col-lg-4">
+          <%= label_tag :export_shipment_origin, ExportShipment.human_attribute_name(:origin), class: 'form-label' %>
+          <%= text_field_tag nil, t('export_shipments.origin'), id: 'export_shipment_origin', class: 'form-control', disabled: true %>
+        </div>
+        <div class="col-12 col-lg-4">
+          <%= f.input :sender_type, collection: ExportShipment.enum_options_for_select(:sender_type), required: true,
+                                    include_blank: t('helpers.select.prompt'), input_html: { class: 'form-select' } %>
+        </div>
+        <div class="col-12 col-lg-4">
+          <%= f.input :recipient_type, collection: ExportShipment.enum_options_for_select(:recipient_type), required: true,
+                                       include_blank: t('helpers.select.prompt'),
+                                       input_html: { class: 'form-select', data: { export_toll_target: 'recipient', action: 'export-toll#toggle' } } %>
+        </div>
+        <div class="col-12 col-lg-4">
+          <%= f.input :product_type, collection: ExportShipment.enum_options_for_select(:product_type), required: true,
+                                     include_blank: t('helpers.select.prompt'), input_html: { class: 'form-select' } %>
+        </div>
+        <div class="col-12 col-lg-4">
+          <%= f.input :weight_tons, required: true, hint: t('export_shipments.form.weight_tons_hint'),
+                                    input_html: { class: 'form-control', inputmode: 'decimal', autocomplete: 'off' } %>
+        </div>
+        <div class="col-12 col-lg-4">
+          <%= f.input :arrived_on, as: :string, required: true, input_html: { class: 'form-control', type: :date } %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card form-card mb-4">
+    <div class="form-card-header">
+      <p class="form-card-title"><%= t('export_shipments.form.departure_data') %></p>
+      <p class="form-card-subtitle"><%= t('export_shipments.form.departure_data_text') %></p>
+    </div>
+    <div class="form-card-body">
+      <div class="row g-3">
+        <div class="col-12 col-lg-6">
+          <%= f.input :departed_on, as: :string, required: false, input_html: { class: 'form-control', type: :date } %>
+        </div>
+        <div class="col-12 col-lg-6">
+          <%= f.label :employee_id, required: false, for: nil, id: 'export_shipment_employee_id_select_label', class: 'form-label' %>
+          <%= export_shipment_driver_field(export_shipment_form, f) %>
+        </div>
+        <div class="col-12 col-lg-6">
+          <%= f.label :plate, required: false, for: nil, id: 'export_shipment_plate_select_label', class: 'form-label' %>
+          <%= export_shipment_plate_field(export_shipment_form, f, :plate) %>
+        </div>
+        <div class="col-12 col-lg-6">
+          <%= f.label :trailer_plate, required: false, for: nil, id: 'export_shipment_trailer_plate_select_label', class: 'form-label' %>
+          <%= export_shipment_plate_field(export_shipment_form, f, :trailer_plate) %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card form-card">
+    <div class="form-card-header">
+      <p class="form-card-title"><%= t('export_shipments.form.cost_data') %></p>
+      <p class="form-card-subtitle"><%= t('export_shipments.form.cost_data_text') %></p>
+    </div>
+    <div class="form-card-body">
+      <div class="row g-3">
+        <%= tag.div class: export_shipment_toll_class(export_shipment_form), id: 'export_shipment_toll', data: { export_toll_target: 'fields' } do %>
+          <%= f.input :argentine_toll, as: :money, input_html: { class: 'form-control' } %>
+        <% end %>
+        <div class="col-12 col-lg-4">
+          <%= f.input :customs_cost, as: :money, input_html: { class: 'form-control' } %>
+        </div>
+        <%= export_shipment_freight_field(f) %>
+      </div>
+    </div>
+
+    <div class="form-card-footer">
+      <%= f.button :submit, export_shipment_form_submit_label(export_shipment_form), class: 'btn btn-primary btn-primary-action px-4 btn-round' %>
+      <%= link_to t('helpers.links.cancel'), export_shipments_path, class: 'btn btn-outline-secondary px-4 btn-round' %>
+    </div>
+  </div>
+<% end %>

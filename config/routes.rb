@@ -223,6 +223,12 @@ Rails.application.routes.draw do
     resources :truck_destinations, only: :index
     resources :fleet_positions, only: :index
     resources :vehicle_stops, only: %i[index new create edit update]
+    resources :export_shipments, except: :destroy do
+      member do
+        patch :cancel
+        patch :reopen
+      end
+    end
     resources :cargo_shipments, except: :destroy do
       collection do
         get :forwarding
