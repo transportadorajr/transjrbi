@@ -630,7 +630,13 @@ describe 'Transport documents' do
         scenario 'filters by the emission date on an old link that asked for the launch date' do
           visit transport_documents_path(period_type: 'posted', start_date: '2026-11-26', end_date: '2026-11-26')
 
-          expect(html_table_to_rows.pluck(2)).to eq(['Emitido em', '26/11/2026'])
+          expect(Atua::TransportDocument.count).to eq(4)
+          expect(html_table_to_rows).to eq(
+            [
+              ['Número', 'Placa', 'Emitido em', 'Motorista', 'Origem', 'Destino', 'Grupo de clientes', 'Frete bruto', 'Ações'],
+              ['75840 - BAO4A07 Tipo do documento CT-e Emitido em 26/11/2026 Frete bruto R$ 555,04 Motorista - Grupo de clientes - Origem - Destino -', 'BAO4A07', '26/11/2026', '-', '-', '-', '-', 'R$ 555,04', ''],
+            ],
+          )
         end
 
         scenario 'shows only the emission date on a phone without scrolling the page sideways', :js do

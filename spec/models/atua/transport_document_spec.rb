@@ -272,6 +272,11 @@ RSpec.describe Atua::TransportDocument do
         expect(described_class.count).to eq(5)
       end
 
+      it 'filters by the start or the end of the emission period' do
+        expect(described_class.by_issued_start('2026-10-13')).to contain_exactly(last, outside)
+        expect(described_class.by_issued_end('2026-10-13')).to contain_exactly(first, last, canceled, removed)
+      end
+
       it 'filters by the truck or the trailer plate' do
         expect(described_class.by_plate('bev-4g50')).to contain_exactly(first, outside)
       end
