@@ -413,6 +413,31 @@ describe 'Maintenance orders', :maintenance do
           expect(maintenance_order).to have_attributes(parts_total_cents: 35_500, services_total_cents: 45_000, total_cents: 80_500)
         end
 
+        scenario 'fills only the row where the part was chosen and updates the total on a phone', :js do
+          visit new_maintenance_order_path
+          use_mobile_screen
+
+          within('#maintenance_order_parts_fields') do
+            2.times { click_on 'Adicionar peça' }
+            rows = all('.order-item-row')
+            within(rows[0]) do
+              fill_in 'Descrição', with: 'Parafuso'
+              fill_in 'Quantidade', with: '1'
+            end
+            within(rows[1]) do
+              fill_in 'Quantidade', with: '2'
+              find('.select2-trigger').click
+              find('.select2-option', text: 'LF-123 - LONA DE FREIO').click
+              expect(page).to have_field('Código', with: 'LF-123')
+              expect(page).to have_field('Quantidade', with: '2')
+            end
+            within(rows[0]) { expect(page).to have_field('Descrição', with: 'Parafuso') }
+          end
+
+          expect(page).to have_css('#maintenance_order_items_total', text: 'R$ 170,00')
+          expect(page.evaluate_script('document.documentElement.scrollWidth <= window.innerWidth')).to be(true)
+        end
+
         scenario 'removes an added row before opening the order', :js do
           visit new_maintenance_order_path
           within('#maintenance_order_parts_fields') do

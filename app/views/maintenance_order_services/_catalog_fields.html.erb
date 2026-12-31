@@ -1,0 +1,10 @@
+<%= turbo_frame_tag f.field_id(:catalog_fields), class: 'col-12', data: { dependent_frame_target: 'frame' } do %>
+  <div class="row g-3">
+    <div class="col-12 col-lg-8">
+      <%= f.input :description, required: true, input_html: { class: 'form-control bg-light', autocomplete: 'off' } %>
+    </div>
+    <div class="col-12 col-lg-4">
+      <%= f.input :quoted, as: :money, input_html: { class: 'form-control bg-light', data: { order_items_role: 'price' } } %>
+    </div>
+  </div>
+<% end %>

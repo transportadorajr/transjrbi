@@ -1,5 +1,6 @@
 class MaintenanceOrderServiceForm < MaintenanceOrderItemizableForm
   PERMITTED_ATTRIBUTES = %i[maintenance_service_id supplier_id description quote_number quoted approved approved_by_name invoice_number notes].freeze
+  CATALOG_ATTRIBUTES = %i[description quoted].freeze
 
   attribute :maintenance_service_id, :integer
   attribute :supplier_id, :integer
@@ -32,6 +33,13 @@ class MaintenanceOrderServiceForm < MaintenanceOrderItemizableForm
 
   def maintenance_services
     tenant.maintenance_services.active.or(tenant.maintenance_services.where(id: itemizable.maintenance_service_id)).order(:description)
+  end
+
+  def suggest_catalog_values
+    return unless catalog_service
+
+    self.description = catalog_service.description
+    fill_from_catalog
   end
 
   def total_cents

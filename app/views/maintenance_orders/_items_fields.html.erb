@@ -1,5 +1,5 @@
 <%= tag.div class: 'card form-card mb-4', id: 'maintenance_order_items',
-            data: { controller: 'order-items', action: 'input->order-items#recalculate change->order-items#recalculate' } do %>
+            data: { controller: 'order-items', action: 'input->order-items#recalculate change->order-items#recalculate turbo:frame-load->order-items#recalculate' } do %>
   <div class="form-card-header">
     <p class="form-card-title"><%= t('maintenance_orders.form.items') %></p>
     <p class="form-card-subtitle"><%= t('maintenance_orders.form.items_text') %></p>

@@ -25,9 +25,6 @@ application.register('mask', MaskController);
 import Select2Controller from './select2_controller';
 application.register('select2', Select2Controller);
 
-import CatalogFillController from './catalog_fill_controller';
-application.register('catalog-fill', CatalogFillController);
-
 import OrderItemsController from './order_items_controller';
 application.register('order-items', OrderItemsController);
 
