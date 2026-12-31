@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_30_235457) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_31_001338) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -2132,7 +2132,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_235457) do
     t.index ["phone"], name: "index_whatsapp_messages_on_phone"
     t.index ["sent_at"], name: "index_whatsapp_messages_on_sent_at"
     t.index ["tenant_id", "evolution_instance_id", "sender", "external_id"], name: "index_whatsapp_messages_on_instance_sender_and_external_id", unique: true, where: "((external_id IS NOT NULL) AND (provider_type = 'evolution'::whatsapp_message_provider_type))", nulls_not_distinct: true
-    t.index ["tenant_id", "sender", "external_id"], name: "index_whatsapp_messages_on_tenant_sender_and_external_id", unique: true, where: "((external_id IS NOT NULL) AND (provider_type = 'evolution'::whatsapp_message_provider_type))", nulls_not_distinct: true
     t.index ["tenant_id"], name: "index_whatsapp_messages_on_tenant_id"
   end
 

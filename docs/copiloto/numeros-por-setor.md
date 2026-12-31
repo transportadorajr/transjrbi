@@ -1,7 +1,7 @@
 # Vários números de WhatsApp por setor: plano
 
 Plano para conectar pelo menos 5 números da empresa ao JR BI, um por setor. Definido em 2026-12-30.
-Situação: entrega 1.1 desenvolvida, ainda sem deploy. As demais não foram iniciadas.
+Situação: entregas 1.1 e 1.2 desenvolvidas, ainda sem deploy. As demais não foram iniciadas.
 
 ## 1. O que foi definido
 
@@ -66,8 +66,19 @@ Nessa janela, uma queda ou volta da conexão pode ficar só na conta antiga. A v
 - Passar `Evolution::UpdateConnectionJob` a receber o número e deixar de aceitar a conta em `CheckReconnectionJob`.
 - Ignorar as colunas da instância na conta, que são apagadas em um terceiro deploy.
 
+As duas entregas precisam ir em **deploys separados**. Se forem juntas, a versão atual de produção grava mensagens sem o
+número durante a troca, já sem o índice antigo, e uma mensagem repetida pela Evolution pode ser respondida duas vezes.
+
+`Evolution::UpdateConnectionJob` ainda aceita a conta e o `instanceId` continua nos dados do evento, porque a 1.1 e a 1.2
+trocam jobs entre si durante o deploy.
+
 O segundo número só pode ser conectado depois da entrega 1.2: a versão antiga responderia com a IA em
 qualquer número.
+
+**Limpeza, em um terceiro deploy**
+
+- Apagar as colunas da instância em `evolution_accounts` e o `ignored_columns` da conta.
+- Fazer `Evolution::UpdateConnectionJob` receber só o número e tirar o `instanceId` do evento de conexão.
 
 **Pronto quando:** o número atual funciona como antes, sem novo QR Code, e os testes cobrem dois números na mesma
 empresa.
