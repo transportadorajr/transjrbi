@@ -43,7 +43,7 @@ describe 'Cargo shipment loading order PDF' do
 
         expect(page.response_headers['Content-Type']).to include('application/pdf')
         expect(page.response_headers['Content-Disposition']).to include('inline').and include("ordem_carregamento_#{shipment.id}.pdf")
-        expect(text).to include('Ordem de Carregamento - Transportadora JR', 'Pedido nº PED-77', 'Transportadora JR Ltda', 'CNPJ 55.444.333/0001-22')
+        expect(text).to include('Ficha da Ordem de Carregamento - Transportadora JR', 'Pedido nº PED-77', 'Transportadora JR Ltda', 'CNPJ 55.444.333/0001-22')
         expect(text).to include('14/12/2026', '16/12/2026 07h00', '32,5 t')
         expect(text).to include('RIO AZUL', '98.765.432/0001-10', 'USINA "NORTE"', 'Maringá', 'DEPÓSITO SUL', 'Santos', 'ANA · (44) 99999-0000')
         expect(text).to include('JOSÉ DA SILVA', '529.982.247-25', 'RHJ4E07', '6 eixos', 'Grade baixa', 'Retirar no portão 2', 'Levar lona')
