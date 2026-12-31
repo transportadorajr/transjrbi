@@ -69,6 +69,12 @@ RSpec.describe JobPosition do
     end
   end
 
+  describe '.staff_area_type_options' do
+    it 'offers every area but the third party drivers' do
+      expect(described_class.staff_area_type_options).to eq([%w[Motoristas driver], %w[Mecânicos mechanic], %w[Administrativo administrative]])
+    end
+  end
+
   describe '.statuses' do
     it 'translates the statuses' do
       expect(described_class.statuses).to eq('Ativo' => :active, 'Inativo' => :deactivated)

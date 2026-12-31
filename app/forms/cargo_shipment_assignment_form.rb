@@ -3,13 +3,13 @@ class CargoShipmentAssignmentForm < BaseForm
 
   attribute :employee_id, :integer
   attribute :plate, :string
-  attribute :forwarding_note, :string
+  attribute :trailer_plate, :string
 
   before_validation :normalize_fields
 
   validates :plate, presence: true, if: :employee_id
-  validates :plate, format: { with: CargoShipment::PLATE_FORMAT }, allow_nil: true
-  validate :driver_or_third_party_must_be_present
+  validates :plate, :trailer_plate, format: { with: CargoShipment::PLATE_FORMAT }, allow_nil: true
+  validate :driver_must_be_present
   validate :employee_must_be_a_driver
 
   attr_accessor :cargo_shipment
@@ -18,20 +18,24 @@ class CargoShipmentAssignmentForm < BaseForm
 
   class << self
     def for_cargo_shipment(cargo_shipment)
-      new(cargo_shipment:, **cargo_shipment.slice(:employee_id, :plate, :forwarding_note).symbolize_keys)
+      new(cargo_shipment:, **cargo_shipment.slice(:employee_id, :plate, :trailer_plate).symbolize_keys)
     end
   end
 
   def drivers
-    tenant.employees.active_drivers.or(tenant.employees.where(id: cargo_shipment.employee_id)).order(:name)
+    tenant.employees.active_shipment_drivers.or(tenant.employees.where(id: cargo_shipment.employee_id)).preload(:job_position).order(:name)
   end
 
   def vehicles
     tenant.atua_vehicles.own_tractors.active.order(:plate)
   end
 
+  def trailers
+    tenant.atua_vehicles.own_fleet.trailers.active.order(:plate)
+  end
+
   def stored_values
-    self.class.for_cargo_shipment(cargo_shipment).attributes.compact_blank
+    cargo_shipment.slice(*shipment_attributes.keys).compact_blank
   end
 
   def submit
@@ -41,17 +45,17 @@ class CargoShipmentAssignmentForm < BaseForm
   private
 
   def shipment_attributes
-    { employee_id:, plate:, forwarding_note: }
+    { employee_id:, plate:, trailer_plate:, forwarding_note: nil }
   end
 
   def normalize_fields
-    self.forwarding_note = forwarding_note.to_s.squish.presence
     self.plate = Atua::Vehicle.normalize_plate(plate).presence
+    self.trailer_plate = Atua::Vehicle.normalize_plate(trailer_plate).presence
   end
 
-  def driver_or_third_party_must_be_present
-    return if employee_id.present? || forwarding_note.present?
-    return if cargo_shipment.forwarded? && plate.blank?
+  def driver_must_be_present
+    return if employee_id.present?
+    return if cargo_shipment.forwarded? && plate.blank? && trailer_plate.blank?
 
     errors.add(:base, :blank_forwarding)
   end

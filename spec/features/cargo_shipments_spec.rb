@@ -696,6 +696,7 @@ describe 'Cargo shipments' do
       end
 
       context 'with shipments already registered' do
+        let!(:old_driver) { create(:employee, tenant:, legal_id: nil, job_position: create(:job_position, tenant:, area_type: 'driver')) }
         let!(:old) { create(:cargo_shipment, tenant:, origin_city: maringa, customer: indemil, customer_name: 'INDEMIL') }
         let!(:numbered) { create(:cargo_shipment, tenant:, origin_city: maringa, customer: gerdau, customer_name: 'GERDAU', order_number: '9100') }
 
@@ -714,7 +715,8 @@ describe 'Cargo shipments' do
 
         scenario 'still forwards and cancels an old shipment without the number' do
           visit edit_cargo_shipment_forwarding_path(old)
-          fill_in 'Terceiro ou outro encaminhamento', with: 'AMARAL'
+          find('input[name="cargo_shipment_assignment[employee_id]"]', visible: :hidden).set(old_driver.id)
+          fill_in 'Placa do cavalo', with: 'RHJ4E07'
           click_on 'Salvar encaminhamento'
           expect(old.reload).to have_attributes(status: :forwarded, order_number: nil)
 
@@ -828,7 +830,7 @@ describe 'Cargo shipments' do
         expect(page).to have_text('Caminhão: CARIOCA · RHJ4E07 · Rodotrem · Maringá - PR')
         expect(page).to have_select('Carga', options: ['Selecione', '14/12/2026 · CONSOLATA MARIALVA · São Paulo - SP'])
         select '14/12/2026 · CONSOLATA MARIALVA · São Paulo - SP', from: 'Carga'
-        expect(page).to have_field('Placa', with: 'RHJ4E07')
+        expect(page).to have_field('Placa do cavalo', with: 'RHJ4E07')
         click_on 'Encaminhar'
       end
 
@@ -1049,10 +1051,10 @@ describe 'Cargo shipments' do
         expect(page).to have_text('TERRAFEC')
         expect(page).to have_no_link('Encaminhar carga')
 
-        page.driver.submit :patch, cargo_shipment_forwarding_path(shipment), { cargo_shipment_assignment: { forwarding_note: 'GILSON' } }
+        page.driver.submit :patch, cargo_shipment_forwarding_path(shipment), { cargo_shipment_assignment: { employee_id: carioca.id, plate: 'RHJ4E07' } }
 
         expect(page).to have_text('Você não possui acesso a esta funcionalidade.')
-        expect(shipment.reload.forwarding_note).to be_nil
+        expect(shipment.reload.employee).to be_nil
       end
 
       scenario 'cannot open the cancellation of a shipment' do
@@ -1136,7 +1138,7 @@ describe 'Cargo shipments' do
       scenario 'exports the shipments to Excel without the freight', :xlsx_service do
         visit cargo_shipments_path(format: :xlsx)
 
-        expect(downloaded_xlsx_rows.first).to include('Cliente tomador', 'Placa')
+        expect(downloaded_xlsx_rows.first).to include('Cliente tomador', 'Placa do cavalo', 'Placa da carreta')
         expect(downloaded_xlsx_rows.first).not_to include('Modalidade do frete', 'Valor por tonelada', 'Valor total do frete')
       end
     end

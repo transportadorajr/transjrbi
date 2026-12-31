@@ -91,6 +91,7 @@ module Copilot
         unloading_contact_phone: shipment.unloading_contact_phone,
         weight_tons: shipment.weight_tons,
         plate: shipment.plate,
+        trailer_plate: shipment.trailer_plate,
         notes: shipment.notes,
       }
     end

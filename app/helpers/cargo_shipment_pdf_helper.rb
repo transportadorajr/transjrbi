@@ -69,7 +69,7 @@ module CargoShipmentPdfHelper
   def cargo_shipment_pdf_vehicle_fields(cargo_shipment)
     [
       [t('cargo_shipments.show.pdf.tractor_plate'), cargo_shipment.plate],
-      [t('cargo_shipments.show.pdf.trailer_plate'), nil],
+      [t('cargo_shipments.show.pdf.trailer_plate'), cargo_shipment.trailer_plate],
       [CargoShipment.human_attribute_name(:axles), tax_value(cargo_shipment_axles(cargo_shipment))],
       [CargoShipment.human_attribute_name(:body_type), tax_value(cargo_shipment_body_type(cargo_shipment))],
     ]

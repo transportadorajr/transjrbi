@@ -91,6 +91,21 @@ describe 'Uninsured employees', :hr do
       expect(dl_to_hash('#life_insurance dl')).to eq('Situação' => 'Sem seguro')
     end
 
+    context 'when there is a third party driver' do
+      let!(:third_party_position) { create(:job_position, tenant:, name: 'MOTORISTA TERCEIRO', area_type: 'third_party_driver') }
+      let!(:third_party) { create(:employee, tenant:, name: 'AMARAL BIGOLIN', legal_id: nil, job_position: third_party_position) }
+
+      scenario 'neither lists the third party nor shows the missing insurance on its page' do
+        visit uninsured_employees_path
+        expect(Employee.count).to eq(6)
+        expect(html_table_to_rows.drop(1).map(&:first)).to eq(['ANA PAULA', 'CARLOS LIMA'])
+
+        visit employee_path(third_party)
+        expect(page).to have_text('AMARAL BIGOLIN')
+        expect(page).to have_no_css('#life_insurance')
+      end
+    end
+
     scenario 'shows the coverages on the page of an insured employee' do
       visit employee_path(jose)
 

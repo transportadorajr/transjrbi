@@ -163,7 +163,7 @@ class CargoShipmentsController < BaseController
   end
 
   def forwarding_params
-    params.expect(cargo_shipment_forwarding: %i[employee_id cargo_shipment_id macro_region_id plate])
+    params.expect(cargo_shipment_forwarding: %i[employee_id cargo_shipment_id macro_region_id plate trailer_plate])
   end
 
   def cancellation_params

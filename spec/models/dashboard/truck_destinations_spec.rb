@@ -115,6 +115,10 @@ RSpec.describe Dashboard::TruckDestinations do
 
   context 'with trucks that must not be counted' do
     let!(:third_party) { create_shipment(forwarding_note: 'AMARAL', delivery_on: Date.new(2026, 12, 16)) }
+    let!(:third_party_driver) do
+      create(:employee, tenant:, legal_id: nil, job_position: create(:job_position, tenant:, area_type: 'third_party_driver'))
+    end
+    let!(:third_party_shipment) { create_shipment(employee: third_party_driver, plate: 'TER1A11', delivery_on: Date.new(2026, 12, 16)) }
     let!(:canceled) { create_shipment(employee: carioca, canceled_at: Time.current, delivery_on: Date.new(2026, 12, 16)) }
     let!(:delivered) { create_shipment(employee: carioca, loading_on: Date.new(2026, 12, 10), delivery_on: Date.new(2026, 12, 13)) }
     let!(:other_tenant) { create(:tenant) }

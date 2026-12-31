@@ -2,7 +2,8 @@ class JobPosition < ApplicationRecord
   include Activatable
   include Sortable
 
-  AREA_TYPES = %i[driver mechanic administrative].freeze
+  AREA_TYPES = %i[driver mechanic administrative third_party_driver].freeze
+  STAFF_AREA_TYPES = (AREA_TYPES - %i[third_party_driver]).freeze
   AREA_TYPES_BY_NAME = {
     'MOTORISTA DE CARRETA' => :driver,
     'MOTORISTA DE RODOTREM' => :driver,
@@ -34,6 +35,10 @@ class JobPosition < ApplicationRecord
         I18n.t('job_positions.status.active') => :active,
         I18n.t('job_positions.status.inactive') => :deactivated,
       }
+    end
+
+    def staff_area_type_options
+      enum_options_for_select(:area_type).select { |_label, area_type| STAFF_AREA_TYPES.include?(area_type.to_sym) }
     end
 
     def area_type_for(name)

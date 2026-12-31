@@ -29,7 +29,7 @@ RSpec.describe CargoShipmentHistory do
 
     expect(changes.first(2)).to eq([['Bruna Dona', 'Cancelada', 'Sim', 'Não'], ['Bruna Dona', 'Cancelada', 'Não', 'Sim']])
     expect(changes[2..-2]).to contain_exactly(
-      ['Bruna Dona', 'Motorista', nil, 'JOSÉ DA SILVA'], ['Bruna Dona', 'Placa', nil, 'RHJ4E07'],
+      ['Bruna Dona', 'Motorista', nil, 'JOSÉ DA SILVA'], ['Bruna Dona', 'Placa do cavalo', nil, 'RHJ4E07'],
       ['Bruna Dona', 'Data de entrega', nil, I18n.l(shipment.loading_on)], ['Bruna Dona', 'Horário de entrega', nil, '07h00']
     )
   end

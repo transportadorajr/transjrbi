@@ -8,6 +8,6 @@ module LogisticsHelper
   end
 
   def logistics_area_type_options
-    options_for_select(JobPosition.enum_options_for_select(:area_type), params.fetch(:area_type, JobPosition.area_types[:driver]))
+    options_for_select(JobPosition.staff_area_type_options, params.fetch(:area_type, JobPosition.area_types[:driver]))
   end
 end

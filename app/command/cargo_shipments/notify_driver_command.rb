@@ -1,7 +1,7 @@
 module CargoShipments
   class NotifyDriverCommand
     NOTIFIED_ATTRIBUTES = %w[customer_name loading_on origin_city_id destination_city destination_state delivery_on delivery_time sender_name
-                             recipient_name unloading_contact_name unloading_contact_phone weight_tons plate notes].freeze
+                             recipient_name unloading_contact_name unloading_contact_phone weight_tons plate trailer_plate notes].freeze
 
     class << self
       def call(version)
@@ -77,7 +77,8 @@ module CargoShipments
 
     def details
       [summary, lines(delivery:, sender_name: cargo_shipment.sender_name, recipient_name: cargo_shipment.recipient_name,
-                      unloading_contact:, weight_tons: weight, plate: cargo_shipment.plate, notes: cargo_shipment.notes)].compact_blank.join("\n")
+                      unloading_contact:, weight_tons: weight, plate: cargo_shipment.plate,
+                      trailer_plate: cargo_shipment.trailer_plate, notes: cargo_shipment.notes)].compact_blank.join("\n")
     end
 
     def lines(**items)

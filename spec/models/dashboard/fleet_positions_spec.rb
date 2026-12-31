@@ -57,6 +57,17 @@ RSpec.describe Dashboard::FleetPositions do
       expect(rows.sole.next_shipment).to eq(shipment)
     end
 
+    context 'when a shipment is forwarded to a third party driver' do
+      let!(:third_party) { create(:employee, tenant:, legal_id: nil, job_position: create(:job_position, tenant:, area_type: 'third_party_driver')) }
+      let!(:truck) { create(:atua_vehicle, tenant:, plate: 'PAR1A11', ownership: Atua::Vehicle::OWN_OWNERSHIP, category: Atua::Vehicle::TRACTOR_CATEGORY) }
+      let!(:position) { create(:vehicle_position, tenant:, plate: 'PAR1A11') }
+      let!(:shipment) { create_shipment(employee: third_party, plate: 'PAR1A11', loading_on: Date.new(2026, 12, 17)) }
+
+      it 'does not take it as the next shipment of the truck' do
+        expect(rows.map { |row| [row.plate, row.next_shipment] }).to contain_exactly([trip.plate, nil], ['PAR1A11', nil])
+      end
+    end
+
     it 'keeps the truck without a tracker' do
       position.destroy!
 

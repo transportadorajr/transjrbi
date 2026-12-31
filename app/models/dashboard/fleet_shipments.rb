@@ -82,12 +82,16 @@ module Dashboard
     end
 
     def shipments
-      @shipments ||= tenant.cargo_shipments.not_canceled.where.not(employee_id: nil).where(loading_on: earliest_loading_on..)
+      @shipments ||= forwarded_to_fleet.where(loading_on: earliest_loading_on..)
         .preload(:employee).order(:loading_on, :id).to_a
     end
 
+    def forwarded_to_fleet
+      tenant.cargo_shipments.not_canceled.where.not(employee_id: nil).where.not(employee_id: tenant.employees.third_party_drivers.select(:id))
+    end
+
     def earliest_loading_on
-      ongoing = tenant.cargo_shipments.not_canceled.where.not(employee_id: nil).where(delivery_on: date..).minimum(:loading_on)
+      ongoing = forwarded_to_fleet.where(delivery_on: date..).minimum(:loading_on)
 
       [ongoing, trips.map(&:started_on).min, date].compact.min - DAYS_LOADED_BEFORE_TRIP
     end

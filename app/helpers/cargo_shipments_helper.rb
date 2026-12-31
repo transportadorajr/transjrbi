@@ -129,7 +129,7 @@ module CargoShipmentsHelper
   def cargo_shipment_forwarding(cargo_shipment)
     driver = cargo_shipment.employee && (cargo_shipment.employee.nickname.presence || cargo_shipment.employee.name)
 
-    [driver, cargo_shipment.forwarding_note, cargo_shipment.plate].compact.join(' · ')
+    [driver, cargo_shipment.forwarding_note, cargo_shipment.plate, cargo_shipment.trailer_plate].compact.join(' · ')
   end
 
   def cargo_shipment_origin_city_label(city)
@@ -148,6 +148,20 @@ module CargoShipmentsHelper
     return employee.name if employee.nickname.blank?
 
     t('cargo_shipments.driver_with_nickname', name: employee.name, nickname: employee.nickname)
+  end
+
+  def cargo_shipment_driver_option_label(employee)
+    label = cargo_shipment_driver_label(employee)
+
+    employee.third_party_driver? ? t('cargo_shipments.third_party_driver', driver: label) : label
+  end
+
+  def cargo_shipment_previous_third_party(cargo_shipment)
+    return if cargo_shipment.forwarding_note.blank?
+
+    alert = tag.div(t('cargo_shipment_forwardings.form.previous_third_party', name: cargo_shipment.forwarding_note),
+                    class: 'alert alert-warning mb-0', id: 'cargo_shipment_previous_third_party', role: 'alert')
+    tag.div(alert, class: 'col-12')
   end
 
   def cargo_shipment_delivery(cargo_shipment)
@@ -301,7 +315,7 @@ module CargoShipmentsHelper
 
   def cargo_shipment_driver_field(assignment_form, form)
     render 'components/select2', id: 'cargo_shipment_employee_select', name: "#{form.object_name}[employee_id]",
-                                 options: assignment_form.drivers.map { |employee| [cargo_shipment_driver_label(employee), employee.id.to_s] },
+                                 options: assignment_form.drivers.map { |employee| [cargo_shipment_driver_option_label(employee), employee.id.to_s] },
                                  selected: assignment_form.employee_id, placeholder: t('cargo_shipment_forwardings.form.driver_placeholder')
   end
 

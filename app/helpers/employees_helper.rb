@@ -136,11 +136,11 @@ module EmployeesHelper
     end
   end
 
-  def employee_life_insurance_card(life_insurance)
+  def employee_life_insurance_card(employee, life_insurance)
     return unless can?(:read, :life_insurances)
-    return render('employees/no_life_insurance') if life_insurance.nil?
+    return render('employees/life_insurance', life_insurance:) if life_insurance
 
-    render 'employees/life_insurance', life_insurance:
+    render 'employees/no_life_insurance' unless employee.third_party_driver?
   end
 
   def employee_new_risk_assessment_button(employee)

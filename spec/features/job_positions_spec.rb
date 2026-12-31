@@ -218,6 +218,16 @@ describe 'Job positions', :hr do
       expect(job_position).to have_attributes(tenant:, name: 'MECÂNICO', area_type: 'mechanic', fixed_day_off_type: 'saturday')
       expect(job_position).to be_activated
     end
+
+    scenario 'creates the job position of the third party drivers' do
+      visit new_job_position_path
+      fill_in 'Nome', with: 'motorista terceiro'
+      select 'Motoristas terceiros', from: 'Função'
+
+      expect { click_on 'Cadastrar Cargo' }.to change(JobPosition, :count).by(1)
+      expect(page).to have_text('Cargo cadastrado com sucesso.')
+      expect(JobPosition.last).to have_attributes(tenant:, name: 'MOTORISTA TERCEIRO', area_type: 'third_party_driver')
+    end
   end
 
   context 'when the owner is signed in on a phone', :js, flipper: :hr do

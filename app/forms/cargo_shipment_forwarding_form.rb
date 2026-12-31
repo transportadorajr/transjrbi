@@ -3,12 +3,13 @@ class CargoShipmentForwardingForm < BaseForm
   attribute :cargo_shipment_id, :integer
   attribute :macro_region_id, :string
   attribute :plate, :string
+  attribute :trailer_plate, :string
 
-  before_validation :normalize_plate
+  before_validation :normalize_plates
 
   validates :employee_id, :cargo_shipment_id, presence: true
   validates :plate, presence: true, if: :employee
-  validates :plate, format: { with: CargoShipment::PLATE_FORMAT }, allow_nil: true
+  validates :plate, :trailer_plate, format: { with: CargoShipment::PLATE_FORMAT }, allow_nil: true
   validate :employee_must_be_an_active_driver
   validate :cargo_shipment_must_be_compatible
 
@@ -33,17 +34,22 @@ class CargoShipmentForwardingForm < BaseForm
   end
 
   def submit
-    cargo_shipment.update!(employee:, plate:)
+    cargo_shipment.update!(employee:, plate:, trailer_plate:)
   end
 
   def vehicles
     tenant.atua_vehicles.own_tractors.active.order(:plate)
   end
 
+  def trailers
+    tenant.atua_vehicles.own_fleet.trailers.active.order(:plate)
+  end
+
   private
 
-  def normalize_plate
+  def normalize_plates
     self.plate = Atua::Vehicle.normalize_plate(plate).presence || supply_row&.plate
+    self.trailer_plate = Atua::Vehicle.normalize_plate(trailer_plate).presence
   end
 
   def supply
