@@ -1,6 +1,6 @@
 class CargoShipmentsController < BaseController
   LISTED_ASSOCIATIONS = %i[origin_city employee customer negotiator operator created_by].freeze
-  PERMITTED_ATTRIBUTES = %i[customer_code order_number origin_city_id destination_city destination_state loading_on delivery_on delivery_time
+  PERMITTED_ATTRIBUTES = %i[customer_code order_number origin_city_id suggested_origin_city_id destination_city destination_state loading_on delivery_on delivery_time
                             weight_tons sender_name recipient_name unloading_contact_name unloading_contact_phone negotiator_id operator_id notes prioritized
                             change_reason_type change_reason_note].freeze
 
@@ -69,6 +69,13 @@ class CargoShipmentsController < BaseController
     authorize!(:create, :cargo_shipments)
 
     @cargo_shipment_form = CargoShipmentForm.new(tenant: current_tenant, loading_on: Date.current)
+  end
+
+  def origin_city
+    authorize!(:create, :cargo_shipments)
+
+    @cargo_shipment_form = CargoShipmentForm.new(tenant: current_tenant, **origin_city_params)
+    @cargo_shipment_form.suggest_origin_city
   end
 
   def edit
@@ -154,6 +161,10 @@ class CargoShipmentsController < BaseController
 
   def cargo_shipment_params
     params.expect(cargo_shipment: [*PERMITTED_ATTRIBUTES, *freight_attributes, { axles: [], body_type: [] }])
+  end
+
+  def origin_city_params
+    params.expect(cargo_shipment: %i[customer_code origin_city_id suggested_origin_city_id])
   end
 
   def freight_attributes

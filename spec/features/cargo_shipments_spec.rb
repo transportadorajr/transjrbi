@@ -612,6 +612,31 @@ describe 'Cargo shipments' do
         expect(page).to have_select('Cidade de origem', selected: 'Maringá - PR')
       end
 
+      scenario 'keeps following the customer after the form comes back with an error', :js do
+        visit new_cargo_shipment_path
+
+        choose_customer('INDEMIL')
+        expect(page).to have_select('Cidade de origem', selected: 'Paranavaí - PR')
+        click_on 'Cadastrar Carga'
+        expect(page).to have_text('UF de destino não pode ficar em branco')
+        expect(page).to have_select('Cidade de origem', selected: 'Paranavaí - PR')
+        choose_customer('VIRGINIA')
+
+        expect(page).to have_select('Cidade de origem', selected: 'Selecione')
+      end
+
+      context 'with a customer of another tenant' do
+        let!(:stranger) { create(:atua_customer, tenant: other_tenant, code: 900, city: 'PARANAVAI', state: 'PR') }
+
+        scenario 'suggests nothing for it' do
+          visit origin_city_cargo_shipments_path(cargo_shipment: { customer_code: 341 })
+          expect(page).to have_select('Cidade de origem', selected: 'Paranavaí - PR')
+
+          visit origin_city_cargo_shipments_path(cargo_shipment: { customer_code: 900 })
+          expect(find_field('Cidade de origem').value).to eq('')
+        end
+      end
+
       context 'with a shipment already registered' do
         let!(:shipment) { create(:cargo_shipment, tenant:, origin_city: maringa, customer: virginia) }
 
@@ -995,6 +1020,13 @@ describe 'Cargo shipments' do
 
     context 'with read access to the shipments' do
       let!(:access) { create(:access, user: operator, resource:, reads: true) }
+
+      scenario 'is denied the suggestion of the origin city' do
+        visit origin_city_cargo_shipments_path(cargo_shipment: { customer_code: 341 })
+
+        expect(page).to have_text('Você não possui acesso a esta funcionalidade.')
+        expect(page).to have_no_select('Cidade de origem')
+      end
 
       scenario 'lists the shipments without the management actions' do
         visit cargo_shipments_path

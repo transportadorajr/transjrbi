@@ -10,8 +10,10 @@ export default class extends Controller {
     const url = new URL(this.urlValue, window.location.origin);
     url.searchParams.set(this.paramValue, target.value);
 
-    const selected = this.frameTarget.querySelector(`input[name="${this.selectedParamValue}"]`);
-    if (selected) url.searchParams.set(this.selectedParamValue, selected.value);
+    this.selectedParamValue.split(' ').forEach(name => {
+      const selected = this.frameTarget.querySelector(`[name="${name}"]`);
+      if (selected) url.searchParams.set(name, selected.value);
+    });
 
     this.frameTarget.src = url.pathname + url.search;
   }

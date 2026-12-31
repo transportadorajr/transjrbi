@@ -9,6 +9,7 @@ class CargoShipmentForm < BaseForm
   attribute :customer_code, :integer
   attribute :order_number, :string
   attribute :origin_city_id, :integer
+  attribute :suggested_origin_city_id, :integer
   attribute :destination_city, :string
   attribute :destination_state, :string
   attribute :loading_on, :date
@@ -100,10 +101,12 @@ class CargoShipmentForm < BaseForm
     tenant.cities.activated.or(tenant.cities.where(id: cargo_shipment.origin_city_id)).order(:name, :state)
   end
 
-  def suggested_origin_cities
-    return {} if persisted?
+  def suggest_origin_city
+    return if persisted?
 
-    CargoShipmentOriginCities.new(tenant, customers).by_customer_code
+    chosen = origin_city_id.present? && origin_city_id != suggested_origin_city_id
+    self.suggested_origin_city_id = chosen ? nil : CargoShipmentOriginCity.new(tenant, customer).suggestion&.id
+    self.origin_city_id = suggested_origin_city_id unless chosen
   end
 
   def staff

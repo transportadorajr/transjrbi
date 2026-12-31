@@ -51,6 +51,15 @@ describe('DependentFrameController', () => {
     expect(frame().src).toBe('/options?group_id=&code=7200');
   });
 
+  it('sends every listed field of the frame, a select included', async () => {
+    document.body.innerHTML = html.replace('selected-param-value="code"', 'selected-param-value="code city"');
+    frame().insertAdjacentHTML('beforeend', '<select name="city"><option value="8" selected>8</option></select>');
+    await tick();
+    change('group', '5');
+
+    expect(frame().src).toBe('/options?group_id=5&code=7200&city=8');
+  });
+
   it('ignores the change event of the search field', () => {
     change('search', 'usi');
 

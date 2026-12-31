@@ -2,6 +2,8 @@ module CargoShipmentsHelper
   STATUS_KINDS = { open: :warning, forwarded: :success, canceled: :danger }.freeze
   SUPPLY_KINDS = { arriving: :info, available: :success }.freeze
   PDF_TEXT_SIZE = '8pt'.freeze
+  ORIGIN_CITY_FRAME_ID = 'cargo_shipment_origin_city'.freeze
+  ORIGIN_CITY_PARAMS = 'cargo_shipment[origin_city_id] cargo_shipment[suggested_origin_city_id]'.freeze
 
   def cargo_shipments_menu(cargo_shipment)
     menus = []
@@ -110,12 +112,13 @@ module CargoShipmentsHelper
   def cargo_shipment_form_data(cargo_shipment_form)
     hidden = can?(:update, :cargo_shipment_freight) ? [] : %w[freight_rate_type freight_rate freight_total]
 
-    { controller: 'cargo-freight order-number origin-city change-reason',
+    { controller: 'cargo-freight order-number dependent-frame change-reason',
       order_number_customer_codes_value: cargo_shipment_form.order_number_customer_codes,
-      origin_city_suggestions_value: cargo_shipment_form.suggested_origin_cities,
+      dependent_frame_url_value: origin_city_cargo_shipments_path, dependent_frame_param_value: 'cargo_shipment[customer_code]',
+      dependent_frame_selected_param_value: ORIGIN_CITY_PARAMS,
       **cargo_shipment_change_reason_values(cargo_shipment_form, except: hidden),
       action: 'input->cargo-freight#update change->cargo-freight#update change->order-number#update ' \
-              'change->origin-city#update input->change-reason#update change->change-reason#update' }
+              'input->change-reason#update change->change-reason#update' }
   end
 
   def cargo_shipment_assignment_form_data(assignment_form)
@@ -131,6 +134,10 @@ module CargoShipmentsHelper
 
   def cargo_shipment_origin_city_label(city)
     t('cargo_shipments.city_state', city: city.name, state: city.state)
+  end
+
+  def cargo_shipment_customer_data(cargo_shipment_form)
+    { order_number_target: 'customer', action: ('change->dependent-frame#reload' unless cargo_shipment_form.persisted?) }.compact
   end
 
   def cargo_shipment_origin_city_hint(cargo_shipment_form)
